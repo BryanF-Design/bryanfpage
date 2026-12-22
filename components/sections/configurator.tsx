@@ -1,24 +1,36 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowDown,
+  Building2,
   Check,
   Copy,
+  CreditCard,
+  LayoutPanelTop,
   Loader2,
   Mail,
   Minus,
+  Nfc,
   Plus,
+  RefreshCw,
+  Rocket,
   ShieldCheck,
+  Sparkle,
+  Store,
   X,
+  Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import { FaWhatsapp } from "react-icons/fa";
+import { SiStripe, SiMercadopago } from "react-icons/si";
 
+const STRIPE_BRAND = "#635BFF";
 const MERCADOPAGO_BRAND = "#00B1EA";
 
 import { Button } from "@/components/ui/button";
-import { Mark } from "@/components/sections/tinta/parts";
+import { SectionHeading } from "@/components/sections/section-heading";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
 import { trackEvent } from "@/lib/analytics";
@@ -45,36 +57,50 @@ import {
  */
 const MAX_SECTIONS = 50;
 
+/** Íconos redondos de cada paquete y módulo, por id del catálogo. */
+const PLAN_ICONS: Record<string, LucideIcon> = {
+  full: Rocket,
+  update: RefreshCw,
+  maintenance: ShieldCheck,
+};
+const MODULE_ICONS: Record<string, LucideIcon> = {
+  ecommerce: Store,
+  payments: CreditCard,
+  maintenance: Wrench,
+};
+
 /** "1. Elige tu paquete" → "Elige tu paquete": el número va en su insignia. */
 function stepText(label: string) {
   return label.replace(/^\s*\d+\s*[.)．、]\s*/, "");
 }
 
-/** Cabecera de paso: "1. Elige tu paquete". */
+/** Cabecera de paso: insignia redonda numerada + título. */
 function StepHeader({ n, id, label }: { n: number; id?: string; label: string }) {
   return (
-    <span id={id} className="tn-h3 block">
-      {n}. {stepText(label)}
+    <span id={id} className="flex items-center gap-3">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[0.9375rem] font-bold tabular-nums text-lime">
+        {n}
+      </span>
+      <span className="display-title text-[1.45rem] leading-tight sm:text-[1.7rem]">{stepText(label)}</span>
     </span>
   );
 }
 
-/** Fila elegible: filete arriba, papel al marcarla. */
-const OPTION_ROW =
-  "grid min-h-[4.2rem] cursor-pointer items-center gap-x-4 border-t border-ink/20 py-3 pr-3 transition-[background-color,padding] duration-300 [transition-timing-function:var(--ease-out)] last:border-b hover:bg-white/60 has-[:checked]:bg-white has-[:checked]:pl-4 has-[:focus-visible]:outline has-[:focus-visible]:outline-[2.5px] has-[:focus-visible]:outline-offset-[-3px] has-[:focus-visible]:outline-ink";
-
-/** Marca de la fila: círculo (una opción) o cuadro (varias). */
-function OptionBox({ round = false }: { round?: boolean }) {
+/** Un paso del cobro: la insignia y un riel punteado que baja al siguiente. */
+function Step({ children, last = false }: { children: ReactNode; last?: boolean }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-6 place-items-center border-[1.5px] border-ink transition-colors after:size-[0.7rem] after:scale-0 after:bg-lime after:transition-transform peer-checked:bg-ink peer-checked:after:scale-100",
-        round && "rounded-full after:rounded-full"
+    <div data-fx="up" className="relative">
+      {!last && (
+        <span
+          aria-hidden
+          className="absolute bottom-[-2.25rem] left-5 top-12 hidden w-0 -translate-x-1/2 border-l-2 border-dashed border-ink/15 sm:block"
+        />
       )}
-    />
+      {children}
+    </div>
   );
 }
+
 
 /**
  * Logos oficiales de cada forma de pago: el logotipo de Stripe (morado sobre
@@ -121,7 +147,7 @@ function PayLogoChip({ provider, size = "md" }: { provider: PayProvider; size?: 
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center",
+        "grid shrink-0 place-items-center rounded-full",
         size === "md" ? "h-10 w-[6.5rem]" : "h-7 w-[4.75rem] [&>img]:scale-[0.72]",
         logo.chip
       )}
@@ -173,7 +199,7 @@ function PayOptionButton({
       aria-label={`${label} ${PAY_LOGOS[provider].alt}${srHint ? ` (${srHint})` : ""}`}
       data-pay-option={provider}
       className={cn(
-        "group/pay flex w-full items-center justify-between gap-3 text-left font-semibold text-white ring-1 ring-inset ring-white/25 transition-[background-color,box-shadow,transform] duration-200 hover:bg-white/10 hover:ring-lime active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-white/[0.12] aria-expanded:ring-lime motion-reduce:transition-none motion-reduce:active:scale-100",
+        "group/pay flex w-full items-center justify-between gap-3 rounded-full bg-white/[0.07] text-left font-semibold text-white ring-1 ring-inset ring-white/15 transition-[background-color,box-shadow,transform] duration-200 hover:bg-white/[0.12] hover:ring-lime/70 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-white/[0.12] aria-expanded:ring-lime motion-reduce:transition-none motion-reduce:active:scale-100",
         size === "md" ? "min-h-14 py-2 pl-5 pr-2 text-[0.9375rem]" : "min-h-11 py-1.5 pl-4 pr-1.5 text-sm"
       )}
     >
@@ -183,6 +209,26 @@ function PayOptionButton({
       </span>
       <PayLogoChip provider={provider} size={size} />
     </button>
+  );
+}
+
+/** Pila de medios de pago, como la prueba social de las referencias. */
+function PayStack({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex items-center -space-x-2.5", className)}>
+      <span className="grid size-11 place-items-center rounded-full bg-white ring-[3px] ring-[hsl(var(--nb,var(--canvas)))]">
+        <SiStripe className="h-4 w-4" style={{ color: STRIPE_BRAND }} />
+      </span>
+      <span className="grid size-11 place-items-center rounded-full bg-white ring-[3px] ring-[hsl(var(--nb,var(--canvas)))]">
+        <SiMercadopago className="h-5 w-5" style={{ color: MERCADOPAGO_BRAND }} />
+      </span>
+      <span className="grid size-11 place-items-center rounded-full bg-ink text-lime ring-[3px] ring-[hsl(var(--nb,var(--canvas)))]">
+        <Building2 className="h-4 w-4" />
+      </span>
+      <span className="grid size-11 place-items-center rounded-full bg-lime text-ink ring-[3px] ring-[hsl(var(--nb,var(--canvas)))]">
+        <ShieldCheck className="h-4 w-4" />
+      </span>
+    </span>
   );
 }
 
@@ -246,7 +292,8 @@ interface Checkout {
 
 export function Configurator({
   hideHeading = false,
-}: { hideHeading?: boolean } = {}) {
+  chapter = 7,
+}: { hideHeading?: boolean; chapter?: number } = {}) {
   const { t } = useLanguage();
   const PLANS = getPlans(t);
   const MODULES = getModules(t);
@@ -645,9 +692,13 @@ export function Configurator({
     })
   );
 
-  // Con encabezado, los pasos se alinean al titular, pasada la columna de la marca.
-  const stepIndent = hideHeading ? undefined : "min-[901px]:pl-[var(--col)]";
-  const rowGrid = "grid-cols-[auto_minmax(0,1fr)_auto]";
+  // Íconos del resumen, en el mismo orden que `items`: paquete, módulos
+  // activos y secciones adicionales.
+  const itemIcons: LucideIcon[] = [
+    PLAN_ICONS[plan.id] ?? Rocket,
+    ...MODULES.filter((m) => mods[m.id]).map((m) => MODULE_ICONS[m.id] ?? Plus),
+    ...(sections > 0 ? [LayoutPanelTop] : []),
+  ];
 
   return (
     <section
@@ -655,216 +706,387 @@ export function Configurator({
       // En /crear-web el titular de la portada ya se llama igual: sin
       // encabezado propio, la sección toma el nombre corto ("Configurador").
       aria-label={hideHeading ? t.configurator.eyebrow : t.configurator.title}
-      className="relative grid gap-y-14 xl:grid-cols-12"
+      className="relative grid gap-gutter xl:grid-cols-12"
     >
-      {/* IZQUIERDA: la configuración, en filas con filete. Hasta xl ocupa
-          todo el ancho y el resumen baja debajo como bloque de tinta. */}
-      <div className="flex min-w-0 flex-col gap-12 xl:col-span-7 xl:py-24">
-        {!hideHeading && (
-          <div className="tn-hd">
-            <Mark jp="料金" label={t.nav.precios} />
-            <div>
-              <h2 className="tn-h2">{t.configurator.title}</h2>
-              <p className="tn-lead mt-6 !max-w-[46ch]">{t.configurator.subtitle}</p>
-            </div>
-          </div>
-        )}
+      {/* IZQUIERDA: la configuración, como una pantalla de cobro. Hasta xl
+          ocupa todo el ancho y el resumen baja debajo como tarjeta ancha. */}
+      <div data-fx="up" className="min-w-0 xl:col-span-8">
+        <div className="panel relative flex h-full flex-col gap-9 p-4 pt-5 shadow-soft sm:gap-10 sm:p-7 lg:p-10">
+          {!hideHeading && (
+            <>
+              <div className="notch notch-tr hidden sm:flex">
+                <PayStack />
+              </div>
+              <SectionHeading
+                eyebrow={t.configurator.eyebrow}
+                title={t.configurator.title}
+                subtitle={t.configurator.subtitle}
+                chapter={{ index: chapter }}
+                className="relative px-1 sm:px-0 [&_p]:text-[0.975rem] md:[&_p]:text-base"
+              />
+            </>
+          )}
 
-        {/* Paso 1: paquetes. Elección única: radios nativos. */}
-        <div className={stepIndent}>
-          <p>
-            <StepHeader n={1} id="configurator-plan-label" label={t.configurator.step1} />
-          </p>
-          <div role="radiogroup" aria-labelledby="configurator-plan-label" className="mt-4">
-            {PLANS.map((p) => (
-              <label key={p.id} className={cn(OPTION_ROW, rowGrid)}>
-                <input
-                  type="radio"
-                  name="configurator-plan"
-                  value={p.id}
-                  checked={p.id === planId}
-                  onChange={() => setPlanId(p.id)}
-                  className="peer sr-only"
-                />
-                <OptionBox round />
-                <span className="min-w-0">
-                  <span className="block font-bold leading-snug text-ink">{p.name}</span>
-                  <span className="block text-pretty text-[0.9375rem] leading-snug text-muted-foreground">
-                    {p.desc}
+          {/* Paso 1: paquetes. */}
+          <Step>
+            <p className="px-1 sm:px-0">
+              <StepHeader n={1} id="configurator-plan-label" label={t.configurator.step1} />
+            </p>
+            {/* Elección única: radios nativos (flechas del teclado incluidas).
+                Filas horizontales hasta lg; desde lg, tres fichas. */}
+            <div
+              role="radiogroup"
+              aria-labelledby="configurator-plan-label"
+              className="mt-4 grid gap-2.5 sm:mt-5 sm:pl-14 lg:grid-cols-3 lg:gap-3"
+            >
+              {PLANS.map((p) => {
+                const active = p.id === planId;
+                const Icon = PLAN_ICONS[p.id] ?? Rocket;
+                return (
+                  <label
+                    key={p.id}
+                    className={cn(
+                      "group relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-card p-3.5 text-left text-ink transition-[background-color,box-shadow,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 sm:gap-x-4 sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:items-start lg:gap-x-3 lg:gap-y-0 lg:p-5",
+                      active
+                        ? "bg-lime shadow-[0_18px_36px_-20px_hsl(var(--lime-deep)/0.95)]"
+                        : "bg-mint ring-1 ring-inset ring-ink/10 hover:ring-ink/30"
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="configurator-plan"
+                      value={p.id}
+                      checked={active}
+                      onChange={() => setPlanId(p.id)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid size-11 place-items-center rounded-full transition-colors duration-300 lg:col-start-1 lg:row-start-1",
+                        active ? "bg-ink text-lime" : "bg-white text-ink ring-1 ring-ink/10"
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 sm:flex sm:items-baseline sm:justify-between sm:gap-4 lg:col-span-2 lg:row-start-2 lg:mt-5 lg:block">
+                      <span className="flex items-center gap-1.5 text-[0.9375rem] font-semibold leading-tight">
+                        {p.name}
+                        {p.featured && (
+                          <Sparkle aria-hidden className="h-3.5 w-3.5 shrink-0 fill-ink text-ink" />
+                        )}
+                      </span>
+                      <span className="display-title mt-1 block text-[1.6rem] tabular-nums sm:mt-0 sm:text-[1.75rem] lg:mt-1.5 lg:text-[2rem]">
+                        {display(p.price)}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid size-7 place-items-center rounded-full transition-all duration-300 [transition-timing-function:var(--ease-pop)] lg:col-start-2 lg:row-start-1 lg:justify-self-end",
+                        active
+                          ? "scale-100 bg-ink text-lime"
+                          : "scale-90 text-transparent ring-[1.5px] ring-inset ring-ink/25"
+                      )}
+                    >
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    </span>
+                    <span
+                      className={cn(
+                        "col-span-3 text-pretty text-[0.9375rem] leading-snug sm:col-span-1 sm:col-start-2 lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:mt-2 lg:text-sm",
+                        active ? "text-ink/75" : "text-muted-foreground"
+                      )}
+                    >
+                      {p.desc}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </Step>
+
+          {/* Paso 2: módulos extra y secciones. */}
+          <Step>
+            <p className="px-1 sm:px-0">
+              <StepHeader n={2} id="configurator-modules-label" label={t.configurator.step2} />
+            </p>
+            <div
+              role="group"
+              aria-labelledby="configurator-modules-label"
+              className="mt-4 flex flex-col gap-1.5 rounded-card bg-mint p-1.5 ring-1 ring-inset ring-ink/[0.06] sm:ml-14 sm:mt-5"
+            >
+              {MODULES.map((m) => {
+                const Icon = MODULE_ICONS[m.id] ?? Plus;
+                return (
+                  <label
+                    key={m.id}
+                    className="flex min-h-16 cursor-pointer items-center gap-3 rounded-[calc(var(--r-card)-0.375rem)] bg-white p-2.5 pr-3 transition-colors duration-300 hover:bg-white/70 has-[:checked]:bg-lime-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink sm:p-3 sm:pr-4"
+                  >
+                    <span
+                      aria-hidden
+                      className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime"
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                      <span className="text-[0.9375rem] font-semibold leading-snug text-ink">{m.label}</span>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-forest sm:text-base">
+                        +{display(m.price)}
+                      </span>
+                    </span>
+                    <span className="relative ml-1 inline-flex shrink-0">
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        checked={!!mods[m.id]}
+                        onChange={(e) =>
+                          setMods((s) => ({ ...s, [m.id]: e.target.checked }))
+                        }
+                        className="peer sr-only"
+                      />
+                      <span
+                        aria-hidden
+                        className="block h-7 w-12 rounded-full bg-ink/15 transition-colors duration-300 peer-checked:bg-ink"
+                      />
+                      <span
+                        aria-hidden
+                        className="absolute left-1 top-1 size-5 rounded-full bg-white shadow-[0_2px_6px_hsl(var(--ink)/0.3)] transition-transform duration-300 [transition-timing-function:var(--ease-pop)] peer-checked:translate-x-5 peer-checked:bg-lime"
+                      />
+                    </span>
+                  </label>
+                );
+              })}
+
+              {/* Contador de secciones. */}
+              <div className="flex min-h-16 flex-wrap items-center gap-3 rounded-[calc(var(--r-card)-0.375rem)] bg-white p-2.5 sm:p-3">
+                <span
+                  aria-hidden
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime"
+                >
+                  <LayoutPanelTop className="h-5 w-5" />
+                </span>
+                {/* Con base de 9rem: si no cabe junto al contador, el contador
+                    baja a su propia fila (flex-wrap) en vez de pisar el texto. */}
+                <span className="min-w-0 grow basis-[9rem]">
+                  <span className="block text-[0.9375rem] font-semibold leading-snug text-ink">
+                    {t.configurator.extraSections}
+                  </span>
+                  <span className="block text-sm tabular-nums text-muted-foreground">
+                    +{display(SECTION_PRICE)} · {t.configurator.perUnit}
                   </span>
                 </span>
-                <span className="tn-num text-[1.4rem]">{display(p.price)}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Paso 2: módulos extra y secciones. */}
-        <div className={stepIndent}>
-          <p>
-            <StepHeader n={2} id="configurator-modules-label" label={t.configurator.step2} />
-          </p>
-          <div role="group" aria-labelledby="configurator-modules-label" className="mt-4">
-            {MODULES.map((m) => (
-              <label key={m.id} className={cn(OPTION_ROW, rowGrid)}>
-                <input
-                  type="checkbox"
-                  checked={!!mods[m.id]}
-                  onChange={(e) => setMods((s) => ({ ...s, [m.id]: e.target.checked }))}
-                  className="peer sr-only"
-                />
-                <OptionBox />
-                <span className="min-w-0 font-bold leading-snug text-ink">{m.label}</span>
-                <span className="tn-num text-[1.4rem]">+{display(m.price)}</span>
-              </label>
-            ))}
-
-            {/* Contador de secciones. Con base de 9rem: si no cabe junto al
-                contador, este baja a su propia fila. */}
-            <div className="flex min-h-[4.2rem] flex-wrap items-center gap-3 border-y border-ink/20 py-3 pr-3">
-              <span className="min-w-0 grow basis-[9rem]">
-                <span className="block font-bold leading-snug text-ink">{t.configurator.extraSections}</span>
-                <span className="block text-[0.9375rem] tabular-nums text-muted-foreground">
-                  +{display(SECTION_PRICE)} · {t.configurator.perUnit}
+                <span className="ml-auto flex items-center gap-1 rounded-full bg-mint p-1 ring-1 ring-inset ring-ink/[0.06]">
+                  <button
+                    type="button"
+                    onClick={() => setSections((n) => Math.max(0, n - 1))}
+                    disabled={sections <= 0}
+                    className="grid size-11 place-items-center rounded-full bg-white text-ink shadow-[0_1px_2px_hsl(var(--ink)/0.12)] transition-transform hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-40"
+                    aria-label={t.configurator.removeSection}
+                  >
+                    <Minus aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+                  </button>
+                  <span
+                    className="display-title w-9 text-center text-2xl tabular-nums"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    {sections}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSections((n) => Math.min(MAX_SECTIONS, n + 1))}
+                    disabled={sections >= MAX_SECTIONS}
+                    className="grid size-11 place-items-center rounded-full bg-ink text-lime transition-transform hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-35"
+                    aria-label={t.configurator.addSection}
+                  >
+                    <Plus aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+                  </button>
                 </span>
-              </span>
-              <span className="ml-auto flex items-center">
-                <button
-                  type="button"
-                  onClick={() => setSections((n) => Math.max(0, n - 1))}
-                  disabled={sections <= 0}
-                  className="grid size-11 place-items-center border-[1.5px] border-ink text-ink transition-colors hover:bg-white disabled:pointer-events-none disabled:opacity-40"
-                  aria-label={t.configurator.removeSection}
-                >
-                  <Minus aria-hidden className="h-4 w-4" strokeWidth={2.5} />
-                </button>
-                <span
-                  className="tn-num w-12 text-center text-[1.4rem]"
-                  aria-live="polite"
-                  aria-atomic="true"
-                >
-                  {sections}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSections((n) => Math.min(MAX_SECTIONS, n + 1))}
-                  disabled={sections >= MAX_SECTIONS}
-                  className="grid size-11 place-items-center bg-ink text-lime transition-colors hover:bg-ink-soft disabled:pointer-events-none disabled:opacity-35"
-                  aria-label={t.configurator.addSection}
-                >
-                  <Plus aria-hidden className="h-4 w-4" strokeWidth={2.5} />
-                </button>
-              </span>
+              </div>
             </div>
-          </div>
-        </div>
+          </Step>
 
-        {/* Paso 3: modalidad y moneda. */}
-        <div className={stepIndent}>
-          <fieldset>
-            <legend>
-              <StepHeader n={3} label={t.configurator.step3} />
-            </legend>
-            <div className="mt-4">
-              {[
-                { v: "liquidacion", label: t.configurator.paymentFull },
-                { v: "anticipo", label: t.configurator.paymentAdvance },
-              ].map((o) => (
-                <label key={o.v} className={cn(OPTION_ROW, "grid-cols-[auto_minmax(0,1fr)]")}>
-                  <input
-                    type="radio"
-                    name="payment-mode"
-                    value={o.v}
-                    checked={mode === o.v}
-                    onChange={() => setMode(o.v as "liquidacion" | "anticipo")}
-                    className="peer sr-only"
-                  />
-                  <OptionBox round />
-                  <span className="font-bold leading-snug text-ink">{o.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {/* Paso 3: modalidad, moneda y cupón. */}
+          <Step last>
+            <fieldset>
+              <legend className="px-1 sm:px-0">
+                <StepHeader n={3} label={t.configurator.step3} />
+              </legend>
+              <div className="mt-4 grid grid-cols-2 gap-1 rounded-full bg-mint p-1 ring-1 ring-inset ring-ink/[0.06] sm:ml-14 sm:mt-5">
+                {[
+                  { v: "liquidacion", label: t.configurator.paymentFull },
+                  { v: "anticipo", label: t.configurator.paymentAdvance },
+                ].map((o) => (
+                  <label
+                    key={o.v}
+                    className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-3 text-center text-sm font-semibold leading-tight text-ink/70 transition-colors duration-300 hover:text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-mint"
+                  >
+                    <input
+                      type="radio"
+                      name="payment-mode"
+                      value={o.v}
+                      checked={mode === o.v}
+                      onChange={() => setMode(o.v as "liquidacion" | "anticipo")}
+                      className="sr-only"
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <p className="text-[0.9375rem] font-semibold">{t.configurator.currencyLabel}</p>
-            <div role="group" aria-label={t.configurator.currencyLabel} className="flex">
-              {(["MXN", "USD"] as Currency[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={currency === c}
-                  onClick={() => setCurrency(c)}
-                  className={cn(
-                    "min-h-12 min-w-[4.75rem] border-[1.5px] border-ink px-4 text-sm font-semibold transition-colors duration-300 last:border-l-0",
-                    currency === c ? "bg-ink text-white" : "text-ink hover:bg-white"
-                  )}
+            <div className="mt-5 grid gap-5 sm:ml-14 sm:gap-4">
+              <div>
+                <p className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
+                  {t.configurator.currencyLabel}
+                </p>
+                <div
+                  role="group"
+                  aria-label={t.configurator.currencyLabel}
+                  className="grid grid-cols-2 gap-1 rounded-full bg-mint p-1 ring-1 ring-inset ring-ink/[0.06] sm:inline-grid"
                 >
-                  {c}
-                </button>
-              ))}
+                  {(["MXN", "USD"] as Currency[]).map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-pressed={currency === c}
+                      onClick={() => setCurrency(c)}
+                      className={cn(
+                        "min-h-12 min-w-[4.75rem] rounded-full px-4 text-sm font-bold tracking-[0.02em] transition-colors duration-300",
+                        currency === c
+                          ? "bg-ink text-white"
+                          : "text-ink/65 hover:text-ink"
+                      )}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {currency === "USD" && (
+                <p className="flex items-start gap-2 px-1 text-[0.9375rem] leading-snug text-muted-foreground sm:text-sm">
+                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-lime-deep" />
+                  {t.configurator.currencyNote(String(USD_MXN_RATE))}
+                </p>
+              )}
             </div>
-            {currency === "USD" && (
-              <p className="basis-full text-sm leading-snug text-muted-foreground">
-                {t.configurator.currencyNote(String(USD_MXN_RATE))}
-              </p>
-            )}
-          </div>
+          </Step>
         </div>
       </div>
 
-      {/* DERECHA: el resumen sobre tinta, con el total en lima. Desde xl es
-          la columna fija; antes, un bloque ancho en dos columnas
+      {/* DERECHA: el resumen como tarjeta negra, con el total en lima. Desde
+          xl es la columna fija; antes, una tarjeta ancha en dos columnas
           (partidas y total | botones de pago). */}
-      <div className={cn("min-w-0 xl:col-span-4 xl:col-start-9", !hideHeading && "xl:pt-20")}>
+      <div
+        data-fx="up"
+        className="min-w-0 xl:col-span-4"
+        style={{ "--fx-delay": "120ms" } as CSSProperties}
+      >
         <div
           ref={summaryRef}
           id="cotizador-resumen"
           className="scroll-mt-[calc(var(--header-h)+var(--gutter))] xl:sticky xl:top-[calc(var(--header-h)+var(--gutter))]"
         >
-          <div
-            className={cn(
-              "cfg-sum panel-ink tn-on-ink relative grid gap-8 px-5 pb-10 pt-16 sm:px-10 md:grid-cols-2 md:gap-x-12 md:px-14 md:pb-14 md:pt-20 xl:grid-cols-1 xl:gap-6 xl:px-6 xl:pb-10",
-              hideHeading ? "xl:pt-16" : "xl:pt-6"
-            )}
-          >
+          <div className="panel panel-ink relative grid gap-5 overflow-hidden p-4 pt-5 sm:p-7 md:grid-cols-2 md:gap-x-7 lg:gap-x-10 lg:p-9 xl:grid-cols-1 xl:p-7">
+            <div aria-hidden className="mesh-glow-a opacity-60" />
+
             <div className="relative flex min-w-0 flex-col gap-5">
-              <div className="flex items-baseline justify-between gap-3 max-xl:pl-[min(18vw,5rem)] xl:[.tn-conf_&]:pl-0 xl:pl-14">
-                <p ref={summaryTitleRef} tabIndex={-1} className="tn-h3 text-[1.75rem] text-white outline-none">
+              <div className="relative flex items-center justify-between gap-3 px-1 sm:px-0">
+                <p
+                  ref={summaryTitleRef}
+                  tabIndex={-1}
+                  className="display-title text-[1.75rem] leading-none text-white outline-none"
+                >
                   {t.configurator.summary}
                 </p>
-                <span className="text-sm font-semibold text-white/70">{currency}</span>
+                <span className="inline-flex h-9 items-center gap-2 rounded-full bg-white/10 px-3.5 text-xs font-bold tracking-[0.04em] text-white">
+                  <span aria-hidden className="size-2 rounded-full bg-lime" />
+                  {currency}
+                </span>
               </div>
 
-              <ul>
-                {items.map((it, i) => (
-                  <li
-                    key={i}
-                    className="flex justify-between gap-4 border-t border-white/20 py-3 text-[0.9375rem] leading-snug"
-                  >
-                    <span className="min-w-0 text-white/80">{it.source}</span>
-                    <span className="shrink-0 tabular-nums text-white">{display(it.price)}</span>
-                  </li>
-                ))}
-                <li className="flex justify-between gap-4 border-t border-white/20 py-3 text-[0.9375rem] font-bold leading-snug text-white">
-                  <span>{t.configurator.totalProject}</span>
-                  <span className="shrink-0 tabular-nums">{formatMoney(projectTotal, currency)}</span>
-                </li>
+              {/* Partidas: filas con ícono redondo, como la actividad reciente. */}
+              <ul className="relative flex flex-col rounded-card bg-white/[0.05] px-3 ring-1 ring-inset ring-white/10 sm:px-4">
+                {items.map((it, i) => {
+                  const Icon = itemIcons[i] ?? Plus;
+                  return (
+                    <li
+                      key={i}
+                      className="flex items-center gap-3 border-b border-white/10 py-3 last:border-0"
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "grid size-9 shrink-0 place-items-center rounded-full",
+                          i === 0 ? "bg-lime text-ink" : "bg-white/10 text-lime"
+                        )}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm leading-snug text-white/80">{it.source}</span>
+                      <span className="shrink-0 text-[0.9375rem] font-bold tabular-nums text-white">
+                        {display(it.price)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
 
-              <div>
-                <p className="text-[0.9375rem] text-white/75">
-                  {t.configurator.payNow} ·{" "}
-                  {mode === "anticipo" ? t.configurator.modeAdvanceLabel : t.configurator.modeFullLabel}
-                </p>
-                <p className="tn-num mt-2 break-all text-[clamp(3.6rem,6vw,6.4rem)] text-lime">
-                  {formatMoney(payableNow, currency)}
-                </p>
-                {currency === "USD" && (
-                  <p className="mt-1.5 text-sm tabular-nums text-white/70">≈ {formatMXN(payableNowMxn)}</p>
-                )}
+              {/* El total, como la tarjeta de la referencia. */}
+              <div className="relative overflow-hidden rounded-card bg-[linear-gradient(140deg,hsl(160_20%_17%),hsl(160_32%_6%))] p-5 ring-1 ring-inset ring-white/10 sm:p-6">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 320 160"
+                  fill="none"
+                  className="pointer-events-none absolute inset-0 h-full w-full text-white/[0.06]"
+                  preserveAspectRatio="xMidYMid slice"
+                >
+                  <path d="M-10 120 H70 a14 14 0 0 0 14 -14 V60 a14 14 0 0 1 14 -14 H180" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M-10 140 H110 a14 14 0 0 0 14 -14 V96 a14 14 0 0 1 14 -14 H230" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M150 -10 V20 a14 14 0 0 0 14 14 H330" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+                <Sparkle aria-hidden className="absolute right-[5.25rem] top-5 h-5 w-5 fill-lime text-lime" />
+
+                <div className="relative flex items-stretch gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-white/70">{t.configurator.payNow}</span>
+                      <span className="rounded-full bg-white/10 px-2.5 py-1 text-[0.6875rem] font-bold text-white/85">
+                        {mode === "anticipo"
+                          ? t.configurator.modeAdvanceLabel
+                          : t.configurator.modeFullLabel}
+                      </span>
+                    </p>
+                    <p className="display-xl mt-3 break-all text-[clamp(3.25rem,6vw,4.25rem)] leading-[0.9] tabular-nums text-lime">
+                      {formatMoney(payableNow, currency)}
+                    </p>
+                    {currency === "USD" && (
+                      <p className="mt-1.5 text-xs font-medium tabular-nums text-white/60">
+                        ≈ {formatMXN(payableNowMxn)}
+                      </p>
+                    )}
+                    <p aria-hidden className="mt-4 flex gap-3 text-sm font-bold tracking-[0.18em] text-white/35">
+                      <span>••••</span>
+                      <span>••••</span>
+                      <span>{String(projectTotalMxn).slice(-4).padStart(4, "0")}</span>
+                    </p>
+                  </div>
+                  <span
+                    aria-hidden
+                    className="flex w-12 shrink-0 items-center justify-center rounded-full bg-lime text-ink sm:w-14"
+                  >
+                    <Nfc className="h-5 w-5" />
+                  </span>
+                </div>
+
+                <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-dashed border-white/15 pt-4 text-sm">
+                  <span className="text-white/65">{t.configurator.totalProject}</span>
+                  <span className="font-bold tabular-nums text-white">
+                    {formatMoney(projectTotal, currency)}
+                  </span>
+                </div>
                 {/* Qué pasa con el resto: cuándo se paga y qué lo dispara. */}
-                <p className="mt-4 text-pretty text-sm leading-snug text-white/80">
+                <p className="relative mt-3 text-pretty text-sm leading-snug text-white/80">
                   {mode === "anticipo"
                     ? t.configurator.todayAdvance(formatMoney(payableNow, currency), formatMoney(remaining, currency))
                     : t.configurator.todayFull(formatMoney(payableNow, currency))}
@@ -904,7 +1126,7 @@ export function Configurator({
 
               {status && (
                 <p
-                  className="relative flex items-start gap-2.5 bg-white/[0.07] px-4 py-3 text-sm leading-snug text-white/85"
+                  className="relative flex items-start gap-2.5 rounded-inner bg-white/[0.07] px-4 py-3 text-sm leading-snug text-white/85"
                   role="status"
                 >
                   <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-lime" />
@@ -918,7 +1140,7 @@ export function Configurator({
                 <div
                   role="status"
                   aria-live="polite"
-                  className="relative flex flex-col gap-3 bg-white/[0.07] p-4 pr-12 text-sm leading-snug text-white/85 ring-1 ring-inset ring-white/10"
+                  className="relative flex flex-col gap-3 rounded-inner bg-white/[0.07] p-4 pr-12 text-sm leading-snug text-white/85 ring-1 ring-inset ring-white/10"
                 >
                   <button
                     type="button"
@@ -958,7 +1180,7 @@ export function Configurator({
                     </Button>
                   ) : checkout.phase !== "paid" && checkout.phase !== "checking" ? (
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" onClick={verifyPayment} className="rounded-none bg-lime text-ink">
+                      <Button size="sm" onClick={verifyPayment} className="bg-lime text-ink">
                         {t.configurator.verifyPayment}
                       </Button>
                       <Button
@@ -987,7 +1209,7 @@ export function Configurator({
               {transfer && (
                 <div
                   id="bank-transfer-details"
-                  className="relative flex flex-col bg-white/[0.05] p-4 ring-1 ring-inset ring-white/10 sm:p-5"
+                  className="relative flex flex-col rounded-card bg-white/[0.05] p-4 ring-1 ring-inset ring-white/10 sm:p-5"
                 >
                   <p className="mb-2 text-[0.9375rem] leading-snug text-white/75 sm:text-sm">
                     {t.configurator.transferInstructions(formatMXN(payableNowMxn))}
@@ -1095,7 +1317,7 @@ export function Configurator({
                       e.preventDefault();
                       sendQuoteEmail();
                     }}
-                    className="flex flex-col gap-2 bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10"
+                    className="flex flex-col gap-2 rounded-inner bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10"
                   >
                     {emailState === "sent" ? (
                       <p role="status" className="flex items-start gap-2.5 px-1 py-1 text-sm leading-snug text-white">
@@ -1107,7 +1329,7 @@ export function Configurator({
                         <label htmlFor="quote-email" className="px-1 text-xs font-semibold text-white/65">
                           {t.configurator.emailLabel}
                         </label>
-                        <div className="flex items-center gap-1 bg-white p-1 pl-4">
+                        <div className="flex items-center gap-1 rounded-full bg-white p-1 pl-4">
                           <input
                             id="quote-email"
                             type="email"

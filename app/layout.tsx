@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import dynamic from "next/dynamic";
 import "./globals.css";
-import "./tinta.css";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { MicrosoftClarity } from "@/components/analytics/microsoft-clarity";
 import { ClickTracking } from "@/components/analytics/click-tracking";
