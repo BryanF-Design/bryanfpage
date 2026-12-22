@@ -26,6 +26,8 @@ export interface ServicePage {
   }>;
   relatedSlugs: string[];
   relatedCases: string[];
+  /** Ilustración del servicio con su precio (imágenes de Bryan). */
+  illustration?: { src: string; alt: string };
 }
 
 export const servicePages: ServicePage[] = [
@@ -102,9 +104,9 @@ export const servicePages: ServicePage[] = [
     serviceType: "Diseño web",
     eyebrow: "Diseño web en CDMX y todo México",
     title: "Diseño web en CDMX para que tu negocio se vea como lo que es",
-    metaTitle: "Diseño web en CDMX (DF) y todo México | BryanF Design",
+    metaTitle: "Diseño web en CDMX y todo México | BryanF Design",
     metaDescription:
-      "Diseño web en la Ciudad de México (el antiguo DF) para negocios de todo el país: sitios claros, rápidos y hechos a tu medida, con trato directo conmigo.",
+      "Diseño web en la Ciudad de México para negocios de todo el país: sitios que se ven tan bien como tu marca, desde $3,500 MXN, con trato directo conmigo.",
     intro:
       "Diseño tu sitio pensando en quien lo va a visitar: qué necesita ver primero, qué dudas tiene y qué le ayuda a decidirse a escribirte. Trabajo desde la CDMX con negocios de todo México.",
     problems: [
@@ -163,6 +165,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: "diseno-ux-ui-mexico",
+    illustration: { src: "/img/paquetes/ilustracion-uxui-5000.webp", alt: "Diseño UX/UI, desde $5,000 MXN" },
     priority: 0.86,
     keyword: "diseño UX/UI en México",
     serviceType: "Diseño UX/UI",

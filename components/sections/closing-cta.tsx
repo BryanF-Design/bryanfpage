@@ -4,9 +4,12 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, Sparkle } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
 
 import { Button, ButtonArrow } from "@/components/ui/button";
+import { GestureIcon } from "@/components/ui/gesture-icon";
+import { Magnetic } from "@/components/ui/magnetic";
+import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
 import { useLanguage } from "@/lib/i18n/context";
 import { useHomeHref } from "@/lib/use-home-href";
 import { mobileShot } from "@/lib/projects";
@@ -42,7 +45,7 @@ const FAN = [
 ];
 
 /** Teléfono de tinta con la primera pantalla del sitio (390 × 845). */
-function Phone({ slug, sizes }: { slug: string; sizes: string }) {
+function Phone({ slug }: { slug: string }) {
   return (
     <div
       className="aspect-[390/800] bg-ink p-[3.2%] shadow-[0_30px_50px_-20px_hsl(var(--ink)/0.55)] ring-1 ring-ink/10"
@@ -59,10 +62,10 @@ function Phone({ slug, sizes }: { slug: string; sizes: string }) {
           <Image
             src={mobileShot(slug)}
             alt=""
-            fill
-            sizes={sizes}
+            width={240}
+            height={492}
             quality={75}
-            className="object-cover object-top"
+            className="absolute inset-0 h-full w-full object-cover object-top"
           />
         </span>
       </div>
@@ -81,7 +84,7 @@ function Phone({ slug, sizes }: { slug: string; sizes: string }) {
  */
 export function ClosingCta() {
   const { t, locale } = useLanguage();
-  const pricesHref = useHomeHref("precios");
+  const configureHref = useHomeHref("configurador");
   // El rótulo gigante se ajusta a la longitud real: los títulos largos
   // (francés, alemán) bajan un punto y el japonés/chino gana interlineado.
   const cjk = locale === "ja" || locale === "zh";
@@ -130,9 +133,9 @@ export function ClosingCta() {
                     <Image
                       src={mobileShot(slug)}
                       alt=""
-                      fill
-                      sizes="40px"
-                      className="object-cover object-top"
+                      width={40}
+                      height={40}
+                      className="absolute inset-0 h-full w-full object-cover object-top"
                     />
                   </span>
                 ))}
@@ -179,10 +182,7 @@ export function ClosingCta() {
                     className={cn("absolute", phone.className)}
                     style={{ "--fx-delay": phone.delay } as CSSProperties}
                   >
-                    <Phone
-                      slug={phone.slug}
-                      sizes="(min-width: 1280px) 240px, (min-width: 640px) 180px, 150px"
-                    />
+                    <Phone slug={phone.slug} />
                   </div>
                 ))}
                 <Sparkle className="float-y absolute right-[1%] top-[4%] z-[3] h-8 w-8 fill-ink text-ink sm:h-10 sm:w-10" />
@@ -190,41 +190,53 @@ export function ClosingCta() {
             </div>
 
             <div className="panel-ink relative z-[2] rounded-card p-5 shadow-pop sm:p-6 xl:p-7">
-              <p className="text-pretty text-[0.9375rem] leading-relaxed text-white/80 md:text-base">
-                {t.closingCta.subtitle}
+              {/* El slash lima de la marca barre la tarjeta al entrar. */}
+              <span
+                aria-hidden
+                data-fx="sweep"
+                className="slash-sweep slash-sweep--dark"
+              />
+              <p className="display-title text-pretty text-[1.6rem] leading-tight text-white md:text-[1.9rem]">
+                {t.v2.closing.price}
               </p>
               <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                <Button
-                  asChild
-                  size="lg"
-                  className="w-full bg-lime pr-2.5 text-ink sm:w-auto sm:flex-1 sm:pl-6"
-                >
-                  <Link href={pricesHref}>
-                    {t.closingCta.ctaPrimary}
-                    <ButtonArrow
-                      tone="ink"
-                      className="ml-auto -mr-0.5 sm:ml-2"
-                    />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="w-full sm:w-auto sm:flex-1"
-                >
-                  <Link
-                    href={WHATSAPP}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                {/* WhatsApp grande, con pulso cada 6 s (se apaga al tocarlo). */}
+                <Magnetic className="w-full sm:w-auto sm:flex-1">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="wa-pulse h-14 w-full gap-2.5 bg-lime pr-2.5 text-base text-ink sm:pl-6"
                   >
-                    <FaWhatsapp
-                      aria-hidden
-                      className="h-[1.1rem] w-[1.1rem] text-lime"
-                    />
-                    {t.closingCta.ctaSecondary}
-                  </Link>
-                </Button>
+                    <TrackedWhatsAppLink
+                      href={`${WHATSAPP}?text=${encodeURIComponent("Hola, quiero mi página desde $2,000.")}`}
+                      service="cierre_quiero_mi_pagina"
+                    >
+                      <GestureIcon gesture="heart">
+                        <FaWhatsapp aria-hidden className="h-5 w-5" />
+                      </GestureIcon>
+                      {t.v2.closing.cta}
+                      <ButtonArrow
+                        tone="ink"
+                        className="ml-auto -mr-0.5 sm:ml-2"
+                      />
+                    </TrackedWhatsAppLink>
+                  </Button>
+                </Magnetic>
+                <Magnetic className="w-full sm:w-auto">
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="h-14 w-full border-white/25 text-white"
+                  >
+                    <Link
+                      href={configureHref}
+                      data-track-cta="cierre_configurador"
+                    >
+                      {t.v2.hero.ctaConfigure}
+                    </Link>
+                  </Button>
+                </Magnetic>
               </div>
             </div>
           </div>

@@ -303,7 +303,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   </TrackedWhatsAppLink>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <Link href="/#projects">
+                  <Link href="/#casos">
                     Ver proyectos
                     <ArrowRight aria-hidden className="h-4 w-4" />
                   </Link>
@@ -332,7 +332,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                     ))}
                   </span>
                   <span className="text-sm font-semibold leading-tight text-ink">
-                    +100 proyectos lanzados
+                    150+ proyectos, desde 2018
                   </span>
                   <Heart aria-hidden className="h-4 w-4 fill-ink text-ink" />
                 </div>
@@ -417,6 +417,20 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
             </div>
           </div>
         </section>
+
+        {/* Ilustración del servicio con su precio (si la página la tiene). */}
+        {page.illustration && (
+          <section aria-label={page.illustration.alt} data-fx="up" className="panel flex justify-center p-4 shadow-soft sm:p-6">
+            <Image
+              src={page.illustration.src}
+              alt={page.illustration.alt}
+              width={1254}
+              height={1254}
+              sizes="(min-width: 768px) 28rem, 92vw"
+              className="h-auto w-full max-w-md rounded-card"
+            />
+          </section>
+        )}
 
         {/* ——— Problemas: cabecera con Lumina dudando y la lista estilo app. ——— */}
         <section

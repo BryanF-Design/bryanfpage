@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
+    // Nunca variantes de 3840 px: el máximo es 1600 (hero). Tarjetas a 800 y
+    // miniaturas a 400 con los cargadores de lib/image-loaders.ts.
+    deviceSizes: [400, 800, 1200, 1600],
+    imageSizes: [32, 64, 128, 256],
+    formats: ["image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "lottie.host" },
@@ -27,8 +32,6 @@ const nextConfig = {
   // (app/crear-web) con el Configurador nuevo y el catálogo centralizado.
   async rewrites() {
     return [
-      { source: "/privacidad", destination: "/privacidad.html" },
-      { source: "/terminos", destination: "/terminos.html" },
       { source: "/gracias", destination: "/gracias.html" },
     ];
   },

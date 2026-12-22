@@ -5,10 +5,12 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, ArrowRight, ArrowUpRight, Calculator, MessageCircle, RotateCcw, Send, X } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { ArrowDown, ArrowRight, ArrowUpRight, Calculator, MessageCircle, Mic, MicOff, RotateCcw, Send, X } from "lucide-react";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
 
 import { cn } from "@/lib/utils";
+import { buildQuoteLinesMxn } from "@/lib/quote";
+import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useFooterInView } from "@/lib/use-footer-in-view";
 import { useLanguage } from "@/lib/i18n/context";
 import { useConfiguratorInView } from "@/lib/use-configurator-in-view";
@@ -46,25 +48,10 @@ const MOOD_IMG: Record<Mood, string> = {
   Offline: "/img/lumina/v2/avatar/dormida.webp",
 };
 
-/** Avatar del ánimo actual; "Enfocada" es el video de Lumina trabajando. */
+/** Avatar de Lumina: siempre su retrato (cara entera, sonrisa). */
 function MoodAvatar({ mood, sizes, reducedMotion }: { mood: Mood; sizes: string; reducedMotion: boolean }) {
-  if (mood === "Enfocada" && !reducedMotion) {
-    return (
-      <video
-        className="absolute inset-0 size-full object-cover"
-        poster={MOOD_IMG.Enfocada}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden
-      >
-        <source src="/video/lumina-trabajando-avatar.webm" type="video/webm" />
-        <source src="/video/lumina-trabajando-avatar.mp4" type="video/mp4" />
-      </video>
-    );
-  }
+  // Retrato nuevo de Lumina (auditoría P1-3): sin video ni caras de modos.
+  void reducedMotion;
   return <Image src={MOOD_IMG[mood]} alt="" fill sizes={sizes} unoptimized className="object-cover" />;
 }
 
@@ -87,9 +74,12 @@ ${actionsPrompt(section)}
 Reglas:
 - Responde siempre en ${languageName}, sin importar en qué idioma esté escrito este prompt.
 - Breve: 2 a 4 líneas, una idea por línea. Termina con una pregunta o un siguiente paso.
-- Si preguntan precio sin más contexto: los proyectos empiezan en ${"$"}3,500 MXN y hay servicios de entrada desde ${"$"}350 MXN; pregunta qué necesita y recomiéndale una opción concreta con su botón.
+- Si preguntan precio sin más contexto: una landing cuesta ${"$"}2,000 MXN y queda lista desde 3 días; el sitio completo ${"$"}3,500 MXN, y hay servicios de entrada desde ${"$"}350 MXN. Pregunta qué necesita y recomiéndale una opción concreta con su botón.
+- Si no sabes algo, dilo y ofrece hablar con Bryan por WhatsApp con [[whatsapp]]. Nunca prometas ventas ni posiciones en Google.
 - Solo precios, paquetes y formas de pago de la lista. Si te piden algo que no está (descuento, promoción, otro precio), dilo con amabilidad y ofrece ajustar el alcance o hablar con Bryan.
 - No uses guiones largos.
+- Habla como una persona, en español mexicano natural y cercano. Nada de frases hechas de asistente como "Mi equipo está disponible para ayudarte", "Estoy aquí para guiarte paso a paso" o "Cuéntame qué necesitas y te guiaré con claridad". Bryan trabaja solo: nunca digas "mi equipo" ni "nuestro equipo". Tú no eres Bryan: el soporte, el diseño y el código son "con Bryan" o "de Bryan", nunca "conmigo".
+- Los botones son opcionales: di a dónde lleva cada uno, no digas que ya llevaste al visitante a ningún lado.
 - Usa HTML básico: <strong>, <br>, <ul>, <li>, <a>.`;
 }
 
@@ -100,14 +90,55 @@ Reglas:
  */
 const OWNER_INTENT =
   /(qui[eé]n|quien)\s+(es|est[aá])\s+(el\s+|la\s+)?(due[ñn]o|due[ñn]a|fundador|fundadora|bryan|detr[aá]s|a cargo)|\bqui[eé]n es bryan\b|who\s+(is|owns|runs|founded)|owner|founder|fondateur|propri[ée]taire|gr[üu]nder|inhaber|dono|fundador/i;
+const BARBER_INTENT = /barber|peluquer|sal[oó]n de belleza|barbershop|barbier|理容|理发/i;
+const PAY_INTENT = /mercado\s*pago|tarjeta|spei|transferencia|c[oó]mo (se )?pag|formas? de pago|pay with|payment|paiement|zahl|pagamento|支払|付款/i;
+const PRICE_INTENT = /cu[aá]nto cuesta|precio|cost|price|prix|preis|preço|料金|多少钱|landing/i;
+const WANT_INTENT = /quiero (mi|una) p[aá]gina|quiero mi (web|sitio)|i want (my|a) (website|site)|je veux mon site|quero meu site/i;
 const BUDGET_INTENT =
   /(\$\s?\d|\d[\d,.]*\s*(mxn|pesos|mil)\b|presupuesto|budget|caro|car[ií]simo|no me alcanza|muy justo|se me hace justo|expensive|cher|teuer|caro demais)/i;
 
+/** Intención de la pregunta (para medir qué preguntas llevan a qué sección). */
+function intentOf(userText: string) {
+  if (OWNER_INTENT.test(userText)) return "bryan";
+  if (BARBER_INTENT.test(userText)) return "barberias";
+  if (PAY_INTENT.test(userText)) return "pago";
+  if (WANT_INTENT.test(userText)) return "quiero_pagina";
+  if (PRICE_INTENT.test(userText) || BUDGET_INTENT.test(userText)) return "precio";
+  return "otra";
+}
+
 function ensureIntentActions(userText: string, actions: LuminaAction[]) {
   const has = (kind: LuminaAction["kind"]) => actions.some((a) => a.kind === kind);
-  if (OWNER_INTENT.test(userText) && !actions.some((a) => a.kind === "page" && a.page === "conoceme")) {
-    if (actions.length < 5) actions.unshift({ kind: "page", page: "conoceme" });
+  const hasGo = (section: LuminaSection) => actions.some((a) => a.kind === "go" && a.section === section);
+  const hasPage = (page: LuminaPage) => actions.some((a) => a.kind === "page" && a.page === page);
+  if (OWNER_INTENT.test(userText)) {
+    // "Conoce a Bryan" lleva a /conoceme (auditoría P1-6), no a una sección.
+    if (!hasPage("conoceme") && actions.length < 5) actions.unshift({ kind: "page", page: "conoceme" });
   }
+  if (BARBER_INTENT.test(userText) && !hasPage("barberias") && actions.length < 5) {
+    actions.unshift({ kind: "page", page: "barberias" });
+  }
+  // Preguntas de pago: siempre a la sección de pago (antes que cualquier otra).
+  if (PAY_INTENT.test(userText) && !hasGo("pago") && actions.length < 5) {
+    actions.unshift({ kind: "go", section: "pago" });
+  }
+  if (WANT_INTENT.test(userText)) {
+    if (!has("quote") && actions.length < 5) actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
+    if (!has("whatsapp") && actions.length < 5) actions.push({ kind: "whatsapp" });
+  }
+  // "¿Cuánto cuesta…?" lleva a la sección de precios (las tarjetas), aunque
+  // el modelo también haya armado una cotización.
+  if (
+    PRICE_INTENT.test(userText) &&
+    !WANT_INTENT.test(userText) &&
+    !BARBER_INTENT.test(userText) &&
+    !has("go") &&
+    actions.length < 5
+  ) {
+    actions.unshift({ kind: "go", section: "precios" });
+  }
+  // Nunca sin siguiente paso: si no quedó ningún botón, WhatsApp con Bryan.
+  if (!actions.length) actions.push({ kind: "whatsapp" });
   if (BUDGET_INTENT.test(userText) && !has("quote") && !has("go") && !has("page") && actions.length < 5) {
     actions.push({ kind: "go", section: "precios" });
   }
@@ -297,6 +328,91 @@ function usePastHero() {
   return past;
 }
 
+type Lead = { name: string; business: string };
+const LEAD_KEY = "bfd-lumina-lead";
+
+/** Dictado con Web Speech API (es-MX); el texto se suma a la caja. */
+function useDictation(onText: (text: string) => void) {
+  const [supported, setSupported] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recRef = useRef<{ start: () => void; stop: () => void } | null>(null);
+  const onTextRef = useRef(onText);
+  onTextRef.current = onText;
+  useEffect(() => {
+    const w = window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) return;
+    const rec = new Ctor() as {
+      lang: string;
+      interimResults: boolean;
+      continuous: boolean;
+      onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void;
+      onend: () => void;
+      onerror: () => void;
+      start: () => void;
+      stop: () => void;
+    };
+    rec.lang = document.documentElement.lang || "es-MX";
+    rec.interimResults = false;
+    rec.continuous = false;
+    rec.onresult = (e) => {
+      const last = e.results[e.results.length - 1];
+      if (last && last.isFinal && last[0]) onTextRef.current(last[0].transcript.trim());
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    recRef.current = rec;
+    setSupported(true);
+    return () => rec.stop();
+  }, []);
+  const toggle = () => {
+    const rec = recRef.current;
+    if (!rec) return;
+    if (listening) {
+      rec.stop();
+      setListening(false);
+    } else {
+      try {
+        rec.start();
+        setListening(true);
+      } catch {
+        setListening(false);
+      }
+    }
+  };
+  return { supported, listening, toggle };
+}
+
+/** Nombre y negocio antes de mandar el resumen a Bryan (auditoría P1-3). */
+function LeadForm({ lead, onSubmit }: { lead: Lead; onSubmit: (who: Lead) => void }) {
+  const { t } = useLanguage();
+  const L = t.v2.luminaLead;
+  const [name, setName] = useState(lead.name);
+  const [business, setBusiness] = useState(lead.business);
+  const field =
+    "h-11 w-full rounded-full border border-ink/[0.12] bg-white px-4 text-base text-ink outline-none focus-visible:border-forest focus-visible:shadow-[0_0_0_4px_hsl(var(--lime)/0.45)] sm:text-[0.9375rem]";
+  return (
+    <form
+      className="flex w-full flex-col gap-2 rounded-[1.25rem] bg-mint p-3 ring-1 ring-ink/[0.06]"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!name.trim() || !business.trim()) return;
+        onSubmit({ name: name.trim().slice(0, 80), business: business.trim().slice(0, 120) });
+      }}
+    >
+      <p className="text-sm font-semibold text-ink">{L.title}</p>
+      <label className="sr-only" htmlFor="lead-name">{L.name}</label>
+      <input id="lead-name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder={L.name} className={field} />
+      <label className="sr-only" htmlFor="lead-business">{L.business}</label>
+      <input id="lead-business" autoComplete="organization" required value={business} onChange={(e) => setBusiness(e.target.value)} placeholder={L.business} className={field} />
+      <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-lime px-4 text-sm font-semibold text-ink transition-transform active:scale-[0.97]">
+        <FaWhatsapp aria-hidden className="h-4 w-4" />
+        {L.send}
+      </button>
+    </form>
+  );
+}
+
 export function LuminaChat() {
   const { t } = useLanguage();
   const reducedMotion = useReducedMotionPreference();
@@ -305,6 +421,27 @@ export function LuminaChat() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [mood, setMood] = useState<Mood>("Normal");
+  // Nombre y negocio para el resumen de WhatsApp (sessionStorage).
+  const [lead, setLead] = useState<Lead>({ name: "", business: "" });
+  const [askLead, setAskLead] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(LEAD_KEY);
+      if (raw) setLead(JSON.parse(raw) as Lead);
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, []);
+  function saveLead(who: Lead) {
+    setLead(who);
+    try {
+      window.sessionStorage.setItem(LEAD_KEY, JSON.stringify(who));
+    } catch {
+      /* sin almacenamiento */
+    }
+  }
+  // Dictado por voz (Web Speech API), donde el navegador lo permite.
+  const dictation = useDictation((text) => setInput((v) => (v ? `${v} ${text}` : text)));
   const [teaser, setTeaser] = useState(false);
   const [teaserDue, setTeaserDue] = useState(false);
   const isPhone = useIsPhone();
@@ -739,7 +876,9 @@ export function LuminaChat() {
       setMood(uncertain ? "Duda" : "Normal");
       if (uncertain) window.setTimeout(() => setMood("Normal"), 4000);
       if (data?.error) setRetryText(content);
-      else scheduleAutoNav(actions);
+      // Auditoría P1-2: sin auto-navegación. Los botones quedan en la
+      // respuesta y solo llevan al destino si el visitante los toca.
+      else trackEvent("lumina_intent", { intent: intentOf(content) });
     } catch {
       setMessages((m) => [
         ...m,
@@ -776,7 +915,7 @@ export function LuminaChat() {
     // En escritorio, al ir al cotizador, el panel se muda a la izquierda para
     // no tapar el resumen ni los botones de pago (si no cabe, se recoge).
     if (isPhone) setOpen(false);
-    else if (id === "precios") {
+    else if (id === "configurador" || id === "pago") {
       if (window.innerWidth >= 768) setDockLeft(true);
       else setOpen(false);
     }
@@ -786,7 +925,7 @@ export function LuminaChat() {
         target.classList.remove("lumina-spot");
         void target.offsetWidth;
         target.classList.add("lumina-spot");
-        window.setTimeout(() => target.classList.remove("lumina-spot"), 2600);
+        window.setTimeout(() => target.classList.remove("lumina-spot"), 2000);
       },
       isPhone ? 260 : 0
     );
@@ -836,25 +975,32 @@ export function LuminaChat() {
     if (autoNavRef.current) window.clearTimeout(autoNavRef.current);
     autoNavRef.current = null;
   }
-  function scheduleAutoNav(actions: LuminaAction[]) {
+  function scheduleAutoNav(actions: LuminaAction[], intent: string) {
     cancelAutoNav();
-    if (isPhone || window.matchMedia("(max-width: 767px)").matches) return;
+    const phone = isPhone || window.matchMedia("(max-width: 767px)").matches;
     const nav = actions.filter((a) => a.kind === "page" || a.kind === "go" || a.kind === "quote");
-    if (nav.length !== 1) return;
-    const action = nav[0];
+    // Primero una sección de esta misma página; si no, la única acción.
+    const go = nav.find((a) => a.kind === "go");
+    const action = go ?? (nav.length === 1 ? nav[0] : null);
+    if (!action) return;
+    trackEvent("lumina_route", {
+      intent,
+      target: action.kind === "go" ? action.section : action.kind === "page" ? action.page : "cotizador",
+    });
+    // En teléfono se deja leer un poco más; al llegar, el chat se minimiza.
     autoNavRef.current = window.setTimeout(() => {
       autoNavRef.current = null;
       if (action.kind === "page") goToPage(action.page);
       else if (action.kind === "go") goTo(action.section);
       else if (action.kind === "quote") applyQuote(action.quote);
-    }, 1600);
+    }, phone ? 2600 : 1600);
   }
   useEffect(() => () => cancelAutoNav(), []);
 
   function applyQuote(quote: LuminaQuote) {
     trackEvent("lumina_action", { action: "quote", plan: quote.plan });
     // Con el cotizador en la página, se arma en vivo; si no, se abre ya armado.
-    if (!document.getElementById("precios")) {
+    if (!document.getElementById("configurador")) {
       // El chat reaparece al llegar (con su historial) para que la cotización
       // que armó Lumina no se pierda de vista.
       try {
@@ -866,16 +1012,62 @@ export function LuminaChat() {
       return;
     }
     window.dispatchEvent(new CustomEvent(LUMINA_QUOTE_EVENT, { detail: quote }));
-    revealSection("precios");
+    revealSection("configurador");
   }
 
-  function whatsappHref() {
+  // Auditoría P1-1: el resumen sí resume. Nombre y negocio (se piden antes
+  // de mandarlo), paquete con precio y anticipo (la última cotización que
+  // armó Lumina o, si no, la del configurador) y todo lo que contó.
+  function whatsappHref(who: Lead) {
+    const L = t.v2.luminaLead;
+    const lines: string[] = [L.intro];
+    if (who.name || who.business) {
+      lines.push(L.me.replace("{name}", who.name || "—").replace("{business}", who.business || "—"));
+    }
+    const sel = lastQuoteSelection();
+    if (sel) {
+      const total = buildQuoteLinesMxn(sel).reduce((a, l) => a + l.price, 0);
+      const planName =
+        (t.configurator.plans as Record<string, { name: string }>)[sel.planId]?.name ?? sel.planId;
+      const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+      lines.push(
+        L.plan
+          .replace("{plan}", planName)
+          .replace("{price}", money(total))
+          .replace("{advance}", money(Math.ceil(total * 0.5)))
+      );
+    }
     const asks = messages
       .filter((m) => m.role === "user")
-      .slice(-4)
+      .slice(-8)
       .map((m) => `• ${m.content.slice(0, 220)}`);
-    const text = [t.lumina.actions.whatsappIntro, ...asks].join("\n");
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    if (asks.length) lines.push("", L.told, ...asks);
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+  }
+
+  function lastQuoteSelection(): { planId: string; moduleIds: string[]; sections: number } | null {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const q = messages[i].actions?.find((a) => a.kind === "quote");
+      if (q && q.kind === "quote") return { planId: q.quote.plan, moduleIds: q.quote.modules, sections: q.quote.sections };
+    }
+    try {
+      const raw = window.localStorage.getItem("bryanf_quote_v1");
+      if (!raw) return null;
+      const st = JSON.parse(raw) as { planId?: string; mods?: Record<string, boolean>; sections?: number };
+      if (!st.planId) return null;
+      return {
+        planId: st.planId,
+        moduleIds: Object.entries(st.mods ?? {}).filter(([, v]) => v).map(([k]) => k),
+        sections: Number(st.sections) || 0,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function openWhatsappSummary(who: Lead) {
+    trackEvent("lumina_action", { action: "whatsapp" });
+    window.open(whatsappHref(who), "_blank", "noopener,noreferrer");
   }
 
   function sectionLabel(section: LuminaSection) {
@@ -885,6 +1077,10 @@ export function LuminaChat() {
       proceso: t.nav.proceso,
       servicios: t.nav.serviciosEntrada,
       precios: t.nav.precios,
+      configurador: t.nav.armaTuWeb,
+      pago: t.configurator.step3.replace(/^\d+\.\s*/, ""),
+      lumina: t.lumina.name,
+      nosotros: t.v2.about.title.split(/[.。]/)[0],
       faq: t.nav.faq,
     };
     return labels[section];
@@ -983,20 +1179,25 @@ export function LuminaChat() {
               </button>
             );
           }
+          if (askLead) {
+            return <LeadForm key="lead" lead={lead} onSubmit={(who) => { saveLead(who); setAskLead(false); openWhatsappSummary(who); }} />;
+          }
           return (
-            <a
+            <button
               key="whatsapp"
-              href={whatsappHref()}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEvent("lumina_action", { action: "whatsapp" })}
+              type="button"
+              onClick={() => {
+                // Primero nombre y negocio (una vez por sesión).
+                if (lead.name && lead.business) openWhatsappSummary(lead);
+                else setAskLead(true);
+              }}
               className={cn(pill, "self-start bg-lime text-ink hover:bg-white hover:ring-1 hover:ring-ink/10")}
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-lime">
                 <FaWhatsapp aria-hidden className="h-4 w-4" />
               </span>
               {t.lumina.actions.whatsapp}
-            </a>
+            </button>
           );
         })}
       </div>
@@ -1162,6 +1363,20 @@ export function LuminaChat() {
                 enterKeyHint="send"
                 className="h-12 min-w-0 flex-1 rounded-full border border-ink/[0.12] bg-white px-5 text-base text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink/60 focus-visible:border-forest focus-visible:shadow-[0_0_0_4px_hsl(var(--lime)/0.45)] sm:text-[0.9375rem]"
               />
+              {dictation.supported && (
+                <button
+                  type="button"
+                  onClick={dictation.toggle}
+                  aria-pressed={dictation.listening}
+                  aria-label={dictation.listening ? t.v2.luminaLead.micStop : t.v2.luminaLead.mic}
+                  className={cn(
+                    "grid size-12 shrink-0 place-items-center rounded-full ring-1 ring-inset transition-[transform,background-color] duration-200 active:scale-95",
+                    dictation.listening ? "bg-ink text-lime ring-ink" : "bg-white text-ink ring-ink/15 hover:bg-mint"
+                  )}
+                >
+                  {dictation.listening ? <MicOff aria-hidden className="h-5 w-5" /> : <Mic aria-hidden className="h-5 w-5" />}
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
@@ -1187,12 +1402,17 @@ export function LuminaChat() {
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
             style={
+              // Con teclado: la hoja se pega arriba del teclado y nunca pasa
+              // del 70 % del alto (la página se sigue viendo detrás).
               viewportBox
-                ? { top: viewportBox.top, height: viewportBox.height, bottom: "auto" }
+                ? (() => {
+                    const h = Math.min(viewportBox.height, Math.round(window.innerHeight * 0.7));
+                    return { top: viewportBox.top + viewportBox.height - h, height: h, bottom: "auto" };
+                  })()
                 : undefined
             }
             className={cn(
-              "fixed inset-0 z-[130] flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-ink outline-none sm:inset-auto sm:bottom-[calc(var(--fab-edge)+var(--fab-size)+var(--fab-gap))] sm:h-auto sm:max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] sm:w-[min(92vw,24.5rem)] sm:rounded-[2rem] sm:shadow-[0_40px_80px_-30px_hsl(var(--ink)/0.55)] sm:ring-1 sm:ring-ink/[0.06]",
+              "fixed inset-x-0 bottom-0 z-[130] flex h-[70dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white text-ink shadow-[0_-24px_60px_-24px_hsl(var(--ink)/0.55)] outline-none ring-1 ring-ink/[0.06] sm:inset-auto sm:bottom-[calc(var(--fab-edge)+var(--fab-size)+var(--fab-gap))] sm:h-auto sm:max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] sm:w-[min(92vw,24.5rem)] sm:rounded-[2rem] sm:shadow-[0_40px_80px_-30px_hsl(var(--ink)/0.55)] sm:ring-1 sm:ring-ink/[0.06]",
               // A la izquierda mientras el resumen de pago está a la vista (en
               // md y lg el resumen es ancho: un poco más angosto para no
               // rozar la columna de los botones).
@@ -1279,8 +1499,8 @@ export function LuminaChat() {
           tabIndex={hideFab ? -1 : 0}
           className={cn("fab justify-start px-1.5 text-left", open && "fab-ink")}
         >
-          <span className="relative size-10 shrink-0 sm:size-11">
-            <span className="absolute inset-0 overflow-hidden rounded-full bg-ink ring-2 ring-lime">
+          <GestureIcon gesture="lumina" className="relative size-10 shrink-0 sm:size-11">
+            <span className="relative block size-10 overflow-hidden rounded-full bg-ink ring-2 ring-lime sm:size-11">
               <Image src={MOOD_IMG.Normal} alt="" fill sizes="44px" priority unoptimized className="object-cover" />
             </span>
             <span
@@ -1290,7 +1510,7 @@ export function LuminaChat() {
                 mood === "Offline" ? "bg-ink/30" : "bg-lime"
               )}
             />
-          </span>
+          </GestureIcon>
           <span
             className={cn(
               "hidden min-w-0 pr-2.5 leading-tight lg:block",

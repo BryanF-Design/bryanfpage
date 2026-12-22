@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import {
   ArrowDown,
   Building2,
+  Settings2,
   Check,
   Copy,
   CreditCard,
@@ -12,6 +13,7 @@ import {
   Mail,
   Minus,
   Nfc,
+  PanelTop,
   Plus,
   RefreshCw,
   Rocket,
@@ -23,8 +25,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
-import { FaWhatsapp } from "react-icons/fa";
-import { SiStripe, SiMercadopago } from "react-icons/si";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
+import { SiStripe } from "react-icons/si";
+import { SiMercadopago } from "@/components/ui/wa-icon";
 
 const STRIPE_BRAND = "#635BFF";
 const MERCADOPAGO_BRAND = "#00B1EA";
@@ -32,6 +35,7 @@ const MERCADOPAGO_BRAND = "#00B1EA";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { cn } from "@/lib/utils";
+import { cardLoader } from "@/lib/image-loaders";
 import { useLanguage } from "@/lib/i18n/context";
 import { trackEvent } from "@/lib/analytics";
 import { LUMINA_QUOTE_EVENT, type LuminaQuote } from "@/lib/lumina-actions";
@@ -57,8 +61,17 @@ import {
  */
 const MAX_SECTIONS = 50;
 
+/** Ilustración de cada paquete (public/img/paquetes, lote de Bryan). */
+const PLAN_ART: Record<string, string> = {
+  landing: "/img/paquetes/ilustracion-landing-2000.webp",
+  full: "/img/paquetes/ilustracion-sitio-completo-3500.webp",
+  update: "/img/paquetes/ilustracion-renovacion-1800.webp",
+  maintenance: "/img/paquetes/ilustracion-mantenimiento-1000.webp",
+};
+
 /** Íconos redondos de cada paquete y módulo, por id del catálogo. */
 const PLAN_ICONS: Record<string, LucideIcon> = {
+  landing: PanelTop,
   full: Rocket,
   update: RefreshCw,
   maintenance: ShieldCheck,
@@ -87,9 +100,39 @@ function StepHeader({ n, id, label }: { n: number; id?: string; label: string })
 }
 
 /** Un paso del cobro: la insignia y un riel punteado que baja al siguiente. */
-function Step({ children, last = false }: { children: ReactNode; last?: boolean }) {
+/** Cifra que se mueve suave (200 ms) al cambiar, nunca de golpe (Prompt 4). */
+function TweenMoney({ value, currency }: { value: number; currency: Currency }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  useEffect(() => {
+    if (from.current === value) return;
+    if (isReducedMotionRequested()) {
+      from.current = value;
+      setShown(value);
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / 200);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setShown(k < 1 ? a + (value - a) * eased : value);
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      from.current = value;
+    };
+  }, [value]);
+  return <>{formatMoney(shown === value ? value : Math.round(shown), currency)}</>;
+}
+
+function Step({ children, last = false, id }: { children: ReactNode; last?: boolean; id?: string }) {
   return (
-    <div data-fx="up" className="relative">
+    <div id={id} data-fx="up" className="relative scroll-mt-28">
       {!last && (
         <span
           aria-hidden
@@ -702,7 +745,7 @@ export function Configurator({
 
   return (
     <section
-      id="precios"
+      id="configurador"
       // En /crear-web el titular de la portada ya se llama igual: sin
       // encabezado propio, la sección toma el nombre corto ("Configurador").
       aria-label={hideHeading ? t.configurator.eyebrow : t.configurator.title}
@@ -733,11 +776,11 @@ export function Configurator({
               <StepHeader n={1} id="configurator-plan-label" label={t.configurator.step1} />
             </p>
             {/* Elección única: radios nativos (flechas del teclado incluidas).
-                Filas horizontales hasta lg; desde lg, tres fichas. */}
+                Filas horizontales hasta lg; desde lg, fichas en 2 columnas. */}
             <div
               role="radiogroup"
               aria-labelledby="configurator-plan-label"
-              className="mt-4 grid gap-2.5 sm:mt-5 sm:pl-14 lg:grid-cols-3 lg:gap-3"
+              className="mt-4 grid gap-2.5 sm:mt-5 sm:pl-14 lg:grid-cols-2 lg:gap-3"
             >
               {PLANS.map((p) => {
                 const active = p.id === planId;
@@ -747,8 +790,9 @@ export function Configurator({
                     key={p.id}
                     className={cn(
                       "group relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 rounded-card p-3.5 text-left text-ink transition-[background-color,box-shadow,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink has-[:focus-visible]:ring-offset-2 sm:gap-x-4 sm:p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:items-start lg:gap-x-3 lg:gap-y-0 lg:p-5",
+                      // Activo: verde oscuro con acento lima (Prompt 4).
                       active
-                        ? "bg-lime shadow-[0_18px_36px_-20px_hsl(var(--lime-deep)/0.95)]"
+                        ? "bg-forest text-white shadow-[0_18px_36px_-20px_hsl(var(--ink)/0.8)] ring-2 ring-inset ring-lime"
                         : "bg-mint ring-1 ring-inset ring-ink/10 hover:ring-ink/30"
                     )}
                   >
@@ -764,7 +808,7 @@ export function Configurator({
                       aria-hidden
                       className={cn(
                         "grid size-11 place-items-center rounded-full transition-colors duration-300 lg:col-start-1 lg:row-start-1",
-                        active ? "bg-ink text-lime" : "bg-white text-ink ring-1 ring-ink/10"
+                        active ? "bg-lime text-ink" : "bg-white text-ink ring-1 ring-ink/10"
                       )}
                     >
                       <Icon className="h-5 w-5" />
@@ -773,7 +817,7 @@ export function Configurator({
                       <span className="flex items-center gap-1.5 text-[0.9375rem] font-semibold leading-tight">
                         {p.name}
                         {p.featured && (
-                          <Sparkle aria-hidden className="h-3.5 w-3.5 shrink-0 fill-ink text-ink" />
+                          <Sparkle aria-hidden className={cn("h-3.5 w-3.5 shrink-0", active ? "fill-lime text-lime" : "fill-ink text-ink")} />
                         )}
                       </span>
                       <span className="display-title mt-1 block text-[1.6rem] tabular-nums sm:mt-0 sm:text-[1.75rem] lg:mt-1.5 lg:text-[2rem]">
@@ -785,7 +829,7 @@ export function Configurator({
                       className={cn(
                         "grid size-7 place-items-center rounded-full transition-all duration-300 [transition-timing-function:var(--ease-pop)] lg:col-start-2 lg:row-start-1 lg:justify-self-end",
                         active
-                          ? "scale-100 bg-ink text-lime"
+                          ? "scale-100 bg-lime text-ink"
                           : "scale-90 text-transparent ring-[1.5px] ring-inset ring-ink/25"
                       )}
                     >
@@ -794,14 +838,52 @@ export function Configurator({
                     <span
                       className={cn(
                         "col-span-3 text-pretty text-[0.9375rem] leading-snug sm:col-span-1 sm:col-start-2 lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:mt-2 lg:text-sm",
-                        active ? "text-ink/75" : "text-muted-foreground"
+                        active ? "text-white/75" : "text-muted-foreground"
                       )}
                     >
                       {p.desc}
                     </span>
+                    {/* Qué incluye: 3 puntos por paquete, junto al precio. */}
+                    <ul
+                      aria-label={t.configurator.includesLabel}
+                      className={cn("col-span-3 grid gap-1 text-sm leading-snug sm:col-span-1 sm:col-start-2 lg:col-span-2 lg:col-start-1 lg:row-start-4 lg:mt-3", active ? "text-white/85" : "text-ink/80")}
+                    >
+                      {p.includes.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Check aria-hidden className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", active && "text-lime")} strokeWidth={3} />
+                          <span className="min-w-0">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </label>
                 );
               })}
+            </div>
+            {/* Auditoría P1-4: el Software a medida que anuncia la home también
+                vive aquí. Se cotiza según el alcance (no tiene precio fijo que
+                cobrar en línea), así que sale por WhatsApp. */}
+            <div className="mt-2.5 flex flex-col gap-3 rounded-card bg-mint p-3.5 ring-1 ring-inset ring-ink/10 sm:ml-14 sm:flex-row sm:items-center sm:justify-between sm:p-4 lg:mt-3">
+              <span className="flex min-w-0 items-start gap-3">
+                <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-ink ring-1 ring-ink/10">
+                  <Settings2 className="h-5 w-5" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[0.9375rem] font-semibold text-ink">
+                    {t.v2.software.name} · <span className="tabular-nums">{t.v2.software.price}</span>
+                  </span>
+                  <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{t.v2.software.desc}</span>
+                </span>
+              </span>
+              <a
+                href={`https://wa.me/${WA_PHONE}?text=${encodeURIComponent(t.v2.software.msg)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-service="configurador_software"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-transform active:scale-[0.97]"
+              >
+                <FaWhatsapp aria-hidden className="h-4 w-4 text-lime" />
+                {t.v2.software.cta}
+              </a>
             </div>
           </Step>
 
@@ -820,7 +902,7 @@ export function Configurator({
                 return (
                   <label
                     key={m.id}
-                    className="flex min-h-16 cursor-pointer items-center gap-3 rounded-[calc(var(--r-card)-0.375rem)] bg-white p-2.5 pr-3 transition-colors duration-300 hover:bg-white/70 has-[:checked]:bg-lime-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink sm:p-3 sm:pr-4"
+                    className="flex min-h-16 cursor-pointer items-center gap-3 rounded-[calc(var(--r-card)-0.375rem)] bg-white p-2.5 pr-3 transition-colors duration-300 hover:bg-white/70 has-[:checked]:bg-lime has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ink sm:p-3 sm:pr-4"
                   >
                     <span
                       aria-hidden
@@ -906,8 +988,8 @@ export function Configurator({
             </div>
           </Step>
 
-          {/* Paso 3: modalidad, moneda y cupón. */}
-          <Step last>
+          {/* Paso 3: modalidad, moneda y cupón (#pago: aquí lleva Lumina). */}
+          <Step last id="pago">
             <fieldset>
               <legend className="px-1 sm:px-0">
                 <StepHeader n={3} label={t.configurator.step3} />
@@ -1005,6 +1087,22 @@ export function Configurator({
                 </span>
               </div>
 
+              {/* Ilustración del paquete elegido (imágenes de Bryan; el precio de
+                  la imagen es el mismo del catálogo). */}
+              {PLAN_ART[planId] && (
+                <div className="relative aspect-[3/1] overflow-hidden rounded-card ring-1 ring-inset ring-white/10">
+                  <Image
+                    key={planId}
+                    src={PLAN_ART[planId]}
+                    alt={`${PLANS.find((p) => p.id === planId)?.name ?? ""}, ${display(PLANS.find((p) => p.id === planId)?.price ?? 0)}`}
+                    fill
+                    loader={cardLoader}
+                    sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 92vw"
+                    className="cfg-art object-cover object-[50%_82%]"
+                  />
+                </div>
+              )}
+
               {/* Partidas: filas con ícono redondo, como la actividad reciente. */}
               <ul className="relative flex flex-col rounded-card bg-white/[0.05] px-3 ring-1 ring-inset ring-white/10 sm:px-4">
                 {items.map((it, i) => {
@@ -1058,7 +1156,7 @@ export function Configurator({
                       </span>
                     </p>
                     <p className="display-xl mt-3 break-all text-[clamp(3.25rem,6vw,4.25rem)] leading-[0.9] tabular-nums text-lime">
-                      {formatMoney(payableNow, currency)}
+                      <TweenMoney value={payableNow} currency={currency} />
                     </p>
                     {currency === "USD" && (
                       <p className="mt-1.5 text-xs font-medium tabular-nums text-white/60">
@@ -1082,7 +1180,7 @@ export function Configurator({
                 <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-dashed border-white/15 pt-4 text-sm">
                   <span className="text-white/65">{t.configurator.totalProject}</span>
                   <span className="font-bold tabular-nums text-white">
-                    {formatMoney(projectTotal, currency)}
+                    <TweenMoney value={projectTotal} currency={currency} />
                   </span>
                 </div>
                 {/* Qué pasa con el resto: cuándo se paga y qué lo dispara. */}
@@ -1292,6 +1390,23 @@ export function Configurator({
                   </div>
                 </div>
               )}
+
+              {/* Enviar por WhatsApp: el resumen completo va prellenado. */}
+              <Button
+                asChild
+                variant="ghost"
+                className="w-full text-white hover:bg-white/[0.06] hover:text-white"
+              >
+                <a
+                  href={quoteWhatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track-service={`configurador_${plan.id}`}
+                >
+                  <FaWhatsapp aria-hidden className="h-4 w-4 text-lime" />
+                  {t.configurator.sendQuoteWhatsapp}
+                </a>
+              </Button>
 
               {/* Enviar la cotización por correo: pide el correo y confirma. */}
               <div className="relative flex flex-col gap-2">

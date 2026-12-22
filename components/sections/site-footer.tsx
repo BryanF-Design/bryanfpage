@@ -4,9 +4,9 @@ import { useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, type MotionStyle } from "framer-motion";
-import { ArrowUp, ArrowUpRight, LogIn, Mail, Phone, Star } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail, Phone, Star } from "lucide-react";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
 import {
-  FaWhatsapp,
   FaInstagram,
   FaFacebookF,
   FaLinkedinIn,
@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 
+import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useLanguage } from "@/lib/i18n/context";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
@@ -41,25 +42,26 @@ const social = [
   { Icon: FaGithub, href: "https://github.com/BryanF-Design", label: "GitHub" },
 ];
 
-const CLIENT_PORTAL = "https://access.bryanfdesign.com.mx/";
+// "Acceso clientes" se quitó (auditoría P0-3): access.bryanfdesign.com y
+// access.bryanfdesign.com.mx no tienen DNS configurado (no hay portal real).
+// Vuelve cuando el portal exista en una URL que resuelva.
 
-const linkClass =
-  "group/link inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] text-white/70 transition-colors hover:text-white lg:min-h-10";
+// Clases largas movidas a CSS (.f-link / .f-col-link en globals.css): el
+// pie repite estos enlaces muchas veces y así el HTML pesa menos.
+const linkClass = "link-grow group/link f-link";
 // Navegación y servicios van lado a lado en dos columnas de texto desde el
 // teléfono (antes eran chips que ocupaban media pantalla).
 const listClass = "flex flex-col";
-const columnLinkClass =
-  "group/link inline-flex min-h-11 min-w-11 items-center gap-1.5 text-[0.9375rem] leading-snug text-white/80 transition-colors hover:text-white sm:leading-[inherit] sm:text-white/70 lg:min-h-10";
+const columnLinkClass = "link-grow group/link f-col-link";
 const headingClass =
   "mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-lime sm:mb-3";
 
 /** Flecha que asoma al pasar el puntero por un enlace de columna. */
 function LinkArrow() {
   return (
-    <ArrowUpRight
-      aria-hidden
-      className="hidden h-3.5 w-3.5 -translate-x-1 text-lime opacity-0 transition-[opacity,transform] duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100 sm:block"
-    />
+    <span aria-hidden className="f-arrow">
+      ↗
+    </span>
   );
 }
 
@@ -89,11 +91,10 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const nav = [
     { label: t.nav.inicio, href: "/" },
     { label: t.nav.proceso, href: "/#proceso" },
-    { label: t.nav.proyectos, href: "/#projects" },
     { label: t.nav.casos, href: "/casos" },
     { label: t.nav.serviciosEntrada, href: "/#servicios-entrada" },
     { label: t.nav.precios, href: "/#precios" },
-    { label: t.nav.faq, href: "/#faq" },
+    { label: t.nav.faq, href: "/contacto#faq" },
     // Secciones que se mudaron del inicio a su propia página.
     { label: t.nav.conoceme, href: "/conoceme" },
     { label: t.nav.lumina, href: "/lumina" },
@@ -186,9 +187,8 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                   <Image
                     src="/img/brand/logo-light.png"
                     alt="BryanF Design"
-                    width={720}
-                    height={253}
-                    sizes="150px"
+                    width={150}
+                    height={53}
                     className="h-9 w-auto sm:h-11 md:h-12"
                   />
                 </Link>
@@ -197,6 +197,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                     {t.footer.tagline}
                   </span>
                   {t.footer.taglineRest}
+                  <span className="mt-3 block font-semibold text-white">{t.v2.footerPrice}</span>
                 </p>
                 <ul className="flex flex-wrap gap-2">
                   {social.map(({ Icon, href, label }) => (
@@ -208,7 +209,9 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                         aria-label={label}
                         className="grid size-11 place-items-center rounded-full bg-white/[0.08] text-white ring-1 ring-white/10 transition-[background-color,color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 hover:bg-lime hover:text-ink"
                       >
-                        <Icon className="h-4 w-4" />
+                        <GestureIcon gesture="lift">
+                          <Icon className="h-4 w-4" />
+                        </GestureIcon>
                       </Link>
                     </li>
                   ))}
@@ -254,18 +257,6 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                     </li>
                   ))}
                 </ul>
-                {/* Desde sm la píldora vive bajo la navegación. En teléfono se
-                    muestra la de abajo, que cruza ambas columnas debajo de las
-                    dos listas (Servicios es más larga que Navegación). */}
-                <Link
-                  href={CLIENT_PORTAL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 hidden min-h-11 w-auto items-center justify-start gap-2 rounded-full border border-lime/40 px-4 text-sm font-semibold text-lime transition-colors hover:bg-lime hover:text-ink sm:inline-flex"
-                >
-                  <LogIn aria-hidden className="h-4 w-4" />
-                  {t.footer.clientQuestion}
-                </Link>
               </nav>
 
               {/* Servicios */}
@@ -283,18 +274,6 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                 </ul>
               </nav>
 
-              {/* Teléfono: la píldora de clientes, a lo ancho y bajo las dos
-                  listas (-mt-4 deja 0.5rem sobre el gap-y-6 de la retícula). */}
-              <Link
-                href={CLIENT_PORTAL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="col-span-2 -mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-lime/40 px-4 text-sm font-semibold text-lime transition-colors hover:bg-lime hover:text-ink sm:hidden"
-              >
-                <LogIn aria-hidden className="h-4 w-4" />
-                {t.footer.clientQuestion}
-              </Link>
-
               {/* Legal y contacto */}
               <div className="col-span-2 min-w-0 lg:col-span-1">
                 <p className={headingClass}>{t.footer.legalLabel}</p>
@@ -309,24 +288,37 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                         className="group/link flex min-h-11 items-center gap-3 text-[0.9375rem] text-white/80 transition-colors hover:text-white"
                       >
                         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.08] text-lime transition-colors group-hover/link:bg-lime group-hover/link:text-ink">
-                          <Icon aria-hidden className="h-4 w-4" />
+                          <GestureIcon gesture="lift">
+                            <Icon aria-hidden className="h-4 w-4" />
+                          </GestureIcon>
                         </span>
                         <span className="min-w-0 break-words">{label}</span>
                       </a>
                     </li>
                   ))}
                 </ul>
+                {/* Derechos ARCO: correo visible y clicable (con asunto). */}
+                <p className="mt-3 text-sm leading-snug text-white/65">
+                  <span className="font-semibold text-white/85">{t.v2.arcoLabel}.</span>{" "}
+                  {t.v2.arcoLine}{" "}
+                  <a
+                    href="mailto:bryanf@bryanfdesign.com?subject=Derechos%20ARCO"
+                    className="font-semibold text-lime underline underline-offset-2 hover:text-white"
+                  >
+                    bryanf@bryanfdesign.com
+                  </a>
+                </p>
                 {/* Aviso/Términos ya están en la barra legal: en teléfono no se
                     repiten aquí. */}
                 <ul className="mt-3 hidden flex-col border-t border-white/10 pt-2 sm:flex">
                   <li>
-                    <Link href="/privacidad" className={linkClass}>
+                    <Link href="/privacidad" prefetch={false} className={linkClass}>
                       {t.footer.privacy}
                       <LinkArrow />
                     </Link>
                   </li>
                   <li>
-                    <Link href="/terminos" className={linkClass}>
+                    <Link href="/terminos" prefetch={false} className={linkClass}>
                       {t.footer.terms}
                       <LinkArrow />
                     </Link>
@@ -358,6 +350,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
               {t.footer.acceptPrefix}{" "}
               <Link
                 href="/privacidad"
+                prefetch={false}
                 className="underline underline-offset-2 transition-colors hover:text-lime"
               >
                 {t.footer.privacy}
@@ -365,6 +358,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
               {t.footer.and}{" "}
               <Link
                 href="/terminos"
+                prefetch={false}
                 className="underline underline-offset-2 transition-colors hover:text-lime"
               >
                 {t.footer.terms}
