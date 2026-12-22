@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Archivo, Fraunces } from "next/font/google";
 import dynamic from "next/dynamic";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
@@ -25,13 +25,14 @@ const FloatingDock = dynamic(
   { ssr: false }
 );
 
-// Identidad BryanF: Inter para texto e interfaz y Fraunces para titulares y
-// acentos en itálica. Fuentes variables, solo el subconjunto latino (cubre
-// español, acentos y ñ), con font-display: swap.
-const inter = Inter({
+// Dos voces. Fraunces, en su corte display (eje óptico), para los titulares;
+// Archivo, con eje de ancho, para cifras, precios, controles y lectura: es la
+// grotesca más cercana a la del logotipo. Variables, subconjunto latino.
+const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  axes: ["wdth"],
 });
 
 const fraunces = Fraunces({
@@ -39,6 +40,7 @@ const fraunces = Fraunces({
   variable: "--font-display",
   display: "swap",
   style: ["normal", "italic"],
+  axes: ["opsz"],
 });
 
 const SITE_DESCRIPTION =
@@ -236,9 +238,6 @@ const a11yBootstrap = `
 const fxBootstrap = `
   (function () {
     try {
-      // Revisión 2 / auditoría P1-2: si la visita entra por otra página, ya
-      // "entró al sitio": la intro 3D de la home no se dispara después.
-      if (location.pathname !== "/") { try { sessionStorage.setItem("bfd-intro-seen", "1"); } catch (e) {} }
       var d = document.documentElement;
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         d.classList.contains("a11y-reduce-motion");
@@ -293,30 +292,6 @@ const fxBootstrap = `
   })();
 `;
 
-// Preloader de entrada: solo en escritorio y solo la primera vista de la
-// sesión, con un máximo de 1 segundo y botón "Saltar". Corre en el <head>,
-// antes de pintar: en móvil, en el inicio (el hero con precio y WhatsApp va
-// primero), en el CV (trae su propia intro), con movimiento reducido o si ya
-// se vio, el telón ni aparece. Vive en el HTML y se retira solo con CSS, así
-// que nunca bloquea aunque el JS tarde, y nunca recibe clics (salvo Saltar).
-const preloaderBootstrap = `
-  try {
-    var d = document.documentElement;
-    var seen = false;
-    try { seen = sessionStorage.getItem("bfd-preloaded") === "1"; sessionStorage.setItem("bfd-preloaded", "1"); } catch (_) {}
-    var home = location.pathname === "/";
-    var mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-    if (seen || home || mobile || location.pathname.indexOf("/cv") === 0 || d.classList.contains("a11y-reduce-motion") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      d.classList.add("pl-skip");
-    } else {
-      document.addEventListener("click", function (e) {
-        if (e.target && e.target.closest && e.target.closest(".site-preloader__skip")) d.classList.add("pl-skip");
-      });
-    }
-  } catch (_) {}
-`;
-
 export default function RootLayout({
   children,
 }: {
@@ -325,13 +300,12 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${fraunces.variable}`}
+      className={`${archivo.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: a11yBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: fxBootstrap }} />
-        <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />
         {/* Google tag (gtag.js) */}
         <GoogleAnalytics />
         <MicrosoftClarity />
@@ -341,25 +315,6 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans">
-        {/* Telón de entrada con el logotipo oficial (blanco sobre tinta). */}
-        <div aria-hidden className="site-preloader">
-          <div className="site-preloader__inner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/img/brand/logo-light.png"
-              alt=""
-              width={720}
-              height={253}
-              decoding="async"
-              loading="lazy"
-              className="site-preloader__logo"
-            />
-            <span className="site-preloader__bar" />
-          </div>
-          <button type="button" tabIndex={-1} className="site-preloader__skip">
-            Saltar
-          </button>
-        </div>
         <ClickTracking />
         <MotionPreferenceProvider>
           <LanguageProvider>

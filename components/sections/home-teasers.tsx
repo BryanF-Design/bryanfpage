@@ -48,10 +48,10 @@ export function HomeTeasers() {
               </h2>
             </div>
             <p className="max-w-md text-pretty text-base leading-relaxed text-white/85">{t.home.bryanLine}</p>
-            <Button asChild size="lg" className="mt-auto pr-2.5">
+            <Button asChild size="lg" className="mt-auto">
               <Link href="/conoceme">
                 {t.home.bryanCta}
-                <ButtonArrow tone="ink" className="-mr-0.5 ml-2" />
+                <ButtonArrow />
               </Link>
             </Button>
           </div>
@@ -94,10 +94,10 @@ export function HomeTeasers() {
             </div>
             <p className="max-w-md text-pretty text-base leading-relaxed text-ink/80">{t.home.luminaLine}</p>
             <div className="mt-auto flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap">
-              <Button asChild size="lg" variant="ink" className="justify-between pr-2.5">
+              <Button asChild size="lg" variant="ink" className="justify-between">
                 <Link href="/lumina">
                   {t.home.luminaCta}
-                  <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
+                  <ButtonArrow />
                 </Link>
               </Button>
               <Button size="lg" variant="white" onClick={() => openLuminaChat()}>

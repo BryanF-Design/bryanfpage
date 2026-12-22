@@ -3,27 +3,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import {
-  ArrowUpRight,
-  ArrowDown,
-  Check,
-  Compass,
-  Images,
-  LayoutTemplate,
-  MessageCircle,
-  MousePointerClick,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkle,
-  WandSparkles,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, Compass, Images, LayoutTemplate, MessageCircle, MousePointerClick, ShieldCheck, ShoppingBag, Sparkle, WandSparkles, Wrench } from "lucide-react";
 
-import { Button, ButtonArrow } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
-import { mobileShot } from "@/lib/projects";
 
 type MoodKey = "normal" | "enfocada" | "duda" | "aburrida" | "dormida";
 
@@ -42,7 +27,6 @@ const QUOTE_PRESET_HREFS = [
 const PRESET_ICONS = [LayoutTemplate, ShoppingBag, Wrench];
 const BADGE_ICONS = [Compass, Images, WandSparkles];
 /** Capturas reales para la capacidad "te enseña proyectos como el tuyo". */
-const BADGE_SHOTS = ["mixteca-web-vercel-app", "gecomex-web-vercel-app", "sermaqro-com"];
 
 /** Abre el chat de Lumina desde cualquier parte (lo escucha LuminaChat). */
 export function openLuminaChat(message?: string) {
@@ -142,17 +126,6 @@ export function LuminaFeature() {
             <div className="breathe absolute left-[19%] top-1 aspect-square w-[62%] rounded-full bg-lime sm:left-[22%] sm:top-2 sm:w-[56%] md:left-[27%] md:w-[46%] lg:left-[7%] lg:top-[-3.5rem] lg:w-[43%]" />
             <div className="absolute -bottom-24 -right-24 size-80 rounded-full border border-white/10" />
             <div className="absolute -bottom-10 -right-10 size-48 rounded-full border border-white/10" />
-            <div className="dot-cluster absolute right-9 top-[5.5rem] hidden h-[4.125rem] w-[6.875rem] opacity-60 min-[1400px]:block" />
-          </div>
-
-          {/* Recorte cóncavo con la etiqueta de la sección (escritorio). */}
-          <div className="notch notch-tr hidden lg:flex">
-            <span className="eyebrow bg-white pl-1.5 text-ink shadow-soft">
-              <b aria-hidden>
-                <Sparkle className="h-3 w-3 fill-current" />
-              </b>
-              {t.luminaSection.eyebrow}
-            </span>
           </div>
 
           {/* Escenario: en teléfono y tableta encabeza el panel; desde lg ocupa
@@ -250,7 +223,7 @@ export function LuminaFeature() {
                     ))}
                   </span>
                 </span>
-                <span aria-hidden className="mt-1 flex max-w-[12rem] items-center gap-1 text-xs font-medium text-ink/60">
+                <span aria-hidden className="mt-1 flex max-w-[12rem] items-center gap-1 text-xs font-medium text-ink/75">
                   <MousePointerClick className="h-3.5 w-3.5 shrink-0 text-forest" />
                   {t.luminaSection.hint}
                 </span>
@@ -285,19 +258,10 @@ export function LuminaFeature() {
             </p>
 
             <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
-              <Button size="lg" onClick={() => openLuminaChat()} className="pl-5 pr-2.5">
+              <Button size="lg" onClick={() => openLuminaChat()}>
                 <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem]" />
                 {t.luminaSection.cta}
-                <ButtonArrow tone="ink" className="ml-auto -mr-0.5 sm:ml-1" />
               </Button>
-              {/* En teléfono el estado ya lo dice la cabecera del chat, justo abajo. */}
-              <span className="hidden h-11 items-center justify-center gap-2 rounded-full bg-mint px-4 text-sm font-semibold text-ink sm:inline-flex lg:bg-white/10 lg:text-white">
-                <span aria-hidden className="relative flex size-2.5">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-forest/50 motion-reduce:animate-none lg:bg-lime/60" />
-                  <span className="relative size-2.5 rounded-full bg-forest lg:bg-lime" />
-                </span>
-                {t.luminaSection.status}
-              </span>
             </div>
           </div>
         </div>
@@ -338,7 +302,6 @@ export function LuminaFeature() {
         <div className="panel panel-lime flex h-full flex-col gap-4 p-5 sm:gap-5 sm:p-7">
           <div className="flex items-center justify-between gap-3">
             <h3 className="display-title text-[1.65rem] text-ink">{t.luminaSection.presetsTitle}</h3>
-            <Sparkle aria-hidden className="h-7 w-7 shrink-0 fill-ink text-ink" />
           </div>
           <ul className="mt-auto flex flex-col gap-2">
             {t.luminaSection.quotePresets.map((label, i) => {
@@ -347,15 +310,13 @@ export function LuminaFeature() {
                 <li key={label}>
                   <a
                     href={QUOTE_PRESET_HREFS[i]}
-                    className="group flex min-h-14 items-center gap-3 rounded-full bg-white/55 py-1.5 pl-1.5 pr-2 text-ink transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-white"
+                    className="group flex min-h-14 items-center gap-3 rounded-full bg-white/55 py-1.5 pl-1.5 pr-2 text-ink transition-colors duration-200 hover:bg-white"
                   >
                     <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime">
                       <Icon aria-hidden className="h-[1.1rem] w-[1.1rem]" />
                     </span>
                     <span className="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-tight">{label}</span>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-colors group-hover:bg-ink group-hover:text-lime group-hover:ring-ink">
-                      <ArrowUpRight aria-hidden className="h-4 w-4" />
-                    </span>
+                    <ArrowRight aria-hidden className="mr-3 h-5 w-5 shrink-0" />
                   </a>
                 </li>
               );
@@ -378,7 +339,6 @@ export function LuminaFeature() {
                   <span className="grid size-12 place-items-center rounded-full bg-ink text-lime">
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
-                  <BadgeVisual index={i} />
                 </div>
                 <div className="min-w-0">
                   <h3 className="display-title text-[1.3rem] text-ink min-[1400px]:text-[1.75rem]">{b.title}</h3>
@@ -392,46 +352,3 @@ export function LuminaFeature() {
     </section>
   );
 }
-
-/** Detalle tipo app de cada capacidad (decorativo). */
-function BadgeVisual({ index }: { index: number }) {
-  if (index === 0) {
-    // Te lleva a la sección: la píldora del botón que deja en el chat.
-    return (
-      <span aria-hidden className="hidden h-9 items-center gap-1.5 rounded-full bg-mint pl-1 pr-3 text-xs font-bold text-ink min-[1400px]:flex">
-        <span className="grid size-7 place-items-center rounded-full bg-lime">
-          <ArrowDown className="h-3.5 w-3.5" />
-        </span>
-        #precios
-      </span>
-    );
-  }
-  if (index === 1) {
-    // Proyectos reales: tres capturas que sobresalen de la tarjeta.
-    return (
-      <span aria-hidden className="relative hidden h-9 w-[6.5rem] min-[1400px]:block">
-        {BADGE_SHOTS.map((slug, i) => (
-          <span
-            key={slug}
-            style={{ left: `${i * 2}rem`, rotate: `${(i - 1) * 7}deg` }}
-            className="absolute -top-7 h-16 w-10 overflow-hidden rounded-[0.55rem] bg-ink shadow-[0_12px_20px_-10px_hsl(var(--ink)/0.6)] ring-2 ring-white"
-          >
-            <Image src={mobileShot(slug)} alt="" fill sizes="40px" className="object-cover object-top" />
-          </span>
-        ))}
-      </span>
-    );
-  }
-  // Cotización armada: pasos completos y palomita.
-  return (
-    <span aria-hidden className="hidden items-center gap-1 min-[1400px]:flex">
-      {[0, 1, 2, 3].map((i) => (
-        <span key={i} className={cn("h-2 w-4 rounded-full", i < 3 ? "bg-lime" : "bg-ink/10")} />
-      ))}
-      <span className="ml-1 grid size-8 place-items-center rounded-full bg-ink text-lime">
-        <Check className="h-4 w-4" />
-      </span>
-    </span>
-  );
-}
-

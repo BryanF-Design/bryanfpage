@@ -82,6 +82,12 @@ export const STUDIO_FACTS = {
   whatsapp: "525663012505",
 } as const;
 
+/** Servicios que se cotizan según el alcance: su precio de partida. */
+export const SERVICE_FROM = {
+  software: 10000 as Mxn,
+  uxUi: 5000 as Mxn,
+} as const;
+
 /** Barber OS: renta mensual con setup incluido y prueba gratis. */
 export const BARBER_OS_PLAN = {
   monthly: 599 as Mxn,

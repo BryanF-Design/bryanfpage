@@ -1114,9 +1114,9 @@ export function LuminaChat() {
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[0.875rem] font-bold text-ink">{project.name}</span>
-                      <span className="mt-0.5 line-clamp-2 text-xs text-ink/60">{desc}</span>
+                      <span className="mt-0.5 line-clamp-2 text-xs text-ink/75">{desc}</span>
                     </span>
-                    <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-forest transition-transform group-hover:rotate-45" />
+                    <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-forest" />
                     <span className="sr-only">: {t.lumina.actions.visit}</span>
                   </a>
                 </li>
@@ -1228,19 +1228,12 @@ export function LuminaChat() {
                     </motion.span>
                   </AnimatePresence>
                 </span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute bottom-0 right-0 size-3.5 rounded-full border-[3px] border-white",
-                    mood === "Offline" ? "bg-ink/30" : "bg-forest"
-                  )}
-                />
               </span>
               <div className="min-w-0 flex-1 leading-tight">
                 <p id="lumina-chat-title" className="display-title text-xl text-ink">
                   {t.lumina.name}
                 </p>
-                <p className="mt-1 flex items-center gap-1.5 truncate text-[0.8125rem] font-medium text-ink/60">
+                <p className="mt-1 flex items-center gap-1.5 truncate text-[0.8125rem] font-medium text-ink/75">
                   {loading && (
                     <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-forest motion-reduce:animate-none" />
                   )}
@@ -1300,7 +1293,7 @@ export function LuminaChat() {
                 );
               })}
               {loading && (
-                <div className="flex items-center gap-2.5 self-start rounded-[1.35rem] rounded-bl-md bg-white px-4 py-3 text-sm font-medium text-ink/60">
+                <div className="flex items-center gap-2.5 self-start rounded-[1.35rem] rounded-bl-md bg-white px-4 py-3 text-sm font-medium text-ink/75">
                   <span aria-hidden className="flex gap-1">
                     {[0, 160, 320].map((ms) => (
                       <span
@@ -1330,12 +1323,9 @@ export function LuminaChat() {
                       key={q}
                       type="button"
                       onClick={() => send(q)}
-                      className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-white py-2 pl-4 pr-2 text-left text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white"
+                      className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-white px-4 py-2 text-left text-sm font-semibold text-ink ring-1 ring-ink/30 transition-colors hover:bg-ink hover:text-white"
                     >
                       {q}
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                        <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
-                      </span>
                     </button>
                   ))}
                 </div>
@@ -1472,7 +1462,7 @@ export function LuminaChat() {
                 type="button"
                 onClick={() => setTeaser(false)}
                 aria-label={t.lumina.close}
-                className="absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink/60 transition-colors hover:text-ink sm:top-0.5 sm:translate-y-0"
+                className="absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink/75 transition-colors hover:text-ink sm:top-0.5 sm:translate-y-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1503,13 +1493,6 @@ export function LuminaChat() {
             <span className="relative block size-10 overflow-hidden rounded-full bg-ink ring-2 ring-lime sm:size-11">
               <Image src={MOOD_IMG.Normal} alt="" fill sizes="44px" priority unoptimized className="object-cover" />
             </span>
-            <span
-              className={cn(
-                "absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[2.5px]",
-                open ? "border-ink" : "border-white",
-                mood === "Offline" ? "bg-ink/30" : "bg-lime"
-              )}
-            />
           </GestureIcon>
           <span
             className={cn(
@@ -1525,7 +1508,7 @@ export function LuminaChat() {
                 <MessageCircle aria-hidden className="h-3.5 w-3.5" />
               )}
             </span>
-            <span className="mt-1 block whitespace-nowrap text-[11px] font-medium opacity-60">
+            <span className="mt-1 block whitespace-nowrap text-[0.8125rem] font-medium opacity-80">
               {statusText}
             </span>
           </span>

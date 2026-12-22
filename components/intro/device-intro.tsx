@@ -33,34 +33,20 @@ const DONE_AT = 0.95;
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
- * Revisión 2 · la intro pasa UNA sola vez por sesión. La marca se guarda al
- * primer scroll hacia abajo o al tocar "Saltar" (sessionStorage; si no hay,
- * en memoria para esta carga). Con la marca, la intro ya no existe: al subir
- * se ve el hero normal, también al volver a la home en la misma pestaña.
+ * La intro solo corre a petición (/?intro=1, enlace "Ver la intro 3D" del pie)
+ * y una vez por carga. Antes salía sola en escritorio: bloqueaba el scroll y
+ * tapaba el titular y el precio hasta terminarla.
  */
-export const INTRO_SEEN_KEY = "bfd-intro-seen";
 let seenInMemory = false;
 function introSeen() {
-  if (seenInMemory) return true;
-  // Llegar con un ancla (/#precios, /#configurador…) es ir directo a algo.
-  if (window.location.hash.length > 1) return true;
-  try {
-    return window.sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return seenInMemory || !new URLSearchParams(window.location.search).has("intro");
 }
 function markIntroSeen() {
   seenInMemory = true;
-  try {
-    window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-  } catch {
-    /* sin almacenamiento: queda la marca en memoria */
-  }
 }
 
 /**
- * 起動 — la entrada de la home.
+ * La intro 3D de la home.
  *
  * Una laptop (o un teléfono, en móvil) se enciende y en su pantalla corre el
  * preloader. Al deslizar, la cámara entra a la pantalla; cuando la llena, la

@@ -214,7 +214,7 @@ export function DigitalCard({
                     <Icon aria-hidden className="h-[1.1rem] w-[1.1rem]" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink/50">
+                    <span className="block text-[0.8125rem] font-semibold uppercase tracking-[0.05em] text-ink/75">
                       {label}
                     </span>
                     <span className="block break-words text-[0.9375rem] font-semibold text-ink">
@@ -224,7 +224,7 @@ export function DigitalCard({
                   {href && (
                     <ArrowUpRight
                       aria-hidden
-                      className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                      className="h-4 w-4 shrink-0 text-ink/75 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
                     />
                   )}
                 </>
@@ -273,7 +273,7 @@ export function DigitalCard({
             <QrCode aria-hidden className="h-4 w-4 text-forest" />
             <h2
               id="card-qr"
-              className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink/60"
+              className="text-[0.8125rem] font-semibold uppercase tracking-[0.06em] text-ink/75"
             >
               Comparte mi tarjeta
             </h2>
@@ -336,7 +336,7 @@ export function DigitalCard({
             <Wallet aria-hidden className="h-4 w-4 text-forest" />
             Descargar QR para Google Wallet
           </a>
-          <p className="mt-3 text-xs leading-relaxed text-ink/55">
+          <p className="mt-3 text-xs leading-relaxed text-ink/75">
             {walletEnabled && "¿Prefieres la foto? "}En Google Wallet toca <strong className="font-semibold text-ink/75">Agregar a Wallet → Foto</strong>{" "}
             y elige la imagen: el pase guarda el QR con mi nombre, teléfono, correo y sitio. Quien lo
             escanee me agrega a sus contactos al instante.
@@ -352,7 +352,7 @@ export function DigitalCard({
           <Star aria-hidden className="h-4 w-4 fill-lime text-lime-deep" />
           ¿Trabajamos juntos? Déjame una reseña en Google
         </a>
-        <p className="text-center text-xs text-ink/40">
+        <p className="text-center text-xs text-ink/75">
           © {new Date().getFullYear()} {CARD.company} · Haz que pase.
         </p>
       </div>

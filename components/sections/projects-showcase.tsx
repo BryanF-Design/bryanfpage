@@ -134,16 +134,6 @@ function accentTitle(title: string, accent: string): ReactNode {
   );
 }
 
-/** Punto "en vivo" con pulso suave. */
-function LiveDot({ className }: { className?: string }) {
-  return (
-    <span aria-hidden className={cn("relative flex size-2", className)}>
-      <span className="absolute inset-0 animate-ping rounded-full bg-current opacity-60 motion-reduce:animate-none" />
-      <span className="relative size-2 rounded-full bg-current" />
-    </span>
-  );
-}
-
 /** Pila de avatares redondos con capturas móviles. */
 function ShotStack({
   slugs,
@@ -367,7 +357,7 @@ function ProjectTile({
             nombre tenga todo el ancho; de md en adelante va en el pie. */}
         {rail && isNew && badge("absolute right-2 top-2 z-10 shadow-soft md:hidden")}
         <span className="notch notch-br">
-          <span className="grid size-9 place-items-center rounded-full bg-ink text-lime transition-transform duration-500 [transition-timing-function:var(--ease-pop)] group-hover:rotate-45 sm:size-11">
+          <span className="grid size-9 place-items-center rounded-full bg-ink text-lime transition-transform duration-500 [transition-timing-function:var(--ease-pop)] sm:size-11">
             <ArrowUpRight aria-hidden className="h-4 w-4 sm:h-5 sm:w-5" />
           </span>
         </span>
@@ -451,13 +441,12 @@ function LaunchList({
                   {project.name}
                 </span>
                 <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <LiveDot className="shrink-0 text-forest" />
                   <span className="truncate">{hostname(project.url)}</span>
                 </span>
               </span>
               <ArrowUpRight
                 aria-hidden
-                className="h-4 w-4 shrink-0 text-forest transition-transform duration-300 group-hover:rotate-45"
+                className="h-4 w-4 shrink-0 text-forest"
               />
             </a>
           </li>
@@ -480,10 +469,6 @@ function FeaturedProject({ project, compact = false }: { project: Project; compa
     // la captura de escritorio a la derecha (sin el teléfono encimado).
     return (
       <article className="panel panel-forest relative grid items-center gap-5 overflow-hidden p-4 sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-8">
-        <span
-          aria-hidden
-          className="dot-cluster pointer-events-none absolute -bottom-6 right-[-1rem] h-40 w-56 opacity-25 [mask-image:radial-gradient(circle_at_70%_70%,black,transparent_72%)]"
-        />
         <div className="relative z-[1] flex flex-col items-start gap-4 lg:col-span-5">
           <span className="tag-pill pr-4">
             <span className="seal">
@@ -503,15 +488,14 @@ function FeaturedProject({ project, compact = false }: { project: Project; compa
             <p className="max-w-md text-pretty text-base leading-relaxed text-white/80">{desc}</p>
           )}
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-            <Button asChild size="lg" className="w-full pr-2.5 sm:w-auto">
+            <Button asChild size="lg" className="w-full sm:w-auto">
               <a href={project.url} target="_blank" rel="noopener noreferrer">
                 {t.projects.visitSite}
                 <span className="sr-only">: {project.name}</span>
-                <ButtonArrow tone="ink" className="-mr-0.5 ml-auto sm:ml-2" />
+                <ButtonArrow />
               </a>
             </Button>
             <span className="inline-flex h-10 items-center gap-2 self-start rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white sm:self-auto">
-              <LiveDot className="text-lime" />
               {host}
             </span>
           </div>
@@ -542,10 +526,6 @@ function FeaturedProject({ project, compact = false }: { project: Project; compa
   return (
     <article className="panel panel-forest relative grid items-center gap-6 overflow-hidden p-4 pt-[4.25rem] sm:p-7 sm:pt-20 md:gap-8 lg:grid-cols-12 lg:gap-6 lg:p-10 lg:pt-10">
       {/* Fondo: un parche de puntos lima. */}
-      <span
-        aria-hidden
-        className="dot-cluster pointer-events-none absolute -bottom-6 right-[-1rem] h-48 w-64 opacity-25 [mask-image:radial-gradient(circle_at_70%_70%,black,transparent_72%)] lg:h-72 lg:w-96"
-      />
 
       <div className="notch notch-tl">
         <span className="tag-pill pr-4">
@@ -579,18 +559,17 @@ function FeaturedProject({ project, compact = false }: { project: Project; compa
         )}
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex h-9 items-center gap-2 rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white">
-            <LiveDot className="text-lime" />
             {t.projects.live}
           </span>
           <span className="inline-flex h-9 items-center rounded-full bg-white/10 px-3.5 text-sm font-semibold text-white">
             {host}
           </span>
         </div>
-        <Button asChild size="lg" className="mt-1 w-full pr-2.5 sm:w-auto">
+        <Button asChild size="lg" className="mt-1 w-full sm:w-auto">
           <a href={project.url} target="_blank" rel="noopener noreferrer">
             {t.projects.visitSite}
             <span className="sr-only">: {project.name}</span>
-            <ButtonArrow tone="ink" className="-mr-0.5 ml-auto sm:ml-2" />
+            <ButtonArrow />
           </a>
         </Button>
       </div>
@@ -624,10 +603,6 @@ function FeaturedProject({ project, compact = false }: { project: Project; compa
             alt={`Captura del sitio de ${project.name} en móvil`}
             sizes="(min-width: 1024px) 15rem, 30vw"
             className="scroll-float absolute bottom-0 left-0 w-[27%] max-w-[15rem] md:w-[30%]"
-          />
-          <Sparkle
-            aria-hidden
-            className="float-y absolute -right-1 -top-4 h-8 w-8 fill-lime text-lime sm:h-10 sm:w-10 lg:-right-3 lg:-top-6"
           />
         </div>
       </div>
@@ -692,7 +667,6 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
 
   if (!project) return null;
   const desc = t.projects.descs[slug] ?? project.desc;
-  const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
     <section
@@ -761,29 +735,9 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
         style={fx(120)}
       >
         <div className="panel relative h-[23rem] overflow-hidden bg-cream shadow-soft sm:h-[27rem] lg:h-full lg:min-h-[36rem]">
-          <span
-            aria-hidden
-            className="dot-cluster pointer-events-none absolute bottom-6 left-4 h-32 w-40 opacity-90 [filter:brightness(0.62)] [mask-image:radial-gradient(circle_at_20%_80%,black,transparent_72%)] sm:h-40 sm:w-52"
-          />
-          <svg
-            aria-hidden
-            viewBox="0 0 400 140"
-            className="pointer-events-none absolute left-1/2 top-[38%] w-[124%] -translate-x-1/2 text-forest/30"
-          >
-            <ellipse cx="200" cy="70" rx="190" ry="44" fill="none" stroke="currentColor" strokeWidth="1.25" transform="rotate(-10 200 70)" />
-          </svg>
-          <p
-            aria-hidden
-            className="absolute left-5 top-4 z-[2] flex items-baseline gap-1.5 font-serif italic text-forest sm:left-7 sm:top-6"
-          >
-            <span className="text-[3.25rem] leading-none sm:text-[4.5rem]">{pad(active + 1)}</span>
-            <span className="text-lg text-muted-foreground sm:text-xl">/ {pad(CASE_SLUGS.length)}</span>
-          </p>
           <span className="absolute right-4 top-5 z-[2] inline-flex h-9 max-w-[calc(100%-9rem)] items-center gap-2 rounded-full bg-white px-3.5 text-sm font-semibold text-ink shadow-soft sm:right-6 sm:top-7">
-            <LiveDot className="shrink-0 text-forest" />
             <span className="truncate">{hostname(project.url)}</span>
           </span>
-          <Sparkle aria-hidden className="float-y absolute bottom-8 right-6 z-[2] h-7 w-7 fill-lime text-lime-deep sm:right-10 lg:h-9 lg:w-9" />
           <div
             key={slug}
             className="absolute inset-x-0 bottom-0 flex justify-center duration-700 animate-in fade-in-0 slide-in-from-bottom-6"
@@ -846,11 +800,11 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
               </span>
             </p>
           </div>
-          <Button asChild variant="ink" size="lg" className="w-full pr-2.5 sm:w-fit">
+          <Button asChild variant="ink" size="lg" className="w-full sm:w-fit">
             <a href={project.url} target="_blank" rel="noopener noreferrer">
               {t.projects.visitSite}
               <span className="sr-only">: {project.name}</span>
-              <ButtonArrow tone="lime" className="-mr-0.5 ml-auto sm:ml-2" />
+              <ButtonArrow external />
             </a>
           </Button>
         </div>
@@ -937,7 +891,7 @@ export function ProjectCasesCompact() {
                     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-lime">
                       <ArrowUpRight
                         aria-hidden
-                        className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45"
+                        className="h-4 w-4"
                       />
                     </span>
                   </span>
@@ -1054,10 +1008,6 @@ export function ProjectsShowcase({
             teléfono asoma más bajo y la pila de avatares se guarda. */}
         <div data-fx="right" className="min-w-0 lg:col-span-5" style={fx(120)}>
           <div className="panel panel-lime relative flex h-full min-h-[10rem] overflow-hidden p-5 sm:p-7 md:min-h-[22rem] lg:p-8">
-            <span
-              aria-hidden
-              className="dot-cluster pointer-events-none absolute -top-2 left-[32%] h-24 w-40 opacity-90 [filter:brightness(0.62)] [mask-image:radial-gradient(circle_at_50%_30%,black,transparent_70%)] md:-bottom-4 md:top-auto md:left-[38%] md:h-40 md:w-48 md:[mask-image:radial-gradient(circle_at_50%_70%,black,transparent_70%)]"
-            />
             <svg
               aria-hidden
               viewBox="0 0 400 140"
@@ -1067,7 +1017,6 @@ export function ProjectsShowcase({
             </svg>
             <div className="relative z-[1] flex w-[66%] flex-col justify-between gap-4 md:w-[56%] md:gap-6 lg:w-[54%]">
               <span className="eyebrow w-fit bg-white/60 pl-3">
-                <LiveDot className="text-forest" />
                 {t.projects.live}
               </span>
               <div className="flex items-end gap-3 md:block">
@@ -1086,10 +1035,6 @@ export function ProjectsShowcase({
               alt=""
               sizes="(min-width: 1024px) 13rem, 9.5rem"
               className="absolute bottom-0 right-4 w-[30%] max-w-[8rem] translate-y-[48%] sm:right-8 md:w-[40%] md:max-w-[13rem] md:translate-y-[18%] lg:right-5 lg:w-[38%] xl:right-7"
-            />
-            <Sparkle
-              aria-hidden
-              className="float-y absolute right-4 top-4 h-7 w-7 fill-ink text-ink sm:right-6 sm:top-6"
             />
           </div>
         </div>
@@ -1154,10 +1099,6 @@ export function ProjectsShowcase({
                 closerWide && "lg:flex-row lg:items-center lg:p-8"
               )}
             >
-              <span
-                aria-hidden
-                className="dot-cluster pointer-events-none absolute -right-2 bottom-16 h-24 w-28 opacity-90 [filter:brightness(0.62)] [mask-image:radial-gradient(circle_at_80%_50%,black,transparent_70%)] lg:bottom-auto lg:top-[-0.5rem] lg:h-32 lg:w-48 lg:[mask-image:radial-gradient(circle_at_85%_15%,black,transparent_70%)]"
-              />
               <span className="display-title relative max-w-[18ch] text-[clamp(1.35rem,3vw,2.75rem)] text-ink">
                 {t.projects.nextTitle}
               </span>
@@ -1190,10 +1131,6 @@ export function ProjectsShowcase({
       ) : (
         <div data-fx="pop" className="min-w-0" style={fx(120)}>
           <div className="panel-lime relative flex flex-col gap-4 overflow-hidden rounded-card p-4 sm:p-7 md:gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:px-10 lg:py-7">
-            <span
-              aria-hidden
-              className="dot-cluster pointer-events-none absolute -right-2 -top-2 h-32 w-40 opacity-90 [filter:brightness(0.62)] [mask-image:radial-gradient(circle_at_85%_15%,black,transparent_70%)] lg:left-[38%] lg:right-auto lg:top-auto lg:-bottom-6 lg:h-32 lg:w-56 lg:[mask-image:radial-gradient(circle_at_50%_70%,black,transparent_70%)]"
-            />
             <div className="relative flex items-center gap-4 sm:gap-6">
               <p className="display-xl text-[clamp(4.25rem,8vw,6.5rem)] leading-[0.8] text-ink">
                 +{restProjects.length}

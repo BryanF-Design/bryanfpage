@@ -21,7 +21,6 @@ import {
   SiVercel,
   SiWordpress,
 } from "react-icons/si";
-import { Sparkle } from "lucide-react";
 
 import { SectionHeading } from "@/components/sections/section-heading";
 import { useHomeHref } from "@/lib/use-home-href";
@@ -73,7 +72,7 @@ const GROUP_TONES: Record<Category, string> = {
  */
 export function StackOrbit({ chapter = 5 }: { chapter?: number } = {}) {
   const { t } = useLanguage();
-  const projectsHref = useHomeHref("projects");
+  const projectsHref = useHomeHref("casos");
   const [filter, setFilter] = useState<Filter>("all");
 
   const countFor = (f: Filter) =>
@@ -86,11 +85,7 @@ export function StackOrbit({ chapter = 5 }: { chapter?: number } = {}) {
       className="relative grid gap-gutter lg:grid-cols-12"
     >
       <div data-fx="up" className="min-w-0 lg:col-span-5">
-        <div className="panel relative flex h-full flex-col justify-between gap-10 overflow-hidden bg-cream p-5 shadow-soft sm:p-8 lg:p-10">
-          <Sparkle
-            aria-hidden
-            className="float-y absolute right-6 top-6 h-8 w-8 fill-lime text-lime-deep sm:right-8 sm:top-8"
-          />
+        <div className="panel relative flex h-full flex-col justify-between gap-10 overflow-hidden bg-mint p-5 shadow-soft sm:p-8 lg:p-10">
 
           <SectionHeading
             eyebrow={t.stack.eyebrow}
@@ -133,10 +128,10 @@ export function StackOrbit({ chapter = 5 }: { chapter?: number } = {}) {
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
-              <Button asChild size="lg" variant="ink" className="pr-2.5">
+              <Button asChild size="lg" variant="ink">
                 <Link href={projectsHref}>
                   {t.stack.ctaPrimary}
-                  <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
+                  <ButtonArrow />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="border-ink/30 hover:border-ink">

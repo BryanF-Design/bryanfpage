@@ -31,7 +31,7 @@ export function LegalPage({
     <SubPageShell>
       <PageIntro eyebrow={eyebrow} title={title} subtitle={subtitle} />
       <article className="panel px-5 py-8 shadow-soft sm:px-8 sm:py-10 lg:px-12 lg:py-12">
-        <p className="text-sm font-semibold text-ink/60">{updated}</p>
+        <p className="text-sm font-semibold text-ink/75">{updated}</p>
         <ol className="mt-6 flex max-w-3xl flex-col gap-8">
           {sections.map((s, i) => (
             <li key={s.title} className="reveal reveal-up" style={{ ["--stagger" as string]: Math.min(i, 4) }}>

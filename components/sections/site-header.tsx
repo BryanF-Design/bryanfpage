@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 import {
   FaInstagram,
@@ -14,13 +14,11 @@ import {
 } from "react-icons/fa";
 
 import { Button } from "@/components/ui/button";
-import { GestureIcon } from "@/components/ui/gesture-icon";
 import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useLanguage } from "@/lib/i18n/context";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
-import { useFooterInView } from "@/lib/use-footer-in-view";
 import { cn } from "@/lib/utils";
 
 /** WhatsApp de la barra, con el mensaje de entrada prellenado. */
@@ -35,10 +33,10 @@ const social = [
 ];
 
 /**
- * Barra flotante: una píldora blanca con la marca, la navegación y las
- * acciones, como la cabecera de las referencias. Gana sombra al hacer
- * scroll. Por debajo de 1024 px la navegación vive en una hoja que baja
- * desde la barra, con los enlaces en rótulo grande.
+ * Cabecera a todo lo ancho. Arriba de la página es transparente (la barra
+ * lima del hero pasa por detrás); al bajar se vuelve blanca con una línea.
+ * Por debajo de 1024 px la navegación vive en una hoja con los enlaces en
+ * rótulo grande. En teléfono WhatsApp ya está en la barra inferior.
  */
 export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const { t: localizedT } = useLanguage();
@@ -46,11 +44,6 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const reducedMotion = useReducedMotionPreference();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hovered, setHovered] = useState<number | null>(null);
-  // Al llegar al pie (que crece a pantalla completa) el header se retira
-  // hacia arriba; vuelve en cuanto se sube. Con el menú abierto no se va.
-  const footerInView = useFooterInView();
-  const hidden = footerInView && !open;
   const headerRef = useRef<HTMLElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -73,23 +66,6 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
     { label: t.nav.precios, href: "/#precios" },
   ];
   const [servicesOpen, setServicesOpen] = useState(false);
-  // Pulso del WhatsApp cada 6 s; se apaga al tocarlo (por sesión).
-  const [pulse, setPulse] = useState(true);
-  useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem("bfd-wa-pulse-off") === "1") setPulse(false);
-    } catch {
-      /* sessionStorage bloqueado */
-    }
-  }, []);
-  const stopPulse = () => {
-    setPulse(false);
-    try {
-      window.sessionStorage.setItem("bfd-wa-pulse-off", "1");
-    } catch {
-      /* sessionStorage bloqueado */
-    }
-  };
 
   useEffect(() => {
     let frame = 0;
@@ -161,22 +137,15 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
       <header
         ref={headerRef}
         className={cn(
-          "pointer-events-none fixed inset-x-0 top-0 z-[100] px-[var(--gutter)] pt-[calc(var(--gutter)*0.75)] transition-[transform,visibility] duration-500 [transition-timing-function:var(--ease-out)] motion-reduce:transition-none md:pt-[var(--gutter)]",
-          hidden && "invisible -translate-y-[calc(100%+1rem)]"
+          "fixed inset-x-0 top-0 z-[100] border-b transition-colors duration-200 motion-reduce:transition-none",
+          scrolled || open ? "border-ink/15 bg-white" : "border-transparent"
         )}
       >
-        <div
-          className={cn(
-            "pointer-events-auto mx-auto flex h-[3.75rem] max-w-[1488px] items-center justify-between gap-3 rounded-full bg-white pl-3 pr-2 ring-1 ring-ink/[0.06] transition-shadow duration-300 md:h-16 md:pl-4",
-            scrolled || open
-              ? "shadow-[0_18px_40px_-22px_hsl(var(--ink)/0.45)]"
-              : "shadow-[0_8px_24px_-20px_hsl(var(--ink)/0.3)]"
-          )}
-        >
+        <div className="mx-auto flex h-[var(--header-h)] max-w-[1520px] items-center justify-between gap-3 px-[var(--gutter)]">
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="flex h-11 shrink-0 items-center rounded-full px-1"
+            className="flex h-11 shrink-0 items-center rounded-[6px]"
             aria-label="Inicio de BryanF Design"
           >
             <Image
@@ -185,7 +154,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               width={120}
               height={42}
               priority
-              className="h-7 w-auto md:h-8"
+              className="h-8 w-auto md:h-9"
             />
           </Link>
 
@@ -194,14 +163,24 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             className="hidden items-center gap-1 lg:flex"
             onMouseLeave={() => setServicesOpen(false)}
           >
-            <div className="relative" onMouseEnter={() => setServicesOpen(true)}>
+            <div
+              className="relative"
+              onMouseEnter={() => setServicesOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key !== "Escape" || !servicesOpen) return;
+                setServicesOpen(false);
+                e.currentTarget.querySelector("button")?.focus();
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setServicesOpen(false);
+              }}
+            >
               <button
                 type="button"
                 aria-expanded={servicesOpen}
                 aria-controls="nav-services"
                 onClick={() => setServicesOpen((v) => !v)}
-                onKeyDown={(e) => e.key === "Escape" && setServicesOpen(false)}
-                className="nav-underline relative inline-flex h-10 items-center gap-1 rounded-full px-4 text-[0.9375rem] font-semibold text-ink/75 transition-colors hover:text-ink xl:px-5"
+                className="nav-underline relative inline-flex h-10 items-center gap-1 rounded-full px-4 text-base font-semibold text-ink xl:px-5"
               >
                 {t.v2.nav.servicios}
                 <ChevronDown aria-hidden className={cn("h-4 w-4 transition-transform duration-300", servicesOpen && "rotate-180")} />
@@ -214,14 +193,14 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute left-0 top-full mt-2 w-64 rounded-2xl bg-white p-2 shadow-[0_18px_40px_-22px_hsl(var(--ink)/0.45)] ring-1 ring-ink/[0.06]"
+                    className="absolute left-0 top-full mt-2 w-72 rounded-card bg-white p-2 shadow-[0_18px_40px_-22px_hsl(var(--ink)/0.45)] ring-1 ring-ink/15"
                   >
                     {services.map((sv) => (
                       <li key={sv.href}>
                         <Link
                           href={sv.href}
                           onClick={() => setServicesOpen(false)}
-                          className="block rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium text-ink/80 transition-colors hover:bg-lime-soft hover:text-ink"
+                          className="block rounded-inner px-3 py-2.5 text-base font-medium text-ink transition-colors hover:bg-lime-soft"
                         >
                           {sv.label}
                         </Link>
@@ -235,7 +214,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               <Link
                 key={l.href}
                 href={l.href}
-                className="nav-underline relative inline-flex h-10 items-center rounded-full px-4 text-[0.9375rem] font-semibold text-ink/75 transition-colors hover:text-ink xl:px-5"
+                className="nav-underline relative inline-flex h-10 items-center rounded-full px-4 text-base font-semibold text-ink xl:px-5"
               >
                 {l.label}
               </Link>
@@ -244,15 +223,10 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
 
           <div className="flex items-center gap-1.5">
             {!spanishOnly && <LanguageSwitcher />}
-            {/* WhatsApp siempre visible: en teléfono, ícono + "WhatsApp". */}
-            <Button
-              asChild
-              className={cn("wa-pulse h-11 gap-2 bg-lime px-4 text-ink hover:-translate-y-0.5 sm:px-5", !pulse && "wa-pulse--off")}
-            >
-              <TrackedWhatsAppLink href={WHATSAPP_HREF} service="header_whatsapp" onPointerDown={stopPulse}>
-                <GestureIcon gesture="heart">
-                  <FaWhatsapp aria-hidden className="h-5 w-5" />
-                </GestureIcon>
+            {/* En tinta: la acción principal de cada pantalla es la lima. */}
+            <Button asChild variant="ink" className="h-11 gap-2 px-5 max-md:hidden">
+              <TrackedWhatsAppLink href={WHATSAPP_HREF} service="header_whatsapp">
+                <FaWhatsapp aria-hidden className="h-5 w-5 text-lime" />
                 WhatsApp
               </TrackedWhatsAppLink>
             </Button>
@@ -284,11 +258,11 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "50% 0%" }}
-            className="fixed inset-x-[var(--gutter)] bottom-[var(--gutter)] top-[calc(var(--gutter)*0.75+4.25rem)] z-[99] flex flex-col overflow-y-auto rounded-panel bg-white shadow-[0_30px_80px_-30px_hsl(var(--ink)/0.5)] lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-[99] flex flex-col overflow-y-auto bg-white lg:hidden"
           >
-            <nav aria-label={t.nav.menu} className="flex flex-1 flex-col px-5 pb-6 pt-4 sm:px-8">
+            <nav aria-label={t.nav.menu} className="flex flex-1 flex-col px-[var(--gutter)] pb-6 pt-2">
               <ul className="flex flex-col">
-                <li className="border-b border-ink/[0.07] py-3">
+                <li className="border-b border-ink/15 py-3">
                   <span className="display-title block text-[clamp(1.75rem,8vw,2.75rem)] text-ink">
                     {t.v2.nav.servicios}
                   </span>
@@ -299,7 +273,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                           ref={i === 0 ? firstMenuLinkRef : undefined}
                           href={sv.href}
                           onClick={() => setOpen(false)}
-                          className="flex min-h-11 items-center text-base font-medium text-ink/75 hover:text-ink"
+                          className="flex min-h-11 items-center text-lg font-medium text-ink"
                         >
                           {sv.label}
                         </Link>
@@ -317,7 +291,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                       duration: 0.3,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="border-b border-ink/[0.07]"
+                    className="border-b border-ink/15"
                   >
                     <Link
                       href={l.href}
@@ -327,9 +301,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                       <span className="display-title text-[clamp(2rem,9vw,3.25rem)] text-ink">
                         {l.label}
                       </span>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-ink transition-colors group-hover:bg-lime">
-                        <ArrowUpRight className="h-5 w-5" />
-                      </span>
+                      <ArrowRight aria-hidden className="h-6 w-6 shrink-0 text-ink" />
                     </Link>
                   </motion.li>
                 ))}
@@ -350,7 +322,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-sm font-medium text-ink/55">CDMX · México</span>
+                <span className="text-base font-medium text-ink/75">CDMX · México</span>
                 <div className="flex gap-2">
                   {social.map(({ Icon, href, label }) => (
                     <Link
@@ -359,7 +331,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="grid size-11 place-items-center rounded-full bg-ink/[0.05] text-ink/70 transition-colors hover:bg-lime hover:text-ink"
+                      className="grid size-11 place-items-center rounded-full text-ink ring-1 ring-inset ring-ink/25 transition-colors hover:bg-lime"
                     >
                       <Icon className="h-4 w-4" />
                     </Link>

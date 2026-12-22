@@ -92,6 +92,11 @@ const config: Config = {
         md: "calc(var(--radius) - 4px)",
         sm: "calc(var(--radius) - 8px)",
       },
+      // Los textos pequeños del sitio no bajan de 14 px.
+      fontSize: {
+        xs: ["0.875rem", { lineHeight: "1.25rem" }],
+        sm: ["0.9375rem", { lineHeight: "1.375rem" }],
+      },
       boxShadow: {
         soft: "0 1px 0 hsl(var(--ink) / 0.04), 0 18px 40px -24px hsl(var(--ink) / 0.35)",
         float: "0 2px 0 hsl(var(--ink) / 0.03), 0 30px 60px -28px hsl(var(--ink) / 0.45)",

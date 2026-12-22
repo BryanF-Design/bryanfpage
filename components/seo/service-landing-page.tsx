@@ -1,21 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Check,
-  ChevronRight,
-  Heart,
-  House,
-  MessageCircle,
-  Sparkle,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronRight, MessageCircle } from "lucide-react";
 
-import { Button, ButtonArrow } from "@/components/ui/button";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
+import { Button } from "@/components/ui/button";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
-import { MarqueeBand } from "@/components/sections/marquee-band";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SpanishPageLanguage } from "@/components/seo/spanish-page-language";
@@ -33,13 +23,6 @@ import { cn } from "@/lib/utils";
 interface ServiceLandingPageProps {
   page: ServicePage;
 }
-
-// Las landings SEO son español-primero (así se indexan); la banda usa las
-// mismas palabras del sitio sin arrastrar el diccionario al servidor.
-const MARQUEE_WORDS = ["Diseño", "Código", "SEO", "Performance", "E-commerce", "Branding"];
-
-/** El recorte de los paneles blancos dentro del marco (el hueco es blanco, no lienzo). */
-const NOTCH_ON_WHITE = { "--notch-bg": "0 0% 100%" } as CSSProperties;
 
 function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
@@ -148,10 +131,6 @@ function caseShot(project: Project) {
     : { src: desktopShot(project.slug), position: "object-top" };
 }
 
-function pad(n: number) {
-  return String(n).padStart(2, "0");
-}
-
 function fx(ms: number) {
   return { "--fx-delay": `${ms}ms` } as CSSProperties;
 }
@@ -183,7 +162,6 @@ export function LandingHeading({
   return (
     <div className={cn("flex flex-col items-start gap-4 md:gap-5", className)}>
       <span className="eyebrow">
-        <b>{pad(index)}</b>
         {eyebrow}
       </span>
       <div suppressHydrationWarning data-fx="up" className="max-w-full">
@@ -200,24 +178,6 @@ export function LandingHeading({
         </h2>
       </div>
     </div>
-  );
-}
-
-/** Órbita fina (como la del hero) alrededor de un personaje. */
-export function Orbit({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 400 140" className={cn("pointer-events-none", className)}>
-      <ellipse
-        cx="200"
-        cy="70"
-        rx="190"
-        ry="40"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        transform="rotate(-9 200 70)"
-      />
-    </svg>
   );
 }
 
@@ -250,23 +210,22 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
             <div className="relative flex min-w-0 flex-col items-start gap-5 pt-1 lg:col-span-6 lg:gap-6 lg:pt-0">
               <nav
                 aria-label="Breadcrumb"
-                className="hero-in hero-in-fade inline-flex max-w-full items-center gap-1 rounded-full bg-ink/[0.05] p-1 pr-4 text-sm font-semibold"
+                className="hero-in hero-in-fade inline-flex max-w-full items-center gap-2 text-base font-semibold"
                 style={hd(40)}
               >
                 <Link
                   href="/"
-                  className="inline-flex h-10 min-w-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-ink shadow-[0_4px_14px_-8px_hsl(var(--ink)/0.45)] transition-colors hover:bg-lime"
+                  className="text-link inline-flex min-h-11 shrink-0 items-center"
                 >
-                  <House aria-hidden className="h-3.5 w-3.5" />
                   Inicio
                 </Link>
-                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink/35" />
-                <span aria-current="page" className="truncate text-ink/70">
+                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink/75" />
+                <span aria-current="page" className="truncate text-ink/80">
                   {page.serviceType}
                 </span>
               </nav>
 
-              <span className="hero-in hero-in-fade eyebrow pl-3 sm:hidden" style={hd(80)}>
+              <span className="hero-in hero-in-fade eyebrow" style={hd(80)}>
                 <span aria-hidden className="size-2 rounded-full bg-lime-deep" />
                 {page.eyebrow}
               </span>
@@ -274,10 +233,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
               <h1 id="landing-title" className="hero-in hero-in-up text-ink" style={hd(100)}>
                 <span className="display-italic block text-[clamp(2.3rem,4.6vw,4.5rem)] leading-[1.02] text-forest">
                   {titleLead}
-                  <Sparkle
-                    aria-hidden
-                    className="float-y relative -top-[0.55em] ml-1 inline-block size-[0.5em] fill-lime text-lime-deep"
-                  />
                 </span>{" "}
                 <span className="display-title mt-1 block text-balance text-[clamp(2.1rem,3.9vw,3.9rem)] leading-[1.02]">
                   {titleRest}
@@ -295,11 +250,10 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 className="hero-in hero-in-up flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap"
                 style={hd(240)}
               >
-                <Button asChild size="lg" variant="ink" className="pr-2.5">
+                <Button asChild size="lg" variant="ink">
                   <TrackedWhatsAppLink href={WHATSAPP_URL} service={page.slug}>
-                    <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem] text-lime" />
+                    <FaWhatsapp aria-hidden className="h-5 w-5 text-lime" />
                     Cotizar por WhatsApp
-                    <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
                   </TrackedWhatsAppLink>
                 </Button>
                 <Button asChild size="lg" variant="outline">
@@ -312,7 +266,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
 
               {shownCases.length > 0 && (
                 <div
-                  className="hero-in hero-in-fade flex items-center gap-3 rounded-full bg-ink/[0.05] py-1.5 pl-1.5 pr-4 lg:mt-auto"
+                  className="hero-in hero-in-fade flex items-center gap-3 lg:mt-auto"
                   style={hd(300)}
                 >
                   <span className="flex -space-x-3">
@@ -334,7 +288,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   <span className="text-sm font-semibold leading-tight text-ink">
                     150+ proyectos, desde 2018
                   </span>
-                  <Heart aria-hidden className="h-4 w-4 fill-ink text-ink" />
                 </div>
               )}
             </div>
@@ -347,19 +300,12 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
               className="hero-in hero-in-up relative mt-14 min-w-0 sm:mt-20 lg:col-span-6 lg:mt-0 lg:self-end"
               style={hd(160)}
             >
-              <Orbit className="float-y absolute -top-11 left-[3%] w-[94%] text-ink/25 sm:-top-16 sm:left-[14%] sm:w-[72%] lg:left-[8%] lg:w-[84%] xl:-top-24 xl:left-[24%] xl:w-[80%]" />
-              <div className="panel-lime relative h-[23rem] rounded-[calc(var(--r-panel)-0.5rem)] sm:h-[30rem] lg:h-[26rem] xl:h-[28rem]">
-                <span className="notch notch-tl hidden sm:flex" style={NOTCH_ON_WHITE}>
-                  <span className="eyebrow pl-3">
-                    <span aria-hidden className="size-2 rounded-full bg-lime-deep" />
-                    {page.eyebrow}
-                  </span>
-                </span>
-
+              <div className="relative h-[23rem] sm:h-[30rem] lg:h-[26rem] xl:h-[30rem]">
+                <span aria-hidden className="slash absolute -top-10 bottom-0 left-[38%] w-[42%] sm:-top-16" />
                 {/* El clip deja salir a Bryan solo por arriba del panel. */}
                 <div
                   aria-hidden
-                  className="absolute inset-0 [clip-path:inset(-60%_0_0_0_round_0_0_calc(var(--r-panel)-0.5rem)_calc(var(--r-panel)-0.5rem))]"
+                  className="absolute inset-0 [clip-path:inset(-60%_0_0_0)]"
                 >
                   <Image
                     src="/img/brand/bryan-cutout.webp"
@@ -371,10 +317,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                     className="absolute bottom-0 left-1/2 h-[calc(100%+2.75rem)] w-auto max-w-none -translate-x-[45%] sm:left-auto sm:right-[-8%] sm:h-[calc(100%+3.5rem)] sm:translate-x-0 lg:right-[-2%] lg:h-[calc(100%+3rem)] xl:right-[-12%] xl:h-[calc(100%+5rem)]"
                   />
                 </div>
-                <Sparkle
-                  aria-hidden
-                  className="float-y absolute right-5 top-5 h-8 w-8 fill-ink text-ink lg:right-7 lg:top-7"
-                />
 
                 {featured && (
                   <a
@@ -397,18 +339,18 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                     </span>
                     <span className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:px-1 sm:pb-0.5 lg:px-0 lg:pb-0 xl:px-1 xl:pb-0.5">
                       <span className="min-w-0">
-                        <span className="block text-xs font-semibold text-ink/55">Caso de referencia</span>
+                        <span className="block text-xs font-semibold text-ink/75">Caso de referencia</span>
                         <span className="line-clamp-2 text-[0.9375rem] font-bold leading-snug text-ink sm:text-base">
                           {featured.name}
                         </span>
                         {featured.desc && (
-                          <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-ink/60 sm:line-clamp-1">
+                          <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-ink/75 sm:line-clamp-1">
                             {featured.desc}
                           </span>
                         )}
                       </span>
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-lime">
-                        <ArrowUpRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
+                        <ArrowUpRight aria-hidden className="h-4 w-4" />
                       </span>
                     </span>
                   </a>
@@ -420,7 +362,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
 
         {/* Ilustración del servicio con su precio (si la página la tiene). */}
         {page.illustration && (
-          <section aria-label={page.illustration.alt} data-fx="up" className="panel flex justify-center p-4 shadow-soft sm:p-6">
+          <section aria-label={page.illustration.alt} data-fx="up" className="flex justify-center">
             <Image
               src={page.illustration.src}
               alt={page.illustration.alt}
@@ -459,7 +401,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                       className="absolute bottom-0 left-1/2 aspect-square w-[92%] -translate-x-1/2 rounded-full bg-lime"
                     />
                     <span className="absolute bottom-full right-0 z-[1] mb-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full rounded-br-md bg-ink px-3 py-2 text-xs font-semibold text-white shadow-pop sm:bottom-auto sm:right-[86%] sm:top-[16%] sm:mb-0 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm">
-                      <Sparkle aria-hidden className="h-3.5 w-3.5 fill-lime text-lime" />
                       ¿Te suena?
                     </span>
                     <Image
@@ -493,9 +434,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                     key={problem}
                     className="flex items-center gap-4 rounded-card bg-mint px-4 py-4 ring-1 ring-ink/[0.04] sm:gap-5 sm:px-5 sm:py-5 lg:px-6"
                   >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-display text-[0.95rem] font-bold text-lime sm:size-12">
-                      {pad(i + 1)}
-                    </span>
                     <p className="min-w-0 flex-1 text-pretty text-base font-semibold leading-snug text-ink sm:text-lg">
                       {problem}
                     </p>
@@ -522,10 +460,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
         <section id="solucion" aria-labelledby="solucion-title" className="grid gap-gutter lg:grid-cols-12">
           <div suppressHydrationWarning data-fx="left" className="min-w-0 lg:col-span-7">
             <div className="panel panel-forest relative flex h-full flex-col overflow-hidden p-5 pb-20 sm:p-7 sm:pb-24 lg:p-10 lg:pb-28">
-              <div
-                aria-hidden
-                className="dot-cluster absolute -right-2 -top-2 h-28 w-40 opacity-40 [mask-image:radial-gradient(ellipse_at_100%_0%,black_10%,transparent_70%)] lg:h-44 lg:w-64 lg:opacity-50"
-              />
               <LandingHeading
                 id="solucion-title"
                 index={2}
@@ -544,12 +478,9 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 <TrackedWhatsAppLink
                   href={WHATSAPP_URL}
                   service={page.slug}
-                  className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 sm:h-14 sm:pl-6"
+                  className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-base font-semibold text-white sm:h-14"
                 >
                   Cotizar este servicio
-                  <span aria-hidden className="btn-arrow size-9 bg-lime text-ink sm:size-11">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
                 </TrackedWhatsAppLink>
               </span>
             </div>
@@ -578,7 +509,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                       <span className="grid size-10 place-items-center rounded-full bg-ink text-lime">
                         <Check aria-hidden className="h-4 w-4" strokeWidth={2.5} />
                       </span>
-                      <span className="hidden text-xs font-bold text-ink/40 sm:inline">{pad(i + 1)}</span>
                     </span>
                     <p className="text-[0.975rem] font-semibold leading-snug text-ink">{item}</p>
                   </li>
@@ -587,9 +517,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
             </div>
           </div>
         </section>
-
-        {/* Cinta de la hoja: la misma que en el home. */}
-        <MarqueeBand words={MARQUEE_WORDS} angle={-2} />
 
         {/* ——— Proceso: pasos como tarjetas de app; el primero, activo. ——— */}
         <section
@@ -604,50 +531,18 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
               eyebrow="Proceso"
               title="Cómo vamos a trabajar"
             />
-            <div aria-hidden className="hidden items-center gap-1.5 pb-3 lg:flex">
-              {page.process.map((step, i) => (
-                <span
-                  key={step}
-                  className={cn("h-2.5 rounded-full", i === 0 ? "w-10 bg-ink" : "w-2.5 bg-ink/20")}
-                />
-              ))}
-            </div>
           </div>
 
           <ol className="mt-8 grid gap-2.5 md:grid-cols-2 lg:mt-10 lg:grid-cols-4">
             {page.process.map((step, index) => (
               <li key={step} suppressHydrationWarning data-fx="up" style={fx(index * 80)} className="min-w-0">
                 <div
-                  className={cn(
-                    "flex h-full items-center gap-4 rounded-card p-4 md:flex-col md:items-stretch md:gap-8 md:p-6",
-                    index === 0 ? "bg-lime" : "bg-mint ring-1 ring-ink/[0.04]"
-                  )}
+                  className="flex h-full items-center gap-5 rounded-card bg-mint p-5 md:flex-col md:items-stretch md:gap-6 md:p-6"
                 >
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink font-display text-base font-bold text-lime">
-                      {pad(index + 1)}
-                    </span>
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "hidden h-0 flex-1 border-t-2 border-dashed md:block",
-                        index === 0 ? "border-ink/30" : "border-ink/15"
-                      )}
-                    />
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "hidden size-8 shrink-0 place-items-center rounded-full md:grid",
-                        index === 0 ? "bg-white text-ink" : "bg-white text-ink/50"
-                      )}
-                    >
-                      {index === page.process.length - 1 ? (
-                        <Check className="h-4 w-4" strokeWidth={2.5} />
-                      ) : (
-                        <ArrowRight className="h-4 w-4" />
-                      )}
-                    </span>
-                  </div>
+                  <span className="figure flex shrink-0 items-center gap-2 text-[2.25rem] text-ink">
+                    {index + 1}
+                    <span aria-hidden className="slash h-[0.85em] w-[0.2em]" />
+                  </span>
                   <p className="text-pretty text-base font-semibold leading-snug text-ink md:text-[1.0625rem]">
                     {step}
                   </p>
@@ -663,7 +558,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
           aria-labelledby="diferenciadores-title"
           className="panel panel-ink relative overflow-hidden p-5 sm:p-7 lg:p-10"
         >
-          <div aria-hidden className="mesh-glow-a opacity-70" />
           <div className="relative grid gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="flex flex-col justify-between gap-8 lg:col-span-5">
               <LandingHeading
@@ -689,7 +583,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 </span>
                 <span className="leading-tight">
                   <span className="block text-sm font-bold text-white">Bryan F.</span>
-                  <span className="block text-xs text-white/65">Trabajas directo con quien diseña y programa</span>
+                  <span className="block text-xs text-white/85">Trabajas directo con quien diseña y programa</span>
                 </span>
               </div>
             </div>
@@ -699,23 +593,10 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 <li key={item} suppressHydrationWarning data-fx="pop" style={fx(i * 80)} className="min-w-0">
                   <div
                     className={cn(
-                      "flex h-full items-center gap-4 rounded-card p-4 sm:min-h-[11rem] sm:flex-col sm:items-stretch sm:justify-between sm:gap-6 sm:p-6",
-                      i === 0 ? "bg-lime text-ink" : "bg-white/[0.06] text-white ring-1 ring-white/10"
+                      "flex h-full items-center gap-4 rounded-card p-4 sm:flex-col sm:items-stretch sm:justify-between sm:gap-6 sm:p-6",
+                      "bg-white/[0.06] text-white ring-1 ring-white/10"
                     )}
                   >
-                    <span className="flex shrink-0 items-center justify-between">
-                      <span
-                        className={cn(
-                          "grid size-10 place-items-center rounded-full",
-                          i === 0 ? "bg-ink text-lime" : "bg-lime text-ink"
-                        )}
-                      >
-                        <Sparkle aria-hidden className="h-4 w-4 fill-current" />
-                      </span>
-                      <span className={cn("hidden text-sm font-bold sm:inline", i === 0 ? "text-ink/50" : "text-white/40")}>
-                        {pad(i + 1)}
-                      </span>
-                    </span>
                     <p className="text-pretty text-base font-semibold leading-snug sm:text-lg">{item}</p>
                   </div>
                 </li>
@@ -728,10 +609,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
         <section id="preguntas" aria-labelledby="preguntas-title" className="grid gap-gutter lg:grid-cols-12">
           <div suppressHydrationWarning data-fx="left" className="min-w-0 lg:col-span-5">
             <div className="panel relative flex h-full flex-col gap-8 overflow-hidden p-5 shadow-soft sm:p-7 lg:p-10">
-              <div
-                aria-hidden
-                className="dot-cluster absolute -right-3 -top-3 h-36 w-48 opacity-60 [mask-image:radial-gradient(ellipse_at_100%_0%,black_10%,transparent_70%)]"
-              />
               <LandingHeading
                 id="preguntas-title"
                 index={5}
@@ -748,10 +625,10 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                     ¿Tu duda no está aquí? Escríbeme y lo platicamos.
                   </p>
                 </div>
-                <Button asChild className="w-full justify-between pl-6 pr-2">
+                <Button asChild className="w-full">
                   <TrackedWhatsAppLink href={WHATSAPP_URL} service={page.slug}>
+                    <FaWhatsapp aria-hidden className="h-5 w-5" />
                     Preguntar por WhatsApp
-                    <ButtonArrow tone="ink" className="-mr-0.5" />
                   </TrackedWhatsAppLink>
                 </Button>
               </div>
@@ -765,9 +642,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   key={faq.question}
                   className="flex flex-1 gap-4 rounded-card bg-mint p-5 ring-1 ring-ink/[0.04] sm:gap-5 sm:p-6"
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-xs font-bold text-ink/60 ring-1 ring-ink/10">
-                    {pad(i + 1)}
-                  </span>
                   <div className="min-w-0">
                     <h3 className="text-pretty font-display text-[1.2rem] font-bold leading-snug tracking-[-0.015em] text-ink sm:text-[1.3rem]">
                       {faq.question}
@@ -828,15 +702,13 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                             {project.name}
                           </span>
                           <span className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
-                            <span className="font-bold tabular-nums text-ink/70">{pad(i + 1)}</span>
-                            <span aria-hidden className="mx-1.5 text-ink/25">/</span>
                             {project.desc || new URL(project.url).hostname.replace(/^www\./, "")}
                           </span>
                         </span>
                         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime">
                           <ArrowUpRight
                             aria-hidden
-                            className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45"
+                            className="h-4 w-4"
                           />
                         </span>
                       </span>
@@ -854,7 +726,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
 
         <nav aria-labelledby="relacionados-title" suppressHydrationWarning data-fx="up">
           <div className="panel panel-forest relative overflow-hidden p-5 sm:p-7 lg:p-10">
-            <Orbit className="absolute -right-24 -top-8 w-[26rem] text-white/15 lg:right-[38%] lg:w-[34rem]" />
             <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
               <LandingHeading
                 id="relacionados-title"
@@ -875,9 +746,9 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                         {related.serviceType}
                       </span>
                       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-lime text-ink transition-colors group-hover:bg-ink group-hover:text-lime sm:self-end">
-                        <ArrowUpRight
+                        <ArrowRight
                           aria-hidden
-                          className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45"
+                          className="h-4 w-4"
                         />
                       </span>
                     </Link>
@@ -891,11 +762,9 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
         {/* ——— Cierre en lima, como el del home. ——— */}
         <section id="contacto" aria-labelledby="contacto-title" suppressHydrationWarning data-fx="panel">
           <div className="panel panel-lime relative overflow-hidden p-5 sm:p-8 lg:p-12">
-            <Orbit className="absolute right-[34%] top-[-3rem] hidden w-[34rem] text-ink/20 lg:block" />
             <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
               <div className="flex flex-col items-start gap-5 lg:col-span-7">
-                <span className="eyebrow bg-white/60">
-                  <b>{pad(8)}</b>
+                <span className="eyebrow">
                   Siguiente paso
                 </span>
                 <h2
@@ -909,7 +778,6 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 {/* Lumina se asoma por encima de la tarjeta: su sudadera se
                     funde con la tinta y la órbita le rodea la cabeza. */}
                 <div aria-hidden className="relative z-0 -mb-8 mr-4 w-[8.5rem] self-end sm:mr-8 sm:w-[10rem] lg:w-[11.5rem]">
-                  <Orbit className="float-y absolute left-[-45%] top-[6%] w-[190%] text-ink/25" />
                   <Image
                     src="/img/lumina/v2/cutout/normal.webp"
                     alt=""
@@ -920,17 +788,16 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   />
                 </div>
                 <div className="panel-ink relative z-10 flex flex-col gap-6 rounded-card p-5 shadow-float sm:p-7">
-                  <Sparkle aria-hidden className="absolute right-5 top-5 h-6 w-6 fill-lime text-lime" />
                   <p className="pr-8 text-pretty text-base leading-relaxed text-white/80 md:text-[1.0625rem]">
                     Te respondo con una propuesta clara: qué te recomiendo, qué va
                     primero, cuánto tiempo toma y qué necesito de ti para
                     cotizar, sin inflar el proyecto.
                   </p>
                   <div className="flex flex-col gap-2.5">
-                    <Button asChild size="lg" className="w-full justify-between bg-lime pl-6 pr-2.5 text-ink">
+                    <Button asChild size="lg" className="w-full bg-lime text-ink">
                       <TrackedWhatsAppLink href={WHATSAPP_URL} service={page.slug}>
+                        <FaWhatsapp aria-hidden className="h-5 w-5" />
                         Hablar por WhatsApp
-                        <ButtonArrow tone="ink" className="-mr-0.5" />
                       </TrackedWhatsAppLink>
                     </Button>
                     <Button asChild size="lg" variant="outline" className="w-full border-white/25 text-white">

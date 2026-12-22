@@ -22,11 +22,8 @@ interface SectionHeadingProps {
   chapter?: SectionChapter;
 }
 
-/** Total de secciones del recorrido principal. */
-export const CHAPTER_TOTAL = 10;
-
 /**
- * Cabecera de sección: chip numerado, titular en Archivo y bajada. La clase
+ * Cabecera de sección: nombre (opcional), titular y bajada. La clase
  * va en el elemento externo para que funcione como celda de una retícula.
  */
 export function SectionHeading({
@@ -54,10 +51,7 @@ export function SectionHeading({
         />
       ) : (
         eyebrow && (
-          <span className="eyebrow pl-3">
-            <span aria-hidden className="size-2 rounded-full bg-lime" />
-            {eyebrow}
-          </span>
+          <span className="eyebrow">{eyebrow}</span>
         )
       )}
       <div data-fx="up" className="max-w-full">
@@ -77,6 +71,36 @@ export function SectionHeading({
           {subtitle}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Cabecera de las secciones del inicio: titular a la izquierda y, si la hay,
+ * la salida de la sección a la derecha, sobre la misma línea base.
+ */
+export function HomeHeading({
+  id,
+  title,
+  action,
+  children,
+  className,
+}: {
+  id: string;
+  title: ReactNode;
+  action?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-8 md:mb-12", className)}>
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10">
+        <h2 id={id} className="display-title max-w-[19ch] text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[0.98] text-foreground">
+          {title}
+        </h2>
+        {action && <div className="shrink-0 md:pb-2">{action}</div>}
+      </div>
+      {children}
     </div>
   );
 }

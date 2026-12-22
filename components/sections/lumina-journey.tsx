@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { Button, ButtonArrow } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { openLuminaChat } from "@/components/sections/lumina-feature";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,6 @@ import { useLanguage } from "@/lib/i18n/context";
 // escucha → recomienda → cotiza → cobra → arranca.
 const STEP_ICONS: LucideIcon[] = [MessageCircle, Sparkles, Calculator, CreditCard, Rocket];
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Avatar redondo con el recorte de Lumina encuadrado en la cara. El `sizes`
@@ -89,20 +88,10 @@ export function LuminaJourney({ chapter = 8 }: { chapter?: number } = {}) {
                     src="/img/lumina/v2/face/normal.webp"
                     className="size-12 ring-2 ring-lime"
                   />
-                  <span
-                    aria-hidden
-                    className="absolute bottom-0 right-0 size-3.5 rounded-full bg-[hsl(142_70%_42%)] ring-[3px] ring-background"
-                  />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-bold leading-tight">{t.lumina.name}</span>
                   <span className="block truncate text-sm text-muted-foreground">{t.lumina.online}</span>
-                </span>
-                <span
-                  aria-hidden
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-lime text-ink"
-                >
-                  <Sparkle className="h-5 w-5 fill-ink" />
                 </span>
               </div>
 
@@ -156,7 +145,7 @@ export function LuminaJourney({ chapter = 8 }: { chapter?: number } = {}) {
                                 isLast ? "bg-lime text-ink" : "bg-white/10 text-white/85"
                               )}
                             >
-                              {pad(i + 1)}
+                              {i + 1}
                             </span>
                           </div>
                           <p className="mt-1.5 text-pretty text-[0.9375rem] leading-relaxed text-muted-foreground">
@@ -194,7 +183,6 @@ export function LuminaJourney({ chapter = 8 }: { chapter?: number } = {}) {
                   “{bubble}”
                 </p>
                 <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-lime">
-                  <Sparkle aria-hidden className="h-3.5 w-3.5 fill-lime" />
                   {t.lumina.name}
                 </p>
               </div>
@@ -207,10 +195,10 @@ export function LuminaJourney({ chapter = 8 }: { chapter?: number } = {}) {
               size="lg"
               variant="ink"
               onClick={() => openLuminaChat()}
-              className="w-full justify-between pl-6 pr-2.5 sm:w-auto"
+              className="w-full sm:w-auto"
             >
+              <MessageCircle aria-hidden className="h-5 w-5" />
               {t.luminaJourney.cta}
-              <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
             </Button>
           </div>
         </div>

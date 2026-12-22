@@ -1,25 +1,21 @@
 import { cn } from "@/lib/utils";
 
 interface ChapterMarkProps {
-  /** Se conservan por compatibilidad; el chip ya no muestra kanji. */
+  /** Se conservan por compatibilidad con las llamadas existentes. */
   kanji?: string;
   romaji?: string;
-  /** Etiqueta de la sección. */
-  label: string;
-  /** Número de sección dentro del recorrido. */
-  index: number;
+  index?: number;
   total?: number;
+  /** Nombre de la sección. */
+  label: string;
   className?: string;
 }
 
-/** Chip de sección: número en círculo de tinta + nombre de la sección. */
-export function ChapterMark({ label, index, className }: ChapterMarkProps) {
+/** Nombre de sección. Sin número: las secciones no son una secuencia. */
+export function ChapterMark({ label, className }: ChapterMarkProps) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-3", className)}>
-      <span className="eyebrow">
-        <b>{String(index).padStart(2, "0")}</b>
-        {label}
-      </span>
+    <div className={cn("flex", className)}>
+      <span className="eyebrow">{label}</span>
     </div>
   );
 }

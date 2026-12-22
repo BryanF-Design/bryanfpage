@@ -137,7 +137,7 @@ export function Showreel() {
           <h2 id="showreel-title" className="display-xl text-[clamp(2rem,4vw,3.25rem)] leading-none text-ink">
             {s.title}
           </h2>
-          <p className="mt-2 text-[0.975rem] text-ink/65">{s.subtitle}</p>
+          <p className="mt-2 text-[0.975rem] text-ink/75">{s.subtitle}</p>
         </div>
         <ShowreelToggle className="self-start sm:self-auto" />
       </div>

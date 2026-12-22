@@ -100,7 +100,7 @@ export function LanguageNotice() {
         type="button"
         onClick={dismiss}
         aria-label={t.lumina.close}
-        className="hidden size-11 shrink-0 items-center justify-center rounded-full text-ink/50 transition-colors hover:bg-ink/[0.06] hover:text-ink md:flex"
+        className="hidden size-11 shrink-0 items-center justify-center rounded-full text-ink/75 transition-colors hover:bg-ink/[0.06] hover:text-ink md:flex"
       >
         <X className="h-4 w-4" />
       </button>

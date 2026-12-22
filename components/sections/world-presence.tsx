@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
-import { Globe2, Hand, Moon, Sparkle, Sun } from "lucide-react";
+import { Hand, Moon, Sun } from "lucide-react";
 
 import { SectionHeading } from "@/components/sections/section-heading";
 import { LazyMount } from "@/components/three/lazy-mount";
@@ -327,10 +327,6 @@ export function WorldPresence({ chapter = 9 }: { chapter?: number } = {}) {
             <div className="mb-3 flex items-center justify-between gap-4 px-1">
               <h3 className="text-base font-bold text-foreground">{t.world.listTitle}</h3>
               <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <span aria-hidden className="relative flex size-2">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-forest/50 motion-reduce:animate-none" />
-                  <span className="relative size-2 rounded-full bg-forest" />
-                </span>
                 {t.world.localTime}
               </span>
             </div>
@@ -388,18 +384,6 @@ export function WorldPresence({ chapter = 9 }: { chapter?: number } = {}) {
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_60%_55%_at_50%_48%,hsl(var(--lime)/0.16),transparent_70%)]"
-          />
-          <div className="notch notch-tl">
-            <span className="tag-pill">
-              <span aria-hidden className="seal">
-                <Globe2 className="size-4" />
-              </span>
-              {locations.map((l) => l.code).join(" · ")}
-            </span>
-          </div>
-          <Sparkle
-            aria-hidden
-            className="float-y absolute right-6 top-6 size-7 fill-lime text-lime sm:right-8 sm:top-8 sm:size-9"
           />
 
           <div className="relative flex flex-1 items-center justify-center">
@@ -462,7 +446,7 @@ export function WorldPresence({ chapter = 9 }: { chapter?: number } = {}) {
             <p className="text-right leading-none">
               <span className="block text-xs font-semibold text-white/75">{t.world.countries}</span>
               <span className="display-xl block text-[clamp(3.25rem,6vw,5rem)] text-lime">
-                {String(locations.length).padStart(2, "0")}
+                {locations.length}
               </span>
             </p>
           </div>

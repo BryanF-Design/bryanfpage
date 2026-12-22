@@ -104,7 +104,7 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
                   draggable={false}
                   priority
                 />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-lime">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-lime">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />
                   Disponible
                 </span>
@@ -132,7 +132,7 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
                   {CARD.fullName}
                 </h1>
                 <p className="mt-2 text-[0.9375rem] font-semibold text-lime">{CARD.role}</p>
-                <p className="mt-1 text-sm text-white/60">
+                <p className="mt-1 text-sm text-white/85">
                   {CARD.company} · {CARD.city}
                 </p>
                 <p className="mt-4 max-w-[19rem] text-[0.9375rem] leading-relaxed text-white/80">
@@ -165,7 +165,7 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
                   onPointerDown={(e) => e.stopPropagation()}
                   onPointerUp={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="flex rounded-full bg-ink/10 p-1 text-[0.6875rem] font-semibold uppercase tracking-[0.1em]"
+                  className="flex rounded-full bg-ink/10 p-1 text-[0.8125rem] font-semibold uppercase tracking-[0.1em]"
                 >
                   {(["contacto", "enlace"] as const).map((mode) => (
                     <button
@@ -211,7 +211,7 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
                 <p className="font-display text-2xl font-extrabold italic leading-tight tracking-[-0.02em]">
                   {qrMode === "contacto" ? "Escanéame y guárdame" : "Abre mi tarjeta"}
                 </p>
-                <p className="mt-1 text-xs text-ink/60">
+                <p className="mt-1 text-xs text-ink/75">
                   {qrMode === "contacto"
                     ? "Se agrega a tus contactos, sin internet"
                     : CARD.cardUrl.replace(/^https?:\/\//, "")}

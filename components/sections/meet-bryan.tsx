@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, CodeXml, Crosshair, Gauge, Network, Sparkle, type LucideIcon } from "lucide-react";
+import { CodeXml, Crosshair, Gauge, Network, Sparkle, type LucideIcon } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 
 import { ChapterMark } from "@/components/sections/chapter-mark";
-import { Button, ButtonArrow } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/context";
 import { useHomeHref } from "@/lib/use-home-href";
 import { cn } from "@/lib/utils";
@@ -86,15 +86,10 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
   // Instrument Serif no trae glifos CJK: en japonés y chino la cita va recta.
   const cjk = locale === "ja" || locale === "zh";
   const principlesTitle = labelHead(t.about.principlesLabel);
-  const [chipsRef, chipsScroll] = useScrollerFocus<HTMLUListElement>();
   const [principlesRef, principlesScroll] = useScrollerFocus<HTMLUListElement>();
 
   const locationChip = (
     <span className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-ink shadow-soft">
-      <span aria-hidden className="relative flex size-2">
-        <span className="absolute inset-0 animate-ping rounded-full bg-forest/60 motion-reduce:animate-none" />
-        <span className="relative size-2 rounded-full bg-forest" />
-      </span>
       CDMX · MX
     </span>
   );
@@ -118,7 +113,6 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
               <div aria-hidden className="absolute inset-0 overflow-hidden rounded-[inherit]">
                 <div className="breathe absolute left-[68%] top-[12%] aspect-square w-[50%] -translate-x-1/2 rounded-full bg-lime md:left-1/2 md:w-[82%]" />
                 <div className="absolute left-[68%] top-[12%] aspect-square w-[50%] -translate-x-1/2 scale-[1.18] rounded-full border border-white/15 md:left-1/2 md:w-[82%]" />
-                <div className="dot-cluster absolute left-5 top-5 h-[2.75rem] w-[4.125rem] opacity-70 max-md:hidden sm:left-7 sm:top-7" />
               </div>
               {/* La misma ficha en una esquina u otra: a la derecha la taparía el hombro. */}
               <div className="notch notch-tl md:hidden">{locationChip}</div>
@@ -132,23 +126,7 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
               aria-hidden
               className="pointer-events-none absolute left-[43%] right-[7%] top-[4%] z-[9] text-ink/35 md:inset-x-[9%]"
             >
-              <svg viewBox="0 0 400 140" className="float-y block w-full">
-                <ellipse
-                  cx="200"
-                  cy="70"
-                  rx="190"
-                  ry="38"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.25"
-                  transform="rotate(-8 200 70)"
-                />
-              </svg>
             </div>
-            <Sparkle
-              aria-hidden
-              className="float-y absolute right-[6%] top-[4%] z-[11] h-6 w-6 fill-lime text-lime-deep md:right-[14%] md:h-8 md:w-8"
-            />
 
             <Image
               src="/img/brand/bryan-cutout.webp"
@@ -156,13 +134,10 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
               width={1122}
               height={1114}
               sizes="(min-width: 1280px) 34rem, (min-width: 768px) 40vw, (min-width: 640px) 21rem, 58vw"
-              className="scroll-rise relative z-10 ml-auto mr-[3%] h-auto w-[58%] drop-shadow-[0_24px_30px_hsl(160_40%_8%/0.35)] md:mx-auto md:w-[94%]"
+              className="scroll-rise relative z-10 ml-auto mr-[3%] h-auto w-[58%] md:mx-auto md:w-[94%]"
             />
 
-            <figcaption className="absolute bottom-3 left-3 z-20 inline-flex items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-5 shadow-pop sm:bottom-5 sm:left-5">
-              <span className="grid size-10 place-items-center rounded-full bg-ink text-lime">
-                <Sparkle aria-hidden className="h-4 w-4 fill-lime" />
-              </span>
+            <figcaption className="absolute bottom-3 left-3 z-20 inline-flex items-center rounded-inner bg-white px-4 py-2.5 sm:bottom-5 sm:left-5">
               <span className="leading-tight">
                 <span className="block text-[0.9375rem] font-bold text-ink">Bryan F.</span>
                 <span className="block text-xs font-medium text-ink/70">{t.about.role}</span>
@@ -227,31 +202,20 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
             {/* En teléfono las fichas van en una sola fila que se desliza hasta
                 la orilla de la tarjeta, como los filtros de las referencias. */}
             <ul
-              ref={chipsRef}
               role="list"
               aria-label={t.about.eyebrow}
-              tabIndex={chipsScroll ? 0 : undefined}
-              className="-mx-5 mt-5 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest sm:mx-0 sm:mt-6 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+              className="slash-list slash-list--text mt-6"
             >
               {t.about.chips.map((chip) => (
-                <li
-                  key={chip}
-                  className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/15 pl-1 pr-3 text-[0.8125rem] font-semibold text-ink max-sm:shrink-0 sm:h-10 sm:gap-2 sm:whitespace-normal sm:pl-1.5 sm:pr-4 sm:text-sm"
-                >
-                  <span aria-hidden className="grid size-6 place-items-center rounded-full bg-lime sm:size-7">
-                    <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={3} />
-                  </span>
-                  {chip}
-                </li>
+                <li key={chip}>{chip}</li>
               ))}
             </ul>
 
             <div className="mt-6 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-2.5 xl:mt-auto xl:pt-10">
-              <Button asChild size="lg" variant="ink" className="h-12 pr-2 sm:h-14 sm:pr-2.5">
+              <Button asChild size="lg" variant="ink" className="h-12 sm:h-14">
                 <Link href={WHATSAPP} target="_blank" rel="noopener noreferrer">
                   <FaWhatsapp aria-hidden className="h-5 w-5 text-lime" />
                   {t.about.ctaPrimary}
-                  <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 sm:h-14">
@@ -336,16 +300,9 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
                     <p className="mt-3 text-pretty text-[0.9375rem] leading-relaxed text-muted-foreground max-md:col-span-2 md:mt-2 md:text-base">
                       {principle.body}
                     </p>
-                    <ul className="mt-3 flex flex-wrap gap-1.5 max-md:col-span-2 max-md:self-end md:mt-4">
-                      {principle.detail.split(/\s*·\s*/).map((item) => (
-                        <li
-                          key={item}
-                          className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink/80 md:bg-ink/[0.06] md:px-3 md:py-1.5"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                    <p className="mt-3 text-[0.9375rem] font-semibold text-forest max-md:col-span-2 max-md:self-end">
+                      {principle.detail}
+                    </p>
                   </div>
                 </li>
               );

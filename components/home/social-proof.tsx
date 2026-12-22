@@ -1,280 +1,168 @@
 "use client";
 
-import { startTransition, useEffect, useRef, useState, type CSSProperties } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import { Button, ButtonArrow } from "@/components/ui/button";
-import { SectionHeading } from "@/components/sections/section-heading";
-import { PhoneMockup } from "@/components/home/phone-mockup";
-import { StatCounter } from "@/components/ui/stat-counter";
-import { SPRING, useTilt } from "@/lib/motion-fx";
+import { HomeHeading } from "@/components/sections/section-heading";
 import { useLanguage } from "@/lib/i18n/context";
 import { LIVE_CASE } from "@/lib/barber-os";
-import { mobileShot, projects } from "@/lib/projects";
+import { cardLoader, thumbLoader } from "@/lib/image-loaders";
+import { desktopShot, mobileShot, projects } from "@/lib/projects";
 
 const bySlug = (slug: string) => projects.find((p) => p.slug === slug)!;
 
-type CaseItem = {
-  project: (typeof projects)[number];
-  problem: string;
-  done: string;
-  number: string;
-  label: string;
-};
-
-/** Tarjeta con tilt 3D sutil (máx. 4°) que sigue al cursor en escritorio. */
-function TiltArticle({ children, className, style }: { children: React.ReactNode; className?: string; style?: CSSProperties }) {
-  const ref = useRef<HTMLElement>(null);
-  useTilt(ref, 4);
-  return (
-    <article ref={ref} className={className} style={style}>
-      {children}
-    </article>
-  );
-}
+/** Otros sitios reales del portafolio, en miniatura. */
+const MORE = ["nkmohcafe-com", "gecomex-web-vercel-app", "element-experiences-com", "ceahestructural-com-mx"].map(bySlug);
 
 /**
- * Modal del caso: fondo con blur y entrada con resorte (escala 0.96 → 1).
- * Se cierra con la X, tocando fuera o con Esc; el foco vuelve a la tarjeta.
+ * Trabajo real. Dos casos con su captura de escritorio y de teléfono, qué
+ * había que resolver y qué se decidió; las cifras del panel de CortMart, cada
+ * una con su etiqueta; y más sitios que se pueden abrir. Todo a la vista: sin
+ * modal ni texto que aparezca al pasar el puntero.
  */
-function CaseModal({ item, onClose }: { item: CaseItem | null; onClose: () => void }) {
+export function SocialProof({ names }: { names: string[] }) {
   const { t } = useLanguage();
   const c = t.v2.cases;
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!item) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [item, onClose]);
-  return (
-    <AnimatePresence>
-      {item && (
-        <motion.div
-          key="case-modal"
-          className="case-modal__backdrop fixed inset-0 z-[125] grid place-items-center bg-ink/45 p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={onClose}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="case-modal-title"
-            className="panel relative grid max-h-[90dvh] w-full max-w-3xl gap-6 overflow-y-auto p-5 shadow-pop sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:p-7"
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.18 } }}
-            transition={SPRING}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              aria-label={t.lumina.close}
-              className="absolute right-3 top-3 z-[2] grid size-11 place-items-center rounded-full bg-ink text-white transition-transform active:scale-[0.97]"
-            >
-              <X aria-hidden className="h-5 w-5" />
-            </button>
-            <div className="rounded-card bg-mint px-6 py-6">
-              <PhoneMockup src={mobileShot(item.project.slug)} alt={`Sitio de ${item.project.name} en un teléfono`} />
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <h3 id="case-modal-title" className="pr-12 font-display text-3xl font-semibold tracking-[-0.02em]">
-                {item.project.name}
-              </h3>
-              <p className="mt-4 text-[0.975rem] text-ink/75">
-                <span className="font-semibold text-ink">{t.projects.caseLabels.problem}: </span>
-                {item.problem}
-              </p>
-              <p className="mt-2 text-[0.975rem] text-ink/75">
-                <span className="font-semibold text-ink">{t.projects.caseLabels.decision}: </span>
-                {item.done}
-              </p>
-              <p className="mt-5 flex items-baseline gap-3">
-                <span className="display-xl text-[3.25rem] leading-none text-ink">{item.number}</span>
-                <span className="text-sm text-ink/65">{item.label}</span>
-              </p>
-              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                <Button asChild size="lg" variant="ink" className="justify-between pl-6 pr-2.5">
-                  <Link href={`/casos#${item.project.slug}`}>
-                    {c.viewCase}
-                    <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="white" className="ring-1 ring-inset ring-ink/10">
-                  <a href={item.project.url} target="_blank" rel="noopener noreferrer">
-                    {t.projects.visitSite}
-                    <ArrowUpRight aria-hidden className="h-4 w-4" />
-                  </a>
-                </Button>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-}
+  const labels = t.projects.caseLabels;
 
-/**
- * Prompt 2 · Prueba social: tres casos reales grandes (en lugar de la tira de
- * 7 miniaturas y la sección de cifras suelta: los números viven aquí).
- *  - CortMart / Barber OS: cifras reales del panel en Fraunces gigante.
- *  - Efficient Plasticolors y Koi Arquitectura: su sitio real dentro de un
- *    teléfono que gira al entrar ("hero turn"); al pasar el mouse la captura
- *    se oscurece y aparece "Ver caso →" (patrón ui.live).
- * Entrada escalonada de izquierda a derecha, una sola vez. Sin video.
- * MC Spine y Golden Muuse aún no tienen texto ni capturas en el repo: no se
- * inventan, entran cuando Bryan los pase.
- */
-export function SocialProof() {
-  const { t } = useLanguage();
-  const c = t.v2.cases;
-  const efficient = bySlug("efficientplasticolors-com");
-  const koi = bySlug("koi-arquitectura-vercel-app");
-
-  const [open, setOpen] = useState<CaseItem | null>(null);
-  const lastTrigger = useRef<HTMLElement | null>(null);
-  const closeModal = () => {
-    setOpen(null);
-    lastTrigger.current?.focus();
-  };
-
-  const phones: CaseItem[] = [
-    {
-      project: efficient,
-      problem: t.projects.cases["efficientplasticolors-com"].problem,
-      done: t.projects.cases["efficientplasticolors-com"].decision,
-      number: c.efficient.number,
-      label: c.efficient.label,
-    },
-    {
-      project: koi,
-      problem: t.projects.cases["koi-arquitectura-vercel-app"].problem,
-      done: t.projects.cases["koi-arquitectura-vercel-app"].decision,
-      number: c.koi.number,
-      label: c.koi.label,
-    },
+  const cases = [
+    { project: bySlug("efficientplasticolors-com"), copy: t.projects.cases["efficientplasticolors-com"], fact: c.efficient },
+    { project: bySlug("koi-arquitectura-vercel-app"), copy: t.projects.cases["koi-arquitectura-vercel-app"], fact: c.koi },
   ];
 
   return (
-    <section id="casos" aria-labelledby="casos-title" className="flex flex-col gap-gutter">
-      <div className="panel px-5 pb-6 pt-7 shadow-soft sm:px-8 sm:pt-9 lg:px-10 lg:pt-12">
-        <SectionHeading
-          eyebrow={t.projects.casesEyebrow}
-          title={<span id="casos-title">{c.title}</span>}
-          subtitle={c.subtitle}
-        />
+    <section id="casos" aria-labelledby="casos-title">
+      <HomeHeading
+        id="casos-title"
+        title={t.v2.home.casesTitle}
+        action={
+          <Link href="/casos" className="text-link inline-flex min-h-11 items-center gap-2 text-lg font-semibold">
+            {t.home.casesAll}
+            <ArrowRight aria-hidden className="h-5 w-5" />
+          </Link>
+        }
+      />
+
+      <div className="grid gap-x-12 gap-y-14 lg:grid-cols-2 xl:gap-x-16">
+        {cases.map(({ project, copy, fact }) => (
+          <article key={project.slug} className="flex flex-col">
+            <div className="relative pb-6 pr-6 sm:pb-8 sm:pr-10">
+              <Image
+                src={desktopShot(project.slug)}
+                alt={`Sitio de ${project.name} en computadora`}
+                width={1440}
+                height={1000}
+                loader={cardLoader}
+                sizes="(min-width: 1024px) 44vw, 92vw"
+                className="aspect-[144/100] w-full rounded-card object-cover object-top ring-1 ring-ink/15"
+              />
+              <span className="absolute bottom-0 right-0 block w-[25%] rounded-[clamp(0.8rem,1.6vw,1.4rem)] bg-ink p-[0.3rem] sm:p-1.5">
+                <Image
+                  src={mobileShot(project.slug)}
+                  alt={`Sitio de ${project.name} en teléfono`}
+                  width={390}
+                  height={845}
+                  loader={thumbLoader}
+                  sizes="(min-width: 1024px) 11vw, 24vw"
+                  className="h-auto w-full rounded-[clamp(0.6rem,1.3vw,1.1rem)]"
+                />
+              </span>
+            </div>
+            <h3 className="display-title mt-6 text-[2rem] md:text-[2.5rem]">{project.name}</h3>
+            <dl className="mt-4 grid gap-x-8 gap-y-4 text-[1.0625rem] leading-relaxed sm:grid-cols-2">
+              <div>
+                <dt className="font-bold">{labels.problem}</dt>
+                <dd className="mt-1 text-ink/80">{copy.problem}</dd>
+              </div>
+              <div>
+                <dt className="font-bold">{labels.decision}</dt>
+                <dd className="mt-1 text-ink/80">{copy.decision}</dd>
+              </div>
+            </dl>
+            <p className="mt-6 flex items-center gap-4 border-t border-ink/20 pt-5">
+              <span className="figure text-[3.5rem]">{fact.number}</span>
+              <span className="max-w-[26rem] text-[1.0625rem] leading-snug">{fact.label}</span>
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-7">
+              <Link href={`/casos#${project.slug}`} className="text-link inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] font-semibold">
+                {c.viewCase}
+                <span className="sr-only"> {project.name}</span>
+                <ArrowRight aria-hidden className="h-[1.125rem] w-[1.125rem]" />
+              </Link>
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] font-semibold"
+              >
+                {t.projects.visitSite}
+                <span className="sr-only"> {project.name}</span>
+                <ArrowUpRight aria-hidden className="h-[1.125rem] w-[1.125rem]" />
+              </a>
+            </p>
+          </article>
+        ))}
       </div>
 
-      <div className="grid gap-gutter lg:grid-cols-3">
-        {/* CortMart: cifras reales del panel que cuentan al entrar (preset 07). */}
-        <article className="reveal panel panel-ink relative flex flex-col overflow-hidden p-6 sm:p-8" style={{ ["--stagger" as string]: 0 }}>
-          <div aria-hidden className="mesh-glow-a opacity-70" />
-          <div className="relative flex items-center justify-between gap-3">
-            <span className="rounded-full bg-lime px-3 py-1 text-xs font-semibold text-ink">{c.cortmart.sector}</span>
-          </div>
-          <h3 className="relative mt-6 font-display text-3xl font-semibold tracking-[-0.02em] text-white">{LIVE_CASE.name}</h3>
-          <p className="relative mt-2 text-[0.975rem] text-white/75">{c.cortmart.done}</p>
-          <dl className="relative mt-6 grid grid-cols-2 gap-x-4 gap-y-5">
+      {/* CortMart: las cifras del panel, cada una con su etiqueta. */}
+      <article className="panel panel-ink mt-14 grid gap-x-12 gap-y-9 p-6 sm:p-9 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:p-12">
+        <div className="flex flex-col items-start">
+          <p className="eyebrow">{c.cortmart.sector}</p>
+          <h3 className="display-title mt-3 text-[2.25rem] text-white md:text-[3rem]">{LIVE_CASE.name}</h3>
+          <p className="mt-3 text-lg leading-snug text-white/85">{c.cortmart.done}</p>
+          <Button asChild size="lg" className="mt-7">
+            <Link href="/sistema-para-barberias">
+              {c.viewCase}
+              <ButtonArrow />
+            </Link>
+          </Button>
+        </div>
+        <div className="flex flex-col justify-between gap-8">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 xl:grid-cols-4">
             {LIVE_CASE.stats.map((stat, i) => (
-              <div key={stat.label} className="reveal reveal-up" style={{ ["--stagger" as string]: i }}>
-                <dd className="display-xl text-[clamp(3rem,6vw,4.5rem)] leading-none tabular-nums text-lime">
-                  <StatCounter value={stat.value} suffix={stat.suffix} />
+              <div key={stat.label} className="flex flex-col-reverse justify-end gap-3 border-t border-white/30 pt-4">
+                <dt className="text-[1.0625rem] leading-snug text-white">{c.cortmart.stats[i]}</dt>
+                <dd className="figure text-[clamp(2.75rem,4vw,3.75rem)] text-lime">
+                  {stat.value}
+                  {stat.suffix}
                 </dd>
-                <dt className="mt-1 text-sm text-white/70">{c.cortmart.stats[i]}</dt>
               </div>
             ))}
           </dl>
-          <p className="relative mt-6 text-xs text-white/55">{c.cortmart.note}</p>
-          <Button asChild size="lg" variant="white" className="relative mt-6 w-full justify-between pl-6 pr-2.5">
-            <Link href="/sistema-para-barberias">
-              {c.viewCase}
-              <ButtonArrow tone="ink" className="-mr-0.5" />
-            </Link>
-          </Button>
-        </article>
+          <p className="text-base leading-snug text-white/80">{c.cortmart.note}</p>
+        </div>
+      </article>
 
-        {phones.map((item, i) => (
-          <div key={item.project.slug} className="reveal flex" style={{ ["--stagger" as string]: i + 1 }}>
-          <TiltArticle className="tilt panel flex w-full flex-col overflow-hidden p-4 shadow-soft sm:p-5">
-            {/* La captura real en un teléfono; al hover la imagen crece al
-                104 %, se oscurece y "Ver caso →" sube desde abajo. Abre el
-                caso en un modal (con enlace al caso completo). */}
-            <a
-              href={`/casos#${item.project.slug}`}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                e.preventDefault();
-                lastTrigger.current = e.currentTarget;
-                // El modal se arma como transición: el toque pinta al instante.
-                startTransition(() => setOpen(item));
-              }}
-              className="case-card relative block overflow-hidden rounded-card bg-mint px-6 py-8"
-              aria-label={`${c.viewCase}: ${item.project.name}`}
-              aria-haspopup="dialog"
-            >
-              <span className="case-card__img block">
-                <PhoneMockup src={mobileShot(item.project.slug)} alt={`Sitio de ${item.project.name} en un teléfono`} />
-              </span>
-              <span aria-hidden className="case-card__shade absolute inset-0 bg-ink/55" />
-              <span
-                aria-hidden
-                className="case-card__cta absolute inset-x-0 bottom-6 mx-auto flex w-fit items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-semibold text-ink"
-              >
-                {c.viewCase}
-                <ArrowRight className="h-4 w-4" />
+      {/* Más sitios en línea. */}
+      <h3 className="mt-14 text-xl font-bold lg:mt-20">{t.v2.home.moreSites}</h3>
+      <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 lg:grid-cols-4">
+        {MORE.map((p) => (
+          <li key={p.slug}>
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
+              <Image
+                src={desktopShot(p.slug)}
+                alt=""
+                width={1440}
+                height={1000}
+                loader={cardLoader}
+                sizes="(min-width: 1024px) 23vw, 45vw"
+                className="aspect-[4/3] w-full rounded-card object-cover object-top ring-1 ring-ink/15"
+              />
+              <span className="mt-3 flex items-start justify-between gap-2 text-[1.0625rem] font-semibold leading-snug">
+                <span className="text-link">{p.name}</span>
+                <ArrowUpRight aria-hidden className="mt-0.5 h-[1.125rem] w-[1.125rem] shrink-0" />
               </span>
             </a>
-            <div className="flex flex-1 flex-col px-1 pb-1 pt-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">{item.project.name}</h3>
-                <a
-                  href={item.project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-ink/60 hover:text-ink"
-                >
-                  {t.projects.visitSite}
-                  <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
-                </a>
-              </div>
-              <p className="mt-3 text-[0.9375rem] text-ink/70">
-                <span className="font-semibold text-ink">{t.projects.caseLabels.problem}: </span>
-                {item.problem}
-              </p>
-              <p className="mt-2 text-[0.9375rem] text-ink/70">
-                <span className="font-semibold text-ink">{t.projects.caseLabels.decision}: </span>
-                {item.done}
-              </p>
-              <p className="mt-5 flex items-baseline gap-3">
-                <span className="display-xl text-[3.25rem] leading-none text-ink">{item.number}</span>
-                <span className="text-sm text-ink/65">{item.label}</span>
-              </p>
-              <Button asChild size="lg" variant="ink" className="mt-6 w-full justify-between pl-6 pr-2.5">
-                <Link href={`/casos#${item.project.slug}`}>
-                  {c.viewCase}
-                  <ButtonArrow tone="lime" className="-mr-0.5" />
-                </Link>
-              </Button>
-            </div>
-          </TiltArticle>
-          </div>
+          </li>
         ))}
-      </div>
-      <CaseModal item={open} onClose={closeModal} />
+      </ul>
+      <ul aria-label={c.marqueeLabel} className="slash-list mt-12">
+        {names.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -173,12 +173,12 @@ export function CasosIndex() {
                 )}
               >
                 {c[f]}
-                <span className={cn("rounded-full px-2 py-0.5 text-xs tabular-nums", active ? "bg-lime text-ink" : "bg-white text-ink/60")}>{count(f)}</span>
+                <span className={cn("rounded-full px-2 py-0.5 text-xs tabular-nums", active ? "bg-lime text-ink" : "bg-white text-ink/75")}>{count(f)}</span>
               </button>
             );
           })}
         </div>
-        <p className="shrink-0 text-sm font-semibold text-ink/60" aria-live="polite">
+        <p className="shrink-0 text-sm font-semibold text-ink/75" aria-live="polite">
           {shown.length} {c.count}
         </p>
       </div>
@@ -235,19 +235,15 @@ const CasosGrid = memo(function CasosGrid({ items, onOpen }: { items: Item[]; on
                 <ArrowRight className="h-4 w-4" />
               </span>
               {(item.caseSlug || item.cortmart) && (
-                <span className="absolute left-3 top-3 rounded-full bg-lime px-3 py-1 text-xs font-bold text-ink">
+                <span className="absolute left-0 top-0 rounded-br-[0.6rem] bg-ink px-3 py-1.5 text-xs font-semibold text-white">
                   {item.cortmart ? c.cortBadge : c.caseBadge}
                 </span>
               )}
             </span>
             <span className="flex flex-1 flex-col gap-1 px-2 pb-2 pt-4">
               <span className="font-display text-xl font-semibold tracking-[-0.02em] text-ink">{item.name}</span>
-              <span className="text-[0.9375rem] text-ink/65">{item.desc}</span>
-              <span className="mt-2 flex flex-wrap gap-1.5">
-                {item.tipos.map((tp) => (
-                  <span key={tp} className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-ink/70">{c[tp]}</span>
-                ))}
-              </span>
+              <span className="text-[0.9375rem] text-ink/75">{item.desc}</span>
+              <span className="text-xs font-semibold text-forest">{item.tipos.map((tp) => c[tp]).join(" · ")}</span>
             </span>
           </button>
         </li>
@@ -342,7 +338,7 @@ function CasoModal({ item, onClose }: { item: Item | null; onClose: () => void }
               )}
               <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                 {item.caseSlug && (
-                  <Button asChild size="lg" variant="ink" className="justify-between pl-6 pr-2.5">
+                  <Button asChild size="lg" variant="ink" className="justify-between pl-6">
                     <a
                       href={`#${item.caseSlug}`}
                       onClick={() => {
@@ -351,15 +347,15 @@ function CasoModal({ item, onClose }: { item: Item | null; onClose: () => void }
                       }}
                     >
                       {c.fullCase}
-                      <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
+                      <ButtonArrow />
                     </a>
                   </Button>
                 )}
                 {item.href && (
-                  <Button asChild size="lg" variant="ink" className="justify-between pl-6 pr-2.5">
+                  <Button asChild size="lg" variant="ink" className="justify-between pl-6">
                     <Link href={item.href}>
                       {c.fullCase}
-                      <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
+                      <ButtonArrow />
                     </Link>
                   </Button>
                 )}

@@ -1,10 +1,8 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, type MotionStyle } from "framer-motion";
-import { ArrowUp, ArrowUpRight, Mail, Phone, Star } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Mail, Phone } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 import {
   FaInstagram,
@@ -14,7 +12,6 @@ import {
 } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 
-import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useLanguage } from "@/lib/i18n/context";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
@@ -46,47 +43,17 @@ const social = [
 // access.bryanfdesign.com.mx no tienen DNS configurado (no hay portal real).
 // Vuelve cuando el portal exista en una URL que resuelva.
 
-// Clases largas movidas a CSS (.f-link / .f-col-link en globals.css): el
-// pie repite estos enlaces muchas veces y así el HTML pesa menos.
-const linkClass = "link-grow group/link f-link";
-// Navegación y servicios van lado a lado en dos columnas de texto desde el
-// teléfono (antes eran chips que ocupaban media pantalla).
-const listClass = "flex flex-col";
-const columnLinkClass = "link-grow group/link f-col-link";
-const headingClass =
-  "mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-lime sm:mb-3";
-
-/** Flecha que asoma al pasar el puntero por un enlace de columna. */
-function LinkArrow() {
-  return (
-    <span aria-hidden className="f-arrow">
-      ↗
-    </span>
-  );
-}
+const headingClass = "mb-2 text-base font-bold text-white";
 
 /**
- * Pie de página — un panel de tinta que, al llegar a él, crece hasta ocupar
- * toda la pantalla (sin márgenes ni esquinas) y se vuelve a encoger si se
- * sube. El avance va ligado al scroll: `--fp` va de 0 (tarjeta dentro de los
- * márgenes, como el resto de la página) a 1 (cuando su borde superior llega
- * al techo de la pantalla). Mide al menos una pantalla, así que siempre llega
- * a 1 al final de la página.
- * Marca, frase y redes a la izquierda; navegación, servicios y contacto en
- * columnas; la reseña de Google como fila tipo app; el nombre a todo lo ancho
- * (ajustado con unidades de contenedor) y la barra legal con "volver arriba".
- * En teléfono todo se compacta: listas en dos columnas, nombre en una línea.
+ * Pie de página, sobre tinta y a todo lo ancho: marca y redes, navegación,
+ * servicios y contacto. Mide lo que mide su contenido.
  * `spanishOnly` fuerza el diccionario en español (páginas SEO en español).
  */
 export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const { t: localizedT } = useLanguage();
   const t = spanishOnly ? DICTIONARIES.es : localizedT;
   const reducedMotion = useReducedMotionPreference();
-  const footerRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: footerRef,
-    offset: ["start end", "start start"],
-  });
 
   const nav = [
     { label: t.nav.inicio, href: "/" },
@@ -157,227 +124,128 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   };
 
   return (
-    <footer
-      ref={footerRef}
-      id="site-footer"
-      aria-label={t.footer.legalLabel}
-      className="w-full"
-    >
-      <motion.div
-        className="footer-grow panel panel-ink flex min-h-screen flex-col overflow-hidden rounded-none"
-        style={
-          {
-            minHeight: "100lvh",
-            "--fp": reducedMotion ? 0 : scrollYProgress,
-          } as MotionStyle & CSSProperties
-        }
-      >
-        <div aria-hidden className="mesh-glow-a opacity-60" />
-        {/* El contenido mantiene el ancho de la página aunque el panel crezca. */}
-        <div className="relative mx-auto flex w-full max-w-[1520px] flex-1 flex-col px-[calc(var(--gutter)+1.25rem)] pb-[calc(var(--gutter)+1rem)] pt-6 sm:px-[calc(var(--gutter)+2rem)] sm:pt-10 md:pb-[calc(var(--gutter)+1.25rem)] lg:px-[calc(var(--gutter)+3rem)] lg:pb-[calc(var(--gutter)+2rem)] lg:pt-14">
-          <div data-fx="stagger" className="relative grid gap-7 sm:gap-10 xl:grid-cols-12 xl:gap-8">
-            {/* Marca, frase, redes y reseña. */}
-            <div className="flex flex-col items-start gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between xl:col-span-4 xl:flex-col xl:items-start xl:justify-start">
-              <div className="flex flex-col items-start gap-4 sm:gap-6">
-                <Link
-                  href="/"
-                  className="rounded-full max-md:inline-flex max-md:min-h-11 max-md:items-center"
-                  aria-label="Inicio de BryanF Design"
-                >
-                  <Image
-                    src="/img/brand/logo-light.png"
-                    alt="BryanF Design"
-                    width={150}
-                    height={53}
-                    className="h-9 w-auto sm:h-11 md:h-12"
-                  />
-                </Link>
-                <p className="max-w-sm text-pretty text-base leading-snug text-white/65 sm:text-lg sm:leading-snug">
-                  <span className="font-serif text-[1.35em] italic leading-none text-lime">
-                    {t.footer.tagline}
-                  </span>
-                  {t.footer.taglineRest}
-                  <span className="mt-3 block font-semibold text-white">{t.v2.footerPrice}</span>
-                </p>
-                <ul className="flex flex-wrap gap-2">
-                  {social.map(({ Icon, href, label }) => (
-                    <li key={label}>
-                      <Link
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={label}
-                        className="grid size-11 place-items-center rounded-full bg-white/[0.08] text-white ring-1 ring-white/10 transition-[background-color,color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 hover:bg-lime hover:text-ink"
-                      >
-                        <GestureIcon gesture="lift">
-                          <Icon className="h-4 w-4" />
-                        </GestureIcon>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {/* Reseña en Google: fila tipo app con icono redondo y flecha. */}
-              <a
-                href={GOOGLE_MAPS_REVIEW}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex w-full max-w-md items-center gap-3 rounded-card bg-white/[0.06] p-2.5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:mt-1 sm:gap-4 sm:p-3.5 lg:max-w-sm xl:max-w-md"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white sm:size-12">
-                  <FcGoogle aria-hidden className="h-5 w-5 sm:h-6 sm:w-6" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
-                  <span aria-hidden className="flex gap-0.5">
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-lime text-lime sm:h-4 sm:w-4" />
-                    ))}
-                  </span>
-                  <span className="text-[0.9375rem] font-semibold leading-tight text-white sm:leading-snug">
-                    {t.footer.reviewGoogle}
-                  </span>
-                </span>
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-lime text-ink transition-transform duration-300 group-hover:rotate-45 sm:size-11">
-                  <ArrowUpRight aria-hidden className="h-5 w-5" />
-                </span>
-              </a>
-            </div>
-
-            <div data-fx="stagger" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-[1fr_1.1fr_1.3fr] lg:gap-8 xl:col-span-8">
-              {/* Navegación */}
-              <nav aria-label={t.footer.navLabel} className="min-w-0">
-                <p className={headingClass}>{t.footer.navLabel}</p>
-                <ul className={listClass}>
-                  {nav.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className={columnLinkClass}>
-                        {l.label}
-                        <LinkArrow />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
-              {/* Servicios */}
-              <nav aria-label={t.footer.servicesLabel} className="min-w-0">
-                <p className={headingClass}>{t.footer.servicesLabel}</p>
-                <ul className={listClass}>
-                  {services.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className={columnLinkClass}>
-                        {l.label}
-                        <LinkArrow />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-
-              {/* Legal y contacto */}
-              <div className="col-span-2 min-w-0 lg:col-span-1">
-                <p className={headingClass}>{t.footer.legalLabel}</p>
-                <ul className="flex flex-col sm:gap-1">
-                  {contact.map(({ Icon, label, href, external }) => (
-                    <li key={href}>
-                      <a
-                        href={href}
-                        {...(external
-                          ? { target: "_blank", rel: "noopener noreferrer" }
-                          : {})}
-                        className="group/link flex min-h-11 items-center gap-3 text-[0.9375rem] text-white/80 transition-colors hover:text-white"
-                      >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.08] text-lime transition-colors group-hover/link:bg-lime group-hover/link:text-ink">
-                          <GestureIcon gesture="lift">
-                            <Icon aria-hidden className="h-4 w-4" />
-                          </GestureIcon>
-                        </span>
-                        <span className="min-w-0 break-words">{label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                {/* Derechos ARCO: correo visible y clicable (con asunto). */}
-                <p className="mt-3 text-sm leading-snug text-white/65">
-                  <span className="font-semibold text-white/85">{t.v2.arcoLabel}.</span>{" "}
-                  {t.v2.arcoLine}{" "}
+    <footer id="site-footer" aria-label={t.footer.legalLabel} className="panel-ink relative w-full overflow-hidden">
+      <div className="mx-auto w-full max-w-[1520px] px-[var(--gutter)] pb-8 pt-14 lg:pt-20">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 sm:gap-x-10 lg:grid-cols-[1.5fr_1fr_1.1fr_1.3fr]">
+          <div className="flex flex-col items-start gap-6 max-lg:col-span-2">
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-[6px]" aria-label="Inicio de BryanF Design">
+              <Image src="/img/brand/logo-light.png" alt="BryanF Design" width={171} height={60} className="h-14 w-auto" />
+            </Link>
+            <p className="max-w-[22rem] text-pretty text-lg leading-snug text-white">
+              {t.footer.tagline}
+              {t.footer.taglineRest}
+              <span className="mt-3 block font-semibold">{t.v2.footerPrice}</span>
+            </p>
+            <ul className="flex flex-wrap gap-2">
+              {social.map(({ Icon, href, label }) => (
+                <li key={label}>
                   <a
-                    href="mailto:bryanf@bryanfdesign.com?subject=Derechos%20ARCO"
-                    className="font-semibold text-lime underline underline-offset-2 hover:text-white"
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="grid size-12 place-items-center rounded-full text-white ring-[1.5px] ring-inset ring-white/50 transition-colors hover:bg-lime hover:text-ink hover:ring-lime"
                   >
-                    bryanf@bryanfdesign.com
+                    <Icon aria-hidden className="h-[1.125rem] w-[1.125rem]" />
                   </a>
-                </p>
-                {/* Aviso/Términos ya están en la barra legal: en teléfono no se
-                    repiten aquí. */}
-                <ul className="mt-3 hidden flex-col border-t border-white/10 pt-2 sm:flex">
-                  <li>
-                    <Link href="/privacidad" prefetch={false} className={linkClass}>
-                      {t.footer.privacy}
-                      <LinkArrow />
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terminos" prefetch={false} className={linkClass}>
-                      {t.footer.terms}
-                      <LinkArrow />
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={GOOGLE_MAPS_REVIEW}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link inline-flex min-h-11 items-center gap-2.5 text-base font-semibold text-white"
+            >
+              <FcGoogle aria-hidden className="h-5 w-5" />
+              {t.footer.reviewGoogle}
+              <ArrowUpRight aria-hidden className="h-[1.125rem] w-[1.125rem]" />
+            </a>
           </div>
 
-          {/* El nombre a todo lo ancho; el tamaño sale del ancho del panel. */}
-          <div className="relative mt-auto pt-7 [container-type:inline-size] sm:pt-12 lg:pt-16">
-            {/* Una sola línea en todos los anchos. El tamaño en `cqw`
-                sobrescribe al de `vw` donde el navegador lo soporta. */}
-            <p
-              aria-hidden
-              className="display-xl select-none whitespace-nowrap text-[14vw] leading-[0.8]"
-              style={{ fontSize: "15.25cqw" }}
-            >
-              <span className="text-white">BryanF </span>
-              <span className="text-lime">Design</span>
+          <nav aria-label={t.footer.navLabel}>
+            <p className={headingClass}>{t.footer.navLabel}</p>
+            <ul>
+              {nav.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="f-link">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label={t.footer.servicesLabel}>
+            <p className={headingClass}>{t.footer.servicesLabel}</p>
+            <ul>
+              {services.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="f-link">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="max-lg:col-span-2">
+            <p className={headingClass}>{t.footer.legalLabel}</p>
+            <ul>
+              {contact.map(({ Icon, label, href, external }) => (
+                <li key={href}>
+                  <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="f-link gap-3">
+                    <Icon aria-hidden className="h-[1.125rem] w-[1.125rem] shrink-0 text-lime" />
+                    <span className="min-w-0 break-words">{label}</span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link href="/privacidad" prefetch={false} className="f-link">
+                  {t.footer.privacy}
+                </Link>
+              </li>
+              <li>
+                <Link href="/terminos" prefetch={false} className="f-link">
+                  {t.footer.terms}
+                </Link>
+              </li>
+            </ul>
+            {/* Derechos ARCO: correo visible y clicable (con asunto). */}
+            <p className="mt-4 text-base leading-snug text-white/85">
+              <span className="font-semibold text-white">{t.v2.arcoLabel}.</span> {t.v2.arcoLine}{" "}
+              <a href="mailto:bryanf@bryanfdesign.com?subject=Derechos%20ARCO" className="text-link font-semibold text-white">
+                bryanf@bryanfdesign.com
+              </a>
             </p>
           </div>
-
-          {/* Barra legal. Teléfono: la frase arriba y, debajo, derechos +
-              "volver arriba" en una sola fila; desde md, una fila de tres. */}
-          <div className="relative mt-5 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 border-t border-white/10 pt-4 text-sm text-white/55 md:mt-6 md:flex md:flex-row md:justify-between md:gap-6 md:pt-5">
-            <span>{t.footer.copyright(new Date().getFullYear())}</span>
-            <span className="col-span-2 row-start-1 md:text-right">
-              {t.footer.acceptPrefix}{" "}
-              <Link
-                href="/privacidad"
-                prefetch={false}
-                className="underline underline-offset-2 transition-colors hover:text-lime"
-              >
-                {t.footer.privacy}
-              </Link>{" "}
-              {t.footer.and}{" "}
-              <Link
-                href="/terminos"
-                prefetch={false}
-                className="underline underline-offset-2 transition-colors hover:text-lime"
-              >
-                {t.footer.terms}
-              </Link>
-              .
-            </span>
-            <button
-              type="button"
-              onClick={backToTop}
-              className="group inline-flex h-11 w-fit shrink-0 items-center gap-2 rounded-full bg-white/[0.08] pl-4 pr-1.5 text-sm font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14]"
-            >
-              {t.nav.backToTop}
-              <span className="grid size-8 place-items-center rounded-full bg-lime text-ink transition-transform duration-300 group-hover:-translate-y-0.5">
-                <ArrowUp aria-hidden className="h-4 w-4" />
-              </span>
-            </button>
-          </div>
         </div>
-      </motion.div>
+
+        {/* El nombre con la barra de la marca: BryanF / Design. */}
+        <p aria-hidden className="footer-name display-xl">
+          BryanF
+          <span className="slash" />
+          Design
+        </p>
+
+        <div className="mt-8 flex flex-col gap-x-8 gap-y-4 border-t border-white/30 pt-5 text-base text-white/85 md:flex-row md:items-center md:justify-between">
+          <span>{t.footer.copyright(new Date().getFullYear())}</span>
+          {/* La intro es de escritorio y con movimiento: no se ofrece donde no corre. */}
+          {!reducedMotion && (
+            <a href="/?intro=1" className="text-link hidden min-h-11 items-center font-semibold text-white lg:inline-flex">
+              {t.v2.home.intro3d}
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={backToTop}
+            className="inline-flex h-12 w-fit shrink-0 items-center gap-2 rounded-full px-5 font-semibold text-white ring-[1.5px] ring-inset ring-white/50 transition-colors hover:bg-white hover:text-ink"
+          >
+            <ArrowUp aria-hidden className="h-[1.125rem] w-[1.125rem]" />
+            {t.nav.backToTop}
+          </button>
+        </div>
+      </div>
     </footer>
   );
 }

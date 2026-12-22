@@ -69,12 +69,10 @@ export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown>
                     <Icon aria-hidden className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block text-xs font-bold uppercase tracking-[0.08em] text-ink/60">{label}</span>
+                    <span className="block text-xs font-bold uppercase tracking-[0.08em] text-ink/75">{label}</span>
                     <span className="block break-words text-[0.975rem] font-semibold">{value}</span>
                   </span>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-colors group-hover:bg-ink group-hover:text-lime">
-                    <ArrowUpRight aria-hidden className="h-4 w-4" />
-                  </span>
+                  {external && <ArrowUpRight aria-hidden className="mr-2 h-5 w-5 shrink-0" />}
                 </a>
               </li>
             ))}

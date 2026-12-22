@@ -3,21 +3,23 @@
 @tailwind utilities;
 
 /* ════════════════════════════════════════════════════════════════════════
-   BENTO POP · BryanF Design
-   Lienzo claro, paneles muy redondeados y tarjetas tipo app. Cuatro
-   superficies (blanco, tinta, lima y bosque) que invierten sus tokens por
-   dentro, así que cualquier componente sigue siendo legible sin tocarlo.
-   Tipografía: Archivo (rótulos, con eje de ancho), Plus Jakarta Sans (texto
-   e interfaz) e Instrument Serif itálica (acentos editoriales).
-   La lima de marca es el color de conversión; el bermellón solo es señal.
+   LA DIAGONAL · BryanF Design
+   La identidad sale del logotipo: la barra lima "/" que divide la B. De un
+   lado el diseño, del otro el código; las dos cosas las hace Bryan.
+     - La barra (`.slash`) siempre tiene la misma inclinación (17.7°).
+     - Blanco y tinta sostienen la página. La lima es marca, acción y
+       selección; nunca texto sobre blanco.
+     - Una píldora es algo que se presiona. Los contenedores llevan esquina
+       corta y las etiquetas son texto.
+     - Dos voces: Fraunces (corte display) para los titulares y Archivo para
+       cifras, precios, controles y lectura.
    ════════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
     /* Lienzo y tinta. */
-    /* Crema de marca #F5F5F4. */
-    --canvas: 60 5% 96%;
-    --background: 60 5% 96%;
+    --canvas: 0 0% 100%;
+    --background: 0 0% 100%;
     --foreground: 160 30% 9%;
 
     --ink: 160 30% 9%;
@@ -63,18 +65,22 @@
     --ring: 160 30% 9%;
 
     /* Alias heredado: la "hoja" ahora es el lienzo claro. */
-    --sheet: 60 5% 96%;
+    --sheet: 0 0% 100%;
     /* Los acentos en itálica también van en Fraunces. */
     --font-serif: var(--font-display);
 
     /* Geometría. */
-    --radius: 20px;
-    --r-panel: 28px;
-    --r-card: 22px;
-    --r-inner: 16px;
-    --r-notch: 18px;
-    --gutter: 0.75rem;
-    --header-h: 5rem;
+    --radius: 10px;
+    --r-panel: 14px;
+    --r-card: 12px;
+    --r-inner: 8px;
+    --r-notch: 12px;
+    --gutter: 1rem;
+    --header-h: 4rem;
+
+    /* La barra del logotipo: su inclinación y su tangente. */
+    --slash: -17.7deg;
+    --slash-tan: 0.319;
 
     --font-mono: var(--font-sans);
     --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP",
@@ -101,21 +107,14 @@
   }
   @media (min-width: 768px) {
     :root {
-      --r-panel: 36px;
-      --r-card: 26px;
-      --r-inner: 18px;
-      --r-notch: 22px;
-      --gutter: 0.875rem;
-      --header-h: 5.75rem;
+      --r-panel: 16px;
+      --gutter: 1.5rem;
+      --header-h: 4.5rem;
     }
   }
   @media (min-width: 1280px) {
     :root {
-      --r-panel: 44px;
-      --r-card: 28px;
-      --r-inner: 20px;
-      --r-notch: 26px;
-      --gutter: 1rem;
+      --gutter: 2.5rem;
     }
   }
 }
@@ -135,7 +134,6 @@
   body {
     @apply text-foreground antialiased;
     background-color: hsl(var(--canvas));
-    font-feature-settings: "ss01" 1, "cv11" 1;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
@@ -191,26 +189,13 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: clamp(2rem, 5vw, 5.5rem);
+    gap: clamp(4.5rem, 9vw, 8.5rem);
     width: 100%;
     max-width: 1520px;
     margin-inline: auto;
-    padding: calc(var(--header-h) + 0.25rem) var(--gutter) var(--gutter);
+    padding: calc(var(--header-h) + 1rem) var(--gutter) clamp(4.5rem, 9vw, 8.5rem);
     overflow-x: clip;
   }
-  /* Pie que crece: `--fp` (0 → 1, ligado al scroll) abre el recorte desde la
-     tarjeta con márgenes y esquinas de la página hasta toda la pantalla. A 0
-     coincide con el ancho de `.sheet-main` (máx. 1520px menos el canal). */
-  .footer-grow {
-    --fp: 0;
-    --fq: calc(1 - var(--fp));
-    --fx: max(var(--gutter), calc((100% - 1520px) / 2 + var(--gutter)));
-    clip-path: inset(
-      0 calc(var(--fx) * var(--fq)) calc(var(--gutter) * var(--fq))
-      round calc(var(--r-panel) * var(--fq))
-    );
-  }
-
   /* ——— Superficies ——————————————————————————————————————————————————
      `.panel` es la pieza base: blanca por defecto. Las variantes invierten
      los tokens por dentro (texto, bordes, botones, atenuados). */
@@ -389,65 +374,45 @@
   }
 
   /* ——— Chips y etiquetas ——————————————————————————————————————————— */
-  /* Chip de sección: píldora con punto lima. */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-    padding: 0 0.95rem 0 0.4rem;
-    border-radius: 999px;
-    background: hsl(var(--foreground) / 0.06);
-    color: hsl(var(--foreground));
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
-  .eyebrow > b,
-  .eyebrow .eyebrow-index {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.6rem;
-    height: 1.6rem;
-    padding: 0 0.4rem;
-    border-radius: 999px;
-    background: hsl(var(--ink));
-    color: hsl(var(--lime));
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-  .panel-ink .eyebrow > b,
-  .panel-moss .eyebrow > b,
-  .panel-forest .eyebrow > b {
-    background: hsl(var(--lime));
-    color: hsl(var(--ink));
-  }
-  /* Heredado: la píldora que ocupa un recorte. */
+  /* Nombre de sección: texto precedido por la barra del logotipo. No es una
+     píldora porque no se presiona. */
+  .eyebrow,
   .tag-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    min-height: 2.5rem;
-    padding: 0 1rem 0 0.35rem;
-    border-radius: 999px;
-    background: hsl(var(--ink));
-    color: hsl(0 0% 100%);
-    font-size: 0.8125rem;
+    gap: 0.6rem;
+    padding: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: hsl(var(--foreground));
+    font-size: 1rem;
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 1.3;
   }
-  .tag-pill .seal {
-    display: inline-grid;
-    place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
+  .eyebrow::before,
+  .tag-pill::before {
+    content: "";
     flex: none;
-    border-radius: 999px;
+    width: 0.34rem;
+    height: 1.05em;
+    border-radius: 1px;
     background: hsl(var(--lime));
+    transform: skewX(var(--slash));
+  }
+  .panel-lime .eyebrow::before,
+  .panel-lime .tag-pill::before {
+    background: hsl(var(--ink));
+  }
+  .notch > .eyebrow,
+  .notch > .tag-pill {
     color: hsl(var(--ink));
-    font-size: 0.75rem;
+  }
+  /* El punto o icono que antes abría la píldora ya lo dice la barra. */
+  .eyebrow > span[aria-hidden],
+  .eyebrow > svg,
+  .eyebrow > b,
+  .tag-pill .seal {
+    display: none;
   }
   .tech-label {
     font-size: 0.75rem;
@@ -466,26 +431,36 @@
   }
 
   /* ——— Tipografía de rótulo ———————————————————————————————————————— */
-  /* Rótulo grande: Archivo pesado, un poco condensado, en mayúsculas. */
-  .display-xl {
+  /* Titulares: Fraunces en su corte display (contraste alto, sin suavizar). */
+  .display-xl,
+  .display-title,
+  .display-italic {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
     font-weight: 600;
+    text-wrap: balance;
+  }
+  .display-xl {
     line-height: 0.95;
     letter-spacing: -0.035em;
   }
-  /* Titular de sección en caja normal (estilo "Where Comfort Meets…"). */
   .display-title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.028em;
+    line-height: 1.04;
+    letter-spacing: -0.024em;
   }
-  /* Primera línea en itálica gruesa ("Define your…"). */
   .display-italic {
-    font-family: var(--font-display);
     font-style: italic;
     font-weight: 500;
     letter-spacing: -0.02em;
+  }
+  /* Cifras y precios: Archivo ancho. Se leen de un vistazo y se alinean. */
+  .figure {
+    font-family: var(--font-sans);
+    font-stretch: 112%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
   }
   .ghost-word {
     font-family: var(--font-display);
@@ -553,24 +528,12 @@
     background-image: radial-gradient(hsl(0 0% 100% / 0.03) 1px, transparent 1px);
     background-size: 3px 3px;
   }
-  .mesh-glow-a,
-  .mesh-glow-b,
   .mesh-glow-c {
     position: absolute;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     border-radius: inherit;
-  }
-  .mesh-glow-a {
-    background-image:
-      radial-gradient(ellipse 70% 60% at 12% 0%, hsl(var(--lime) / 0.22), transparent 62%),
-      radial-gradient(ellipse 60% 60% at 92% 12%, hsl(var(--forest) / 0.16), transparent 60%);
-  }
-  .mesh-glow-b {
-    background-image:
-      radial-gradient(ellipse 60% 60% at 88% 0%, hsl(var(--forest) / 0.16), transparent 60%),
-      radial-gradient(ellipse 70% 60% at 15% 100%, hsl(var(--lime) / 0.18), transparent 60%);
   }
   .mesh-glow-c {
     background-image:
@@ -664,21 +627,8 @@
    COMPONENTES
    ════════════════════════════════════════════════════════════════════════ */
 @layer components {
-  /* Enlaces del pie (antes, clases largas repetidas en cada enlace). */
   .f-link {
-    @apply relative inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] text-white/70 transition-colors hover:text-white lg:min-h-10;
-  }
-  .f-col-link {
-    @apply relative inline-flex min-h-11 min-w-11 items-center gap-1.5 text-[0.9375rem] leading-snug text-white/80 transition-colors hover:text-white sm:leading-[inherit] sm:text-white/70 lg:min-h-10;
-  }
-  /* Flecha lima que asoma al pasar el puntero por un enlace del pie. */
-  .f-arrow {
-    @apply hidden text-[0.8rem] leading-none text-lime opacity-0 transition-[opacity,transform] duration-200 sm:block;
-    transform: translateX(-0.25rem);
-  }
-  .group\/link:hover .f-arrow {
-    opacity: 1;
-    transform: none;
+    @apply inline-flex min-h-11 items-center gap-1.5 text-[1.0625rem] leading-snug text-white/85 underline-offset-4 hover:text-white hover:underline lg:min-h-10;
   }
 
   /* Base de <Button>: píldora, elevación de 2 px con sombra suave al hover
@@ -688,23 +638,20 @@
   }
   @media (hover: hover) {
     .btn:hover {
-      @apply -translate-y-0.5 shadow-[0_18px_40px_-18px_rgba(14,59,42,0.35)];
+      @apply -translate-y-0.5;
     }
   }
 
-  /* Círculo con flecha que acompaña a los botones píldora. */
+  /* Flecha dentro de un botón: avanza un poco al pasar. */
   .btn-arrow {
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
     flex: none;
-    border-radius: 999px;
-    transition: transform 300ms var(--ease-out);
+    transition: transform 200ms var(--ease-out);
   }
   .group:hover .btn-arrow,
   .group:focus-visible .btn-arrow {
-    transform: rotate(45deg);
+    transform: translateX(3px);
   }
 
   /* ——— Botones flotantes ————————————————————————————————————————— */
@@ -893,53 +840,37 @@
    `[data-fx]` marca un objeto que llega; el observer de layout.tsx le pone
    `data-fx-in` cuando entra en pantalla. Solo hay estado oculto cuando
    `html.fx-on` existe: sin JS, o con movimiento reducido, todo se ve.
-   Desplazamientos cortos de transform + opacity: nada salta ni se traba.
+   Solo un desplazamiento corto: el contenido nunca espera transparente a que
+   termine una animación.
    ════════════════════════════════════════════════════════════════════════ */
 html.fx-on [data-fx]:not([data-fx-done]) > * {
   transition:
-    transform 0.7s var(--ease-out),
-    opacity 0.5s ease-out;
-  transition-delay: var(--fx-delay, 0ms);
-}
-html.fx-on [data-fx]:not([data-fx-in]) > * {
-  opacity: 0;
+    transform 0.5s var(--ease-out);
 }
 html.fx-on [data-fx="up"]:not([data-fx-in]) > *,
 html.fx-on [data-fx="rise"]:not([data-fx-in]) > *,
 html.fx-on [data-fx="blur"]:not([data-fx-in]) > * {
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 14px, 0);
 }
 html.fx-on [data-fx="left"]:not([data-fx-in]) > * {
-  transform: translate3d(-32px, 0, 0);
+  transform: translate3d(-16px, 0, 0);
 }
 html.fx-on [data-fx="right"]:not([data-fx-in]) > * {
-  transform: translate3d(32px, 0, 0);
+  transform: translate3d(16px, 0, 0);
 }
 html.fx-on [data-fx="drop"]:not([data-fx-in]) > * {
-  transform: translate3d(0, -20px, 0);
+  transform: translate3d(0, -12px, 0);
 }
 html.fx-on [data-fx="pop"]:not([data-fx-in]) > * {
-  transform: scale(0.92);
+  transform: scale(0.97);
 }
 html.fx-on [data-fx="pop"]:not([data-fx-done]) > * {
   transition:
-    transform 0.6s var(--ease-pop),
-    opacity 0.35s ease-out;
-  transition-delay: var(--fx-delay, 0ms);
+    transform 0.45s var(--ease-out);
 }
 html.fx-on [data-fx="panel"]:not([data-fx-in]) > * {
-  transform: translate3d(0, 24px, 0) scale(0.985);
+  transform: translate3d(0, 14px, 0);
 }
-/* Listas que llegan en cascada: cada hijo sube un poco después del anterior. */
-html.fx-on [data-fx="stagger"]:not([data-fx-in]) > * {
-  transform: translate3d(0, 18px, 0);
-}
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(2) { transition-delay: calc(var(--fx-delay, 0ms) + 70ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(3) { transition-delay: calc(var(--fx-delay, 0ms) + 140ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(4) { transition-delay: calc(var(--fx-delay, 0ms) + 210ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(5) { transition-delay: calc(var(--fx-delay, 0ms) + 280ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(6) { transition-delay: calc(var(--fx-delay, 0ms) + 350ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(n + 7) { transition-delay: calc(var(--fx-delay, 0ms) + 420ms); }
 @media (max-width: 767px) {
   html.fx-on [data-fx="left"]:not([data-fx-in]) > *,
   html.fx-on [data-fx="right"]:not([data-fx-in]) > * {
@@ -1113,41 +1044,29 @@ html.a11y-reduce-motion .hero-in {
   animation-name: hero-in-fade;
 }
 /* Solo desplazamiento, sin fundido: para la imagen LCP (no retrasa su pintado). */
-.hero-in-rise {
-  animation-name: hero-in-rise;
-}
-@keyframes hero-in-rise {
-  from {
-    transform: translate3d(0, 28px, 0);
-  }
-}
 @keyframes hero-in-left {
   from {
-    opacity: 0;
     transform: translate3d(-36px, 0, 0);
   }
 }
 @keyframes hero-in-right {
   from {
-    opacity: 0;
     transform: translate3d(36px, 0, 0);
   }
 }
 @keyframes hero-in-up {
   from {
-    opacity: 0;
-    transform: translate3d(0, 32px, 0);
+    transform: translate3d(0, 16px, 0);
   }
 }
 @keyframes hero-in-pop {
   from {
-    opacity: 0;
-    transform: scale(0.85);
+    transform: scale(0.96);
   }
 }
 @keyframes hero-in-fade {
   from {
-    opacity: 0;
+    transform: translate3d(0, 10px, 0);
   }
 }
 /* Palabra gigante que cabe en su columna en cualquier idioma: el contenedor
@@ -1179,17 +1098,8 @@ html.a11y-reduce-motion .hero-in {
     transform: translate3d(0, 105%, 0);
   }
 }
-/* Flotación suave para objetos decorativos (estrellas, órbitas). */
 /* Usa la propiedad `translate` (no `transform`) para no pisar los
    centrados con translate de Tailwind del mismo elemento. */
-.float-y {
-  animation: float-y 6s ease-in-out infinite;
-}
-@keyframes float-y {
-  50% {
-    translate: 0 -10px;
-  }
-}
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1341,29 +1251,10 @@ html.a11y-reduce-motion .hero-in {
   :root:not(.a11y-reduce-motion) .breathe {
     animation: breathe 7s ease-in-out infinite;
   }
-  /* Parches de puntos que titilan. */
-  :root:not(.a11y-reduce-motion) .dot-cluster {
-    animation: twinkle 5.5s ease-in-out infinite;
-  }
-  /* Barras de "medidor" que laten. */
-  :root:not(.a11y-reduce-motion) .meter-bar {
-    transform-origin: bottom;
-    animation: meter 2.8s ease-in-out infinite;
-  }
 }
 @keyframes breathe {
   50% {
     scale: 1.05;
-  }
-}
-@keyframes twinkle {
-  50% {
-    opacity: 0.45;
-  }
-}
-@keyframes meter {
-  50% {
-    scale: 1 0.72;
   }
 }
 
@@ -1503,162 +1394,6 @@ html.lumina-fab-hidden .fab-slot-dock {
 
 
 /* ════════════════════════════════════════════════════════════════════════
-   PRELOADER Y TRANSICIÓN ENTRE PÁGINAS
-   El telón de entrada (solo escritorio, nunca en móvil ni en el inicio)
-   llega en el HTML y se retira solo con CSS en menos de 1 s:
-   el logotipo oficial se revela de izquierda a derecha, una línea lima corre
-   debajo y el telón sube. No bloquea la carga: el contenido se pinta debajo
-   desde el primer momento y el telón nunca recibe clics.
-   ════════════════════════════════════════════════════════════════════════ */
-.site-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  background: hsl(var(--ink));
-  pointer-events: none;
-  animation: pl-out 0.4s cubic-bezier(0.7, 0, 0.2, 1) 0.55s forwards;
-}
-.site-preloader__inner {
-  display: flex;
-  width: min(15rem, 62vw);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1.1rem;
-  animation: pl-lift 0.35s var(--ease-out) 0.55s forwards;
-}
-.site-preloader__logo {
-  display: block;
-  width: 100%;
-  height: auto;
-  clip-path: inset(0 100% 0 0);
-  animation: pl-reveal 0.4s var(--ease-out) 0.05s forwards;
-}
-.site-preloader__bar {
-  display: block;
-  height: 3px;
-  border-radius: 999px;
-  background: hsl(var(--lime));
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: pl-bar 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
-}
-.site-preloader__skip {
-  position: absolute;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border-radius: 999px;
-  background: hsl(0 0% 100% / 0.1);
-  color: hsl(0 0% 100%);
-  font-size: 0.875rem;
-  font-weight: 600;
-  pointer-events: auto;
-  cursor: pointer;
-}
-.site-preloader__skip:hover,
-.site-preloader__skip:focus-visible {
-  background: hsl(var(--lime));
-  color: hsl(var(--ink));
-}
-@keyframes pl-reveal {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes pl-bar {
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes pl-lift {
-  to {
-    transform: translateY(-18px);
-    opacity: 0;
-  }
-}
-@keyframes pl-out {
-  to {
-    clip-path: inset(0 0 100% 0 round 0 0 2.5rem 2.5rem);
-    visibility: hidden;
-  }
-}
-html.pl-skip .site-preloader {
-  display: none;
-}
-/* Nunca en móvil, aunque el script no haya corrido. */
-@media (max-width: 767px), (pointer: coarse) {
-  .site-preloader {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-preloader {
-    display: none;
-  }
-}
-.a11y-reduce-motion .site-preloader {
-  display: none;
-}
-@media print {
-  .site-preloader,
-  .page-curtain {
-    display: none !important;
-  }
-}
-
-/* Transición al cambiar de página (app/template.tsx): un telón de tinta con
-   la marca B sube y descubre la página nueva. Fijo y sin clics: no mueve el
-   contenido ni el header. */
-.page-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 290;
-  display: grid;
-  place-items: center;
-  background: hsl(var(--ink));
-  border-bottom: 4px solid hsl(var(--lime));
-  pointer-events: none;
-  animation: curtain-up 0.62s cubic-bezier(0.76, 0, 0.24, 1) 0.06s forwards;
-}
-.page-curtain__mark {
-  width: 46px;
-  height: auto;
-  animation: curtain-mark 0.4s var(--ease-out) forwards;
-}
-@keyframes curtain-up {
-  from {
-    transform: translate3d(0, 0, 0);
-    border-radius: 0;
-  }
-  to {
-    transform: translate3d(0, -104%, 0);
-    border-radius: 0 0 3rem 3rem;
-    visibility: hidden;
-  }
-}
-@keyframes curtain-mark {
-  from {
-    transform: scale(0.85);
-    opacity: 1;
-  }
-  to {
-    transform: scale(1) translateY(-10px);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-curtain {
-    display: none;
-  }
-}
-.a11y-reduce-motion .page-curtain {
-  display: none;
-}
-
-/* ════════════════════════════════════════════════════════════════════════
    ANIMACIONES v2 (prompts por sección, 22 nov 2026)
    UI sobria + contenido que se mueve + gestos que responden. Solo transform
    y opacity; 300 a 400 ms; un gesto por hover con vuelta al reposo. Con
@@ -1683,41 +1418,6 @@ html.pl-skip .site-preloader {
 .nav-underline:focus-visible::after,
 .nav-underline[aria-expanded="true"]::after {
   transform: scaleX(1);
-}
-
-/* Prompt 10 · enlaces del pie: subrayado lima que crece (300 ms). */
-.link-grow::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 1.25rem;
-  bottom: 0.55rem;
-  height: 1.5px;
-  border-radius: 999px;
-  background: hsl(var(--lime));
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.3s var(--ease-out);
-}
-.link-grow:hover::after,
-.link-grow:focus-visible::after {
-  transform: scaleX(1);
-}
-
-/* WhatsApp: pulso suave cada 6 s; se apaga al tocarlo (.wa-pulse--off). */
-.wa-pulse {
-  position: relative;
-  isolation: isolate;
-}
-.wa-pulse::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  border: 2px solid hsl(var(--lime));
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* Prompt 1 · palabra en lima que alterna sin mover el layout. */
@@ -1748,38 +1448,9 @@ html.pl-skip .site-preloader {
     opacity 0.18s ease-in calc(var(--c, 0) * 18ms),
     transform 0.22s ease-in calc(var(--c, 0) * 18ms);
 }
-.hero-keyword {
-  position: relative;
-  display: inline-block;
-  color: hsl(var(--lime));
-  /* Filo de tinta para que la lima se lea sobre el blanco del hero. */
-  -webkit-text-stroke: 0.012em hsl(var(--ink));
-  paint-order: stroke fill;
-}
 .hero-dot::before {
   content: ".";
 }
-.hero-keyword::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.04em;
-  height: 0.07em;
-  border-radius: 999px;
-  background: hsl(var(--ink));
-  transform-origin: left center;
-}
-/* En escritorio el titular se abre un poco al pasar el cursor. */
-@media (hover: hover) and (min-width: 1024px) {
-  .hero-headline {
-    transition: letter-spacing 0.3s var(--ease-out);
-  }
-  .hero-headline:hover {
-    letter-spacing: 0.012em;
-  }
-}
-
 /* Prompt 2 · tarjetas de caso: la imagen se oscurece y aparece "Ver caso →". */
 .case-card__shade {
   opacity: 0;
@@ -1802,148 +1473,37 @@ html.pl-skip .site-preloader {
   transform: none;
 }
 
-/* Prompt 3 · tarjetas de precio: suben 2 px con sombra; imagen al 103%. */
-.price-card {
-  transition:
-    transform 0.3s var(--ease-out),
-    box-shadow 0.3s var(--ease-out);
-}
-.price-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 22px 44px -26px hsl(var(--ink) / 0.45);
-}
-.price-card__img {
-  transition: transform 0.5s var(--ease-out);
-}
-.price-card:hover .price-card__img {
-  transform: scale(1.03);
-}
-.price-glow {
-  opacity: 0;
-}
-
-/* Preset 01 · Reveal: sube 26 px y aparece en 700 ms, cascada de 120 ms,
-   una sola vez (`reveal-done` lo pone el observer de layout.tsx). */
+/* Reveal: el bloque se acomoda 14 px, una sola vez y sin fundido
+   (`reveal-done` lo pone el observer de layout.tsx). */
 .reveal,
 .reveal-up {
   --rx: 0px;
-  --ry: 26px;
+  --ry: 14px;
 }
-/* Preset 02 · Off-canvas: el bloque llega desde fuera del lienzo (±70 %,
-   850 ms); en teléfono la distancia baja a 40 %. */
 .reveal-left {
-  --rx: -70%;
+  --rx: -16px;
   --ry: 0px;
-  --rdur: 0.85s;
 }
 .reveal-right {
-  --rx: 70%;
+  --rx: 16px;
   --ry: 0px;
-  --rdur: 0.85s;
-}
-@media (max-width: 767px) {
-  .reveal-left {
-    --rx: -40%;
-  }
-  .reveal-right {
-    --rx: 40%;
-  }
 }
 .offcanvas-clip {
   overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.a11y-reduce-motion) .wa-pulse:not(.wa-pulse--off)::after {
-    animation: wa-pulse 6s var(--ease-out) 2s infinite;
-  }
-  html:not(.a11y-reduce-motion) .hero-keyword::after {
-    transform: scaleX(0);
-    animation: grow-x 0.5s var(--ease-demo) 0.75s forwards;
-  }
-  html:not(.a11y-reduce-motion) .price-glow.is-on {
-    animation: price-glow 0.9s var(--ease-out) 1;
-  }
-  @supports (animation-timeline: view()) {
-    html:not(.a11y-reduce-motion) .phone-turn {
-      animation: phone-turn linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-  }
   html.fx-on .reveal:not(.reveal-done),
   html.fx-on .reveal-left:not(.reveal-done),
   html.fx-on .reveal-right:not(.reveal-done) {
-    opacity: 0;
     transform: translate3d(var(--rx), var(--ry), 0);
   }
   html.fx-on .reveal,
   html.fx-on .reveal-left,
   html.fx-on .reveal-right {
-    transition:
-      opacity calc(var(--rdur, 0.7s) * 0.8) var(--ease-demo) calc(var(--stagger, 0) * 120ms),
-      transform var(--rdur, 0.7s) var(--ease-demo) calc(var(--stagger, 0) * 120ms);
+    transition: transform 0.5s var(--ease-demo);
   }
-  /* Preset 04 · Ken Burns: la foto se acerca de 1.14 a 1 en 7 s, una vez. */
-  html:not(.a11y-reduce-motion) .hero-photo-zoom {
-    animation: ken-burns 7s var(--ease-soft) both;
   }
-}
-/* La intro de escritorio pausa la entrada del titular hasta que termina. */
-html[data-intro="pending"] .hero-photo-zoom,
-html[data-intro="pending"] .kin-line,
-html[data-intro="pending"] .hero-keyword::after,
-html[data-intro="pending"] .slash-sweep--hero::before {
-  animation-play-state: paused;
-}
-
-@keyframes wa-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  16%,
-  100% {
-    transform: scale(1.18, 1.45);
-    opacity: 0;
-  }
-}
-@keyframes grow-x {
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes ken-burns {
-  from {
-    transform: scale(1.14);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-@keyframes phone-turn {
-  from {
-    transform: perspective(900px) rotateY(-14deg) rotateZ(-2deg);
-  }
-  to {
-    transform: perspective(900px) rotateY(0deg) rotateZ(0deg);
-  }
-}
-@keyframes price-glow {
-  0% {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.25);
-  }
-}
-
-
 /* ════════════════════════════════════════════════════════════════════════
    REVISIÓN 1 · animaciones de alta calidad (presets del demo exportado)
    Cada gesto tiene un propósito: la marca abre las secciones clave (slash),
@@ -1967,56 +1527,6 @@ html[data-intro="pending"] .slash-sweep--hero::before {
 }
 .hero-in-fade {
   animation-timing-function: var(--ease-demo);
-}
-
-/* Preset 03 · Titular cinético: cada línea sube detrás de su máscara
-   (110 % → 0, 800 ms, 130 ms entre líneas). */
-.kin-row {
-  overflow: clip;
-  /* Margen para acentos y descendentes sin mover el layout. */
-  padding-block: 0.14em;
-  margin-block: -0.14em;
-}
-.kin-line {
-  display: inline-block;
-}
-.kin-row.block > .kin-line {
-  display: block;
-}
-.kin-row > .kin-line.hero-word-swap {
-  display: grid;
-}
-/* La itálica del precio respira al pasar el cursor (preset 03). */
-.kin-expand {
-  transition: letter-spacing 0.6s var(--ease-demo);
-}
-@media (hover: hover) {
-  .price-breathe:hover .kin-expand {
-    letter-spacing: 0.14em;
-  }
-}
-
-/* Slash lima del logotipo: una banda inclinada barre la sección y la abre,
-   una vez. En el hero corre al cargar; en precios y cierre al entrar. */
-.slash-sweep {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.slash-sweep::before {
-  content: "";
-  position: absolute;
-  top: -12%;
-  bottom: -12%;
-  left: 0;
-  width: 18%;
-  background: hsl(var(--lime));
-  mix-blend-mode: multiply;
-  opacity: 0;
-  transform: translate3d(-160%, 0, 0) skewX(-20deg);
 }
 
 /* Botón magnético (escritorio): sigue al cursor y vuelve con resorte 300 ms. */
@@ -2058,59 +1568,6 @@ html[data-intro="pending"] .slash-sweep--hero::before {
     transform 0.45s var(--spring);
 }
 
-/* Precios · brillo que barre la tarjeta recomendada al pasar el cursor. */
-.price-shine {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.price-shine::before {
-  content: "";
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 35%;
-  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-  transform: translate3d(-140%, 0, 0) skewX(-18deg);
-}
-/* El precio se descubre detrás de su máscara al entrar en pantalla. */
-.price-reveal {
-  display: inline-block;
-  overflow: clip;
-  padding-block: 0.14em;
-  margin-block: -0.14em;
-}
-.price-reveal > span {
-  display: inline-block;
-}
-
-/* Preset 05 · Marquee de clientes en Fraunces: 26 s, pausa al hover. */
-.client-marquee {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.client-marquee__track {
-  display: flex;
-  width: max-content;
-}
-.client-marquee:hover .client-marquee__track,
-.client-marquee[data-paused="true"] .client-marquee__track {
-  animation-play-state: paused;
-}
-
-/* Preset 10 · Diagonal: el panel corta en diagonal (7 %; 3 % en teléfono). */
-.diag-cut {
-  clip-path: polygon(0 7%, 100% 0, 100% 93%, 0 100%);
-}
-@media (max-width: 767px) {
-  .diag-cut {
-    clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%);
-  }
-}
-
 /* Modal de caso: fondo con blur. */
 .case-modal__backdrop {
   -webkit-backdrop-filter: blur(10px);
@@ -2118,42 +1575,14 @@ html[data-intro="pending"] .slash-sweep--hero::before {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.a11y-reduce-motion) .kin-line {
-    animation: kin-up 0.8s var(--ease-demo) both;
-    animation-delay: calc(var(--k, 0) * 130ms);
-  }
-  html:not(.a11y-reduce-motion) .slash-sweep--hero::before {
-    animation: slash-sweep 0.95s var(--ease-soft) 0.15s 1 both;
-  }
-  html.fx-on .slash-sweep[data-fx][data-fx-in]::before {
-    animation: slash-sweep 0.95s var(--ease-soft) 1 both;
-  }
-  html.fx-on .price-reveal:not([data-fx-in]) > span {
-    transform: translate3d(0, 105%, 0);
-  }
-  html.fx-on .price-reveal > span {
-    transition: transform 0.8s var(--ease-demo) var(--fx-delay, 0ms);
-  }
-  html:not(.a11y-reduce-motion) .client-marquee__track {
-    animation: marquee-x 26s linear infinite;
-  }
-  @media (hover: hover) {
-    html:not(.a11y-reduce-motion) .price-card--featured:hover .price-shine::before {
-      animation: price-shine 0.9s var(--ease-soft) 1;
-    }
-  }
 }
 /* Movimiento reducido: el morph cambia directo y nada barre. */
 @media (prefers-reduced-motion: reduce) {
   .morph-ch,
   .magnetic,
   .tilt,
-  .case-card__img,
-  .kin-expand {
+  .case-card__img {
     transition: none !important;
-  }
-  .slash-sweep {
-    display: none;
   }
 }
 html.a11y-reduce-motion .morph-ch,
@@ -2162,98 +1591,6 @@ html.a11y-reduce-motion .tilt,
 html.a11y-reduce-motion .case-card__img {
   transition: none !important;
 }
-html.a11y-reduce-motion .slash-sweep {
-  display: none;
-}
-
-@keyframes kin-up {
-  from {
-    transform: translate3d(0, 135%, 0);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes slash-sweep {
-  0% {
-    opacity: 0.95;
-    transform: translate3d(-160%, 0, 0) skewX(-20deg);
-  }
-  85% {
-    opacity: 0.95;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(620%, 0, 0) skewX(-20deg);
-  }
-}
-@keyframes price-shine {
-  to {
-    transform: translate3d(400%, 0, 0) skewX(-18deg);
-  }
-}
-@keyframes marquee-x {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-/* Sobre tinta el slash se suma a la luz (screen): el texto blanco no se tapa. */
-.slash-sweep--dark::before {
-  mix-blend-mode: screen;
-}
-
-/* ════════════════════════════════════════════════════════════════════════
-   P1 · diagonales (Lumina y Nosotros), chips, proceso
-   ════════════════════════════════════════════════════════════════════════ */
-/* Diagonal reflejada: inclina hacia el otro lado (Nosotros). */
-.diag-cut--rev {
-  clip-path: polygon(0 0, 100% 7%, 100% 100%, 0 93%);
-}
-@media (max-width: 767px) {
-  .diag-cut--rev {
-    clip-path: polygon(0 0, 100% 3%, 100% 100%, 0 97%);
-  }
-}
-/* Chips de Lumina: suben 2 px y se encienden en lima al hover. */
-.lumina-chip {
-  transition:
-    transform 0.22s var(--ease-demo),
-    background-color 0.22s var(--ease-demo),
-    color 0.22s var(--ease-demo);
-}
-@media (hover: hover) {
-  .lumina-chip:hover {
-    transform: translateY(-2px);
-    background-color: hsl(var(--lime));
-    color: hsl(var(--ink));
-  }
-}
-.lumina-chip:active {
-  transform: scale(0.97);
-}
-/* FAQ: al pasar el cursor, la pregunta se marca en lima sutil. */
-@media (hover: hover) {
-  .faq-row[data-state="closed"]:hover {
-    background-color: hsl(var(--lime-soft) / 0.7);
-  }
-}
-
-/* Nombres del marquee (preset 05): Fraunces 560, separador "·" lima. */
-.client-marquee__name {
-  white-space: nowrap;
-  padding-inline: 1.5rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: 560;
-  letter-spacing: -0.01em;
-  color: hsl(var(--ink));
-}
-.client-marquee__dot {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  color: hsl(var(--lime-deep));
-}
-
 /* Revisión 2: la intro ya se vio en esta sesión → no existe (ni un cuadro). */
 html.intro-seen .device-intro {
   display: none;
@@ -2271,11 +1608,6 @@ html.intro-seen .device-intro {
     opacity: 0;
     transform: translate3d(0, 10px, 0) scale(0.97);
   }
-}
-
-/* Hero: palabra clave fija, sin subrayado (se leía como tachadura). */
-.hero-keyword--plain::after {
-  display: none;
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -2320,9 +1652,276 @@ html.menu-open .mobile-tabbar {
     animation: casos-in 0.3s var(--ease-demo) both;
   }
 }
-/* Proceso fijo: el paso nuevo entra corto (solo opacity/transform). */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.a11y-reduce-motion) .process-swap {
-    animation: casos-in 0.3s var(--ease-demo) both;
+/* ════════════════════════════════════════════════════════════════════════
+   LA DIAGONAL · piezas de la identidad
+   ════════════════════════════════════════════════════════════════════════ */
+/* La barra del logotipo. Siempre la misma inclinación. */
+.slash {
+  display: block;
+  background: hsl(var(--lime));
+  transform: skewX(var(--slash));
+}
+/* Enlace de texto: subrayado siempre visible, que se engrosa al pasar. */
+.text-link {
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--lime-deep));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-thickness 0.15s linear;
+}
+.panel-ink .text-link,
+.panel-forest .text-link {
+  text-decoration-color: hsl(var(--lime));
+}
+.panel-lime .text-link {
+  text-decoration-color: hsl(var(--ink));
+}
+.text-link:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* ——— Hero ——————————————————————————————————————————————————————————— */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero__copy {
+  position: relative;
+  z-index: 2;
+}
+.hero__art {
+  position: relative;
+  margin-top: 2.5rem;
+  height: clamp(25rem, 112vw, 34rem);
+  overflow-x: clip;
+}
+/* Bryan parado en la barra: el saco se recorta con la misma diagonal y la
+   cabeza sale. Los porcentajes son del ancho del retrato (704 × 1184):
+   1 % de alto equivale a 0.5365 % de ancho sobre la inclinación. */
+.hero__figure {
+  position: absolute;
+  bottom: 0;
+  left: 2%;
+  height: 100%;
+  aspect-ratio: 704 / 1071;
+}
+.hero__slash {
+  position: absolute;
+  bottom: 0;
+  left: -6%;
+  width: 86%;
+  height: 100%;
+  transform-origin: 0 100%;
+}
+.hero__portrait {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  clip-path: polygon(0 0, 100% 0, 100% 42.2%, 74.2% 90.4%, 0 90.4%, 28.1% 38%, 0 38%);
+}
+.hero__work {
+  position: absolute;
+  right: 0;
+  bottom: 1rem;
+  width: min(58%, 17rem);
+  padding: 0.5rem;
+  border-radius: var(--r-card);
+  background: hsl(0 0% 100%);
+  box-shadow:
+    0 0 0 1px hsl(var(--ink) / 0.12),
+    0 18px 36px -18px hsl(var(--ink) / 0.55);
+}
+.hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem clamp(1.25rem, 2.6vw, 2.5rem);
+  border-top: 2px solid hsl(var(--ink));
+  padding-top: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.hero__facts li {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+}
+.hero__facts li::before {
+  content: "";
+  width: 0.3rem;
+  height: 1.1rem;
+  margin-right: 0.75rem;
+  border-radius: 1px;
+  background: hsl(var(--lime));
+  transform: skewX(var(--slash));
+}
+@media (min-width: 768px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   }
+  .hero__copy {
+    align-self: center;
+    padding-block: clamp(2rem, 5vh, 4rem);
+  }
+  .hero__art {
+    /* Sangra por arriba, detrás de la cabecera. */
+    margin-top: calc((var(--header-h) + 1rem) * -1);
+    height: auto;
+    min-height: clamp(36rem, calc(100svh - 10rem), 52rem);
+    overflow: visible;
+  }
+  .hero__figure {
+    left: 8%;
+    height: calc(100% - var(--header-h));
+  }
+  .hero__slash {
+    height: calc(100% + var(--header-h));
+  }
+  .hero__work {
+    bottom: 2rem;
+    width: min(56%, 23rem);
+    padding: 0.625rem;
+  }
+  .hero__facts {
+    grid-column: 1 / -1;
+    padding-top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) .hero__slash {
+    animation: slash-draw 0.7s cubic-bezier(0.65, 0, 0.2, 1) both;
+  }
+}
+@keyframes slash-draw {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ——— Listas separadas por la barra ————————————————————————————————————— */
+.slash-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.slash-list--text {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.slash-list > li {
+  position: relative;
+  margin-right: 1.1em;
+  padding-left: 0.72em;
+}
+.slash-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.24em;
+  width: 0.22em;
+  height: 0.85em;
+  border-radius: 1px;
+  background: hsl(var(--lime));
+  transform: skewX(var(--slash));
+}
+
+/* Retrato a color de "Nosotros": el corte de la foto sigue la diagonal. */
+.about__photo {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 94%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-46%);
+}
+
+/* Cierre: tres teléfonos que suben por la diagonal. Todos nacen del canto. */
+.closing__shots {
+  display: flex;
+  gap: 4%;
+  align-items: flex-end;
+  height: 14.5rem;
+  padding-inline: 1.5rem;
+}
+.closing__shots > span {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  padding: 0.3rem 0.3rem 0;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: hsl(var(--ink));
+}
+.closing__shots > span:nth-child(1) {
+  height: 58%;
+}
+.closing__shots > span:nth-child(2) {
+  height: 79%;
+}
+.closing__shots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 0.85rem 0.85rem 0 0;
+}
+@media (min-width: 768px) {
+  .closing__shots {
+    align-self: end;
+    height: auto;
+    aspect-ratio: 1 / 0.7;
+    padding-inline: 0 2.5rem;
+  }
+  .closing__shots > span {
+    padding: 0.4rem 0.4rem 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+  }
+  .closing__shots img {
+    border-radius: 1.15rem 1.15rem 0 0;
+  }
+}
+
+/* Firma del pie: el nombre partido por la barra del logotipo. */
+.footer-name {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  margin-top: clamp(3rem, 7vw, 6rem);
+  padding-bottom: 0.12em;
+  font-size: 12vw;
+  line-height: 1;
+  white-space: nowrap;
+  color: hsl(0 0% 100%);
+  user-select: none;
+}
+@media (min-width: 768px) {
+  .footer-name {
+    font-size: min(14.2vw, 14.2rem);
+  }
+}
+.footer-name .slash {
+  flex: none;
+  width: 0.17em;
+  height: 0.95em;
+  border-radius: 1px;
+}
+
+/* Paneles blancos sobre fondo blanco: un filete completo en vez de una sombra
+   que solo dibujaba el canto de abajo. */
+.panel.shadow-soft {
+  box-shadow: 0 0 0 1px hsl(var(--ink) / 0.18);
 }

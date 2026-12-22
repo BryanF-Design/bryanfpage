@@ -13,8 +13,8 @@ const WHATSAPP_URL = `https://wa.me/525663012505?text=${encodeURIComponent("Hola
 
 /**
  * Auditoría P2-4 · Barra inferior tipo app, SOLO en teléfono (<768 px):
- * Inicio · Casos · Precios · Configurador (al centro, destacado) · WhatsApp.
- * 64 px + safe-area, blanco con blur y borde sutil; activo en lima con punto.
+ * Inicio · Casos · Configurador (al centro, destacado) · Precios · WhatsApp.
+ * 64 px + safe-area, blanco sólido; la pestaña activa va en tinta.
  * Lumina flota encima (bottom 88 px, vía --fab-edge) y el botón de
  * accesibilidad se oculta en teléfono. Se esconde con el teclado abierto y
  * no aparece en /cv ni /tarjeta (tienen su propia barra).
@@ -61,14 +61,14 @@ export function MobileTabBar() {
     { href: "/crear-web", label: t.nav.armaTuWeb, Icon: SlidersHorizontal, active: pathname.startsWith("/crear-web"), center: true },
     { href: "/#precios", label: t.nav.precios, Icon: Tag, active: isHome && hash === "#precios" },
   ];
-  // Orden de la auditoría: Inicio, Casos, Precios, Configurador (centro), WhatsApp.
-  const ordered = [items[0], items[1], items[3], items[2]];
+  // Configurador al centro: Inicio, Casos, Configurador, Precios, WhatsApp.
+  const ordered = items;
 
   return (
     <nav
       aria-label={t.nav.inicio}
       data-hidden={keyboard}
-      className="mobile-tabbar fixed inset-x-0 bottom-0 z-[117] border-t border-ink/[0.08] bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="mobile-tabbar fixed inset-x-0 bottom-0 z-[117] border-t border-ink/20 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-md grid-cols-5 items-end px-1">
         {ordered.map(({ href, label, Icon, active, center }) => (
@@ -78,21 +78,20 @@ export function MobileTabBar() {
               aria-current={active ? "page" : undefined}
               data-track-cta={`tabbar_${href.replace(/\W+/g, "") || "inicio"}`}
               className={cn(
-                "group relative flex min-h-12 min-w-12 flex-col items-center justify-end gap-0.5 pb-2 text-[11px] font-semibold leading-none transition-transform active:scale-[0.97]",
-                active ? "text-ink" : "text-ink/60"
+                "group relative flex min-h-12 min-w-12 flex-col items-center justify-end gap-0.5 pb-1.5 text-[0.75rem] font-semibold leading-tight tracking-[-0.01em] transition-transform active:scale-[0.97]",
+                active ? "text-ink" : "text-ink/75"
               )}
             >
               {center ? (
-                <span className="mb-0.5 grid size-14 -translate-y-3 place-items-center rounded-full bg-lime text-ink shadow-[0_10px_24px_-10px_hsl(var(--ink)/0.55)] ring-4 ring-white">
+                <span className="grid size-12 -translate-y-2 place-items-center rounded-full bg-lime text-ink ring-4 ring-white">
                   <Icon aria-hidden className="h-6 w-6" />
                 </span>
               ) : (
-                <span className={cn("grid size-8 place-items-center rounded-full transition-colors", active && "bg-lime")}>
+                <span className={cn("grid size-8 place-items-center rounded-full transition-colors", active && "bg-ink text-white")}>
                   <Icon aria-hidden className="h-5 w-5" />
                 </span>
               )}
-              <span className={cn("max-w-[4.5rem] truncate", center && "-mt-3")}>{label}</span>
-              {active && !center && <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-lime-deep" />}
+              <span className={cn("whitespace-nowrap", center && "-mt-2")}>{label}</span>
             </Link>
           </li>
         ))}
@@ -102,9 +101,9 @@ export function MobileTabBar() {
             target="_blank"
             rel="noopener noreferrer"
             data-track-service="whatsapp_tabbar"
-            className="flex min-h-12 min-w-12 flex-col items-center justify-end gap-0.5 pb-2 text-[11px] font-semibold leading-none text-ink/60 transition-transform active:scale-[0.97]"
+            className="flex min-h-12 min-w-12 flex-col items-center justify-end gap-0.5 pb-1.5 text-[0.75rem] font-semibold leading-tight tracking-[-0.01em] text-ink/75 transition-transform active:scale-[0.97]"
           >
-            <span className="grid size-8 place-items-center rounded-full bg-[#25D366] text-white">
+            <span className="grid size-8 place-items-center rounded-full text-ink">
               <FaWhatsapp aria-hidden className="h-[1.1rem] w-[1.1rem]" />
             </span>
             WhatsApp

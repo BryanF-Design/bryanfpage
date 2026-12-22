@@ -17,7 +17,6 @@ import { useLanguage } from "@/lib/i18n/context";
 
 const ICONS = [FileSpreadsheet, ClipboardList, Code2, Rocket, LifeBuoy];
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Pone en serif itálica la última palabra del titular (acento editorial).
@@ -73,14 +72,6 @@ export function ProcessOrbital({ chapter = 4 }: { chapter?: number } = {}) {
     <section id="proceso" aria-label={t.process.title} className="relative">
       <div data-fx="panel">
         <div className="panel relative overflow-hidden p-5 shadow-soft sm:p-7 lg:p-10">
-          {/* Recorte con el rango del recorrido. */}
-          <div className="notch notch-tr">
-            <span className="tag-pill gap-2 pl-4">
-              {pad(1)}
-              <ArrowRight aria-hidden className="h-3.5 w-3.5 text-lime" />
-              {pad(total)}
-            </span>
-          </div>
 
           {/* Cabecera: titular a la izquierda, bajada a la derecha. */}
           <div className="relative grid gap-5 lg:grid-cols-12 lg:items-end lg:gap-10">
@@ -94,19 +85,6 @@ export function ProcessOrbital({ chapter = 4 }: { chapter?: number } = {}) {
               <p className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
                 {t.process.subtitle}
               </p>
-              {/* Barra de avance: cinco tramos, como las metas de las apps. */}
-              <span aria-hidden className="flex max-w-md items-center gap-1.5">
-                {steps.map((step, index) => (
-                  <span
-                    key={step.title}
-                    className={cn(
-                      "h-2 flex-1 rounded-full",
-                      index === highlight ? "bg-lime" : "bg-ink"
-                    )}
-                  />
-                ))}
-                <Sparkle className="ml-1.5 h-5 w-5 fill-lime text-lime-deep" />
-              </span>
             </div>
           </div>
 
@@ -144,7 +122,7 @@ export function ProcessOrbital({ chapter = 4 }: { chapter?: number } = {}) {
                         aria-hidden
                         className="absolute left-6 top-6 z-0 h-[calc(100%+0.75rem)] sm:left-7 sm:top-7 w-0 border-l-2 border-dashed border-ink/20 md:h-[calc(100%+1rem)] xl:left-[2.25rem] xl:h-0 xl:w-[calc(100%+var(--gutter))] xl:border-l-0 xl:border-t-2 max-md:h-0 max-md:w-[calc(100%+0.75rem)] max-md:border-l-0 max-md:border-t-2"
                       >
-                        <span className="absolute left-1/2 top-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-ink/60 ring-1 ring-ink/10 xl:left-[55%] max-md:left-[55%]">
+                        <span className="absolute left-1/2 top-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-ink/75 ring-1 ring-ink/10 xl:left-[55%] max-md:left-[55%]">
                           <ArrowRight className="h-3.5 w-3.5 rotate-90 xl:rotate-0 max-md:rotate-0" />
                         </span>
                       </span>
@@ -165,31 +143,17 @@ export function ProcessOrbital({ chapter = 4 }: { chapter?: number } = {}) {
                     {/* Ficha del paso: en tableta, título a la izquierda y texto a la derecha. */}
                     <div
                       className={cn(
-                        "group relative flex min-w-0 flex-1 flex-col rounded-card p-5 transition-transform duration-500 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 md:grid md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-x-8 md:p-6 xl:flex xl:min-h-[18rem] xl:p-5 2xl:p-6",
+                        "group relative flex min-w-0 flex-1 flex-col rounded-card p-5 transition-transform duration-500 [transition-timing-function:var(--ease-out)] md:grid md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-x-8 md:p-6 xl:flex xl:min-h-[18rem] xl:p-5 2xl:p-6",
                         isHighlight
-                          ? "panel-lime shadow-[0_22px_40px_-24px_hsl(var(--lime-deep)/0.9)]"
-                          : "bg-[hsl(var(--canvas))]"
+                          ? "panel-lime"
+                          : "bg-mint"
                       )}
                     >
                       <div className="min-w-0">
                         <span className="flex items-center justify-between gap-3">
-                          <span aria-hidden className="flex items-baseline gap-1 text-sm font-bold tabular-nums">
-                            {pad(index + 1)}
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                isHighlight ? "text-ink/75" : "text-muted-foreground"
-                              )}
-                            >
-                              / {pad(total)}
-                            </span>
+                          <span aria-hidden className="flex items-baseline gap-1 figure text-[2.25rem]">
+                            {index + 1}
                           </span>
-                          {isHighlight && (
-                            <Sparkle
-                              aria-hidden
-                              className="h-5 w-5 fill-ink text-ink md:max-xl:hidden"
-                            />
-                          )}
                         </span>
                         <h3 className="display-title mt-3 hyphens-auto text-[clamp(1.25rem,6vw,1.625rem)] leading-[1.05] text-foreground md:text-[1.75rem] xl:mt-5 xl:text-[clamp(1.2rem,1.6vw,1.75rem)]">
                           {step.title}
@@ -204,18 +168,6 @@ export function ProcessOrbital({ chapter = 4 }: { chapter?: number } = {}) {
                         >
                           {step.content}
                         </p>
-                        {/* Avance: cuántos pasos llevas al llegar a este. */}
-                        <span aria-hidden className="mt-auto flex gap-1.5 pt-5 md:pt-4 xl:pt-5">
-                          {steps.map((s, dot) => (
-                            <span
-                              key={s.title}
-                              className={cn(
-                                "size-2 rounded-full",
-                                dot <= index ? "bg-ink" : isHighlight ? "bg-ink/20" : "bg-ink/15"
-                              )}
-                            />
-                          ))}
-                        </span>
                       </div>
                     </div>
                   </div>

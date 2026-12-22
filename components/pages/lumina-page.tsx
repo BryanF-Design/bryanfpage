@@ -2,11 +2,12 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import { MessageCircle } from "lucide-react";
 
 import { PageIntro } from "@/components/pages/page-intro";
 import { SubPageShell } from "@/components/pages/sub-page-shell";
 import { LuminaFeature, openLuminaChat } from "@/components/sections/lumina-feature";
-import { Button, ButtonArrow } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/context";
 
 const LuminaJourney = dynamic(() =>
@@ -40,15 +41,11 @@ export function LuminaPage() {
                 sizes="(min-width: 1024px) 34rem, 100vw"
                 className="object-cover object-[50%_35%]"
               />
-              <span className="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm sm:left-4 sm:top-4">
-                <span aria-hidden className="size-2 rounded-full bg-lime" />
-                {t.lumina.online}
-              </span>
             </div>
             <div className="p-3 sm:p-4">
-              <Button size="lg" onClick={() => openLuminaChat()} className="w-full justify-between pr-2.5">
+              <Button size="lg" onClick={() => openLuminaChat()} className="w-full">
+                <MessageCircle aria-hidden className="h-5 w-5" />
                 {t.lumina.open}
-                <ButtonArrow tone="ink" className="-mr-0.5 ml-2" />
               </Button>
             </div>
           </div>
