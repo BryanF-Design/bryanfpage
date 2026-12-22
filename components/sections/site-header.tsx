@@ -32,10 +32,9 @@ const social = [
 ];
 
 /**
- * Barra flotante: una píldora blanca con la marca, la navegación y las
- * acciones, como la cabecera de las referencias. Gana sombra al hacer
- * scroll. Por debajo de 1024 px la navegación vive en una hoja que baja
- * desde la barra, con los enlaces en rótulo grande.
+ * Cabecera fija y plana: transparente al inicio y, al deslizar, del color
+ * del lienzo con un filete. Por debajo de 1024 px la navegación vive en una
+ * hoja de tinta a pantalla completa, con los enlaces en rótulo grande.
  */
 export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const { t: localizedT } = useLanguage();
@@ -43,7 +42,6 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const reducedMotion = useReducedMotionPreference();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hovered, setHovered] = useState<number | null>(null);
   // Al llegar al pie (que crece a pantalla completa) el header se retira
   // hacia arriba; vuelve en cuanto se sube. Con el menú abierto no se va.
   const footerInView = useFooterInView();
@@ -131,22 +129,20 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
       <header
         ref={headerRef}
         className={cn(
-          "pointer-events-none fixed inset-x-0 top-0 z-[100] px-[var(--gutter)] pt-[calc(var(--gutter)*0.75)] transition-[transform,visibility] duration-500 [transition-timing-function:var(--ease-out)] motion-reduce:transition-none md:pt-[var(--gutter)]",
+          "fixed inset-x-0 top-0 z-[100] transition-[transform,visibility] duration-500 [transition-timing-function:var(--ease-out)] motion-reduce:transition-none",
           hidden && "invisible -translate-y-[calc(100%+1rem)]"
         )}
       >
         <div
           className={cn(
-            "pointer-events-auto mx-auto flex h-[3.75rem] max-w-[1488px] items-center justify-between gap-3 rounded-full bg-white pl-3 pr-2 ring-1 ring-ink/[0.06] transition-shadow duration-300 md:h-16 md:pl-4",
-            scrolled || open
-              ? "shadow-[0_18px_40px_-22px_hsl(var(--ink)/0.45)]"
-              : "shadow-[0_8px_24px_-20px_hsl(var(--ink)/0.3)]"
+            "flex h-[4.25rem] items-center justify-between gap-3 border-b px-[max(1.35rem,4.4vw)] transition-colors duration-300 md:h-20",
+            scrolled || open ? "border-ink/15 bg-canvas" : "border-transparent"
           )}
         >
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="flex h-11 shrink-0 items-center rounded-full px-1"
+            className="mr-auto flex h-11 shrink-0 items-center"
             aria-label="Inicio de BryanF Design"
           >
             <Image
@@ -155,34 +151,22 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               width={720}
               height={253}
               priority
-              sizes="120px"
-              className="h-7 w-auto md:h-8"
+              sizes="130px"
+              className="h-9 w-auto md:h-11"
             />
           </Link>
 
           <nav
             aria-label={t.nav.menu}
-            className="hidden items-center gap-1 lg:flex"
-            onMouseLeave={() => setHovered(null)}
+            className="mr-4 hidden items-center gap-8 lg:flex"
           >
-            {links.map((l, i) => (
+            {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
-                onMouseEnter={() => setHovered(i)}
-                onFocus={() => setHovered(i)}
-                onBlur={() => setHovered(null)}
-                className="relative inline-flex h-10 items-center rounded-full px-4 text-[0.9375rem] font-semibold text-ink/75 transition-colors hover:text-ink xl:px-5"
+                className="inline-flex h-11 items-center bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-[position:0_calc(100%-0.5rem)] bg-no-repeat text-[0.9375rem] font-semibold text-ink transition-[background-size] duration-300 hover:bg-[length:100%_1px]"
               >
-                {hovered === i && (
-                  <motion.span
-                    layoutId={reducedMotion ? undefined : "nav-hover-pill"}
-                    aria-hidden
-                    className="absolute inset-0 rounded-full bg-ink/[0.06]"
-                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                  />
-                )}
-                <span className="relative">{l.label}</span>
+                {l.label}
               </Link>
             ))}
           </nav>
@@ -193,12 +177,12 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               href={CLIENT_PORTAL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink/75 transition-colors hover:bg-ink/[0.05] hover:text-ink xl:inline-flex"
+              className="hidden h-11 items-center gap-2 px-3 text-sm font-semibold text-ink/75 transition-colors hover:text-ink xl:inline-flex"
             >
               <LogIn className="h-4 w-4" />
               {t.nav.cliente}
             </Link>
-            <Button asChild variant="ink" className="hidden h-11 pl-5 pr-2 sm:inline-flex">
+            <Button asChild variant="ink" className="hidden h-11 rounded-none pl-5 pr-2 shadow-none sm:inline-flex">
               <Link href="/#precios">
                 {t.nav.armaTuWeb}
                 <ButtonArrow tone="lime" className="-mr-0.5" />
@@ -211,7 +195,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               aria-label={open ? t.nav.closeMenu : t.nav.menu}
               aria-controls="mobile-site-menu"
               aria-expanded={open}
-              className="grid size-11 place-items-center rounded-full bg-ink text-white transition-transform active:scale-95 lg:hidden"
+              className="grid size-11 place-items-center bg-ink text-white lg:hidden"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -232,9 +216,9 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: "50% 0%" }}
-            className="fixed inset-x-[var(--gutter)] bottom-[var(--gutter)] top-[calc(var(--gutter)*0.75+4.25rem)] z-[99] flex flex-col overflow-y-auto rounded-panel bg-white shadow-[0_30px_80px_-30px_hsl(var(--ink)/0.5)] lg:hidden"
+            className="panel-ink fixed inset-x-0 bottom-0 top-[4.25rem] z-[99] flex flex-col overflow-y-auto md:top-20 lg:hidden"
           >
-            <nav aria-label={t.nav.menu} className="flex flex-1 flex-col px-5 pb-6 pt-4 sm:px-8">
+            <nav aria-label={t.nav.menu} className="flex flex-1 flex-col px-[max(1.35rem,4.4vw)] pb-6 pt-4">
               <ul className="flex flex-col">
                 {links.map((l, i) => (
                   <motion.li
@@ -246,7 +230,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                       duration: 0.3,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="border-b border-ink/[0.07]"
+                    className="border-b border-white/15"
                   >
                     <Link
                       ref={i === 0 ? firstMenuLinkRef : undefined}
@@ -254,10 +238,10 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                       onClick={() => setOpen(false)}
                       className="group flex min-h-[4.25rem] items-center justify-between gap-4 py-2"
                     >
-                      <span className="display-title text-[clamp(2rem,9vw,3.25rem)] text-ink">
+                      <span className="tn-h3 text-[clamp(2rem,9vw,3.25rem)]">
                         {l.label}
                       </span>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-ink transition-colors group-hover:bg-lime">
+                      <span className="grid size-11 shrink-0 place-items-center text-lime">
                         <ArrowUpRight className="h-5 w-5" />
                       </span>
                     </Link>
@@ -266,13 +250,13 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               </ul>
 
               <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row">
-                <Button asChild size="lg" variant="ink" className="w-full pr-2 sm:flex-1">
+                <Button asChild size="lg" className="w-full rounded-none pr-2 sm:flex-1">
                   <Link href="/#precios" onClick={() => setOpen(false)}>
                     {t.nav.armaTuWeb}
-                    <ButtonArrow tone="lime" className="ml-auto -mr-0.5" />
+                    <ButtonArrow tone="ink" className="ml-auto -mr-0.5" />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="w-full sm:flex-1">
+                <Button asChild size="lg" variant="outline" className="w-full rounded-none sm:flex-1">
                   <Link
                     href={CLIENT_PORTAL}
                     target="_blank"
@@ -286,7 +270,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <span className="text-sm font-medium text-ink/55">CDMX · México</span>
+                <span className="text-sm font-medium text-white/70">CDMX · México</span>
                 <div className="flex gap-2">
                   {social.map(({ Icon, href, label }) => (
                     <Link
@@ -295,7 +279,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className="grid size-11 place-items-center rounded-full bg-ink/[0.05] text-ink/70 transition-colors hover:bg-lime hover:text-ink"
+                      className="grid size-11 place-items-center text-white/80 transition-colors hover:text-lime"
                     >
                       <Icon className="h-4 w-4" />
                     </Link>
@@ -311,7 +295,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
                 setOpen(false);
                 window.setTimeout(() => menuButtonRef.current?.focus());
               }}
-              className="sr-only focus:not-sr-only focus:mx-5 focus:mb-5 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
+              className="sr-only focus:not-sr-only focus:mx-5 focus:mb-5 focus:bg-lime focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink"
             >
               {t.nav.closeMenu}
             </button>

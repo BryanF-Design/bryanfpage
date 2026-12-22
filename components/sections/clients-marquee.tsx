@@ -26,7 +26,7 @@ interface ClientLogo {
 const WIDE = "h-auto";
 const TALL = "w-auto";
 
-const logos: ClientLogo[] = [
+export const logos: ClientLogo[] = [
   {
     src: "/img/clients/Cartoon_Network_2010_logo.svg",
     alt: "Cartoon Network",

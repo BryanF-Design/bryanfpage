@@ -1,9 +1,7 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useScroll, type MotionStyle } from "framer-motion";
 import { ArrowUp, ArrowUpRight, LogIn, Mail, Phone, Star } from "lucide-react";
 import {
   FaWhatsapp,
@@ -51,7 +49,7 @@ const listClass = "flex flex-col";
 const columnLinkClass =
   "group/link inline-flex min-h-11 min-w-11 items-center gap-1.5 text-[0.9375rem] leading-snug text-white/80 transition-colors hover:text-white sm:leading-[inherit] sm:text-white/70 lg:min-h-10";
 const headingClass =
-  "mb-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-lime sm:mb-3";
+  "mb-1.5 text-[0.9375rem] font-semibold text-lime sm:mb-3";
 
 /** Flecha que asoma al pasar el puntero por un enlace de columna. */
 function LinkArrow() {
@@ -64,28 +62,15 @@ function LinkArrow() {
 }
 
 /**
- * Pie de página — un panel de tinta que, al llegar a él, crece hasta ocupar
- * toda la pantalla (sin márgenes ni esquinas) y se vuelve a encoger si se
- * sube. El avance va ligado al scroll: `--fp` va de 0 (tarjeta dentro de los
- * márgenes, como el resto de la página) a 1 (cuando su borde superior llega
- * al techo de la pantalla). Mide al menos una pantalla, así que siempre llega
- * a 1 al final de la página.
- * Marca, frase y redes a la izquierda; navegación, servicios y contacto en
- * columnas; la reseña de Google como fila tipo app; el nombre a todo lo ancho
- * (ajustado con unidades de contenedor) y la barra legal con "volver arriba".
- * En teléfono todo se compacta: listas en dos columnas, nombre en una línea.
+ * Pie de página: donde termina la pieza de tinta. Marca, frase y redes a la
+ * izquierda; navegación, servicios y contacto en columnas; el nombre a todo
+ * lo ancho (en unidades de contenedor) y la barra legal con "volver arriba".
  * `spanishOnly` fuerza el diccionario en español (páginas SEO en español).
  */
 export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const { t: localizedT } = useLanguage();
   const t = spanishOnly ? DICTIONARIES.es : localizedT;
   const reducedMotion = useReducedMotionPreference();
-  const footerRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: footerRef,
-    offset: ["start end", "start start"],
-  });
-
   const nav = [
     { label: t.nav.inicio, href: "/" },
     { label: t.nav.proceso, href: "/#proceso" },
@@ -157,23 +142,12 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
 
   return (
     <footer
-      ref={footerRef}
       id="site-footer"
       aria-label={t.footer.legalLabel}
       className="w-full"
     >
-      <motion.div
-        className="footer-grow panel panel-ink flex min-h-screen flex-col overflow-hidden rounded-none"
-        style={
-          {
-            minHeight: "100lvh",
-            "--fp": reducedMotion ? 0 : scrollYProgress,
-          } as MotionStyle & CSSProperties
-        }
-      >
-        <div aria-hidden className="mesh-glow-a opacity-60" />
-        {/* El contenido mantiene el ancho de la página aunque el panel crezca. */}
-        <div className="relative mx-auto flex w-full max-w-[1520px] flex-1 flex-col px-[calc(var(--gutter)+1.25rem)] pb-[calc(var(--gutter)+1rem)] pt-6 sm:px-[calc(var(--gutter)+2rem)] sm:pt-10 md:pb-[calc(var(--gutter)+1.25rem)] lg:px-[calc(var(--gutter)+3rem)] lg:pb-[calc(var(--gutter)+2rem)] lg:pt-14">
+      <div className="panel-ink overflow-hidden">
+        <div className="relative px-[max(1.35rem,4.4vw)] pb-[calc(var(--gutter)+1.5rem)] pt-14 sm:pt-20 lg:pt-28">
           <div data-fx="stagger" className="relative grid gap-7 sm:gap-10 xl:grid-cols-12 xl:gap-8">
             {/* Marca, frase, redes y reseña. */}
             <div className="flex flex-col items-start gap-5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between xl:col-span-4 xl:flex-col xl:items-start xl:justify-start">
@@ -193,7 +167,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                   />
                 </Link>
                 <p className="max-w-sm text-pretty text-base leading-snug text-white/65 sm:text-lg sm:leading-snug">
-                  <span className="font-serif text-[1.35em] italic leading-none text-lime">
+                  <span className="text-lime">
                     {t.footer.tagline}
                   </span>
                   {t.footer.taglineRest}
@@ -206,7 +180,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={label}
-                        className="grid size-11 place-items-center rounded-full bg-white/[0.08] text-white ring-1 ring-white/10 transition-[background-color,color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 hover:bg-lime hover:text-ink"
+                        className="grid size-11 place-items-center text-white ring-1 ring-white/25 transition-[background-color,color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 hover:bg-lime hover:text-ink"
                       >
                         <Icon className="h-4 w-4" />
                       </Link>
@@ -219,7 +193,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                 href={GOOGLE_MAPS_REVIEW}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex w-full max-w-md items-center gap-3 rounded-card bg-white/[0.06] p-2.5 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1] sm:mt-1 sm:gap-4 sm:p-3.5 lg:max-w-sm xl:max-w-md"
+                className="group relative flex w-full max-w-md items-center gap-3 p-2.5 ring-1 ring-white/25 transition-colors hover:bg-white/[0.1] sm:mt-1 sm:gap-4 sm:p-3.5 lg:max-w-sm xl:max-w-md"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white sm:size-12">
                   <FcGoogle aria-hidden className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -261,7 +235,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                   href={CLIENT_PORTAL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 hidden min-h-11 w-auto items-center justify-start gap-2 rounded-full border border-lime/40 px-4 text-sm font-semibold text-lime transition-colors hover:bg-lime hover:text-ink sm:inline-flex"
+                  className="mt-3 hidden min-h-11 w-auto items-center justify-start gap-2 border border-lime/40 px-4 text-sm font-semibold text-lime transition-colors hover:bg-lime hover:text-ink sm:inline-flex"
                 >
                   <LogIn aria-hidden className="h-4 w-4" />
                   {t.footer.clientQuestion}
@@ -289,7 +263,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                 href={CLIENT_PORTAL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="col-span-2 -mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-lime/40 px-4 text-sm font-semibold text-lime transition-colors hover:bg-lime hover:text-ink sm:hidden"
+                className="col-span-2 -mt-4 inline-flex min-h-11 items-center justify-center gap-2 border border-lime/40 px-4 text-sm font-semibold text-lime transition-colors hover:bg-lime hover:text-ink sm:hidden"
               >
                 <LogIn aria-hidden className="h-4 w-4" />
                 {t.footer.clientQuestion}
@@ -308,7 +282,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                           : {})}
                         className="group/link flex min-h-11 items-center gap-3 text-[0.9375rem] text-white/80 transition-colors hover:text-white"
                       >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/[0.08] text-lime transition-colors group-hover/link:bg-lime group-hover/link:text-ink">
+                        <span className="grid size-9 shrink-0 place-items-center text-lime transition-colors group-hover/link:bg-lime group-hover/link:text-ink">
                           <Icon aria-hidden className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 break-words">{label}</span>
@@ -337,7 +311,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </div>
 
           {/* El nombre a todo lo ancho; el tamaño sale del ancho del panel. */}
-          <div className="relative mt-auto pt-7 [container-type:inline-size] sm:pt-12 lg:pt-16">
+          <div className="relative pt-16 [container-type:inline-size] lg:pt-28">
             {/* Una sola línea en todos los anchos. El tamaño en `cqw`
                 sobrescribe al de `vw` donde el navegador lo soporta. */}
             <p
@@ -352,7 +326,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
 
           {/* Barra legal. Teléfono: la frase arriba y, debajo, derechos +
               "volver arriba" en una sola fila; desde md, una fila de tres. */}
-          <div className="relative mt-5 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 border-t border-white/10 pt-4 text-sm text-white/55 md:mt-6 md:flex md:flex-row md:justify-between md:gap-6 md:pt-5">
+          <div className="relative mt-5 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 border-t border-white/10 pt-4 text-sm text-white/70 md:mt-6 md:flex md:flex-row md:justify-between md:gap-6 md:pt-5">
             <span>{t.footer.copyright(new Date().getFullYear())}</span>
             <span className="col-span-2 row-start-1 md:text-right">
               {t.footer.acceptPrefix}{" "}
@@ -374,7 +348,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
             <button
               type="button"
               onClick={backToTop}
-              className="group inline-flex h-11 w-fit shrink-0 items-center gap-2 rounded-full bg-white/[0.08] pl-4 pr-1.5 text-sm font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14]"
+              className="group inline-flex h-11 w-fit shrink-0 items-center gap-2 pl-4 pr-1.5 text-sm font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14]"
             >
               {t.nav.backToTop}
               <span className="grid size-8 place-items-center rounded-full bg-lime text-ink transition-transform duration-300 group-hover:-translate-y-0.5">
@@ -383,7 +357,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
     </footer>
   );
 }
