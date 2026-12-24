@@ -21,18 +21,21 @@ const SLICES = [
 
 /**
  * Mide el logo y la costura ya acomodados y deja las distancias que la intro
- * necesita. Corre justo después de la portada, antes de pintarla.
+ * necesita. Corre justo después de la portada, antes de pintarla. En
+ * escritorio el logo nace al centro; en teléfono y tableta se queda en el
+ * encabezado y solo viaja la barra.
  */
 const MEASURE = `
   (function () {
     try {
       var d = document.documentElement;
-      if (!d.classList.contains("intro")) return;
-      d.classList.remove("intro");
+      if (!d.classList.contains("opening")) return;
+      d.classList.remove("opening");
       var logo = document.querySelector(".brand-logo").getBoundingClientRect();
       var seamEl = document.querySelector(".cover__seam"), seam = seamEl.getBoundingClientRect();
-      var W = innerWidth, H = innerHeight, w = Math.min(W * 0.66, 440), s = w / logo.width, h = logo.height * s;
-      var x0 = (W - w) / 2, y0 = (H - h) / 2;
+      var W = innerWidth, H = innerHeight, small = W < 1024;
+      var w = small ? logo.width : Math.min(W * 0.66, 440), s = w / logo.width, h = logo.height * s;
+      var x0 = small ? logo.left : (W - w) / 2, y0 = small ? logo.top : (H - h) / 2;
       var set = function (k, v) { d.style.setProperty(k, v); };
       set("--ils", s);
       set("--ilx", x0 - logo.left + "px");
@@ -41,7 +44,7 @@ const MEASURE = `
       set("--iby", y0 + h * 0.5652 - (seam.top + seam.height / 2) + "px");
       set("--ibw", (w * 0.0236) / seamEl.offsetWidth);
       set("--ibh", (h * 0.4743) / seamEl.offsetHeight);
-      d.classList.add("intro");
+      d.classList.add("opening");
     } catch (_) {}
   })();
 `;

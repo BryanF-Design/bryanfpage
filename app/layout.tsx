@@ -30,8 +30,10 @@ const FloatingDock = dynamic(
 );
 
 // Lectura e interfaz: Schibsted Grotesk, abierta y clara en tamaños chicos.
+// Solo se precarga "latin", que cubre los idiomas del sitio; el resto de los
+// caracteres se descarga si alguna vez hacen falta.
 const sans = Schibsted_Grotesk({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -39,7 +41,7 @@ const sans = Schibsted_Grotesk({
 // Rótulos: Saira con eje de ancho. Sus curvas cuadradas son las mismas del
 // rótulo "DESIGN" del logotipo; condensada cabe grande en tres líneas.
 const display = Saira({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
   axes: ["wdth"],
@@ -292,17 +294,17 @@ const introBootstrap = `
         (document.referrer && document.referrer.indexOf(location.origin) === 0) ||
         d.classList.contains("a11y-reduce-motion") ||
         matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      d.classList.add("intro");
+      d.classList.add("opening");
       var types = ["pointerdown", "touchstart", "keydown", "wheel"];
       var end = function () {
-        d.classList.remove("intro");
+        d.classList.remove("opening");
         for (var i = 0; i < types.length; i++) removeEventListener(types[i], end, true);
       };
       for (var i = 0; i < types.length; i++) addEventListener(types[i], end, { capture: true, passive: true });
       addEventListener("animationend", function (e) { if (e.animationName === "intro-seam") setTimeout(end, 90); });
       setTimeout(end, 4000);
     } catch (_) {
-      document.documentElement.classList.remove("intro");
+      document.documentElement.classList.remove("opening");
     }
   })();
 `;

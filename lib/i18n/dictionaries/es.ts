@@ -328,7 +328,7 @@ const es = {
     additionalSectionsLabel: (n: number) => `Secciones adicionales x${n}`,
     opening: (label: string) => `Abriendo ${label}…`,
     openFailed: (reason: string) =>
-      `No se pudo abrir el pago (${reason}). Intenta con transferencia o escríbenos por WhatsApp.`,
+      `No se pudo abrir el pago (${reason}). Intenta con transferencia o escríbeme por WhatsApp.`,
     noPaymentLink: "No se recibió la liga de pago. Intenta de nuevo.",
     connectionError: "Error de conexión. Intenta de nuevo o usa WhatsApp.",
     transferInstructions: (amount: string) => `Transfiere ${amount} y envía tu comprobante.`,
@@ -487,7 +487,7 @@ const es = {
       { title: "Te enseña proyectos como el tuyo", desc: "Elige del portafolio los sitios más parecidos a tu giro." },
       { title: "Te deja tu web armada", desc: "Arma el cotizador frente a ti y le pasa tu resumen a Bryan." },
     ],
-    privacy: "No pedimos datos sensibles en el chat. Tu conversación se queda solo en este dispositivo.",
+    privacy: "No escribas datos sensibles en el chat. Un servicio de IA procesa tus mensajes para responderte; el historial se guarda solo en esta pestaña.",
     quotePresets: ["Cotiza tu sitio a medida", "Cotiza tu tienda en línea", "Cotiza tu mantenimiento"],
     presetsTitle: "Cotiza en un clic",
     moods: {
@@ -583,7 +583,7 @@ const es = {
     badge: "Error 404",
     titleLead: "¿Te",
     titleWord: "perdiste?",
-    body: "Esta página no existe o cambió de lugar. Tranquilo, nos pasa hasta a nosotros: te regresamos al inicio en unos segundos.",
+    body: "Esta página no existe o cambió de lugar. En unos segundos te llevo de regreso al inicio.",
     homeNow: "Volver al inicio ahora",
     redirecting: (s: number) => `Redirigiendo en ${s}s`,
     paused: "Redirección pausada",

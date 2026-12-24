@@ -416,8 +416,8 @@ html.menu-open {
   text-align: center;
 }
 .site-bar__item span {
-  max-width: 100%;
-  overflow-wrap: anywhere;
+  font-size: clamp(0.6875rem, 3.35vw, 0.75rem);
+  overflow-wrap: normal;
 }
 .site-bar__item svg {
   width: 1.375rem;
@@ -465,7 +465,21 @@ html.menu-open {
   padding-top: clamp(1.75rem, 7vw, 3.5rem);
 }
 .cover__title {
-  font-size: min(13.3vw, 5.75rem, 26svh);
+  font-size: calc(min(13.3vw, 5.75rem, 26svh) * var(--fit, 1));
+}
+/* Tres líneas en todos los idiomas: cada uno ajusta el cuerpo a su línea más
+   larga en lugar de partirla. */
+.cover__title:lang(fr) {
+  --fit: 0.9;
+}
+.cover__title:lang(pt) {
+  --fit: 0.93;
+}
+.cover__title:lang(zh) {
+  --fit: 0.88;
+}
+.cover__title:lang(ja) {
+  --fit: 0.71;
 }
 .cover__title span {
   display: block;
@@ -583,6 +597,55 @@ html.menu-open {
   font-weight: 600;
 }
 
+/* Teléfono acostado: vuelve la doble página, con el texto a la izquierda. */
+@media (min-width: 600px) and (max-width: 1023px) and (max-height: 500px) {
+  .cover {
+    --H: 34rem;
+    --sb: 50vw;
+    --sw: 1rem;
+    --pt: calc(var(--header-h) - 0.25rem);
+    --pw: calc(var(--H) * 0.66);
+    --pl: calc(var(--sb) - 1vw);
+    --slice: 24vw;
+    min-height: var(--H);
+  }
+  .cover__art {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+  }
+  .cover__slices {
+    top: 0;
+    clip-path: polygon(calc(var(--sb) + var(--H) * var(--tan)) 0, 100% 0, 100% 100%, var(--sb) 100%);
+  }
+  .cover__text {
+    padding-top: 1rem;
+    pointer-events: none;
+  }
+  .cover__text > * {
+    pointer-events: auto;
+    width: fit-content;
+    max-width: 47vw;
+  }
+  .cover__title {
+    font-size: calc(min(7vw, 15svh) * var(--fit, 1));
+  }
+  .cover__title,
+  .cover__title span {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .cover__lead {
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+  }
+  .cover__actions {
+    margin-top: 1rem;
+  }
+  .cover__facts > * {
+    max-width: 44vw;
+  }
+}
 @media (min-width: 1024px) {
   .cover {
     --H: clamp(36rem, 100svh, 58rem);
@@ -615,7 +678,7 @@ html.menu-open {
     width: fit-content;
   }
   .cover__title {
-    font-size: min(6.35vw, 12.4svh, 7.5rem);
+    font-size: calc(min(6.35vw, 12.4svh, 7.5rem) * var(--fit, 1));
   }
   .cover__lead {
     max-width: min(34rem, 38vw);
@@ -641,9 +704,9 @@ html.menu-open {
    No hay telón: es la propia portada la que se arma. El logo del encabezado
    nace en el centro y viaja a su lugar; la barra lima se traza donde va la
    suya, crece hasta ser la costura y su contorno abre el plano azul. Sin la
-   clase `intro` (sin JS, o ya vista) todo está en su estado final. Las
+   clase `opening` (sin JS, o ya vista) todo está en su estado final. Las
    medidas --i* las escribe un script mínimo después de la portada. */
-html.intro .brand-logo {
+html.opening .brand-logo {
   transform-origin: 0 0;
   animation: intro-logo 0.84s both;
 }
@@ -668,7 +731,7 @@ html.intro .brand-logo {
     transform: translate(0, 0) scale(1);
   }
 }
-html.intro .cover__seam {
+html.opening .cover__seam {
   animation: intro-seam 0.84s both;
 }
 @keyframes intro-seam {
@@ -687,7 +750,7 @@ html.intro .cover__seam {
     transform: translate(0, 0) skewX(-17deg) scale(1, 1);
   }
 }
-html.intro .cover__slices {
+html.opening .cover__slices {
   animation: intro-open 0.44s var(--ease-cut) 0.48s both;
 }
 @keyframes intro-open {
@@ -700,11 +763,11 @@ html.intro .cover__slices {
     );
   }
 }
-html.intro .cover__photo {
+html.opening .cover__photo {
   animation: intro-in 0.32s var(--ease-out) 0.56s both;
 }
-html.intro :is(.site-header__nav, .site-header__tools, .cover__text, .cover__facts, .cover__more) {
-  animation: intro-in 0.3s var(--ease-out) 0.46s both;
+html.opening :is(.site-header__nav, .site-header__tools, .cover__text, .cover__facts, .cover__more) {
+  animation: intro-in 0.26s var(--ease-out) 0.58s both;
 }
 @keyframes intro-in {
   from {
@@ -712,8 +775,28 @@ html.intro :is(.site-header__nav, .site-header__tools, .cover__text, .cover__fac
     translate: 0 10px;
   }
 }
+/* En teléfono y tableta la versión completa retrasaba el retrato (LCP de
+   laboratorio de 1.8 a 4.1 s). Aquí todo se ve desde el primer cuadro: la
+   barra sale del logo del encabezado, baja por detrás del texto y abre el
+   plano azul en ~640 ms. */
+@media (max-width: 1023px) {
+  html.opening :is(.brand-logo, .cover__photo, .cover__text, .cover__facts, .cover__more, .site-header__tools) {
+    animation: none;
+  }
+  html.opening .cover__seam {
+    animation-delay: -0.2s;
+  }
+  html.opening .cover__slices {
+    animation-delay: 0.28s;
+    animation-duration: 0.36s;
+  }
+  html.opening .site-header::before {
+    opacity: 0;
+    transition: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  html.intro * {
+  html.opening * {
     animation: none !important;
   }
 }
@@ -770,7 +853,7 @@ html.intro :is(.site-header__nav, .site-header__tools, .cover__text, .cover__fac
 @media (min-width: 1024px) {
   .site-footer ul a,
   .site-footer ul button {
-    min-width: 0;
+    min-width: 2.25rem;
     min-height: 2.25rem;
   }
 }

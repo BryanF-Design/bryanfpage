@@ -265,7 +265,7 @@ export function DigitalCard({
           href={VCARD_URL}
           download="Bryan-F-BryanF-Design.vcf"
           onClick={() => trackEvent("card_save_contact", { position: "sticky" })}
-          className="btn flex-1"
+          className="btn min-w-0 flex-1"
         >
           <UserPlus aria-hidden className="h-5 w-5" />
           Guardar contacto

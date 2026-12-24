@@ -349,7 +349,7 @@ const zh: Dictionary = {
       { title: "展示与你相似的项目", desc: "从作品集中挑选与你行业最接近的网站。" },
       { title: "帮你备好报价", desc: "当面配置报价，并把摘要发给 Bryan。" },
     ],
-    privacy: "聊天中不会索取敏感信息。对话仅保存在本设备。",
+    privacy: "请勿在聊天中输入敏感信息。AI 服务会处理你的消息以便回复；聊天记录仅保存在此标签页。",
     quotePresets: ["定制网站报价", "在线商店报价", "维护报价"],
     presetsTitle: "一键报价",
     moods: {
@@ -435,7 +435,7 @@ const zh: Dictionary = {
     badge: "错误 404",
     titleLead: "页面",
     titleWord: "走丢了？",
-    body: "此页面不存在或已移动。别担心，我们也会遇到这种情况：几秒后将带您回到首页。",
+    body: "此页面不存在或已移动。几秒后将带您回到首页。",
     homeNow: "立即返回首页",
     redirecting: (s) => `${s} 秒后跳转`,
     paused: "已暂停跳转",

@@ -63,12 +63,12 @@ const en: Dictionary = {
     subtitle: "I tell you what's next, what I need from you and when you'll see it. Delivery starts at 3 business days, and I stay with you after launch.",
     stepsLabel: "Process steps",
     steps: [
-      { title: "Quote", content: "We share a clear proposal: scope, timeline, and price. No fine print." },
+      { title: "Quote", content: "I send you a clear proposal with scope, timeline and price. No fine print." },
       {
         title: "Brief",
-        content: "We learn your business, your goals, and who you're talking to. We define strategy and content.",
+        content: "We talk about your business, what you want to achieve and who you're speaking to. That's how we define the content.",
       },
-      { title: "Build", content: "Fast, clean UX/UI design and code: responsive, animated, and optimized for Core Web Vitals." },
+      { title: "Build", content: "I design the interface and code it, so it looks right on phones, loads fast and passes Core Web Vitals." },
       {
         title: "Launch",
         content: "I launch your site with technical SEO and tracking, so from day one you can see who visits and what they look for.",
@@ -162,7 +162,7 @@ const en: Dictionary = {
     },
   },
   world: {
-    title: "Where we've worked",
+    title: "Where I've worked",
     subtitle: "Client work spans Mexico, Spain, and France: real projects with real clients across three time zones.",
     dragHint: "Drag the globe to spin it",
     locations: { mexico: "Mexico", spain: "Spain", france: "France" },
@@ -176,7 +176,7 @@ const en: Dictionary = {
     subtitle: "Start with one piece: a card, an email signature or a single page. I design them with the same care.",
     cta: "Ask Lumina",
     example: "See mine",
-    note: "Prices in Mexican pesos (MXN). Bigger project in mind? We can combine it with a full site; just ask Lumina.",
+    note: "Prices in Mexican pesos (MXN). Bigger project in mind? It can be combined with a full site; just ask Lumina.",
     items: [
       {
         id: "tarjetaDigital",
@@ -266,10 +266,10 @@ const en: Dictionary = {
     payNow: "Due now",
     additionalSectionsLabel: (n) => `Additional sections x${n}`,
     opening: (label) => `Opening ${label}…`,
-    openFailed: (reason) => `Couldn't open payment (${reason}). Try a transfer or message us on WhatsApp.`,
+    openFailed: (reason) => `Couldn't open payment (${reason}). Try a transfer or message me on WhatsApp.`,
     noPaymentLink: "No payment link was received. Please try again.",
     connectionError: "Connection error. Try again or use WhatsApp.",
-    transferInstructions: (amount) => `Transfer ${amount} and send us your receipt.`,
+    transferInstructions: (amount) => `Transfer ${amount} and send me your receipt.`,
     bank: {
       banco: "Bank",
       titular: "Account holder",
@@ -349,7 +349,7 @@ const en: Dictionary = {
         content: "A free domain and hosting for one year, unlimited email accounts (1 GB each) and a design made from scratch for your brand. I guarantee the site is delivered complete and working as we agreed, with whatever adjustments it takes until you approve it. The guarantee doesn't cover issues caused by someone else changing the code, outages on third-party servers or misuse of the admin panel after training.",
       },
     ],
-    notFound: "Didn't find your answer? Message us and let's talk it through.",
+    notFound: "Didn't find your answer? Message me and we'll talk it through.",
     sendWhatsapp: "Ask on WhatsApp",
   },
   closingCta: {
@@ -393,7 +393,7 @@ const en: Dictionary = {
       { title: "Shows projects like yours", desc: "Picks the portfolio sites closest to your business." },
       { title: "Builds your quote", desc: "Sets up the quote in front of you and sends your summary to Bryan." },
     ],
-    privacy: "No sensitive data in the chat. Your conversation stays on this device only.",
+    privacy: "Please don't type sensitive data in the chat. An AI service processes your messages to answer you; the history is kept only in this tab.",
     quotePresets: ["Quote a custom site", "Quote an online store", "Quote maintenance"],
     presetsTitle: "Quote in one click",
     moods: {
@@ -411,7 +411,7 @@ const en: Dictionary = {
     legalLabel: "Legal & contact",
     privacy: "Privacy Notice",
     terms: "Terms and Conditions",
-    reviewGoogle: "Leave us a review on Google Maps",
+    reviewGoogle: "Leave me a review on Google Maps",
     clientQuestion: "Already a client?",
     accessibility: "Accessibility",
     copyright: (year) => `© ${year} BryanF Design · Made in Mexico`,
@@ -452,9 +452,9 @@ const en: Dictionary = {
       cases: "Case studies",
     },
     languageInstruction: "English",
-    errorFallback: "I can't reply right now, but message us on <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a> and we'll help right away.",
+    errorFallback: "I can't reply right now, but message Bryan on <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
     misunderstood: "Sorry, I didn't get that. Want to try again?",
-    connectionError: "We had a connection issue. Message us on <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
+    connectionError: "There was a connection issue. Message Bryan on <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
   },
   languageNotice: {
     text: "We detect your language automatically and save your choice in a cookie so it's remembered across the site. You can change it anytime.",
@@ -479,7 +479,7 @@ const en: Dictionary = {
     badge: "Error 404",
     titleLead: "Got",
     titleWord: "lost?",
-    body: "This page doesn't exist or has moved. Don't worry, it happens to us too: we'll take you back home in a few seconds.",
+    body: "This page doesn't exist or has moved. I'll take you back home in a few seconds.",
     homeNow: "Back to home now",
     redirecting: (s) => `Redirecting in ${s}s`,
     paused: "Redirect paused",

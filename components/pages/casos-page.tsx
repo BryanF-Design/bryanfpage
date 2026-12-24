@@ -21,6 +21,7 @@ export function CasosPage() {
   return (
     <SubPageShell>
       <PageIntro
+        id="casos-de-estudio"
         crumb={t.nav.casos}
         title={t.pages.casos.title}
         lead={t.pages.casos.subtitle}

@@ -63,14 +63,14 @@ const pt: Dictionary = {
     subtitle: "Eu digo o que vem depois, o que preciso de você e quando você vai ver. Entrego a partir de 3 dias úteis e continuo com você depois de publicar.",
     stepsLabel: "Etapas do processo",
     steps: [
-      { title: "Orçamento", content: "Compartilhamos uma proposta clara: escopo, prazos e preço. Sem letras miúdas." },
+      { title: "Orçamento", content: "Eu mando uma proposta clara com escopo, prazos e preço. Sem letras miúdas." },
       {
         title: "Briefing",
-        content: "Entendemos seu negócio, seus objetivos e com quem você fala. Definimos estratégia e conteúdo.",
+        content: "Conversamos sobre seu negócio, o que você quer alcançar e com quem você fala. Com isso definimos o conteúdo.",
       },
       {
         title: "Desenvolvimento",
-        content: "Design UX/UI e código rápido e limpo: responsivo, animado e otimizado para Core Web Vitals.",
+        content: "Desenho a interface e programo: para ficar bem no celular, carregar rápido e passar nas Core Web Vitals.",
       },
       {
         title: "Lançamento",
@@ -274,7 +274,7 @@ const pt: Dictionary = {
     payNow: "A pagar agora",
     additionalSectionsLabel: (n) => `Seções adicionais x${n}`,
     opening: (label) => `Abrindo ${label}…`,
-    openFailed: (reason) => `Não foi possível abrir o pagamento (${reason}). Tente por transferência ou fale conosco no WhatsApp.`,
+    openFailed: (reason) => `Não foi possível abrir o pagamento (${reason}). Tente por transferência ou fale comigo no WhatsApp.`,
     noPaymentLink: "O link de pagamento não foi recebido. Tente novamente.",
     connectionError: "Erro de conexão. Tente novamente ou use o WhatsApp.",
     transferInstructions: (amount) => `Transfira ${amount} e envie seu comprovante.`,
@@ -360,7 +360,7 @@ const pt: Dictionary = {
         content: "Domínio e hospedagem grátis por um ano, e-mails ilimitados (1 GB cada) e um design feito do zero para a sua marca. Garanto que o site é entregue completo e funcionando como combinamos, com os ajustes necessários até você aprovar. A garantia não cobre falhas causadas por alterações de terceiros no código, quedas de servidores de terceiros ou mau uso do painel depois do treinamento.",
       },
     ],
-    notFound: "Não encontrou sua resposta? Fale conosco e vamos conversar.",
+    notFound: "Não encontrou sua resposta? Fale comigo e vamos conversar.",
     sendWhatsapp: "Perguntar no WhatsApp",
   },
   closingCta: {
@@ -418,7 +418,7 @@ const pt: Dictionary = {
       { title: "Mostra projetos como o seu", desc: "Escolhe no portfólio os sites mais parecidos com o seu negócio." },
       { title: "Monta o seu orçamento", desc: "Configura o orçamento na sua frente e envia seu resumo ao Bryan." },
     ],
-    privacy: "Não pedimos dados sensíveis no chat. A tua conversa fica só neste dispositivo.",
+    privacy: "Não escreva dados sensíveis no chat. Um serviço de IA processa suas mensagens para responder; o histórico fica só nesta aba.",
     quotePresets: ["Orçar site sob medida", "Orçar loja online", "Orçar manutenção"],
     presetsTitle: "Orçamento em um clique",
     moods: {
@@ -477,9 +477,9 @@ const pt: Dictionary = {
       cases: "Estudos de caso",
     },
     languageInstruction: "português",
-    errorFallback: "Agora não consigo responder, mas fale conosco pelo <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a> que te atendemos na hora.",
+    errorFallback: "Agora não consigo responder, mas fale com o Bryan pelo <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
     misunderstood: "Desculpa, não entendi. Vamos tentar de novo?",
-    connectionError: "Tivemos um problema de conexão. Fale conosco pelo <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
+    connectionError: "Houve um problema de conexão. Fale com o Bryan pelo <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
   },
   languageNotice: {
     text: "Detectamos seu idioma automaticamente e salvamos sua escolha em um cookie para lembrar em todo o site. Você pode mudar quando quiser.",
@@ -504,7 +504,7 @@ const pt: Dictionary = {
     badge: "Erro 404",
     titleLead: "Se",
     titleWord: "perdeu?",
-    body: "Esta página não existe ou mudou de lugar. Calma, acontece até com a gente: levamos você de volta ao início em alguns segundos.",
+    body: "Esta página não existe ou mudou de lugar. Em alguns segundos eu levo você de volta ao início.",
     homeNow: "Voltar ao início agora",
     redirecting: (s) => `Redirecionando em ${s}s`,
     paused: "Redirecionamento pausado",

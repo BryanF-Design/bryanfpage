@@ -63,14 +63,14 @@ const de: Dictionary = {
     subtitle: "Ich sage dir, was als Nächstes kommt, was ich von dir brauche und wann du es siehst. Lieferung ab 3 Werktagen, und nach dem Launch bin ich weiter da.",
     stepsLabel: "Schritte des Ablaufs",
     steps: [
-      { title: "Angebot", content: "Wir teilen einen klaren Vorschlag: Umfang, Zeitplan und Preis. Ohne Kleingedrucktes." },
+      { title: "Angebot", content: "Ich schicke dir ein klares Angebot mit Umfang, Zeitplan und Preis. Ohne Kleingedrucktes." },
       {
         title: "Briefing",
-        content: "Wir verstehen dein Geschäft, deine Ziele und deine Zielgruppe. Wir legen Strategie und Inhalte fest.",
+        content: "Wir sprechen über dein Geschäft, deine Ziele und deine Zielgruppe. Daraus ergeben sich die Inhalte.",
       },
       {
         title: "Entwicklung",
-        content: "Schnelles, sauberes UX/UI-Design und Code: responsiv, animiert und auf Core Web Vitals optimiert.",
+        content: "Ich gestalte die Oberfläche und programmiere sie: gut auf dem Handy, schnell geladen und mit bestandenen Core Web Vitals.",
       },
       {
         title: "Launch",
@@ -165,7 +165,7 @@ const de: Dictionary = {
     },
   },
   world: {
-    title: "Wo wir gearbeitet haben",
+    title: "Wo ich gearbeitet habe",
     subtitle: "Kundenprojekte reichen von Mexiko über Spanien bis Frankreich: echte Projekte mit echten Kunden in drei Zeitzonen.",
     dragHint: "Ziehe den Globus, um ihn zu drehen",
     locations: { mexico: "Mexiko", spain: "Spanien", france: "Frankreich" },
@@ -179,7 +179,7 @@ const de: Dictionary = {
     subtitle: "Fang mit einem Teil an: einer Karte, einer E-Mail-Signatur oder einer einzelnen Seite. Ich gestalte sie mit derselben Sorgfalt.",
     cta: "Lumina fragen",
     example: "Meine ansehen",
-    note: "Preise in mexikanischen Pesos (MXN). Größeres Projekt geplant? Wir können es mit einer kompletten Website kombinieren; frag einfach Lumina.",
+    note: "Preise in mexikanischen Pesos (MXN). Größeres Projekt geplant? Es lässt sich mit einer kompletten Website kombinieren; frag einfach Lumina.",
     items: [
       {
         id: "tarjetaDigital",
@@ -269,10 +269,10 @@ const de: Dictionary = {
     payNow: "Jetzt fällig",
     additionalSectionsLabel: (n) => `Zusätzliche Bereiche x${n}`,
     opening: (label) => `${label} wird geöffnet …`,
-    openFailed: (reason) => `Zahlung konnte nicht geöffnet werden (${reason}). Versuche es per Überweisung oder schreib uns auf WhatsApp.`,
+    openFailed: (reason) => `Zahlung konnte nicht geöffnet werden (${reason}). Versuche es per Überweisung oder schreib mir auf WhatsApp.`,
     noPaymentLink: "Es wurde kein Zahlungslink empfangen. Bitte versuche es erneut.",
     connectionError: "Verbindungsfehler. Versuche es erneut oder nutze WhatsApp.",
-    transferInstructions: (amount) => `Überweise ${amount} und sende uns deinen Beleg.`,
+    transferInstructions: (amount) => `Überweise ${amount} und sende mir deinen Beleg.`,
     bank: {
       banco: "Bank",
       titular: "Kontoinhaber",
@@ -355,7 +355,7 @@ const de: Dictionary = {
         content: "Kostenlose Domain und Hosting für ein Jahr, unbegrenzt viele E-Mail-Konten (je 1 GB) und ein Design, das von Grund auf für deine Marke entsteht. Ich garantiere, dass die Website vollständig und so funktionierend übergeben wird, wie wir es vereinbart haben, mit allen nötigen Anpassungen bis zu deiner Freigabe. Nicht abgedeckt sind Fehler durch Code-Änderungen Dritter, Ausfälle fremder Server oder falsche Bedienung des Panels nach der Einweisung.",
       },
     ],
-    notFound: "Deine Frage war nicht dabei? Schreib uns, wir klären es gemeinsam.",
+    notFound: "Deine Frage war nicht dabei? Schreib mir, wir klären es gemeinsam.",
     sendWhatsapp: "Auf WhatsApp fragen",
   },
   closingCta: {
@@ -416,7 +416,7 @@ const de: Dictionary = {
         desc: "Konfiguriert das Angebot vor deinen Augen und schickt Bryan deine Zusammenfassung.",
       },
     ],
-    privacy: "Keine sensiblen Daten im Chat. Dein Gespräch bleibt nur auf diesem Gerät.",
+    privacy: "Bitte keine sensiblen Daten im Chat. Ein KI-Dienst verarbeitet deine Nachrichten, um zu antworten; der Verlauf bleibt nur in diesem Tab.",
     quotePresets: ["Website anfragen", "Onlineshop anfragen", "Wartung anfragen"],
     presetsTitle: "Angebot mit einem Klick",
     moods: {
@@ -434,7 +434,7 @@ const de: Dictionary = {
     legalLabel: "Rechtliches & Kontakt",
     privacy: "Datenschutzerklärung",
     terms: "Allgemeine Geschäftsbedingungen",
-    reviewGoogle: "Hinterlasse uns eine Bewertung auf Google Maps",
+    reviewGoogle: "Hinterlasse mir eine Bewertung auf Google Maps",
     clientQuestion: "Bereits Kunde?",
     accessibility: "Barrierefreiheit",
     copyright: (year) => `© ${year} BryanF Design · Made in Mexiko`,
@@ -475,9 +475,9 @@ const de: Dictionary = {
       cases: "Fallstudien",
     },
     languageInstruction: "Deutsch",
-    errorFallback: "Ich kann gerade nicht antworten, aber schreib uns auf <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>, Bryan meldet sich so bald wie möglich.",
+    errorFallback: "Ich kann gerade nicht antworten, aber schreib Bryan auf <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>. Bryan meldet sich so bald wie möglich.",
     misunderstood: "Entschuldige, das habe ich nicht verstanden. Nochmal versuchen?",
-    connectionError: "Es gab ein Verbindungsproblem. Schreib uns auf <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
+    connectionError: "Es gab ein Verbindungsproblem. Schreib Bryan auf <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
   },
   languageNotice: {
     text: "Wir erkennen deine Sprache automatisch und speichern deine Wahl in einem Cookie, damit sie auf der ganzen Seite erhalten bleibt. Du kannst sie jederzeit ändern.",
@@ -502,7 +502,7 @@ const de: Dictionary = {
     badge: "Fehler 404",
     titleLead: "Hast du dich",
     titleWord: "verirrt?",
-    body: "Diese Seite existiert nicht oder wurde verschoben. Keine Sorge, das passiert uns auch: In ein paar Sekunden bringen wir dich zurück zur Startseite.",
+    body: "Diese Seite existiert nicht oder wurde verschoben. In ein paar Sekunden bringe ich dich zurück zur Startseite.",
     homeNow: "Jetzt zur Startseite",
     redirecting: (s) => `Weiterleitung in ${s} s`,
     paused: "Weiterleitung pausiert",

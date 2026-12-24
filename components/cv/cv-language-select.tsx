@@ -71,7 +71,6 @@ export function CvLanguageSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`${label}: ${lang} ${LOCALE_META[lang].name}`}
         className={cn(
           "inline-flex h-11 items-center gap-1.5 rounded-full pl-3 pr-2.5 text-sm font-semibold transition-colors",
           tone === "dark"
@@ -80,10 +79,11 @@ export function CvLanguageSelect({
         )}
       >
         <Globe aria-hidden className="h-4 w-4 text-[var(--cv-lime)]" />
-        <span aria-hidden className="rounded bg-[var(--cv-lime)] px-1 text-[0.62rem] font-extrabold uppercase leading-[1.35] text-[#192440]">
+        <span className="sr-only">{label}: </span>
+        <span className="rounded bg-[var(--cv-lime)] px-1 text-[0.62rem] font-extrabold uppercase leading-[1.35] text-[#192440]">
           {lang}
         </span>
-        <span aria-hidden className="hidden sm:inline">{LOCALE_META[lang].name}</span>
+        <span className="sr-only sm:not-sr-only">{LOCALE_META[lang].name}</span>
         <ChevronDown aria-hidden className={cn("h-4 w-4 opacity-60 transition-transform", open && "rotate-180")} />
       </button>
 

@@ -65,6 +65,7 @@ export function LuminaPage() {
   return (
     <SubPageShell>
       <PageIntro
+        id="lumina"
         crumb="Lumina"
         title={t.pages.lumina.title}
         lead={t.pages.lumina.subtitle}

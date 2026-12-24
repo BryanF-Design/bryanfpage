@@ -63,14 +63,14 @@ const fr: Dictionary = {
     subtitle: "Je vous dis ce qui vient ensuite, ce qu'il me faut et quand vous le verrez. Je livre dès 3 jours ouvrés et je reste avec vous après la mise en ligne.",
     stepsLabel: "Étapes du processus",
     steps: [
-      { title: "Devis", content: "On vous partage une proposition claire : périmètre, délais et prix. Sans petites lignes." },
+      { title: "Devis", content: "Je vous envoie une proposition claire avec périmètre, délais et prix. Sans petites lignes." },
       {
         title: "Brief",
-        content: "On comprend votre activité, vos objectifs et à qui vous vous adressez. On définit stratégie et contenu.",
+        content: "On parle de votre activité, de ce que vous voulez obtenir et de votre public. C'est ce qui définit le contenu.",
       },
       {
         title: "Développement",
-        content: "Design UX/UI et code rapide et propre : responsive, animé et optimisé pour les Core Web Vitals.",
+        content: "Je conçois l'interface et je la code : nette sur mobile, rapide à charger et conforme aux Core Web Vitals.",
       },
       {
         title: "Lancement",
@@ -165,7 +165,7 @@ const fr: Dictionary = {
     },
   },
   world: {
-    title: "Où nous avons travaillé",
+    title: "Où j'ai travaillé",
     subtitle: "Nos projets clients couvrent le Mexique, l’Espagne et la France : de vrais projets, avec de vrais clients, sur trois fuseaux horaires.",
     dragHint: "Faites glisser le globe pour le faire tourner",
     locations: { mexico: "Mexique", spain: "Espagne", france: "France" },
@@ -274,10 +274,10 @@ const fr: Dictionary = {
     payNow: "À payer maintenant",
     additionalSectionsLabel: (n) => `Sections supplémentaires x${n}`,
     opening: (label) => `Ouverture de ${label}…`,
-    openFailed: (reason) => `Impossible d'ouvrir le paiement (${reason}). Essayez un virement ou écrivez-nous sur WhatsApp.`,
+    openFailed: (reason) => `Impossible d'ouvrir le paiement (${reason}). Essayez un virement ou écrivez-moi sur WhatsApp.`,
     noPaymentLink: "Aucun lien de paiement reçu. Merci de réessayer.",
     connectionError: "Erreur de connexion. Réessayez ou utilisez WhatsApp.",
-    transferInstructions: (amount) => `Virez ${amount} et envoyez-nous votre justificatif.`,
+    transferInstructions: (amount) => `Virez ${amount} et envoyez-moi votre justificatif.`,
     bank: {
       banco: "Banque",
       titular: "Titulaire",
@@ -357,7 +357,7 @@ const fr: Dictionary = {
         content: "Nom de domaine et hébergement offerts pendant un an, adresses e-mail illimitées (1 Go chacune) et un design créé de zéro pour votre marque. Je garantis que le site est livré complet et fonctionnel comme convenu, avec les ajustements nécessaires jusqu'à votre validation. La garantie ne couvre pas les pannes dues à des modifications du code par un tiers, aux coupures de serveurs externes ou à une mauvaise utilisation du panneau après la formation.",
       },
     ],
-    notFound: "Vous n'avez pas trouvé votre réponse ? Écrivez-nous, on en discute.",
+    notFound: "Vous n'avez pas trouvé votre réponse ? Écrivez-moi, on en discute.",
     sendWhatsapp: "Demander sur WhatsApp",
   },
   closingCta: {
@@ -421,7 +421,7 @@ const fr: Dictionary = {
       },
       { title: "Prépare ton devis", desc: "Configure le devis sous tes yeux et envoie ton résumé à Bryan." },
     ],
-    privacy: "Aucune donnée sensible dans le chat. Ta conversation reste sur cet appareil.",
+    privacy: "N'écrivez pas de données sensibles dans le chat. Un service d'IA traite vos messages pour vous répondre ; l'historique reste dans cet onglet.",
     quotePresets: ["Devis site sur mesure", "Devis boutique en ligne", "Devis maintenance"],
     presetsTitle: "Devis en un clic",
     moods: {
@@ -439,7 +439,7 @@ const fr: Dictionary = {
     legalLabel: "Mentions légales et contact",
     privacy: "Politique de confidentialité",
     terms: "Conditions générales",
-    reviewGoogle: "Laissez-nous un avis sur Google Maps",
+    reviewGoogle: "Laissez-moi un avis sur Google Maps",
     clientQuestion: "Déjà client ?",
     accessibility: "Accessibilité",
     copyright: (year) => `© ${year} BryanF Design · Fabriqué au Mexique`,
@@ -480,9 +480,9 @@ const fr: Dictionary = {
       cases: "Études de cas",
     },
     languageInstruction: "français",
-    errorFallback: "Je ne peux pas répondre pour l'instant, mais écrivez-nous sur <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>, on vous répond tout de suite.",
+    errorFallback: "Je ne peux pas répondre pour l'instant, mais écrivez à Bryan sur <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>, qui vous répond dès que possible.",
     misunderstood: "Désolée, je n'ai pas compris. On réessaie ?",
-    connectionError: "Nous avons eu un problème de connexion. Écrivez-nous sur <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
+    connectionError: "Il y a eu un problème de connexion. Écrivez à Bryan sur <a href='https://wa.me/525663012505' target='_blank'>WhatsApp</a>.",
   },
   languageNotice: {
     text: "Nous détectons votre langue automatiquement et enregistrons votre choix dans un cookie pour le mémoriser sur tout le site. Vous pouvez le changer à tout moment.",
@@ -507,7 +507,7 @@ const fr: Dictionary = {
     badge: "Erreur 404",
     titleLead: "Vous êtes",
     titleWord: "perdu ?",
-    body: "Cette page n'existe pas ou a changé d'adresse. Pas de panique, ça nous arrive aussi : nous vous ramenons à l'accueil dans quelques secondes.",
+    body: "Cette page n'existe pas ou a changé d'adresse. Je vous ramène à l'accueil dans quelques secondes.",
     homeNow: "Retour à l'accueil",
     redirecting: (s) => `Redirection dans ${s} s`,
     paused: "Redirection en pause",

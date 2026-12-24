@@ -129,6 +129,7 @@
     font-size: 1.0625rem;
     line-height: 1.55;
     overflow-x: clip;
+    overflow-wrap: break-word;
     text-rendering: optimizeLegibility;
   }
   :lang(ja) {
@@ -427,7 +428,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
+    max-width: 100%;
     min-height: 2.75rem;
+    overflow-wrap: anywhere;
     font-weight: 600;
     text-decoration: underline;
     text-decoration-color: hsl(var(--accent) / 0.6);
@@ -447,8 +450,13 @@
   }
 
   /* ——— Botones ———————————————————————————————————————————————————— */
+  /* Una palabra larga o el texto al 200 % nunca ensanchan su columna. */
+  :where(.grid, .duel__grid, .creed, .creed > li, .rate, .lost, .pick, .strip__text, .legal, .legal section, .legal ul, .feature-list) > * {
+    min-width: 0;
+  }
   .btn {
     --bh: 3.375rem;
+    max-width: 100%;
     --bbg: var(--lime);
     --bfg: var(--navy);
     position: relative;

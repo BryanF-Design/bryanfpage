@@ -71,8 +71,8 @@ export function NotFoundContent() {
               <Link href="/" className="btn btn-lg">
                 {copy.homeNow}
               </Link>
-              <span className="flex min-h-11 items-center gap-4">
-                <span role="timer" className="min-w-[10.5rem]">
+              <span className="flex min-h-11 flex-wrap items-center gap-x-4">
+                <span role="timer" className="sm:min-w-[10.5rem]">
                   {paused ? copy.paused : copy.redirecting(secondsLeft)}
                 </span>
                 {/* Siempre montado: al pausar no se pierde el foco del teclado. */}

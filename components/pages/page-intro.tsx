@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
  * (páginas de tarea, donde la acción debe verse pronto).
  */
 export function PageIntro({
+  id,
   crumb,
   title,
   lead,
@@ -20,6 +21,8 @@ export function PageIntro({
   spanishOnly = false,
   children,
 }: {
+  /** Ancla que ya circulaba en enlaces compartidos antes del rediseño. */
+  id?: string;
   /** Nombre corto de la página en las migas. */
   crumb: string;
   title: string;
@@ -33,7 +36,7 @@ export function PageIntro({
   const t = spanishOnly ? DICTIONARIES.es : localizedT;
 
   return (
-    <section aria-labelledby="page-title" className={cn("intro on-navy", !visual && "intro--plain")}>
+    <section id={id} aria-labelledby="page-title" className={cn("intro on-navy", !visual && "intro--plain")}>
       <div className="wrap intro__text">
         <nav aria-label={t.pages.breadcrumb}>
           <ol className="intro__crumbs">

@@ -310,7 +310,6 @@
 .rate__price {
   grid-area: price;
   font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
-  white-space: nowrap;
 }
 .rate__ask {
   grid-area: ask;
@@ -325,6 +324,9 @@
   .rate__price,
   .rate__ask {
     justify-self: end;
+  }
+  .rate__price {
+    white-space: nowrap;
   }
 }
 
@@ -629,7 +631,7 @@
 }
 .pick {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: 0.5rem;
 }
 .pick--fit {
@@ -660,6 +662,7 @@
 }
 .pay-row {
   display: flex;
+  flex-wrap: wrap;
   width: 100%;
   align-items: center;
   justify-content: space-between;
@@ -692,6 +695,9 @@
   text-align: left;
   transition: transform 0.26s var(--ease-out), visibility 0s;
 }
+.total-dock > :not(.total-dock__go) {
+  min-width: 0;
+}
 .total-dock > .display-title {
   margin-left: auto;
 }
@@ -699,6 +705,7 @@
   display: grid;
   place-items: center;
   align-self: stretch;
+  flex: none;
   width: 4.75rem;
   background: hsl(var(--lime));
   color: hsl(var(--navy));

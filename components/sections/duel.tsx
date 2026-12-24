@@ -15,7 +15,7 @@ export function Duel() {
   const d = t.duo;
 
   return (
-    <section aria-labelledby="duel-title" className="duel on-paper">
+    <section id="conoce" aria-labelledby="duel-title" className="duel on-paper">
       <div aria-hidden className="duel__plane" />
       <div className="wrap duel__grid">
         <h2 id="duel-title" className="display t-h2 duel__title">

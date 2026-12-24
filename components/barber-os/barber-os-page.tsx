@@ -117,6 +117,7 @@ export function BarberOsPage() {
 
       <main id="main-content" tabIndex={-1} data-language="es-only">
         <PageIntro
+          id="barber-os"
           spanishOnly
           crumb={BARBER_OS_SERVICE}
           title={`${BARBER_OS_SERVICE}: reservas, lealtad y caja en un solo lugar`}
@@ -141,7 +142,7 @@ export function BarberOsPage() {
             <div className="lg:col-span-6">
               <dl className="border-t border-border">
                 {LIVE_CASE.stats.map((stat) => (
-                  <div key={stat.label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 border-b border-border py-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                  <div key={stat.label} className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] items-center gap-4 border-b border-border py-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
                     <dt>
                       <span className="block font-semibold">{stat.label}</span>
                       <span className="text-muted-foreground">{stat.caption}</span>
@@ -265,7 +266,7 @@ export function BarberOsPage() {
               <h2 id="preguntas-title" className="display t-h2 max-w-[11ch]">
                 Lo que preguntan las barberías
               </h2>
-              <p className="t-lead mt-4 text-muted-foreground">¿Tienes otra duda? Escríbenos y te mostramos el sistema.</p>
+              <p className="t-lead mt-4 text-muted-foreground">¿Tienes otra duda? Escríbeme y te muestro el sistema.</p>
               <TrackedWhatsAppLink href={WHATSAPP_URL} service={BARBER_OS_SLUG} className="link mt-3">
                 <FaWhatsapp aria-hidden className="h-[1.125rem] w-[1.125rem]" />
                 Preguntar por WhatsApp
@@ -280,7 +281,7 @@ export function BarberOsPage() {
         <ClosingCta
           spanishOnly
           title="Tu barbería, con reservas y lealtad esta semana"
-          lead={`Mándanos tu logo, servicios, barberos y horarios. Nosotros lo configuramos y empiezas tus ${TRIAL_DAYS} días de prueba gratis.`}
+          lead={`Mándame tu logo, servicios, barberos y horarios. Yo lo configuro y empiezas tus ${TRIAL_DAYS} días de prueba gratis.`}
         >
           {trial("Quiero mi prueba gratis", "btn btn-navy btn-lg")}
           {live}
