@@ -1,19 +1,19 @@
 /* ════════════════════════════════════════════════════════════════════════
    CV interactivo · consola de videojuego
-   Negro tinta, lima de marca y blanco. Todo lo que se mueve usa transform y
+   Azul marino, eléctrico y lima de marca. Todo lo que se mueve usa transform y
    opacity; con movimiento reducido se queda quieto (ver final del archivo).
    ════════════════════════════════════════════════════════════════════════ */
 
 .root {
-  --cv-bg: #050a08;
-  --cv-ink: #0c1512;
-  --cv-panel: #101c18;
-  --cv-panel-2: #15241f;
+  --cv-bg: #0f1730;
+  --cv-ink: #192440;
+  --cv-panel: #1e2b4d;
+  --cv-panel-2: #24335c;
   --cv-line: rgb(255 255 255 / 0.09);
-  --cv-lime: #b4e332;
-  --cv-lime-deep: #8fbd17;
+  --cv-lime: #bded50;
+  --cv-lime-deep: #7fb01f;
   --cv-white: #ffffff;
-  --cv-paper: #f6f7f2;
+  --cv-paper: #e3e8f2;
   --cv-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cv-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -37,8 +37,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(80% 60% at 50% 38%, rgb(180 227 50 / 0.1), transparent 70%),
-    radial-gradient(120% 90% at 50% 120%, #0f2a1d 0%, transparent 60%),
+    radial-gradient(80% 60% at 50% 38%, rgb(189 237 80 / 0.1), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, #2a4bb8 0%, transparent 60%),
     var(--cv-bg);
   overflow: hidden;
 }
@@ -50,7 +50,7 @@
   top: 58%;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--cv-lime), transparent);
-  box-shadow: 0 0 40px 8px rgb(180 227 50 / 0.35);
+  box-shadow: 0 0 40px 8px rgb(189 237 80 / 0.35);
   opacity: 0.55;
 }
 
@@ -75,8 +75,8 @@
   transform-origin: 50% 0%;
   transform: rotateX(72deg);
   background-image:
-    linear-gradient(rgb(180 227 50 / 0.42) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, rgb(180 227 50 / 0.42) 1.5px, transparent 1.5px);
+    linear-gradient(rgb(189 237 80 / 0.42) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgb(189 237 80 / 0.42) 1.5px, transparent 1.5px);
   background-size: 64px 64px;
   animation: floor-run 2.4s linear infinite;
 }
@@ -93,10 +93,10 @@
   background-image:
     radial-gradient(1.5px 1.5px at 12% 22%, rgb(255 255 255 / 0.7), transparent),
     radial-gradient(1px 1px at 28% 62%, rgb(255 255 255 / 0.5), transparent),
-    radial-gradient(1.5px 1.5px at 44% 14%, rgb(180 227 50 / 0.9), transparent),
+    radial-gradient(1.5px 1.5px at 44% 14%, rgb(189 237 80 / 0.9), transparent),
     radial-gradient(1px 1px at 61% 42%, rgb(255 255 255 / 0.55), transparent),
     radial-gradient(1.5px 1.5px at 77% 18%, rgb(255 255 255 / 0.7), transparent),
-    radial-gradient(1px 1px at 88% 66%, rgb(180 227 50 / 0.7), transparent),
+    radial-gradient(1px 1px at 88% 66%, rgb(189 237 80 / 0.7), transparent),
     radial-gradient(1px 1px at 6% 78%, rgb(255 255 255 / 0.45), transparent),
     radial-gradient(1.5px 1.5px at 93% 40%, rgb(255 255 255 / 0.6), transparent);
   animation: twinkle 5s ease-in-out infinite alternate;
@@ -142,13 +142,13 @@
   z-index: 140;
   overflow-y: auto;
   overscroll-behavior: contain;
-  color: #0c1512;
+  color: #192440;
   background-color: var(--cv-paper);
   background-image:
-    linear-gradient(rgb(12 21 18 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(12 21 18 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(25 36 64 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(25 36 64 / 0.07) 1px, transparent 1px),
     radial-gradient(120% 80% at 30% 20%, rgb(255 255 255 / 0.9), transparent 60%),
-    radial-gradient(90% 70% at 80% 90%, rgb(12 21 18 / 0.06), transparent 70%);
+    radial-gradient(90% 70% at 80% 90%, rgb(25 36 64 / 0.06), transparent 70%);
   background-size: 22px 22px, 22px 22px, 100% 100%, 100% 100%;
   transition:
     transform 0.75s var(--cv-ease),
@@ -166,9 +166,9 @@
 
 .startBand {
   background:
-    linear-gradient(90deg, rgb(180 227 50 / 0.16) 1px, transparent 1px) 0 0 / 28px 100%,
-    linear-gradient(rgb(180 227 50 / 0.16) 1px, transparent 1px) 0 0 / 100% 28px,
-    linear-gradient(120deg, #0c1512 0%, #15241f 55%, #0c1512 100%);
+    linear-gradient(90deg, rgb(189 237 80 / 0.16) 1px, transparent 1px) 0 0 / 28px 100%,
+    linear-gradient(rgb(189 237 80 / 0.16) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(120deg, #192440 0%, #24335c 55%, #192440 100%);
 }
 
 .peek {
@@ -185,17 +185,13 @@
 }
 
 .scriptWord {
-  font-family: var(--font-serif), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
   line-height: 0.8;
-  letter-spacing: -0.02em;
 }
 
 /* Bloque con "asas" de selección, como un objeto elegido en Figma. */
 .selected {
   position: relative;
-  outline: 1.5px solid rgb(12 21 18 / 0.85);
+  outline: 1.5px solid rgb(25 36 64 / 0.85);
   outline-offset: 6px;
 }
 
@@ -208,7 +204,7 @@
   width: 11px;
   height: 11px;
   background: #fff;
-  border: 1.5px solid #0c1512;
+  border: 1.5px solid #192440;
   z-index: 2;
 }
 
@@ -249,8 +245,8 @@
   border-radius: 18px;
   background: #fff;
   box-shadow:
-    0 0 0 2px #0c1512,
-    5px 6px 0 #0c1512;
+    0 0 0 2px #192440,
+    5px 6px 0 #192440;
   animation: float 6s ease-in-out infinite;
 }
 
@@ -268,7 +264,7 @@
   bottom: -16px;
   width: 22px;
   height: 22px;
-  background: #0c1512;
+  background: #192440;
   clip-path: polygon(0 0, 0 82%, 26% 62%, 44% 100%, 58% 94%, 40% 56%, 74% 56%);
   transform: rotate(-8deg);
 }
@@ -295,8 +291,8 @@
 
 .startButton {
   box-shadow:
-    0 0 0 2px #0c1512,
-    6px 7px 0 #0c1512;
+    0 0 0 2px #192440,
+    6px 7px 0 #192440;
   transition:
     transform 0.18s var(--cv-ease),
     box-shadow 0.18s var(--cv-ease);
@@ -304,14 +300,14 @@
 .startButton:hover {
   transform: translate(-2px, -2px);
   box-shadow:
-    0 0 0 2px #0c1512,
-    9px 10px 0 #0c1512;
+    0 0 0 2px #192440,
+    9px 10px 0 #192440;
 }
 .startButton:active {
   transform: translate(4px, 5px);
   box-shadow:
-    0 0 0 2px #0c1512,
-    1px 1px 0 #0c1512;
+    0 0 0 2px #192440,
+    1px 1px 0 #192440;
 }
 
 .rise {
@@ -331,9 +327,7 @@
 
 /* ── Consola ───────────────────────────────────────────────────────────── */
 .glass {
-  background: linear-gradient(160deg, rgb(21 36 31 / 0.82), rgb(10 18 15 / 0.88));
-  backdrop-filter: blur(14px) saturate(1.2);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  background: rgb(30 43 77 / 0.96);
   border: 1px solid var(--cv-line);
 }
 
@@ -430,7 +424,7 @@
   position: relative;
   background:
     radial-gradient(80% 80% at 50% 30%, rgb(255 255 255 / 0.07), transparent 70%),
-    linear-gradient(160deg, #142520, #0b1411);
+    linear-gradient(160deg, #22315a, #151f3a);
   border: 1px solid rgb(255 255 255 / 0.08);
   box-shadow:
     inset 0 -6px 14px rgb(0 0 0 / 0.35),
@@ -443,18 +437,18 @@
 .slot:hover,
 .slot:focus-visible {
   transform: translateY(-4px) scale(1.04);
-  border-color: rgb(180 227 50 / 0.7);
+  border-color: rgb(189 237 80 / 0.7);
   box-shadow:
     inset 0 -6px 14px rgb(0 0 0 / 0.35),
-    0 12px 26px -10px rgb(180 227 50 / 0.45);
+    0 12px 26px -10px rgb(189 237 80 / 0.45);
 }
 .slotCore {
-  border-color: rgb(180 227 50 / 0.35);
+  border-color: rgb(189 237 80 / 0.35);
 }
 
 .xpBar {
   background: var(--cv-lime);
-  box-shadow: inset 0 0 0 1.5px #0c1512;
+  box-shadow: inset 0 0 0 1.5px #192440;
   transform-origin: left;
   animation: xp-fill 1.4s var(--cv-ease) 0.4s both;
 }
@@ -472,10 +466,10 @@
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgb(180 227 50 / 0.55);
+    box-shadow: 0 0 0 0 rgb(189 237 80 / 0.55);
   }
   50% {
-    box-shadow: 0 0 0 7px rgb(180 227 50 / 0);
+    box-shadow: 0 0 0 7px rgb(189 237 80 / 0);
   }
 }
 
@@ -491,11 +485,11 @@
 
 /* ── Lumina ────────────────────────────────────────────────────────────── */
 .dialog {
-  background: linear-gradient(170deg, #0f1c17 0%, #070d0b 100%);
+  background: linear-gradient(170deg, #1e2b4d 0%, #131c36 100%);
   border: 2px solid var(--cv-lime);
   box-shadow:
-    0 0 0 4px rgb(5 10 8 / 0.9),
-    0 0 40px -6px rgb(180 227 50 / 0.45),
+    0 0 0 4px rgb(15 23 48 / 0.9),
+    0 0 40px -6px rgb(189 237 80 / 0.45),
     0 30px 60px -20px rgb(0 0 0 / 0.8);
 }
 
@@ -597,7 +591,7 @@
   }
   .printSheet {
     display: block;
-    color: #16201c;
+    color: #192440;
     font-size: 8.5pt;
     line-height: 1.34;
     -webkit-print-color-adjust: exact;
@@ -610,7 +604,7 @@
   align-items: center;
   gap: 14px;
   padding: 0 0 10px;
-  border-bottom: 3px solid #b4e332;
+  border-bottom: 3px solid #bded50;
 }
 .psPhoto {
   width: 68px;
@@ -635,7 +629,7 @@
 .psRole {
   margin: 3px 0 5px;
   font-weight: 700;
-  color: #4b7a06;
+  color: #2b4fc7;
   font-size: 10pt;
 }
 .psContact {
@@ -644,7 +638,7 @@
   gap: 2px 12px;
   margin: 0;
   font-size: 8.4pt;
-  color: #3c4a44;
+  color: #3b4768;
 }
 .psLogo {
   width: 70px;
@@ -669,8 +663,8 @@
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0c1512;
-  border-bottom: 1px solid #dfe5d8;
+  color: #192440;
+  border-bottom: 1px solid #d5dcea;
 }
 .psGrid p {
   margin: 0 0 4px;
@@ -681,7 +675,7 @@
 }
 .psGrid aside {
   padding-left: 14px;
-  border-left: 1px solid #e6ebe0;
+  border-left: 1px solid #dfe4ef;
 }
 
 .psJob {
@@ -698,18 +692,18 @@
   flex: none;
   font-size: 8.4pt;
   font-weight: 700;
-  color: #4b7a06;
+  color: #2b4fc7;
 }
 .psJobRole {
   font-weight: 600;
   font-style: italic;
-  color: #3c4a44;
+  color: #3b4768;
 }
 .psJob li {
   margin-bottom: 1px;
 }
 .psMuted {
-  color: #6b7770;
+  color: #5c6784;
 }
 .psProjects li {
   margin-bottom: 3px;
@@ -725,8 +719,8 @@
 .psTags li {
   padding: 1px 7px;
   border-radius: 999px;
-  background: #eef7d6;
-  border: 1px solid #c9e58a;
+  background: #eef2fa;
+  border: 1px solid #c3cde6;
   font-size: 8pt;
   font-weight: 600;
 }
@@ -748,7 +742,7 @@
   margin-bottom: 2px;
 }
 .psCourses b {
-  color: #4b7a06;
+  color: #2b4fc7;
 }
 .psFooter {
   display: flex;
@@ -757,9 +751,9 @@
   gap: 10px;
   margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px solid #e6ebe0;
+  border-top: 1px solid #dfe4ef;
   font-size: 7.6pt;
-  color: #6b7770;
+  color: #5c6784;
   text-align: center;
 }
 
@@ -821,7 +815,7 @@
 .appSticker[data-grabbed="true"] {
   cursor: grabbing;
   z-index: 5;
-  filter: drop-shadow(0 18px 18px rgb(12 21 18 / 0.35));
+  filter: drop-shadow(0 18px 18px rgb(25 36 64 / 0.35));
 }
 
 .appTile {
@@ -832,8 +826,8 @@
   border-radius: 14px;
   background: #fff;
   box-shadow:
-    0 0 0 2px #0c1512,
-    4px 5px 0 #0c1512;
+    0 0 0 2px #192440,
+    4px 5px 0 #192440;
   rotate: var(--rot, 0deg);
   animation: app-bob var(--bob, 4s) ease-in-out infinite;
 }
@@ -851,8 +845,8 @@
     height: 64px;
     border-radius: 18px;
     box-shadow:
-      0 0 0 2px #0c1512,
-      5px 6px 0 #0c1512;
+      0 0 0 2px #192440,
+      5px 6px 0 #192440;
   }
 }
 
@@ -915,11 +909,11 @@
   display: grid;
   place-items: center;
   background:
-    radial-gradient(60% 50% at 50% 45%, rgb(180 227 50 / 0.14), transparent 70%),
-    #050a08;
+    radial-gradient(60% 50% at 50% 45%, rgb(189 237 80 / 0.14), transparent 70%),
+    #0f1730;
   color: #fff;
   /* Se va solo aunque JavaScript no llegue a correr. */
-  animation: preloader-out 0.5s var(--cv-ease) 1.55s forwards;
+  animation: preloader-out 0.3s var(--cv-ease) 0.8s forwards;
 }
 .preloaderDone {
   opacity: 0;
@@ -942,15 +936,15 @@
   gap: 4px;
   padding: 5px;
   border: 2px solid var(--cv-lime);
-  border-radius: 10px;
+  border-radius: 4px;
 }
 .loadBar span {
   height: 14px;
-  border-radius: 3px;
+  border-radius: 1px;
   background: var(--cv-lime);
   opacity: 0;
   animation: load-seg 0.12s steps(1) forwards;
-  animation-delay: calc(var(--i) * 105ms + 150ms);
+  animation-delay: calc(var(--i) * 55ms + 80ms);
 }
 
 @keyframes load-seg {
@@ -965,14 +959,14 @@
 
 /* ── Lumina compacta ───────────────────────────────────────────────────── */
 .dock {
-  background: linear-gradient(170deg, rgb(15 28 23 / 0.94) 0%, rgb(7 13 11 / 0.96) 100%);
+  background: linear-gradient(170deg, rgb(30 43 77 / 0.94) 0%, rgb(19 28 54 / 0.96) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgb(180 227 50 / 0.75);
+  border: 1.5px solid rgb(189 237 80 / 0.75);
   box-shadow:
-    0 0 0 3px rgb(5 10 8 / 0.85),
+    0 0 0 3px rgb(15 23 48 / 0.85),
     0 18px 40px -16px rgb(0 0 0 / 0.85),
-    0 0 30px -10px rgb(180 227 50 / 0.45);
+    0 0 30px -10px rgb(189 237 80 / 0.45);
 }
 
 .progressFill {

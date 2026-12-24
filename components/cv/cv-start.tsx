@@ -13,7 +13,7 @@ import { CvLanguageSelect } from "./cv-language-select";
 import { cvStyles as s } from "./cv-parts";
 
 /**
- * Menú principal: papel cuadriculado, "Curriculum" en serif itálica y
+ * Menú principal: papel cuadriculado, "Curriculum" en la tipografía de titulares y
  * "VITAE." en un bloque lima con asas de selección. Bryan se asoma por
  * detrás y, al fondo, las apps cruzan la pantalla jaladas por cursores (se
  * pueden agarrar). Enter o el botón entran.
@@ -70,7 +70,7 @@ export function CvStart({
           <p
             className={cn(
               s.rise,
-              "relative z-10 mt-6 rounded-full bg-[#f6f7f2]/80 px-3 text-center text-[0.78rem] font-semibold uppercase tracking-[0.5em] backdrop-blur-sm sm:text-base"
+              "relative z-10 mt-6 rounded-sm bg-[#e3e8f2]/80 px-3 text-center text-[0.78rem] font-semibold sm:text-base"
             )}
           >
             {t.start.welcome}
@@ -81,7 +81,7 @@ export function CvStart({
             <div className="relative h-[178px] w-[200px] overflow-hidden sm:h-[250px] sm:w-[270px]">
               <span
                 aria-hidden
-                className="absolute inset-x-[8%] bottom-0 top-[26%] rounded-t-full bg-[#b4e332] [background-image:linear-gradient(rgb(12_21_18/0.12)_1px,transparent_1px),linear-gradient(90deg,rgb(12_21_18/0.12)_1px,transparent_1px)] [background-size:14px_14px]"
+                className="absolute inset-x-[8%] bottom-0 top-[26%] bg-[var(--color-electric,#3965ef)] [background-image:linear-gradient(rgb(255_255_255/0.16)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.16)_1px,transparent_1px)] [background-size:14px_14px]"
               />
               <Image
                 src="/img/cv/bryan-photo.webp"
@@ -99,7 +99,7 @@ export function CvStart({
                 className={cn(
                   s.scriptWord,
                   s.rise,
-                  "relative z-20 -mb-2 -ml-[16%] -rotate-6 text-[3rem] text-[#0c1512] [text-shadow:0_2px_0_var(--cv-paper),0_-2px_0_var(--cv-paper),2px_0_0_var(--cv-paper),-2px_0_0_var(--cv-paper)] sm:-mb-7 sm:-ml-[30%] sm:text-[6.5rem]"
+                  "display relative z-20 mb-1 -ml-[16%] -rotate-6 text-[2.75rem] text-[#192440] [text-shadow:0_2px_0_var(--cv-paper),0_-2px_0_var(--cv-paper),2px_0_0_var(--cv-paper),-2px_0_0_var(--cv-paper)] sm:mb-1 sm:-ml-[30%] sm:text-[5rem]"
                 )}
                 style={{ animationDelay: "0.15s" }}
               >
@@ -109,7 +109,7 @@ export function CvStart({
                 className={cn(s.selected, s.rise, "relative z-10 bg-[var(--cv-lime)] px-5 py-1 sm:px-9")}
                 style={{ animationDelay: "0.3s" }}
               >
-                <span className="block font-display text-[4.2rem] font-black leading-[0.95] tracking-[-0.045em] text-[#0c1512] [font-stretch:125%] sm:text-[8.5rem]">
+                <span className="block display-hit text-[5.6rem] text-[#192440] sm:text-[11rem]">
                   {t.start.block}
                 </span>
                 <span aria-hidden className={s.handleBl} />
@@ -126,11 +126,11 @@ export function CvStart({
           </div>
 
           <p
-            className={cn(s.rise, "relative z-10 mt-5 rounded-2xl bg-[#f6f7f2]/85 px-3 py-1 text-center text-base font-bold backdrop-blur-sm sm:text-lg")}
+            className={cn(s.rise, "relative z-10 mt-5 rounded-md bg-[#e3e8f2]/85 px-3 py-1 text-center text-base font-bold sm:text-lg")}
             style={{ animationDelay: "0.55s" }}
           >
             {t.start.role}
-            <span className={cn(s.pixel, "ml-2 rounded-md bg-[#0c1512] px-2 py-0.5 align-middle text-[0.65rem] font-normal text-[var(--cv-lime)]")}>
+            <span className={cn(s.pixel, "ml-2 rounded-md bg-[#192440] px-2 py-0.5 align-middle text-[0.65rem] font-normal text-[var(--cv-lime)]")}>
               {t.start.edition}
             </span>
           </p>
@@ -143,14 +143,14 @@ export function CvStart({
               s.pixel,
               s.startButton,
               s.rise,
-              "pointer-events-auto relative z-10 mt-7 inline-flex items-center gap-3 rounded-2xl bg-[var(--cv-lime)] px-7 py-4 text-base font-bold uppercase text-[#0c1512] sm:px-10 sm:text-xl"
+              "pointer-events-auto relative z-10 mt-7 inline-flex items-center gap-3 rounded-md bg-[var(--cv-lime)] px-7 py-4 text-base font-bold uppercase text-[#192440] sm:px-10 sm:text-xl"
             )}
             style={{ animationDelay: "0.7s" }}
           >
-            <Play aria-hidden className={cn(s.blink, "h-5 w-5 fill-[#0c1512]")} />
+            <Play aria-hidden className={cn(s.blink, "h-5 w-5 fill-[#192440]")} />
             {t.ui.pressStart}
           </button>
-          <p className="relative z-10 mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#f6f7f2]/85 px-3 py-1 text-center text-xs text-[#0c1512]/60 backdrop-blur-sm">
+          <p className="relative z-10 mt-4 inline-flex items-center gap-1.5 rounded-sm bg-[#e3e8f2]/85 px-3 py-1 text-center text-xs text-[#192440]/75 ">
             <Hand aria-hidden className="h-3.5 w-3.5" />
             {t.ui.dragHint}
           </p>

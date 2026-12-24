@@ -71,19 +71,19 @@ export function CvLanguageSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-label={`${label}: ${LOCALE_META[lang].name}`}
         className={cn(
-          "inline-flex h-10 items-center gap-1.5 rounded-full pl-3 pr-2.5 text-sm font-semibold transition-colors",
+          "inline-flex h-11 items-center gap-1.5 rounded-full pl-3 pr-2.5 text-sm font-semibold transition-colors",
           tone === "dark"
             ? "bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 hover:bg-white/[0.12]"
-            : "bg-[#0c1512] text-white hover:bg-[#15241f]"
+            : "bg-[#192440] text-white hover:bg-[#24335c]"
         )}
       >
         <Globe aria-hidden className="h-4 w-4 text-[var(--cv-lime)]" />
-        <span aria-hidden className="rounded bg-[var(--cv-lime)] px-1 text-[0.62rem] font-extrabold uppercase leading-[1.35] text-[#0c1512]">
+        <span className="sr-only">{label}: </span>
+        <span className="rounded bg-[var(--cv-lime)] px-1 text-[0.62rem] font-extrabold uppercase leading-[1.35] text-[#192440]">
           {lang}
         </span>
-        <span aria-hidden className="hidden sm:inline">{LOCALE_META[lang].name}</span>
+        <span className="sr-only sm:not-sr-only">{LOCALE_META[lang].name}</span>
         <ChevronDown aria-hidden className={cn("h-4 w-4 opacity-60 transition-transform", open && "rotate-180")} />
       </button>
 
@@ -96,7 +96,7 @@ export function CvLanguageSelect({
           aria-label={label}
           aria-activedescendant={`${listId}-${LOCALES[active]}`}
           onKeyDown={onListKey}
-          className="absolute right-0 top-[calc(100%+0.5rem)] z-[200] w-52 overflow-hidden rounded-2xl bg-[#0c1512] p-1.5 text-white shadow-[0_24px_50px_-16px_rgb(0_0_0/0.8)] outline-none ring-1 ring-[#b4e332]/40"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-[200] w-52 overflow-hidden rounded-md bg-[#192440] p-1.5 text-white shadow-[0_24px_50px_-16px_rgb(0_0_0/0.8)] outline-none ring-1 ring-[#bded50]/40"
         >
           {LOCALES.map((l, i) => {
             const selected = l === lang;
@@ -109,7 +109,7 @@ export function CvLanguageSelect({
                 onPointerEnter={() => setActive(i)}
                 onClick={() => choose(l)}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-semibold transition-colors",
+                  "flex cursor-pointer items-center gap-2.5 rounded px-2.5 py-2 text-sm font-semibold transition-colors",
                   i === active && "bg-white/[0.08]",
                   selected && "text-[var(--cv-lime)]"
                 )}
@@ -117,7 +117,7 @@ export function CvLanguageSelect({
                 <span
                   className={cn(
                     "grid h-6 w-8 place-items-center rounded-md text-[0.62rem] font-extrabold uppercase",
-                    selected ? "bg-[var(--cv-lime)] text-[#0c1512]" : "bg-white/10 text-white/80"
+                    selected ? "bg-[var(--cv-lime)] text-[#192440]" : "bg-white/10 text-white/80"
                   )}
                 >
                   {l}

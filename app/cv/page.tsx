@@ -4,7 +4,7 @@ import { Silkscreen } from "next/font/google";
 import { CvGame } from "@/components/cv/cv-game";
 import { CV_CONTACT, QUESTS } from "@/lib/cv/data";
 import es from "@/lib/cv/i18n/es";
-import { SITE_URL } from "@/lib/seo/service-pages";
+import { OG_IMAGE, SITE_URL } from "@/lib/seo/service-pages";
 
 // Fuente pixel solo para las etiquetas de HUD de esta página: no viaja al
 // resto del sitio.
@@ -28,13 +28,13 @@ export const metadata: Metadata = {
     siteName: "BryanF Design",
     title: es.meta.title,
     description: es.meta.description,
-    images: [{ url: "/img/og-bryanf-apex.png", width: 1200, height: 630, alt: CV_CONTACT.fullName }],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: es.meta.title,
     description: es.meta.description,
-    images: ["/img/og-bryanf-apex.png"],
+    images: [OG_IMAGE.url],
   },
   robots: { index: true, follow: true },
 };

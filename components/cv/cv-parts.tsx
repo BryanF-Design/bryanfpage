@@ -138,7 +138,7 @@ export function LogoTile({
     <span
       className={cn(
         "relative block overflow-hidden",
-        logo.tone === "light" ? "bg-white" : "bg-[#0a1210] ring-1 ring-inset ring-white/10",
+        logo.tone === "light" ? "bg-white" : "bg-[#131c36] ring-1 ring-inset ring-white/10",
         className
       )}
     >
@@ -225,7 +225,7 @@ export function LevelHeader({
       <p className={cn(s.pixel, "text-[0.7rem] uppercase text-[var(--cv-lime)] md:text-xs")}>
         {levelLabel} {String(index + 1).padStart(2, "0")} · {eyebrow}
       </p>
-      <h2 className="mt-1.5 text-balance font-display text-[1.65rem] font-extrabold leading-[1.02] tracking-[-0.02em] [font-stretch:112%] sm:text-3xl md:text-[2.4rem]">
+      <h2 className="mt-1.5 text-balance display text-[1.9rem] sm:text-4xl md:text-[2.75rem]">
         {title}
       </h2>
     </header>
@@ -244,11 +244,11 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold leading-tight",
+        "inline-flex items-center gap-1.5 rounded-sm px-3 py-1 text-xs font-semibold leading-tight",
         tone === "dark" && "bg-white/[0.07] text-white/85 ring-1 ring-inset ring-white/10",
-        tone === "lime" && "bg-[var(--cv-lime)] text-[#0c1512]",
-        tone === "light" && "bg-white text-[#0c1512]",
-        tone === "outline" && "text-[var(--cv-lime)] ring-1 ring-inset ring-[#b4e332]/60",
+        tone === "lime" && "bg-[var(--cv-lime)] text-[#192440]",
+        tone === "light" && "bg-white text-[#192440]",
+        tone === "outline" && "text-[var(--cv-lime)] ring-1 ring-inset ring-[#bded50]/60",
         className
       )}
     >

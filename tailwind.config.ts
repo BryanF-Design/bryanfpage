@@ -18,7 +18,6 @@ const config: Config = {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-sans-serif", "system-ui", "sans-serif"],
-        serif: ["var(--font-serif)", "ui-serif", "Georgia", "serif"],
         jp: ["var(--font-jp)", "sans-serif"],
       },
       colors: {
@@ -56,6 +55,20 @@ const config: Config = {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
         },
+        navy: {
+          DEFAULT: "hsl(var(--navy) / <alpha-value>)",
+          deep: "hsl(var(--navy-deep) / <alpha-value>)",
+          2: "hsl(var(--navy-2) / <alpha-value>)",
+        },
+        electric: {
+          DEFAULT: "hsl(var(--electric) / <alpha-value>)",
+          deep: "hsl(var(--electric-deep) / <alpha-value>)",
+        },
+        ice: {
+          DEFAULT: "hsl(var(--ice) / <alpha-value>)",
+          2: "hsl(var(--ice-2) / <alpha-value>)",
+        },
+        danger: "hsl(var(--danger) / <alpha-value>)",
         sheet: "hsl(var(--sheet))",
         canvas: "hsl(var(--canvas))",
         ink: {
@@ -82,8 +95,7 @@ const config: Config = {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
       },
-      // Bento pop: radios generosos. `panel` es el de los paneles grandes,
-      // `card` el de las tarjetas y `inner` el de lo que vive dentro de ellas.
+      // Radios cortos: la forma la da el corte de 17°, no la esquina redonda.
       borderRadius: {
         panel: "var(--r-panel)",
         card: "var(--r-card)",
@@ -93,17 +105,13 @@ const config: Config = {
         sm: "calc(var(--radius) - 8px)",
       },
       boxShadow: {
-        soft: "0 1px 0 hsl(var(--ink) / 0.04), 0 18px 40px -24px hsl(var(--ink) / 0.35)",
-        float: "0 2px 0 hsl(var(--ink) / 0.03), 0 30px 60px -28px hsl(var(--ink) / 0.45)",
-        pop: "0 14px 30px -12px hsl(var(--ink) / 0.45)",
+        soft: "none",
+        float: "0 18px 50px -18px hsl(var(--navy-deep) / 0.55)",
+        pop: "0 10px 28px -10px hsl(var(--navy-deep) / 0.5)",
       },
       spacing: {
         gutter: "var(--gutter)",
         header: "var(--header-h)",
-      },
-      backgroundImage: {
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
       },
       keyframes: {
         "accordion-down": {

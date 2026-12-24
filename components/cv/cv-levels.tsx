@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Blocks,
@@ -73,9 +73,19 @@ function DragRow({
   always?: boolean;
 }) {
   const ref = useDragScroll<HTMLUListElement>();
+  // Con teclado se recorre con flechas, solo cuando de verdad se desliza.
+  const [slides, setSlides] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("ResizeObserver" in window)) return;
+    const observer = new ResizeObserver(() => setSlides(el.scrollWidth > el.clientWidth + 1));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
   return (
     <ul
       ref={ref}
+      tabIndex={slides ? 0 : undefined}
       data-drag-row=""
       className={cn(
         dragRowClass,
@@ -98,12 +108,12 @@ const SLIDE = "w-[80%] shrink-0 snap-start sm:w-auto";
 const POWER_ICONS: LucideIcon[] = [Code2, Network, Zap, Blocks, Clapperboard, Server, Handshake, Palette];
 
 function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn(s.glass, "rounded-[1.6rem] p-5 md:p-6", className)}>{children}</div>;
+  return <div className={cn(s.glass, "rounded-md p-5 md:p-6", className)}>{children}</div>;
 }
 
 function SectionTitle({ children, icon: Icon }: { children: React.ReactNode; icon?: LucideIcon }) {
   return (
-    <h3 className={cn(s.pixel, "flex items-center gap-2 text-xs uppercase text-white/60 md:text-[0.8rem]")}>
+    <h3 className={cn(s.pixel, "flex items-center gap-2 text-xs uppercase text-white/70 md:text-[0.8rem]")}>
       {Icon ? <Icon aria-hidden className="h-4 w-4 text-[var(--cv-lime)]" /> : null}
       {children}
     </h3>
@@ -123,7 +133,7 @@ export function ProfileLevel({ t, index }: LevelProps) {
       </div>
 
       <Card className="relative overflow-hidden">
-        <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[#b4e332]/10 blur-2xl" />
+        <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-[#bded50]/10 blur-2xl" />
         <p className="relative text-pretty text-[0.98rem] leading-relaxed text-white/85 md:text-[1.05rem]">{p.summary}</p>
       </Card>
 
@@ -134,7 +144,7 @@ export function ProfileLevel({ t, index }: LevelProps) {
             {p.classes.map((c, i) => (
               <li key={c} style={{ "--i": i } as CSSProperties}>
                 <Chip tone={i < 2 ? "lime" : "dark"} className="px-3.5 py-1.5 text-[0.8rem]">
-                  <Star aria-hidden className={cn("h-3.5 w-3.5", i < 2 ? "fill-[#0c1512]" : "text-[var(--cv-lime)]")} />
+                  <Star aria-hidden className={cn("h-3.5 w-3.5", i < 2 ? "fill-[#192440]" : "text-[var(--cv-lime)]")} />
                   {c}
                 </Chip>
               </li>
@@ -142,9 +152,9 @@ export function ProfileLevel({ t, index }: LevelProps) {
           </ul>
         </Card>
         {/* Cifra comercial del estudio (no individual): así la presenta el sitio. */}
-        <div className="relative overflow-hidden rounded-[1.6rem] bg-[var(--cv-lime)] p-5 text-[#0c1512] md:w-64 md:p-6">
-          <span aria-hidden className={cn(s.spinSlow, "absolute -right-8 -top-8 size-28 rounded-full border-[10px] border-dashed border-[#0c1512]/15")} />
-          <p className="relative font-display text-6xl font-black leading-none tracking-[-0.04em] [font-stretch:120%]">150+</p>
+        <div className="relative overflow-hidden rounded-md bg-[var(--cv-lime)] p-5 text-[#192440] md:w-64 md:p-6">
+          <span aria-hidden className={cn(s.spinSlow, "absolute -right-8 -top-8 size-28 rounded-full border-[10px] border-dashed border-[#192440]/15")} />
+          <p className="relative display-hit text-7xl">150+</p>
           <p className="relative mt-2 text-sm font-semibold leading-snug">{p.studioLabel}</p>
           <p className={cn(s.pixel, "relative mt-3 text-[0.65rem] uppercase opacity-70")}>{p.marketsLabel}</p>
         </div>
@@ -157,13 +167,13 @@ export function ProfileLevel({ t, index }: LevelProps) {
             const Icon = POWER_ICONS[i] ?? Sparkle;
             return (
               <li key={power.title} style={{ "--i": i } as CSSProperties} className={SLIDE}>
-                <Tilt className="h-full rounded-[1.4rem]">
-                  <div className={cn(s.glass, "group flex h-full flex-col rounded-[1.4rem] p-4")}>
+                <Tilt className="h-full rounded-md">
+                  <div className={cn(s.glass, "group flex h-full flex-col rounded-md p-4")}>
                     <div className="flex items-center justify-between">
-                      <span className="grid size-11 place-items-center rounded-2xl bg-[var(--cv-lime)] text-[#0c1512] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+                      <span className="grid size-11 place-items-center rounded-md bg-[var(--cv-lime)] text-[#192440] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                         <Icon aria-hidden className="h-5 w-5" strokeWidth={2.25} />
                       </span>
-                      <span className={cn(s.pixel, "text-[0.65rem] text-white/35")}>SP-{String(i + 1).padStart(2, "0")}</span>
+                      <span className={cn(s.pixel, "text-[0.65rem] text-white/70")}>SP-{String(i + 1).padStart(2, "0")}</span>
                     </div>
                     <p className="mt-3 font-bold leading-tight">{power.title}</p>
                     <p className="mt-1.5 text-sm leading-relaxed text-white/65">{power.desc}</p>
@@ -183,7 +193,7 @@ function QuestLogos({ quest, size = "md" }: { quest: Quest; size?: "sm" | "md" |
   // En los botones basta el primer logo; la ficha completa los muestra todos.
   const logos = size === "lg" ? quest.logos : quest.logos.slice(0, 1);
   const box =
-    size === "lg" ? "h-16 w-32 rounded-2xl md:h-20 md:w-40" : size === "md" ? "h-12 w-24 rounded-xl" : "h-10 w-10 rounded-xl";
+    size === "lg" ? "h-16 w-32 rounded-md md:h-20 md:w-40" : size === "md" ? "h-12 w-24 rounded" : "h-10 w-10 rounded";
   if (quest.logos.length === 0) {
     return (
       <span
@@ -191,7 +201,7 @@ function QuestLogos({ quest, size = "md" }: { quest: Quest; size?: "sm" | "md" |
         className={cn(
           s.pixel,
           "grid shrink-0 place-items-center bg-white/[0.06] text-sm font-bold text-[var(--cv-lime)] ring-1 ring-inset ring-white/10",
-          size === "sm" ? box : "h-12 w-12 rounded-xl"
+          size === "sm" ? box : "h-12 w-12 rounded"
         )}
       >
         {quest.monogram}
@@ -224,14 +234,14 @@ function QuestDetail({ quest, t }: { quest: Quest; t: CvDict }) {
         ? `${quest.period} ${t.ui.today}`
         : quest.period;
   return (
-    <article className={cn(s.glass, s.biteBr, "relative overflow-hidden rounded-[1.8rem] p-5 md:p-7")}>
-      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--cv-lime)] via-[#b4e332]/40 to-transparent" />
+    <article className={cn(s.glass, s.biteBr, "relative overflow-hidden rounded-md p-5 md:p-7")}>
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[var(--cv-lime)] via-[#bded50]/40 to-transparent" />
       <div className="flex flex-col items-start gap-4 sm:flex-row">
         <QuestLogos quest={quest} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <Chip tone={quest.kind === "main" ? "lime" : "outline"}>{t.quests.kinds[quest.kind]}</Chip>
-            <span className={cn(s.pixel, "text-xs text-white/60")}>{period}</span>
+            <span className={cn(s.pixel, "text-xs text-white/70")}>{period}</span>
           </div>
           <h3 className="mt-2 text-xl font-extrabold leading-tight md:text-2xl">{q.role}</h3>
           {quest.url ? (
@@ -305,22 +315,22 @@ export function QuestsLevel({ t, index }: LevelProps) {
         onClick={() => setActive(quest.id)}
         aria-pressed={selected}
         className={cn(
-          "group relative flex w-full items-center gap-3 rounded-2xl p-3 text-left transition-all duration-300",
+          "group relative flex w-full items-center gap-3 rounded-md p-3 text-left transition-all duration-300",
           selected
-            ? "bg-white text-[#0c1512] shadow-[0_14px_30px_-12px_rgb(180_227_50/0.6)]"
-            : cn(s.glass, "hover:-translate-y-0.5 hover:border-[#b4e332]/50"),
+            ? "bg-white text-[#192440] shadow-[0_14px_30px_-12px_rgb(189_237_80/0.6)]"
+            : cn(s.glass, "hover:-translate-y-0.5 hover:border-[#bded50]/50"),
           compact ? "min-h-[4rem]" : "min-h-[5rem]"
         )}
       >
         <QuestLogos quest={quest} size={compact ? "sm" : "md"} />
         <span className="min-w-0 flex-1">
           <span className={cn("line-clamp-2 block text-sm font-bold leading-tight", selected && "pr-10")}>{quest.company}</span>
-          <span className={cn(s.pixel, "mt-0.5 block text-[0.62rem] uppercase", selected ? "text-[#0c1512]/60" : "text-white/50")}>
+          <span className={cn(s.pixel, "mt-0.5 block text-[0.62rem] uppercase", selected ? "text-[#192440]/75" : "text-white/70")}>
             {t.quests.kinds[quest.kind]}
           </span>
         </span>
         {selected && (
-          <span aria-hidden className={cn(s.pixel, "absolute right-2 top-2 rounded-full bg-[var(--cv-lime)] px-1.5 py-px text-[0.55rem] text-[#0c1512]")}>
+          <span aria-hidden className={cn(s.pixel, "absolute right-2 top-2 rounded-sm bg-[var(--cv-lime)] px-1.5 py-px text-[0.55rem] text-[#192440]")}>
             ▶ ON
           </span>
         )}
@@ -390,7 +400,7 @@ export function InventoryLevel({ t, index }: LevelProps) {
     <div className={cn(s.levelEnter, "space-y-5")}>
       <LevelHeader index={index} levelLabel={t.ui.level} eyebrow={t.inventory.eyebrow} title={t.inventory.title} />
 
-      <div className="flex flex-wrap items-center gap-3 text-xs text-white/60">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-white/70">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-[4px] ring-2 ring-[var(--cv-lime)]" />
           {t.inventory.tiers.core}
@@ -406,13 +416,13 @@ export function InventoryLevel({ t, index }: LevelProps) {
         aria-live="polite"
         className={cn(
           s.glass,
-          "flex min-h-[5.25rem] items-center gap-4 rounded-[1.4rem] p-4 transition-colors",
-          pickedItem && "border-[#b4e332]/50"
+          "flex min-h-[5.25rem] items-center gap-4 rounded-md p-4 transition-colors",
+          pickedItem && "border-[#bded50]/50"
         )}
       >
         {pickedItem ? (
           <>
-            <span key={pickedItem.id} className={cn(s.slot, s.luminaSwap, "grid size-14 shrink-0 place-items-center rounded-2xl")}>
+            <span key={pickedItem.id} className={cn(s.slot, s.luminaSwap, "grid size-14 shrink-0 place-items-center rounded-md")}>
               <ItemIcon item={pickedItem} className="h-8 w-8" />
             </span>
             <span className="min-w-0">
@@ -423,7 +433,7 @@ export function InventoryLevel({ t, index }: LevelProps) {
             </span>
           </>
         ) : (
-          <p className="text-sm text-white/55">
+          <p className="text-sm text-white/70">
             <Sparkle aria-hidden className="mr-1.5 inline h-4 w-4 text-[var(--cv-lime)]" />
             {t.inventory.hint}
           </p>
@@ -449,7 +459,7 @@ export function InventoryLevel({ t, index }: LevelProps) {
                       className={cn(
                         s.slot,
                         item.tier === "core" && s.slotCore,
-                        "flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl p-2 text-center",
+                        "flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-md p-2 text-center",
                         picked === item.id && "!border-[var(--cv-lime)]"
                       )}
                     >
@@ -491,11 +501,11 @@ export function TrophiesLevel({ t, index }: LevelProps) {
                 onClick={() => setActive(trophy.id)}
                 aria-pressed={selected}
                 className={cn(
-                  "flex h-14 min-w-[9.5rem] items-center gap-2.5 rounded-2xl px-3 text-left text-sm font-bold transition-all duration-300",
-                  selected ? "bg-[var(--cv-lime)] text-[#0c1512]" : cn(s.glass, "text-white/80 hover:text-white")
+                  "flex h-14 min-w-[9.5rem] items-center gap-2.5 rounded-md px-3 text-left text-sm font-bold transition-all duration-300",
+                  selected ? "bg-[var(--cv-lime)] text-[#192440]" : cn(s.glass, "text-white/80 hover:text-white")
                 )}
               >
-                <span aria-hidden className={cn(s.pixel, "text-[0.65rem]", selected ? "text-[#0c1512]/60" : "text-[var(--cv-lime)]")}>
+                <span aria-hidden className={cn(s.pixel, "text-[0.65rem]", selected ? "text-[#192440]/75" : "text-[var(--cv-lime)]")}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="whitespace-nowrap">{trophy.name}</span>
@@ -510,19 +520,19 @@ export function TrophiesLevel({ t, index }: LevelProps) {
         return (
           <div key={trophy.id} className={cn(trophy.id === active ? "block" : "hidden print:block", "print:mb-4")}>
             <article className="grid gap-4 xl:grid-cols-[1.25fr_1fr]">
-              <Tilt max={6} className="rounded-[1.6rem]">
-                <div className={cn(s.glass, s.luminaSwap, "overflow-hidden rounded-[1.6rem] p-2")}>
+              <Tilt max={6} className="rounded-md">
+                <div className={cn(s.glass, s.luminaSwap, "overflow-hidden rounded-md p-2")}>
                   {/* Marco de navegador. */}
                   <div className="flex items-center gap-1.5 px-3 py-2">
                     <span className="size-2.5 rounded-full bg-[#ff5f57]" />
                     <span className="size-2.5 rounded-full bg-[#febc2e]" />
                     <span className="size-2.5 rounded-full bg-[#28c840]" />
-                    <span className="ml-3 truncate rounded-full bg-white/[0.06] px-3 py-0.5 text-[0.7rem] text-white/50">
+                    <span className="ml-3 truncate rounded-sm bg-white/[0.06] px-3 py-0.5 text-[0.7rem] text-white/70">
                       {trophy.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                     </span>
                   </div>
                   <div
-                    className="relative overflow-hidden rounded-[1.1rem] bg-black"
+                    className="relative overflow-hidden rounded-md bg-black"
                     style={{ aspectRatio: `${trophy.shot.w} / ${trophy.shot.h}` }}
                   >
                     <Image
@@ -535,18 +545,18 @@ export function TrophiesLevel({ t, index }: LevelProps) {
                   </div>
                 </div>
               </Tilt>
-              <div className={cn(s.glass, "relative flex flex-col rounded-[1.6rem] p-5 md:p-6")}>
+              <div className={cn(s.glass, "relative flex flex-col rounded-md p-5 md:p-6")}>
                 <div className="flex items-center gap-3">
                   {trophy.logo ? (
                     <LogoTile
                       logo={trophy.logo}
                       alt={trophy.name}
-                      className="h-14 w-28 shrink-0 rounded-2xl"
+                      className="h-14 w-28 shrink-0 rounded-md"
                       imgClassName={trophy.logo.w / trophy.logo.h < 1.3 ? "h-[76%]" : undefined}
                     />
                   ) : (
-                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[var(--cv-lime)] text-[#0c1512]">
-                      <Star aria-hidden className="h-6 w-6 fill-[#0c1512]" />
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-md bg-[var(--cv-lime)] text-[#192440]">
+                      <Star aria-hidden className="h-6 w-6 fill-[#192440]" />
                     </span>
                   )}
                   <div className="min-w-0">
@@ -562,7 +572,7 @@ export function TrophiesLevel({ t, index }: LevelProps) {
                   href={trophy.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-auto inline-flex w-fit items-center gap-2 self-start rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0c1512] transition-transform duration-200 hover:-translate-y-0.5 max-xl:mt-5 xl:mt-6"
+                  className="mt-auto inline-flex w-fit items-center gap-2 self-start rounded-sm bg-white px-5 py-2.5 text-sm font-bold text-[#192440] transition-transform duration-200 hover:-translate-y-0.5 max-xl:mt-5 xl:mt-6"
                 >
                   {t.ui.visit}
                   <ArrowUpRight aria-hidden className="h-4 w-4" />
@@ -582,9 +592,9 @@ export function TrophiesLevel({ t, index }: LevelProps) {
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(s.glass, "group block overflow-hidden rounded-2xl transition-transform duration-300 hover:-translate-y-1")}
+                className={cn(s.glass, "group block overflow-hidden rounded-md transition-transform duration-300 hover:-translate-y-1")}
               >
-                <span className="relative block aspect-[16/9] overflow-hidden bg-[#0a1210]">
+                <span className="relative block aspect-[16/9] overflow-hidden bg-[#131c36]">
                   {project.shot ? (
                     <Image
                       src={project.shot}
@@ -620,7 +630,7 @@ export function TrophiesLevel({ t, index }: LevelProps) {
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(s.glass, "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors hover:border-[#b4e332]/60")}
+                className={cn(s.glass, "inline-flex items-center gap-1.5 rounded-sm px-4 py-2 text-sm font-semibold transition-colors hover:border-[#bded50]/60")}
               >
                 {project.name}
                 <ArrowUpRight aria-hidden className="h-3.5 w-3.5 text-[var(--cv-lime)]" />
@@ -643,11 +653,11 @@ export function AcademyLevel({ t, index }: LevelProps) {
       <ul className="grid gap-3 md:grid-cols-2">
         {a.education.map((ed, i) => (
           <li key={ed.school}>
-            <Tilt className="h-full rounded-[1.6rem]">
+            <Tilt className="h-full rounded-md">
               <div
                 className={cn(
-                  "flex h-full flex-col rounded-[1.6rem] p-5 md:p-6",
-                  i === 0 ? "bg-white text-[#0c1512]" : cn(s.glass)
+                  "flex h-full flex-col rounded-md p-5 md:p-6",
+                  i === 0 ? "bg-white text-[#192440]" : cn(s.glass)
                 )}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -655,25 +665,25 @@ export function AcademyLevel({ t, index }: LevelProps) {
                     <LogoTile
                       logo={EDUCATION_LOGOS[i]!}
                       alt={ed.school}
-                      className="size-16 shrink-0 rounded-2xl ring-1 ring-[#0c1512]/10"
+                      className="size-16 shrink-0 rounded-md ring-1 ring-[#192440]/10"
                       imgClassName="h-[84%] w-[84%]"
                     />
                   ) : (
                     <span
                       className={cn(
-                        "grid size-16 shrink-0 place-items-center rounded-2xl",
-                        i === 0 ? "bg-[#0c1512] text-[var(--cv-lime)]" : "bg-[var(--cv-lime)] text-[#0c1512]"
+                        "grid size-16 shrink-0 place-items-center rounded-md",
+                        i === 0 ? "bg-[#192440] text-[var(--cv-lime)]" : "bg-[var(--cv-lime)] text-[#192440]"
                       )}
                     >
                       <GraduationCap aria-hidden className="h-7 w-7" />
                     </span>
                   )}
-                  <span className={cn(s.pixel, "text-xs", i === 0 ? "text-[#0c1512]/60" : "text-white/60")}>
+                  <span className={cn(s.pixel, "text-xs", i === 0 ? "text-[#192440]/75" : "text-white/70")}>
                     {ed.period.endsWith("–") ? `${ed.period} ${t.ui.today}` : ed.period}
                   </span>
                 </div>
                 <p className="mt-4 text-lg font-extrabold leading-snug">{ed.degree}</p>
-                <p className={cn("mt-1 text-sm", i === 0 ? "text-[#0c1512]/65" : "text-white/65")}>{ed.school}</p>
+                <p className={cn("mt-1 text-sm", i === 0 ? "text-[#192440]/75" : "text-white/65")}>{ed.school}</p>
               </div>
             </Tilt>
           </li>
@@ -686,12 +696,12 @@ export function AcademyLevel({ t, index }: LevelProps) {
           <ol className="relative mt-4 space-y-3 before:absolute before:bottom-2 before:left-[1.45rem] before:top-2 before:w-px before:bg-white/15">
             {a.courses.map((c, i) => (
               <li key={`${c.year}-${i}`} className="relative flex items-start gap-3">
-                <span className={cn(s.pixel, "relative z-10 grid h-7 w-[2.9rem] shrink-0 place-items-center rounded-full bg-[var(--cv-lime)] text-[0.65rem] font-bold text-[#0c1512]")}>
+                <span className={cn(s.pixel, "relative z-10 grid h-7 w-[2.9rem] shrink-0 place-items-center rounded-full bg-[var(--cv-lime)] text-[0.65rem] font-bold text-[#192440]")}>
                   {c.year}
                 </span>
                 <span className="min-w-0 pt-0.5">
                   <span className="block text-sm font-semibold leading-snug">{c.name}</span>
-                  {c.org ? <span className="block text-xs text-white/55">{c.org}</span> : null}
+                  {c.org ? <span className="block text-xs text-white/70">{c.org}</span> : null}
                 </span>
               </li>
             ))}
@@ -701,8 +711,8 @@ export function AcademyLevel({ t, index }: LevelProps) {
           <SectionTitle icon={Languages}>{a.languagesTitle}</SectionTitle>
           <ul className="mt-4 space-y-3">
             {a.languages.map((l, i) => (
-              <li key={l.name} className="flex items-center gap-3 rounded-2xl bg-white/[0.05] p-3.5">
-                <span className={cn(s.pixel, "grid size-11 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-[#0c1512]")}>
+              <li key={l.name} className="flex items-center gap-3 rounded-md bg-white/[0.05] p-3.5">
+                <span className={cn(s.pixel, "grid size-11 shrink-0 place-items-center rounded bg-white text-sm font-bold text-[#192440]")}>
                   {i === 0 ? "ES" : "EN"}
                 </span>
                 <span>
@@ -734,15 +744,15 @@ export function ContactLevel({ t, index }: LevelProps) {
     <div className={cn(s.levelEnter, "space-y-5")}>
       <LevelHeader index={index} levelLabel={t.ui.level} eyebrow={c.eyebrow} title={c.text} />
 
-      <div className="relative overflow-hidden rounded-[2rem] bg-[var(--cv-paper)] px-5 pb-6 pt-10 text-[#0c1512] md:px-10 md:pb-10 md:pt-14">
+      <div className="relative overflow-hidden rounded-md bg-[var(--cv-paper)] px-5 pb-6 pt-10 text-[#192440] md:px-10 md:pb-10 md:pt-14">
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70 [background-image:linear-gradient(rgb(12_21_18/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(12_21_18/0.07)_1px,transparent_1px)] [background-size:22px_22px]"
+          className="pointer-events-none absolute inset-0 opacity-70 [background-image:linear-gradient(rgb(25_36_64/0.07)_1px,transparent_1px),linear-gradient(90deg,rgb(25_36_64/0.07)_1px,transparent_1px)] [background-size:22px_22px]"
         />
         <div className="relative grid items-end gap-6 md:grid-cols-[1fr_auto]">
           <div>
             <span className={cn(s.selected, "inline-block bg-[var(--cv-lime)] px-4 py-1 md:px-6")}>
-              <span className="block font-display text-[2.35rem] font-black leading-[0.95] tracking-[-0.04em] [font-stretch:118%] min-[420px]:text-[2.9rem] sm:text-7xl sm:[font-stretch:125%] md:text-8xl">
+              <span className="block display-hit text-[3.4rem] min-[420px]:text-[4rem] sm:text-8xl md:text-8xl">
                 {c.thank}
               </span>
               <span aria-hidden className={s.handleBl} />
@@ -769,8 +779,8 @@ export function ContactLevel({ t, index }: LevelProps) {
               {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               {...(href.endsWith(".vcf") ? { download: "bryan-f.vcf" } : {})}
               className={cn(
-                "group flex min-h-[3.75rem] items-center justify-between gap-3 rounded-2xl px-5 font-bold transition-all duration-200 hover:-translate-y-0.5",
-                primary ? "bg-[var(--cv-lime)] text-[#0c1512]" : cn(s.glass, "hover:border-[#b4e332]/60")
+                "group flex min-h-[3.75rem] items-center justify-between gap-3 rounded-md px-5 font-bold transition-all duration-200 hover:-translate-y-0.5",
+                primary ? "bg-[var(--cv-lime)] text-[#192440]" : cn(s.glass, "hover:border-[#bded50]/60")
               )}
             >
               {label}
@@ -782,7 +792,7 @@ export function ContactLevel({ t, index }: LevelProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="flex min-h-[3.75rem] w-full items-center justify-between gap-3 rounded-2xl bg-white px-5 font-bold text-[#0c1512] transition-all duration-200 hover:-translate-y-0.5"
+            className="flex min-h-[3.75rem] w-full items-center justify-between gap-3 rounded-md bg-white px-5 font-bold text-[#192440] transition-all duration-200 hover:-translate-y-0.5"
           >
             {c.print}
             <Printer aria-hidden className="h-5 w-5" />
@@ -801,7 +811,7 @@ export function ContactLevel({ t, index }: LevelProps) {
             </li>
           ))}
         </ul>
-        <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/60">
+        <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/70">
           <a href={`mailto:${CV_CONTACT.email}`} className="hover:text-white">
             {CV_CONTACT.email}
           </a>

@@ -25,8 +25,8 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
   ];
 
   return (
-    <Tilt max={5} className={cn("rounded-[2rem]", compact ? "mt-20" : "mt-16")}>
-      <div className="relative rounded-[2rem] bg-white p-4 pt-0 text-[#0c1512] shadow-[0_30px_60px_-28px_rgb(180_227_50/0.55)] sm:p-5 sm:pt-0">
+    <Tilt max={5} className={cn("rounded-md", compact ? "mt-20" : "mt-16")}>
+      <div className="relative rounded-md bg-white p-4 pt-0 text-[#192440] shadow-[0_30px_60px_-28px_rgb(189_237_80/0.55)] sm:p-5 sm:pt-0">
         <div className={cn("flex gap-4", compact ? "items-end" : "flex-col")}>
           {/* Retrato: el recorte sale del marco hacia arriba. */}
           <div
@@ -37,7 +37,7 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
           >
             <span
               aria-hidden
-              className="absolute inset-x-0 bottom-0 top-[22%] rounded-[1.5rem] bg-[var(--cv-lime)] [background-image:linear-gradient(rgb(12_21_18/0.1)_1px,transparent_1px),linear-gradient(90deg,rgb(12_21_18/0.1)_1px,transparent_1px)] [background-size:16px_16px]"
+              className="absolute inset-x-0 bottom-0 top-[22%] rounded-md bg-[var(--cv-lime)] [background-image:linear-gradient(rgb(25_36_64/0.1)_1px,transparent_1px),linear-gradient(90deg,rgb(25_36_64/0.1)_1px,transparent_1px)] [background-size:16px_16px]"
             />
             <Image
               src="/img/cv/bryan-photo.webp"
@@ -46,21 +46,21 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
               height={1013}
               priority={!compact}
               sizes={compact ? "160px" : "320px"}
-              className="absolute inset-x-0 bottom-0 h-[112%] w-full rounded-b-[1.5rem] object-cover object-top drop-shadow-[0_10px_14px_rgb(12_21_18/0.3)] [transform:translateZ(40px)]"
+              className="absolute inset-x-0 bottom-0 h-[112%] w-full rounded-b-md object-cover object-top drop-shadow-[0_10px_14px_rgb(25_36_64/0.3)] [transform:translateZ(40px)]"
             />
           </div>
 
           <div className="min-w-0 flex-1 pb-1">
             {/* La etiqueta va con el texto, nunca encima de la foto. */}
-            <span className={cn(s.pixel, "mb-1.5 inline-block rounded-full bg-[#0c1512] px-2 py-0.5 text-[0.6rem] text-[var(--cv-lime)]")}>
+            <span className={cn(s.pixel, "mb-1.5 inline-block rounded-sm bg-[#192440] px-2 py-0.5 text-[0.6rem] text-[var(--cv-lime)]")}>
               {t.ui.player}
             </span>
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#0c1512]/60">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#192440]/75">
               <span aria-hidden className={cn(s.pulse, "size-2 rounded-full bg-[#2fbf4a]")} />
               {t.ui.statusValue}
             </p>
-            <p className="mt-1 font-display text-[1.9rem] font-black leading-none tracking-[-0.03em] [font-stretch:115%]">Bryan F.</p>
-            <p className="mt-1 text-[0.78rem] font-medium leading-snug text-[#0c1512]/60">Bryan Fernando López López</p>
+            <p className="mt-1 display-hit text-[2.6rem]">Bryan F.</p>
+            <p className="mt-1 text-[0.78rem] font-medium leading-snug text-[#192440]/75">Bryan Fernando López López</p>
           </div>
         </div>
 
@@ -69,16 +69,16 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
             <div
               key={label}
               className={cn(
-                "flex items-start gap-2.5 rounded-xl bg-[#0c1512]/[0.04] px-3 py-2",
+                "relative rounded bg-[#192440]/[0.04] py-2 pl-[2.35rem] pr-3",
                 // En escritorio muy bajo basta con la clase; el resto está en el CV.
                 !compact && i > 0 && "[@media(max-height:780px)]:hidden"
               )}
             >
-              <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-[#0c1512]/70" />
-              <div className="min-w-0">
-                <dt className={cn(s.pixel, "text-[0.58rem] uppercase text-[#0c1512]/50")}>{label}</dt>
-                <dd className="text-[0.82rem] font-semibold leading-snug">{value}</dd>
-              </div>
+              <dt className={cn(s.pixel, "text-[0.58rem] uppercase text-[#192440]/75")}>
+                <Icon aria-hidden className="absolute left-3 top-2.5 h-4 w-4 text-[#192440]/70" />
+                {label}
+              </dt>
+              <dd className="text-[0.82rem] font-semibold leading-snug">{value}</dd>
             </div>
           ))}
         </dl>
@@ -88,11 +88,11 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
             ficha y Lumina quepan juntas. */}
         <div className={cn("mt-4", !compact && "[@media(max-height:1000px)]:hidden")}>
           <div className="flex items-center justify-between">
-            <span className={cn(s.pixel, "flex items-center gap-1.5 text-[0.62rem] uppercase text-[#0c1512]/60")}>
+            <span className={cn(s.pixel, "flex items-center gap-1.5 text-[0.62rem] uppercase text-[#192440]/75")}>
               <Crosshair aria-hidden className="h-3.5 w-3.5" />
               {t.ui.xp}
             </span>
-            <span className={cn(s.pixel, "text-[0.62rem] text-[#0c1512]/60")}>
+            <span className={cn(s.pixel, "text-[0.62rem] text-[#192440]/75")}>
               {t.ui.xpValue.replace("{year}", String(CAREER_START))}
             </span>
           </div>
@@ -106,16 +106,16 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
               />
             ))}
           </div>
-          <div className={cn(s.pixel, "mt-1 flex justify-between text-[0.55rem] text-[#0c1512]/45")}>
+          <div className={cn(s.pixel, "mt-1 flex justify-between text-[0.55rem] text-[#192440]/75")}>
             <span>{CAREER_START}</span>
             <span>{NOW}</span>
           </div>
         </div>
 
         <div className={cn("mt-4 flex flex-wrap items-center gap-1.5", !compact && "[@media(max-height:1000px)]:hidden")}>
-          <span className={cn(s.pixel, "mr-1 text-[0.6rem] uppercase text-[#0c1512]/50")}>{t.ui.languages}</span>
+          <span className={cn(s.pixel, "mr-1 text-[0.6rem] uppercase text-[#192440]/75")}>{t.ui.languages}</span>
           {t.academy.languages.map((l, i) => (
-            <span key={l.name} className="rounded-full bg-[#0c1512] px-2.5 py-1 text-[0.7rem] font-semibold text-white">
+            <span key={l.name} className="rounded-sm bg-[#192440] px-2.5 py-1 text-[0.7rem] font-semibold text-white">
               {i === 0 ? "ES" : "EN"} · {l.level}
             </span>
           ))}

@@ -296,10 +296,10 @@ export function CvGame() {
             className={cn(
               "group relative shrink-0 snap-center transition-all duration-300",
               orientation === "vertical"
-                ? "flex w-full flex-col items-center gap-1 rounded-[1.3rem] px-1 py-2.5 [@media(max-height:820px)]:py-1.5"
+                ? "flex w-full flex-col items-center gap-1 rounded-md px-1 py-2.5 [@media(max-height:820px)]:py-1.5"
                 : "flex items-center gap-2 rounded-full py-2 pl-2 pr-4",
               active
-                ? "bg-[var(--cv-lime)] text-[#0c1512] shadow-[0_10px_30px_-10px_rgb(180_227_50/0.8)]"
+                ? "bg-[var(--cv-lime)] text-[#192440] shadow-[0_10px_30px_-10px_rgb(189_237_80/0.8)]"
                 : cn(s.glass, "text-white/75 hover:text-white")
             )}
           >
@@ -307,7 +307,7 @@ export function CvGame() {
               className={cn(
                 "grid place-items-center rounded-full transition-transform duration-300 group-hover:scale-110",
                 orientation === "vertical" ? "size-10 [@media(max-height:820px)]:size-8" : "size-8",
-                active ? "bg-[#0c1512] text-[var(--cv-lime)]" : "bg-white/[0.06]"
+                active ? "bg-[#192440] text-[var(--cv-lime)]" : "bg-white/[0.06]"
               )}
             >
               <Icon aria-hidden className={orientation === "vertical" ? "h-5 w-5" : "h-4 w-4"} />
@@ -320,7 +320,7 @@ export function CvGame() {
               className={cn(
                 s.pixel,
                 orientation === "vertical" ? "text-[0.55rem] [@media(max-height:820px)]:hidden" : "hidden",
-                active ? "text-[#0c1512]/60" : "text-white/35"
+                active ? "text-[#192440]/75" : "text-white/70"
               )}
             >
               {String(i + 1).padStart(2, "0")}
@@ -342,7 +342,7 @@ export function CvGame() {
 
       {/* HUD superior. */}
       <header className="relative z-20 mx-auto flex max-w-[1440px] items-center gap-3 px-3 pt-3 sm:px-5 sm:pt-4">
-        <Link href="/" aria-label="BryanF Design" className="shrink-0">
+        <Link href="/" aria-label="BryanF Design" className="inline-flex min-h-11 shrink-0 items-center">
           <Image
             src="/img/brand/logo-light.png"
             alt="BryanF Design"
@@ -352,12 +352,12 @@ export function CvGame() {
             className="h-auto w-[96px] sm:w-[118px]"
           />
         </Link>
-        <span className={cn(s.pixel, "hidden rounded-full bg-white/[0.06] px-3 py-1.5 text-[0.65rem] uppercase text-white/70 ring-1 ring-inset ring-white/10 md:inline-block")}>
+        <span className={cn(s.pixel, "hidden rounded-sm bg-white/[0.06] px-3 py-1.5 text-[0.65rem] uppercase text-white/70 ring-1 ring-inset ring-white/10 md:inline-block")}>
           CV · {t.start.edition}
         </span>
-        <span className={cn(s.pixel, "hidden text-[0.6rem] text-white/40 xl:inline")}>{t.ui.keysHint}</span>
+        <span className={cn(s.pixel, "hidden text-[0.6rem] text-white/70 xl:inline")}>{t.ui.keysHint}</span>
         <div className="ml-auto flex items-center gap-2">
-          <span className={cn(s.pixel, "hidden text-[0.7rem] text-white/60 sm:inline")}>
+          <span className={cn(s.pixel, "hidden text-[0.7rem] text-white/70 sm:inline")}>
             {t.ui.level.toUpperCase()} <span className="text-[var(--cv-lime)]">{String(levelIndex + 1).padStart(2, "0")}</span>/
             {String(LEVELS.length).padStart(2, "0")}
           </span>
@@ -367,7 +367,7 @@ export function CvGame() {
             onClick={() => window.print()}
             aria-label={t.ui.print}
             title={t.ui.print}
-            className="grid size-10 place-items-center rounded-full bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.12] print:hidden"
+            className="grid size-11 place-items-center rounded-full bg-white/[0.07] text-white ring-1 ring-inset ring-white/10 transition-colors hover:bg-white/[0.12] print:hidden"
           >
             <Printer aria-hidden className="h-4 w-4" />
           </button>
@@ -375,7 +375,7 @@ export function CvGame() {
       </header>
 
       {/* Selector de niveles en teléfono y tableta: fila pegada arriba. */}
-      <nav className="sticky top-0 z-30 mt-2 bg-gradient-to-b from-[#050a08] via-[#050a08]/95 to-transparent px-3 pb-3 pt-2 print:hidden sm:px-5 lg:hidden">
+      <nav className="sticky top-0 z-30 mt-2 bg-gradient-to-b from-[#0f1730] via-[#0f1730]/95 to-transparent px-3 pb-3 pt-2 print:hidden sm:px-5 lg:hidden">
         {levelTabs("horizontal")}
         {/* Barra de avance del recorrido. */}
         <div aria-hidden className="mt-2 flex gap-1">
@@ -419,13 +419,13 @@ export function CvGame() {
                 className="relative"
               >
                 {/* El fondo lleva la "mordida"; el número de nivel vive en ella. */}
-                <div aria-hidden className={cn(s.glass, s.bite, "absolute inset-0 rounded-[2rem] md:rounded-[2.4rem]")} />
+                <div aria-hidden className={cn(s.glass, s.bite, "absolute inset-0 rounded-md md:rounded-md")} />
                 <span
                   aria-hidden
                   className={cn(
                     s.pixel,
                     s.pulse,
-                    "absolute left-[3px] top-[3px] z-10 grid size-[2.9rem] place-items-center rounded-full bg-[var(--cv-lime)] text-base font-bold text-[#0c1512] md:left-1 md:top-1 md:size-[3.6rem] md:text-xl"
+                    "absolute left-[3px] top-[3px] z-10 grid size-[2.9rem] place-items-center rounded-full bg-[var(--cv-lime)] text-base font-bold text-[#192440] md:left-1 md:top-1 md:size-[3.6rem] md:text-xl"
                   )}
                 >
                   {String(i + 1).padStart(2, "0")}

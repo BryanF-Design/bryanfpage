@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://www.bryanfdesign.com";
+
+/** Imagen para compartir en redes: la portada del sitio, en 1200×630. */
+export const OG_IMAGE = {
+  url: "/img/og-bryanf.jpg",
+  width: 1200,
+  height: 630,
+  alt: "BryanF Design. El que te contesta diseña y programa tu página web.",
+} as const;
 export const BRAND_NAME = "BryanF Design";
 export const CONTACT_EMAIL = "bryanf@bryanfdesign.com";
 export const WHATSAPP_URL = "https://wa.me/525663012505";
@@ -435,20 +443,13 @@ export function createServiceMetadata(page: ServicePage): Metadata {
       url: path,
       title: page.metaTitle,
       description: page.metaDescription,
-      images: [
-        {
-          url: "/img/og-bryanf-apex.png",
-          width: 1200,
-          height: 630,
-          alt: `${BRAND_NAME}: Haz que pase`,
-        },
-      ],
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: page.metaTitle,
       description: page.metaDescription,
-      images: ["/img/og-bryanf-apex.png"],
+      images: [OG_IMAGE.url],
     },
     robots: { index: true, follow: true },
   };

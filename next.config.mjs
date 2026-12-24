@@ -21,22 +21,10 @@ const nextConfig = {
       { source: "/gracias.html", destination: "/gracias", permanent: true },
     ];
   },
-  // Clean URLs for the legacy pages still served as static files from /public
-  // (legal pages + post-payment briefing, pending migration to Next routes).
-  // `/crear-web` ya NO se reescribe: ahora es una ruta React real
-  // (app/crear-web) con el Configurador nuevo y el catálogo centralizado.
-  async rewrites() {
-    return [
-      { source: "/privacidad", destination: "/privacidad.html" },
-      { source: "/terminos", destination: "/terminos.html" },
-      { source: "/gracias", destination: "/gracias.html" },
-    ];
-  },
   // Baseline security headers on every response.
   async headers() {
     // 'unsafe-inline' on script/style is required by GA/Clarity's inline init
-    // snippets, the JSON-LD block, and a legacy inline onload= swap on
-    // crear-web.html — none of them are attacker-controlled, and the real
+    // snippets and the JSON-LD block. None of them are attacker-controlled; the real
     // protection here is the origin allowlist (blocks injected <script src>
     // from a third-party domain) plus frame-ancestors/object-src/base-uri.
     const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
