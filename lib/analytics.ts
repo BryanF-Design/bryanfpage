@@ -1,4 +1,5 @@
-type AnalyticsParams = Record<string, string | number | boolean | undefined>;
+type AnalyticsValue = string | number | boolean | undefined;
+type AnalyticsParams = Record<string, AnalyticsValue | Record<string, AnalyticsValue>[]>;
 
 /** Propiedad GA4 del sitio (flujo web de www.bryanfdesign.com). */
 export const GA_MEASUREMENT_ID = "G-4GLGP6X573";
@@ -17,7 +18,7 @@ export const PRODUCTION_HOSTS = ["www.bryanfdesign.com", "bryanfdesign.com"];
  *  - el navegador está marcado como interno: abrir cualquier página con
  *    `?interno=1` lo marca (se guarda en localStorage) y `?interno=0` lo
  *    desmarca. Sirve para que Bryan y su equipo no se cuenten.
- * Se copia tal cual en public/gracias.html (página estática).
+
  */
 export const TRACKING_GUARD = `(function(){try{var h=location.hostname;var prod=${JSON.stringify(
   PRODUCTION_HOSTS

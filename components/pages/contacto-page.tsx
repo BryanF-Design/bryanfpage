@@ -1,88 +1,75 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import Image from "next/image";
+import { Mail, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
+import { MessageComposer } from "@/components/message-composer";
 import { PageIntro } from "@/components/pages/page-intro";
 import { SubPageShell } from "@/components/pages/sub-page-shell";
+import { ClosingCta } from "@/components/sections/closing-cta";
+import { Faq } from "@/components/sections/faq";
+import { WorldPresence } from "@/components/sections/world-presence";
 import { useLanguage } from "@/lib/i18n/context";
+import { EMAIL, PHONE, WHATSAPP_URL } from "@/lib/site-nav";
 
-const WorldPresence = dynamic(() =>
-  import("@/components/sections/world-presence").then((m) => m.WorldPresence)
-);
-const Faq = dynamic(() => import("@/components/sections/faq").then((m) => m.Faq));
-const ClosingCta = dynamic(() =>
-  import("@/components/sections/closing-cta").then((m) => m.ClosingCta)
-);
-
-/**
- * /contacto — canales de contacto, todas las preguntas frecuentes y los
- * lugares donde hemos trabajado (los dos últimos, antes en el inicio).
- */
+/** /contacto: canales, redactor de mensaje, todas las preguntas y presencia. */
 export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown> }) {
   const { t } = useLanguage();
-  const channels = [
-    {
-      Icon: FaWhatsapp,
-      label: t.pages.contacto.whatsapp,
-      value: t.closingCta.ctaSecondary,
-      href: "https://wa.me/525663012505",
-      external: true,
-    },
-    {
-      Icon: Mail,
-      label: t.pages.contacto.email,
-      value: "bryanf@bryanfdesign.com",
-      href: "mailto:bryanf@bryanfdesign.com",
-      external: false,
-    },
-    {
-      Icon: Phone,
-      label: t.pages.contacto.phone,
-      value: "+52 56 6301 2505",
-      href: "tel:+525663012505",
-      external: false,
-    },
-  ];
+  const c = t.pages.contacto;
 
   return (
     <SubPageShell jsonLd={[faqJsonLd]}>
       <PageIntro
-        eyebrow={t.pages.contacto.eyebrow}
-        title={t.pages.contacto.title}
-        subtitle={t.pages.contacto.subtitle}
-        aside={
-          <ul data-fx="stagger" className="flex flex-col gap-2">
-            {channels.map(({ Icon, label, value, href, external }, i) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className={
-                    i === 0
-                      ? "group flex min-h-16 items-center gap-4 rounded-card bg-lime p-3 pr-3.5 text-ink transition-transform duration-200 hover:-translate-y-0.5"
-                      : "group flex min-h-16 items-center gap-4 rounded-card bg-mint p-3 pr-3.5 text-ink ring-1 ring-ink/[0.05] transition-transform duration-200 hover:-translate-y-0.5"
-                  }
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime">
-                    <Icon aria-hidden className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block text-xs font-bold uppercase tracking-[0.08em] text-ink/60">{label}</span>
-                    <span className="block break-words text-[0.975rem] font-semibold">{value}</span>
-                  </span>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-colors group-hover:bg-ink group-hover:text-lime">
-                    <ArrowUpRight aria-hidden className="h-4 w-4" />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+        crumb={t.nav.contacto}
+        title={c.title}
+        lead={c.subtitle}
+        visual={
+          <Image
+            src="/img/brand/bryan-hero.webp"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1023px) 100vw, 50vw"
+            className="object-cover object-[50%_12%]"
+          />
         }
-      />
-      <Faq chapter={1} />
-      <WorldPresence chapter={2} />
+      >
+        <div className="flex flex-col items-start gap-1">
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-lg mb-2">
+            <FaWhatsapp aria-hidden className="h-5 w-5" />
+            {t.cover.whatsapp}
+          </a>
+          <a href={EMAIL.href} className="link max-w-full break-all text-[1.125rem]">
+            <Mail aria-hidden className="h-5 w-5 shrink-0" />
+            <span className="sr-only">{c.email}: </span>
+            {EMAIL.label}
+          </a>
+          <a href={PHONE.href} className="link text-[1.125rem]">
+            <Phone aria-hidden className="h-5 w-5 shrink-0" />
+            <span className="sr-only">{c.phone}: </span>
+            {PHONE.label}
+          </a>
+          <p className="mt-2 text-muted-foreground">{t.duo.bryanHours}</p>
+        </div>
+      </PageIntro>
+
+      <section id="mensaje" aria-labelledby="composer-title" className="band on-ice">
+        <div className="wrap grid gap-x-12 gap-y-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 id="composer-title" className="display t-h2 max-w-[13ch]">
+              {c.form.title}
+            </h2>
+            <p className="t-lead mt-4 max-w-[28rem] text-muted-foreground">{c.form.lead}</p>
+          </div>
+          <div className="lg:col-span-7">
+            <MessageComposer />
+          </div>
+        </div>
+      </section>
+
+      <Faq />
+      <WorldPresence />
       <ClosingCta />
     </SubPageShell>
   );

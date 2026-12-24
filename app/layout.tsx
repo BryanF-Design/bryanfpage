@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Saira, Schibsted_Grotesk } from "next/font/google";
 import dynamic from "next/dynamic";
 import "./globals.css";
+import "./shell.css";
+import "./home.css";
+import "./pages.css";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { MicrosoftClarity } from "@/components/analytics/microsoft-clarity";
 import { ClickTracking } from "@/components/analytics/click-tracking";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { MotionPreferenceProvider } from "@/components/motion-preference-provider";
+import { LuminaHost } from "@/components/lumina-host";
+import { SiteBar } from "@/components/site-bar";
 import { SkipLink } from "@/components/skip-link";
-import { SITE_URL } from "@/lib/seo/service-pages";
+import { OG_IMAGE, SITE_URL } from "@/lib/seo/service-pages";
 
 // Client-only widget, no SEO content: skip SSR entirely to shave initial payload.
 const AccessibilityPanel = dynamic(
@@ -24,31 +29,20 @@ const FloatingDock = dynamic(
   { ssr: false }
 );
 
-// Cuerpo e interfaz: Plus Jakarta Sans — redonda, clara y muy legible en
-// tamaños chicos (etiquetas, precios, chips).
-const jakarta = Plus_Jakarta_Sans({
+// Lectura e interfaz: Schibsted Grotesk, abierta y clara en tamaños chicos.
+const sans = Schibsted_Grotesk({
   subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
   display: "swap",
 });
 
-// Rótulos: Archivo variable con eje de ancho. Pesado y apretado para los
-// titulares grandes; en itálica para la primera línea ("Haz que…").
-const archivo = Archivo({
+// Rótulos: Saira con eje de ancho. Sus curvas cuadradas son las mismas del
+// rótulo "DESIGN" del logotipo; condensada cabe grande en tres líneas.
+const display = Saira({
   subsets: ["latin", "latin-ext"],
   variable: "--font-display",
   display: "swap",
-  style: ["normal", "italic"],
   axes: ["wdth"],
-});
-
-// Acento editorial: palabras sueltas en serif itálica.
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin", "latin-ext"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-  display: "swap",
 });
 
 const SITE_DESCRIPTION =
@@ -99,21 +93,14 @@ export const metadata: Metadata = {
     title: "Diseño y desarrollo web en México | BryanF Design",
     description:
       "Páginas web a la medida de tu negocio, rápidas y claras, hechas desde la CDMX para todo México. Arma tu web y arrancamos.",
-    images: [
-      {
-        url: "/img/og-bryanf-apex.png",
-        width: 1200,
-        height: 630,
-        alt: "BryanF Design. Haz que pase: precisión, ritmo y conexión.",
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Diseño y desarrollo web en México | BryanF Design",
     description:
       "Páginas web a la medida de tu negocio, rápidas y claras, hechas desde la CDMX para todo México.",
-    images: ["/img/og-bryanf-apex.png"],
+    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -130,8 +117,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  // El lienzo claro del sitio: la barra del navegador continúa el fondo.
-  themeColor: "#eef2e6",
+  // La barra del navegador continúa el marino del encabezado.
+  themeColor: "#192440",
+  viewportFit: "cover",
 };
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -156,7 +144,7 @@ const jsonLd = {
         width: 2904,
         height: 1016,
       },
-      image: `${SITE_URL}/img/og-bryanf-apex.png`,
+      image: `${SITE_URL}${OG_IMAGE.url}`,
       email: "bryanf@bryanfdesign.com",
       telephone: "+525663012505",
       priceRange: "Desde $3,500 MXN",
@@ -286,23 +274,37 @@ const fxBootstrap = `
   })();
 `;
 
-// Preloader de entrada: solo la primera vista de la sesión. Corre en el
-// <head>, antes de pintar: si ya se vio (o hay movimiento reducido, o es el
-// CV, que trae su propia intro, o el inicio, cuya intro 3D lo lleva en
-// pantalla), el telón ni aparece. El telón vive en el HTML
-// y se retira solo con CSS, así que nunca bloquea aunque el JS tarde.
-const preloaderBootstrap = `
-  try {
-    var d = document.documentElement;
-    var seen = false;
-    try { seen = sessionStorage.getItem("bfd-preloaded") === "1"; sessionStorage.setItem("bfd-preloaded", "1"); } catch (_) {}
-    // En el inicio el preloader corre dentro de la pantalla de la intro 3D.
-    var introHome = location.pathname === "/";
-    if (seen || introHome || location.pathname.indexOf("/cv") === 0 || d.classList.contains("a11y-reduce-motion") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      d.classList.add("pl-skip");
+// Intro de marca: decide en el <head>, antes de pintar, si esta visita la
+// lleva. Solo la primera entrada al inicio de la sesión; nunca al volver
+// atrás, con ancla, desde otra página del sitio o con movimiento reducido.
+// La animación es CSS (app/shell.css) y no tapa nada: cualquier toque, tecla
+// o giro de rueda la termina en su estado final sin consumir esa acción. Si
+// este script falla, la clase no existe y la página se ve completa.
+const introBootstrap = `
+  (function () {
+    try {
+      var d = document.documentElement;
+      if (location.pathname !== "/") return;
+      var seen = true;
+      try { seen = sessionStorage.getItem("bfd-intro") === "1"; sessionStorage.setItem("bfd-intro", "1"); } catch (_) {}
+      var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      if (seen || location.hash || (nav && nav.type !== "navigate") ||
+        (document.referrer && document.referrer.indexOf(location.origin) === 0) ||
+        d.classList.contains("a11y-reduce-motion") ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      d.classList.add("intro");
+      var types = ["pointerdown", "touchstart", "keydown", "wheel"];
+      var end = function () {
+        d.classList.remove("intro");
+        for (var i = 0; i < types.length; i++) removeEventListener(types[i], end, true);
+      };
+      for (var i = 0; i < types.length; i++) addEventListener(types[i], end, { capture: true, passive: true });
+      addEventListener("animationend", function (e) { if (e.animationName === "intro-seam") setTimeout(end, 90); });
+      setTimeout(end, 4000);
+    } catch (_) {
+      document.documentElement.classList.remove("intro");
     }
-  } catch (_) {}
+  })();
 `;
 
 export default function RootLayout({
@@ -313,13 +315,13 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${jakarta.variable} ${archivo.variable} ${instrumentSerif.variable}`}
+      className={`${sans.variable} ${display.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: a11yBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: fxBootstrap }} />
-        <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
         {/* Google tag (gtag.js) */}
         <GoogleAnalytics />
         <MicrosoftClarity />
@@ -329,28 +331,15 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans">
-        {/* Telón de entrada con el logotipo oficial (blanco sobre tinta). */}
-        <div aria-hidden className="site-preloader">
-          <div className="site-preloader__inner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/img/brand/logo-light.png"
-              alt=""
-              width={720}
-              height={253}
-              decoding="async"
-              className="site-preloader__logo"
-            />
-            <span className="site-preloader__bar" />
-          </div>
-        </div>
         <ClickTracking />
         <MotionPreferenceProvider>
           <LanguageProvider>
             <SkipLink />
             {children}
+            <SiteBar />
             <LanguageNotice />
             <FloatingDock />
+            <LuminaHost />
           </LanguageProvider>
           <AccessibilityPanel />
         </MotionPreferenceProvider>

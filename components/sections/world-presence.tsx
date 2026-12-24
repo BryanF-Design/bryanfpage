@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Globe2, Hand, Moon, Sparkle, Sun } from "lucide-react";
 
-import { SectionHeading } from "@/components/sections/section-heading";
 import { LazyMount } from "@/components/three/lazy-mount";
 import { useLanguage } from "@/lib/i18n/context";
 import { useInteractive3dEnabled } from "@/lib/motion-preference";
@@ -116,7 +114,7 @@ function LandDots() {
       )}
     >
       {paths && (
-        <g fill="none" strokeLinecap="round" stroke="hsl(80 40% 92%)">
+        <g fill="none" strokeLinecap="round" stroke="hsl(var(--ice))">
           <path d={paths[1]} strokeWidth={2} strokeOpacity={0.26} />
           <path d={paths[0]} strokeWidth={2.3} strokeOpacity={0.66} />
         </g>
@@ -151,31 +149,15 @@ function StaticGlobe({ locations, land = false }: StaticGlobeProps) {
   return (
     <div aria-hidden className="absolute inset-0">
       <svg viewBox={`0 0 ${BOX} ${BOX}`} className="absolute inset-0 size-full">
-        <defs>
-          <radialGradient id="wp-glow">
-            <stop
-              offset={`${(R / (R + 34)) * 100}%`}
-              stopColor="hsl(76 76% 54%)"
-              stopOpacity="0.32"
-            />
-            <stop offset="100%" stopColor="hsl(76 76% 54%)" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="wp-sphere" cx="38%" cy="32%" r="75%">
-            <stop offset="0%" stopColor="hsl(162 30% 15%)" />
-            <stop offset="100%" stopColor="hsl(160 40% 5%)" />
-          </radialGradient>
-        </defs>
-        <circle cx={C} cy={C} r={R + 34} fill="url(#wp-glow)" />
-        <circle cx={C} cy={C} r={R} fill="url(#wp-sphere)" />
+        <circle cx={C} cy={C} r={R} fill="hsl(223 48% 12%)" />
         <path d={GRATICULE} fill="none" stroke="white" strokeOpacity={0.07} strokeWidth={1} />
         <circle
           cx={C}
           cy={C}
           r={R}
           fill="none"
-          stroke="hsl(76 76% 54%)"
-          strokeOpacity={0.55}
-          strokeWidth={1.5}
+          stroke="hsl(var(--lime))"
+          strokeWidth={2}
         />
       </svg>
 
@@ -194,7 +176,7 @@ function StaticGlobe({ locations, land = false }: StaticGlobeProps) {
                 key={p.label}
                 d={arcPath(home, p)}
                 fill="none"
-                stroke="hsl(76 76% 54%)"
+                stroke="hsl(var(--lime))"
                 strokeOpacity={0.85}
                 strokeWidth={1.6}
                 strokeDasharray="1 5"
@@ -203,8 +185,8 @@ function StaticGlobe({ locations, land = false }: StaticGlobeProps) {
             ))}
         {visible.map((p) => (
           <g key={p.label}>
-            <circle cx={p.x} cy={p.y} r={11} fill="hsl(76 76% 54%)" fillOpacity={0.22} />
-            <circle cx={p.x} cy={p.y} r={4.5} fill="hsl(76 76% 54%)" />
+            <circle cx={p.x} cy={p.y} r={11} fill="hsl(var(--lime))" fillOpacity={0.22} />
+            <circle cx={p.x} cy={p.y} r={4.5} fill="hsl(var(--lime))" />
           </g>
         ))}
       </svg>
@@ -212,7 +194,7 @@ function StaticGlobe({ locations, land = false }: StaticGlobeProps) {
       {visible.map((p) => (
         <span
           key={p.label}
-          className="absolute rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-pop"
+          className="globe-label"
           style={{
             left: `${(p.x / BOX) * 100}%`,
             top: `${(p.y / BOX) * 100}%`,
@@ -223,29 +205,6 @@ function StaticGlobe({ locations, land = false }: StaticGlobeProps) {
         </span>
       ))}
     </div>
-  );
-}
-
-/** Órbita fina alrededor del planeta, como la del hero. */
-function Orbit() {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 400 400"
-      className="pointer-events-none absolute inset-0 size-full text-white/25"
-    >
-      <ellipse
-        cx="200"
-        cy="200"
-        rx="196"
-        ry="52"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.1"
-        transform="rotate(-14 200 200)"
-      />
-      <circle cx="18" cy="250" r="4" fill="hsl(76 76% 54%)" />
-    </svg>
   );
 }
 
@@ -263,209 +222,76 @@ function useLocalTimes() {
   }, []);
 
   return TIME_ZONES.map((timeZone) => {
-    if (!now) return { text: "--:--", day: true };
+    if (!now) return { text: "--:--" };
     const text = new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23",
       timeZone,
     }).format(now);
-    const hour = Number(text.slice(0, 2));
-    return { text, day: hour >= 7 && hour < 19 };
+    return { text };
   });
 }
 
-export function WorldPresence({ chapter = 9 }: { chapter?: number } = {}) {
+export function WorldPresence() {
   const { t } = useLanguage();
   // El globo 3D va en escritorio y en teléfono; el SVG fijo queda solo para
   // navegadores sin WebGL (y para el HTML del servidor, antes de hidratar).
-  const decorative3dEnabled = useInteractive3dEnabled();
+  const interactive = useInteractive3dEnabled();
   const times = useLocalTimes();
-  const globeClassName = "relative mx-auto aspect-square w-full max-w-[34rem]";
   const locations = [
     {
       lat: 19.4326,
       lng: -99.1332,
       label: t.world.locations.mexico,
       code: "MX",
-      coords: "19.43° N · 99.13° W",
     },
     {
       lat: 40.4168,
       lng: -3.7038,
       label: t.world.locations.spain,
       code: "ES",
-      coords: "40.42° N · 3.70° W",
     },
     {
       lat: 48.8566,
       lng: 2.3522,
       label: t.world.locations.france,
       code: "FR",
-      coords: "48.86° N · 2.35° E",
     },
   ];
 
   return (
-    <section
-      id="presencia"
-      aria-label={t.world.title}
-      className="relative grid gap-gutter lg:grid-cols-12"
-    >
-      {/* Texto + bitácora de ubicaciones, a la izquierda: la sección va en
-          espejo respecto a las vecinas (el panel de color queda a la derecha). */}
-      <div data-fx="up" className="min-w-0 lg:col-span-5">
-        <div className="panel flex h-full flex-col gap-8 p-5 shadow-soft sm:p-7 lg:gap-10 lg:p-10">
-          <SectionHeading
-            eyebrow={t.world.eyebrow}
-            title={t.world.title}
-            subtitle={t.world.subtitle}
-            chapter={{ index: chapter }}
-          />
-
-          <div className="mt-auto">
-            <div className="mb-3 flex items-center justify-between gap-4 px-1">
-              <h3 className="text-base font-bold text-foreground">{t.world.listTitle}</h3>
-              <span className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                <span aria-hidden className="relative flex size-2">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-forest/50 motion-reduce:animate-none" />
-                  <span className="relative size-2 rounded-full bg-forest" />
+    <section id="presencia" aria-labelledby="presence-title" className="band on-navy seam-r overflow-x-clip">
+      <div className="wrap grid items-center gap-x-10 gap-y-10 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h2 id="presence-title" className="display t-h2">
+            {t.world.title}
+          </h2>
+          <p className="t-lead mt-4 max-w-[30rem] text-muted-foreground">{t.world.subtitle}</p>
+          <ul className="mt-8 border-t border-border">
+            {locations.map((l, i) => (
+              <li key={l.code} className="flex items-baseline justify-between gap-4 border-b border-border py-4">
+                <span className="display-title t-h3">{l.label}</span>
+                <span className="text-right">
+                  <span className="text-muted-foreground">{t.world.localTime} </span>
+                  <span className="font-semibold">{times[i].text}</span>
                 </span>
-                {t.world.localTime}
-              </span>
-            </div>
-            <ol className="flex flex-col gap-2">
-              {locations.map((l, i) => {
-                const time = times[i];
-                const TimeIcon = time?.day ? Sun : Moon;
-                return (
-                  <li
-                    key={l.code}
-                    data-fx="up"
-                    style={{ "--fx-delay": `${120 + i * 80}ms` } as CSSProperties}
-                    className="min-w-0"
-                  >
-                    <div className="flex items-center gap-3 rounded-[1.375rem] bg-canvas/70 p-2 pr-4 transition-colors duration-300 hover:bg-lime-soft">
-                      <span
-                        aria-hidden
-                        className="relative grid size-11 shrink-0 place-items-center rounded-full bg-ink text-[0.8125rem] font-bold tracking-wide text-lime"
-                      >
-                        {l.code}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-base font-bold leading-tight text-foreground">
-                          {l.label}
-                        </span>
-                        <span className="mt-0.5 block truncate text-xs tabular-nums text-muted-foreground">
-                          {l.coords}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-right">
-                        <span className="flex items-center justify-end gap-1.5 text-base font-bold tabular-nums leading-tight text-foreground">
-                          <TimeIcon aria-hidden className="size-3.5 text-muted-foreground" />
-                          {time?.text}
-                        </span>
-                        <span className="mt-0.5 block text-xs font-semibold text-forest">
-                          {t.world.kinds.work}
-                        </span>
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
 
-      {/* Panel bosque con el planeta, a la derecha. */}
-      <div
-        data-fx="panel"
-        className="min-w-0 lg:col-span-7"
-        style={{ "--fx-delay": "90ms" } as CSSProperties}
-      >
-        <div className="panel panel-forest flex h-full min-h-[26rem] flex-col overflow-hidden p-4 pt-16 sm:p-7 sm:pt-20 lg:p-10 lg:pt-20">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(ellipse_60%_55%_at_50%_48%,hsl(var(--lime)/0.16),transparent_70%)]"
-          />
-          <div className="notch notch-tl">
-            <span className="tag-pill">
-              <span aria-hidden className="seal">
-                <Globe2 className="size-4" />
-              </span>
-              {locations.map((l) => l.code).join(" · ")}
-            </span>
-          </div>
-          <Sparkle
-            aria-hidden
-            className="float-y absolute right-6 top-6 size-7 fill-lime text-lime sm:right-8 sm:top-8 sm:size-9"
-          />
-
-          <div className="relative flex flex-1 items-center justify-center">
-            <div
-              data-fx="pop"
-              className="relative w-full"
-              style={{ "--fx-delay": "220ms" } as CSSProperties}
-            >
-              <div className={globeClassName}>
-                {decorative3dEnabled ? (
-                  <>
-                    {/* Halo lima detrás del lienzo: el borde del planeta brilla
-                      igual que en la versión estática. */}
-                    <svg
-                      aria-hidden
-                      viewBox={`0 0 ${BOX} ${BOX}`}
-                      className="absolute inset-0 size-full"
-                    >
-                      <defs>
-                        <radialGradient id="wp-glow-3d">
-                          <stop
-                            offset={`${(R / (R + 34)) * 100}%`}
-                            stopColor="hsl(76 76% 54%)"
-                            stopOpacity="0.32"
-                          />
-                          <stop offset="100%" stopColor="hsl(76 76% 54%)" stopOpacity="0" />
-                        </radialGradient>
-                      </defs>
-                      <circle cx={C} cy={C} r={R + 34} fill="url(#wp-glow-3d)" />
-                    </svg>
-                    <LazyMount
-                      className="absolute inset-0"
-                      fallback={<StaticGlobe locations={locations} />}
-                    >
-                      <GlobeScene
-                        locations={locations}
-                        arcs={ARCS}
-                        className="absolute inset-0 [&>span]:rounded-full [&>span]:border-0 [&>span]:bg-white [&>span]:px-2.5 [&>span]:py-1 [&>span]:font-sans [&>span]:text-xs [&>span]:font-semibold [&>span]:text-ink [&>span]:shadow-pop"
-                      />
-                    </LazyMount>
-                  </>
-                ) : (
-                  <StaticGlobe locations={locations} land />
-                )}
-                <Orbit />
-              </div>
-            </div>
-          </div>
-
-          {/* Pie: sube sobre las esquinas vacías de la caja del globo. */}
-          <div className="relative -mt-12 flex items-end justify-between gap-4 lg:-mt-16">
-            {decorative3dEnabled ? (
-              <p className="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold text-white/90 ring-1 ring-white/15">
-                <Hand aria-hidden className="size-4 text-lime" />
-                {t.world.dragHint}
-              </p>
+        <div className="lg:col-span-7">
+          <div className="relative mx-auto aspect-square w-full max-w-[42rem] lg:-mr-[8%]">
+            {interactive ? (
+              <LazyMount className="absolute inset-0" fallback={<StaticGlobe locations={locations} />}>
+                <GlobeScene locations={locations} arcs={ARCS} className="absolute inset-0" />
+              </LazyMount>
             ) : (
-              <span />
+              <StaticGlobe locations={locations} land />
             )}
-            <p className="text-right leading-none">
-              <span className="block text-xs font-semibold text-white/75">{t.world.countries}</span>
-              <span className="display-xl block text-[clamp(3.25rem,6vw,5rem)] text-lime">
-                {String(locations.length).padStart(2, "0")}
-              </span>
-            </p>
           </div>
+          {interactive && <p className="mt-2 text-center text-muted-foreground">{t.world.dragHint}</p>}
         </div>
       </div>
     </section>

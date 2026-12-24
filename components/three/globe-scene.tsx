@@ -22,7 +22,7 @@ interface GlobeSceneProps {
 }
 
 const R = 1;
-const LIME = 0xb4e332;
+const LIME = 0xbded50;
 
 /**
  * Globo de puntos: los continentes son ~3,600 puntos precalculados
@@ -46,7 +46,7 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
       // Esfera base, apenas más clara que el fondo.
       const sphere = new THREE.Mesh(
         new THREE.SphereGeometry(R * 0.995, 48, 48),
-        new THREE.MeshBasicMaterial({ color: 0x0a1710 })
+        new THREE.MeshBasicMaterial({ color: 0x101a33 })
       );
       globe.add(sphere);
 
@@ -89,7 +89,7 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
       const dots = new THREE.Points(
         dotsGeo,
         new THREE.PointsMaterial({
-          color: 0xdfe5d2,
+          color: 0xe3e8f2,
           size: 0.0135,
           transparent: true,
           opacity: 0.62,
@@ -148,7 +148,7 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
 
         const traveler = new THREE.Mesh(
           new THREE.SphereGeometry(0.014, 8, 8),
-          new THREE.MeshBasicMaterial({ color: 0xf1f2e9 })
+          new THREE.MeshBasicMaterial({ color: 0xe3e8f2 })
         );
         globe.add(traveler);
         travelers.push({ mesh: traveler, curve, offset: i * 0.33 });
@@ -261,11 +261,7 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
             ref={(node) => {
               labelRefs.current[i] = node;
             }}
-            className={
-              l.accent === "signal"
-                ? "pointer-events-none absolute left-0 top-0 border border-signal/50 bg-background/90 px-2 py-0.5 font-mono text-[11px] text-signal transition-opacity duration-200"
-                : "pointer-events-none absolute left-0 top-0 border border-primary/40 bg-background/85 px-2 py-0.5 font-mono text-[11px] text-foreground transition-opacity duration-200"
-            }
+            className="globe-label pointer-events-none left-0 top-0 transition-opacity duration-200"
           >
             {l.label}
           </span>

@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 import { useThreeStage } from "@/lib/three/stage";
 
-const LIME = 0xb4e332;
+const LIME = 0xbded50;
 
 /**
  * Fondo 3D del CV (solo escritorio con movimiento permitido; lo decide

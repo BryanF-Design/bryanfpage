@@ -279,8 +279,8 @@ function usePayZoneVisible() {
   return visible;
 }
 
-/** true cuando el héroe (#home) ya quedó arriba; sin héroe, siempre true. */
-function usePastHero() {
+/** true cuando la portada (#home) ya quedó arriba; sin portada, siempre true. */
+function usePastHero(pathname: string | null) {
   const [past, setPast] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("home");
@@ -293,7 +293,7 @@ function usePastHero() {
     });
     io.observe(hero);
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
   return past;
 }
 
@@ -308,9 +308,9 @@ export function LuminaChat() {
   const [teaser, setTeaser] = useState(false);
   const [teaserDue, setTeaserDue] = useState(false);
   const isPhone = useIsPhone();
-  const pastHero = usePastHero();
   const router = useRouter();
   const pathname = usePathname();
+  const pastHero = usePastHero(pathname);
   // Con el resumen de pago en pantalla, el panel se muda a la izquierda (o,
   // si no cabe, se recoge en la píldora): nunca tapa los botones de pago.
   const payZoneVisible = usePayZoneVisible();
@@ -340,13 +340,29 @@ export function LuminaChat() {
   const footerInViewRef = useRef(footerInView);
   footerInViewRef.current = footerInView;
 
+  // El foco vuelve al botón que abrió el chat (barra inferior, sección,
+  // flotante…); si ya no se ve, al flotante o al primer enlace del pie.
+  const openerRef = useRef<HTMLElement | null>(null);
   const restoreChatFocus = useCallback(() => {
     window.setTimeout(() => {
-      const target = footerInViewRef.current
-        ? document.querySelector<HTMLElement>('footer a[href], footer button:not([disabled])')
-        : fabRef.current;
-      target?.focus();
+      const visible = (el: HTMLElement | null | undefined) => (el?.isConnected && el.offsetParent !== null ? el : null);
+      const fixed = openerRef.current?.closest(".site-bar") ? openerRef.current : null;
+      const target =
+        fixed ??
+        visible(openerRef.current) ??
+        (footerInViewRef.current
+          ? document.querySelector<HTMLElement>("footer a[href], footer button:not([disabled])")
+          : fabRef.current);
+      target?.focus({ preventScroll: true });
     });
+  }, []);
+
+  // LuminaHost repite los `lumina:open` que llegaron antes que este archivo.
+  useEffect(() => {
+    document.documentElement.dataset.lumina = "ready";
+    return () => {
+      delete document.documentElement.dataset.lumina;
+    };
   }, []);
 
   function markTeased() {
@@ -363,15 +379,6 @@ export function LuminaChat() {
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("lumina:visibility", { detail: { open } }));
   }, [open]);
-
-  // El dock flotante (WhatsApp) se apila encima de este botón mientras exista.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.setProperty("--lumina-fab", "calc(var(--fab-size) + var(--fab-gap))");
-    return () => {
-      root.style.removeProperty("--lumina-fab");
-    };
-  }, []);
 
   // /lumina trae su lugar para el chat: ahí se muestra incrustado y el
   // diálogo flotante no se usa (antes había dos chats a la vez).
@@ -610,11 +617,7 @@ export function LuminaChat() {
     setTeaser(true);
   }, [teaserDue, open, configuratorInView, isPhone, pastHero, quietTeaser]);
 
-  // El botón solo se aparta con el footer (que repite los contactos). Sobre
-  // el hero no tapa nada (queda en el canto del panel) y en el cotizador se
-  // queda compacto; en teléfono, dentro del cotizador, comparte fila con la
-  // barra del total y se aparta mientras se ven los botones de pago (CSS:
-  // `html.fab-config:not(.cfg-total-dock)` en globals.css).
+  // El botón se aparta con el pie (que repite los contactos).
   // En /lumina, mientras el chat incrustado está a la vista, el botón sobra.
   // Con el resumen de pago en pantalla también se aparta: su esquina caía
   // sobre los enlaces del resumen (el panel abierto tiene su propia ×).
@@ -667,6 +670,7 @@ export function LuminaChat() {
     }
     // Abrirlo con el resumen de pago a la vista: directo a la izquierda.
     if (!openRef.current && !isPhone && payZoneVisible && window.innerWidth >= 768) setDockLeft(true);
+    if (!openRef.current) openerRef.current = document.activeElement as HTMLElement | null;
     setOpen((o) => !o);
     setTeaser(false);
     // Al abrir, de vuelta a su cara sonriente (salvo si sigue trabajando).
@@ -687,6 +691,7 @@ export function LuminaChat() {
         focusInline(message);
         return;
       }
+      openerRef.current = document.activeElement as HTMLElement | null;
       setOpen(true);
       setMood((m) => (m === "Enfocada" ? m : "Normal"));
       if (message) window.setTimeout(() => sendRef.current(message), 350);
@@ -893,12 +898,10 @@ export function LuminaChat() {
   function renderActions(actions: LuminaAction[]) {
     const cards = actions.filter((a): a is Extract<LuminaAction, { kind: "project" }> => a.kind === "project");
     const buttons = actions.filter((a) => a.kind !== "project");
-    const pill =
-      "group inline-flex min-h-11 max-w-full items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-left text-sm font-semibold transition-colors";
     return (
       <div className="flex w-full flex-col gap-2 self-start">
         {cards.length > 0 && (
-          <ul role="list" className="-mx-1 -my-1 flex snap-x gap-2 overflow-x-auto px-1 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ul role="list" className="flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
             {cards.map(({ slug }) => {
               const project = projectBySlug.get(slug);
               if (!project) return null;
@@ -910,17 +913,16 @@ export function LuminaChat() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackEvent("lumina_action", { action: "project", slug })}
-                    className="group flex h-full items-center gap-2.5 rounded-[1.1rem] bg-white p-1.5 pr-2.5 ring-1 ring-ink/[0.08] transition-shadow hover:shadow-soft"
+                    className="flex h-full items-center gap-2.5 bg-white pr-2.5"
                   >
-                    {/* La miniatura sobresale de la ficha, como las capturas del portafolio. */}
-                    <span className="relative -my-3 h-[4.5rem] w-11 shrink-0 overflow-hidden rounded-[0.6rem] bg-ink shadow-[0_10px_18px_-10px_hsl(var(--ink)/0.6)] ring-2 ring-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-3">
+                    <span className="relative h-[4.25rem] w-12 shrink-0 overflow-hidden bg-electric">
                       <Image src={mobileShot(slug)} alt="" fill sizes="44px" className="object-cover object-top" />
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
-                      <span className="block truncate text-[0.875rem] font-bold text-ink">{project.name}</span>
-                      <span className="mt-0.5 line-clamp-2 text-xs text-ink/60">{desc}</span>
+                      <span className="block truncate font-semibold">{project.name}</span>
+                      <span className="mt-0.5 line-clamp-2 text-[0.875rem] text-muted-foreground">{desc}</span>
                     </span>
-                    <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-forest transition-transform group-hover:rotate-45" />
+                    <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0" />
                     <span className="sr-only">: {t.lumina.actions.visit}</span>
                   </a>
                 </li>
@@ -938,11 +940,9 @@ export function LuminaChat() {
                   cancelAutoNav();
                   goToPage(action.page);
                 }}
-                className={cn(pill, "self-start bg-white text-ink ring-1 ring-ink/10 hover:bg-ink hover:text-white")}
+                className="chat-chip"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                  <ArrowRight aria-hidden className="h-4 w-4" />
-                </span>
+                <ArrowRight aria-hidden className="h-5 w-5 shrink-0" />
                 {pageLabel(action.page)}
               </button>
             );
@@ -956,11 +956,9 @@ export function LuminaChat() {
                   cancelAutoNav();
                   goTo(action.section);
                 }}
-                className={cn(pill, "self-start bg-white text-ink ring-1 ring-ink/10 hover:bg-ink hover:text-white")}
+                className="chat-chip"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                  <ArrowDown aria-hidden className="h-4 w-4" />
-                </span>
+                <ArrowDown aria-hidden className="h-5 w-5 shrink-0" />
                 {t.lumina.actions.go.replace("{section}", sectionLabel(action.section))}
               </button>
             );
@@ -974,11 +972,9 @@ export function LuminaChat() {
                   cancelAutoNav();
                   applyQuote(action.quote);
                 }}
-                className={cn(pill, "self-start bg-ink text-white hover:bg-forest")}
+                className="chat-chip chat-chip--navy"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                  <Calculator aria-hidden className="h-4 w-4" />
-                </span>
+                <Calculator aria-hidden className="h-5 w-5 shrink-0" />
                 {t.lumina.actions.quote}
               </button>
             );
@@ -990,11 +986,9 @@ export function LuminaChat() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackEvent("lumina_action", { action: "whatsapp" })}
-              className={cn(pill, "self-start bg-lime text-ink hover:bg-white hover:ring-1 hover:ring-ink/10")}
+              className="chat-chip chat-chip--lime"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-lime">
-                <FaWhatsapp aria-hidden className="h-4 w-4" />
-              </span>
+              <FaWhatsapp aria-hidden className="h-5 w-5 shrink-0" />
               {t.lumina.actions.whatsapp}
             </a>
           );
@@ -1010,10 +1004,9 @@ export function LuminaChat() {
   // el diálogo flotante y en el chat incrustado de /lumina.
   const panelBody = (inline: boolean) => (
     <>
-            {/* Cabecera: avatar redondo con el ánimo de Lumina + estado. */}
-            <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4">
-              <span className="relative size-12 shrink-0">
-                <span className="absolute inset-0 overflow-hidden rounded-full bg-ink ring-[3px] ring-lime">
+            <div className="chat__head on-navy">
+              <span className="relative size-14 shrink-0 self-end overflow-hidden bg-electric">
+                <span className="absolute inset-0">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={mood}
@@ -1023,26 +1016,16 @@ export function LuminaChat() {
                       transition={{ duration: 0.22 }}
                       className="absolute inset-0"
                     >
-                      <MoodAvatar mood={mood} sizes="48px" reducedMotion={!!reducedMotion} />
+                      <MoodAvatar mood={mood} sizes="56px" reducedMotion={!!reducedMotion} />
                     </motion.span>
                   </AnimatePresence>
                 </span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute bottom-0 right-0 size-3.5 rounded-full border-[3px] border-white",
-                    mood === "Offline" ? "bg-ink/30" : "bg-forest"
-                  )}
-                />
               </span>
-              <div className="min-w-0 flex-1 leading-tight">
-                <p id="lumina-chat-title" className="display-title text-xl text-ink">
+              <div className="min-w-0 flex-1 self-center py-2.5 leading-tight">
+                <p id="lumina-chat-title" className="display-title t-h4">
                   {t.lumina.name}
                 </p>
-                <p className="mt-1 flex items-center gap-1.5 truncate text-[0.8125rem] font-medium text-ink/60">
-                  {loading && (
-                    <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-forest motion-reduce:animate-none" />
-                  )}
+                <p className="truncate text-[0.9375rem] text-muted-foreground">
                   {statusText}
                 </p>
               </div>
@@ -1054,14 +1037,13 @@ export function LuminaChat() {
                     restoreChatFocus();
                   }}
                   aria-label={t.lumina.close}
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-ink transition-colors hover:bg-ink hover:text-white"
+                  className="icon-box mr-1 self-center hover:bg-white/10"
                 >
-                  <X className="h-5 w-5" />
+                  <X aria-hidden className="h-6 w-6" />
                 </button>
               )}
             </div>
 
-            {/* Conversación: lienzo menta con burbujas redondeadas. */}
             <div
               ref={scrollRef}
               role="log"
@@ -1069,16 +1051,14 @@ export function LuminaChat() {
               aria-relevant="additions"
               aria-busy={loading}
               className={cn(
-                "mx-2.5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-[1.6rem] bg-mint p-3 [scrollbar-width:thin] sm:mx-3 sm:p-3.5",
+                "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]",
                 !inline && "sm:max-h-[50vh] sm:min-h-[16rem] sm:flex-none"
               )}
             >
               {messages.map((m, i) => {
                 const className = cn(
-                  "max-w-[86%] px-4 py-2.5 text-[0.9375rem] leading-relaxed [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
-                  m.role === "user"
-                    ? "self-end rounded-[1.35rem] rounded-br-md bg-ink text-white [&_a]:text-lime"
-                    : "self-start rounded-[1.35rem] rounded-bl-md bg-white text-ink shadow-[0_10px_24px_-18px_hsl(var(--ink)/0.5)] [&_a]:text-forest"
+                  "chat-msg [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
+                  m.role === "user" ? "chat-msg--me" : "chat-msg--her"
                 );
                 // User input is never trusted as HTML — only sanitized assistant
                 // replies (see sanitizeHtml) go through dangerouslySetInnerHTML.
@@ -1099,13 +1079,13 @@ export function LuminaChat() {
                 );
               })}
               {loading && (
-                <div className="flex items-center gap-2.5 self-start rounded-[1.35rem] rounded-bl-md bg-white px-4 py-3 text-sm font-medium text-ink/60">
+                <div className="chat-msg chat-msg--her flex items-center gap-2.5">
                   <span aria-hidden className="flex gap-1">
                     {[0, 160, 320].map((ms) => (
                       <span
                         key={ms}
                         style={{ animationDelay: `${ms}ms` }}
-                        className="size-1.5 animate-bounce rounded-full bg-forest motion-reduce:animate-none"
+                        className="h-3 w-[3px] animate-pulse bg-electric [transform:skewX(-17deg)] motion-reduce:animate-none"
                       />
                     ))}
                   </span>
@@ -1116,38 +1096,34 @@ export function LuminaChat() {
                 <button
                   type="button"
                   onClick={retry}
-                  className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white"
+                  className="chat-chip"
                 >
                   <RotateCcw aria-hidden className="h-4 w-4" />
                   {t.lumina.retry}
                 </button>
               )}
               {messages.length <= 1 && (
-                <div className="mt-auto flex flex-col items-end gap-2 pt-2">
+                <div className="mt-auto flex flex-col items-start gap-2 pt-2">
                   {t.lumina.quick.map((q) => (
                     <button
                       key={q}
                       type="button"
                       onClick={() => send(q)}
-                      className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-white py-2 pl-4 pr-2 text-left text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white"
+                      className="chat-chip"
                     >
                       {q}
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                        <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
-                      </span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Caja de texto en píldora + botón redondo lima. */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 send(input);
               }}
-              className="flex shrink-0 items-center gap-2 px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-3 sm:pb-3"
+              className="chat__form"
             >
               <label htmlFor="lumina-message" className="sr-only">
                 {t.lumina.placeholder}
@@ -1160,15 +1136,15 @@ export function LuminaChat() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.lumina.placeholder}
                 enterKeyHint="send"
-                className="h-12 min-w-0 flex-1 rounded-full border border-ink/[0.12] bg-white px-5 text-base text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink/60 focus-visible:border-forest focus-visible:shadow-[0_0_0_4px_hsl(var(--lime)/0.45)] sm:text-[0.9375rem]"
+                className="field min-w-0 flex-1"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label={t.lumina.send}
-                className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-ink shadow-[0_10px_20px_-12px_hsl(var(--ink)/0.5)] transition-[transform,opacity] duration-200 hover:-rotate-12 active:scale-95 disabled:opacity-45 disabled:hover:rotate-0"
+                className="chat__send"
               >
-                <Send aria-hidden className="h-[1.1rem] w-[1.1rem]" />
+                <Send aria-hidden className="h-5 w-5" />
               </button>
             </form>
     </>
@@ -1192,13 +1168,9 @@ export function LuminaChat() {
                 : undefined
             }
             className={cn(
-              "fixed inset-0 z-[130] flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-ink outline-none sm:inset-auto sm:bottom-[calc(var(--fab-edge)+var(--fab-size)+var(--fab-gap))] sm:h-auto sm:max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] sm:w-[min(92vw,24.5rem)] sm:rounded-[2rem] sm:shadow-[0_40px_80px_-30px_hsl(var(--ink)/0.55)] sm:ring-1 sm:ring-ink/[0.06]",
-              // A la izquierda mientras el resumen de pago está a la vista (en
-              // md y lg el resumen es ancho: un poco más angosto para no
-              // rozar la columna de los botones).
-              dockLeft
-                ? "sm:left-6 sm:origin-bottom-left md:w-[min(44vw,22rem)] xl:w-[min(92vw,24.5rem)]"
-                : "sm:right-6 sm:origin-bottom-right"
+              "chat fixed inset-0 z-[130] h-[100dvh] w-full outline-none sm:inset-auto sm:bottom-[calc(var(--bar-h)+0.75rem)] sm:h-auto sm:max-h-[calc(100dvh-var(--header-h)-var(--bar-h)-1.5rem)] sm:w-[min(92vw,25rem)] sm:shadow-float lg:bottom-[calc(var(--fab-edge)+var(--fab-size)+0.75rem)] lg:max-h-[calc(100dvh-var(--header-h)-var(--fab-size)-3rem)]",
+              // A la izquierda mientras el resumen de pago está a la vista.
+              dockLeft ? "sm:left-4 lg:left-6" : "sm:right-4 lg:right-6"
             )}
             role="dialog"
             aria-modal={isPhone ? true : undefined}
@@ -1216,7 +1188,7 @@ export function LuminaChat() {
             id="lumina-chat-panel"
             role="region"
             aria-labelledby="lumina-chat-title"
-            className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[inherit] bg-white text-ink sm:min-h-[34rem]"
+            className="chat h-full min-h-[32rem] sm:min-h-[36rem]"
           >
             {panelBody(true)}
           </div>,
@@ -1231,43 +1203,25 @@ export function LuminaChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: "100% 100%" }}
-            className="fixed bottom-[calc(var(--fab-edge)+var(--fab-size)+var(--fab-gap))] right-3 z-[120] max-w-[15rem] sm:right-6 sm:w-[min(17.5rem,calc(100vw-1.5rem))] sm:max-w-none"
+            className="teaser on-ice"
           >
-            {/* En teléfono es una píldora compacta de una frase; desde sm, la tarjeta completa. */}
-            <div className="relative flex items-center gap-2.5 rounded-[1.4rem] rounded-br-md bg-white py-2 pl-2 pr-11 text-ink shadow-float ring-1 ring-ink/[0.06] sm:items-start sm:gap-3 sm:rounded-[1.5rem] sm:rounded-br-md sm:p-3 sm:pr-11">
-              <span aria-hidden className="relative size-9 shrink-0 overflow-hidden rounded-full bg-ink ring-2 ring-lime sm:size-10">
-                <Image src={MOOD_IMG.Normal} alt="" fill sizes="40px" unoptimized className="object-cover" />
-              </span>
-              <button
-                type="button"
-                onClick={openChat}
-                className="min-w-0 flex-1 rounded-lg text-left text-sm font-semibold leading-snug sm:pt-0.5 sm:font-medium"
-              >
-                <span className="block text-xs font-bold text-ink/70 max-sm:sr-only">{t.lumina.name}</span>
-                <span className={cn("sm:hidden", teaserText ? "line-clamp-3" : "line-clamp-2")}>{teaserText ?? t.lumina.teaserShort}</span>
-                <span className="hidden sm:inline">{teaserText ?? t.lumina.teaser}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTeaser(false)}
-                aria-label={t.lumina.close}
-                className="absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink/60 transition-colors hover:text-ink sm:top-0.5 sm:translate-y-0"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <span aria-hidden className="relative size-14 shrink-0 self-end overflow-hidden bg-electric">
+              <Image src={MOOD_IMG.Normal} alt="" fill sizes="56px" unoptimized className="object-cover" />
+            </span>
+            <button type="button" onClick={openChat} className="min-w-0 flex-1 py-3 text-left leading-snug">
+              <span className="block font-semibold">{t.lumina.name}</span>
+              <span className="block text-[0.9375rem]">{teaserText ?? t.lumina.teaserShort}</span>
+            </button>
+            <button type="button" onClick={() => setTeaser(false)} aria-label={t.lumina.close} className="icon-box">
+              <X aria-hidden className="h-5 w-5" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* FAB: píldora blanca con el avatar de Lumina. Se aparta con el
-          footer y dentro del cotizador (ahí mandan los botones de pago), salvo
-          que el chat esté abierto. La etiqueta solo aparece desde escritorio. */}
-      <div
-        className="fab-slot fab-slot-lumina fixed bottom-[var(--fab-edge)] right-3 z-[120] sm:right-6"
-        data-hidden={hideFab}
-      >
+      {/* Botón de escritorio (en teléfono y tableta Lumina vive en la barra).
+          Se aparta con el pie y cuando el resumen de pago está a la vista. */}
+      <div className="fab-slot fab-lumina" data-hidden={hideFab}>
         <button
           ref={fabRef}
           type="button"
@@ -1275,39 +1229,14 @@ export function LuminaChat() {
           aria-label={open ? t.lumina.close : t.lumina.open}
           aria-controls="lumina-chat-panel"
           aria-expanded={open}
-          aria-hidden={hideFab}
-          tabIndex={hideFab ? -1 : 0}
-          className={cn("fab justify-start px-1.5 text-left", open && "fab-ink")}
+          className="fab"
         >
-          <span className="relative size-10 shrink-0 sm:size-11">
-            <span className="absolute inset-0 overflow-hidden rounded-full bg-ink ring-2 ring-lime">
-              <Image src={MOOD_IMG.Normal} alt="" fill sizes="44px" priority unoptimized className="object-cover" />
-            </span>
-            <span
-              className={cn(
-                "absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[2.5px]",
-                open ? "border-ink" : "border-white",
-                mood === "Offline" ? "bg-ink/30" : "bg-lime"
-              )}
-            />
+          <span className="relative h-full w-[3.25rem] shrink-0 overflow-hidden bg-electric">
+            <Image src={MOOD_IMG.Normal} alt="" fill sizes="52px" unoptimized className="object-cover" />
           </span>
-          <span
-            className={cn(
-              "hidden min-w-0 pr-2.5 leading-tight lg:block",
-              configuratorInView && "lg:hidden"
-            )}
-          >
-            <span className="fab-label flex items-center gap-1.5">
-              {t.lumina.name}
-              {open ? (
-                <X aria-hidden className="h-3.5 w-3.5" />
-              ) : (
-                <MessageCircle aria-hidden className="h-3.5 w-3.5" />
-              )}
-            </span>
-            <span className="mt-1 block whitespace-nowrap text-[11px] font-medium opacity-60">
-              {statusText}
-            </span>
+          <span className="flex items-center gap-2 pl-3 pr-4 font-semibold">
+            {t.lumina.name}
+            {open ? <X aria-hidden className="h-4 w-4" /> : <MessageCircle aria-hidden className="h-4 w-4" />}
           </span>
         </button>
       </div>

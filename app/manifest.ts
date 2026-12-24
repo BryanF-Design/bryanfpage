@@ -5,13 +5,13 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "BryanF Design · Diseño y desarrollo web en México",
     short_name: "BryanF Design",
     description:
-      "Páginas web rápidas, claras y a tu medida. Arma tu web y paga en línea.",
+      "Páginas web diseñadas y programadas por la misma persona. Arma la tuya y paga en línea.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     lang: "es-MX",
-    background_color: "#0a1210",
-    theme_color: "#e6e9de",
+    background_color: "#192440",
+    theme_color: "#192440",
     categories: ["business", "design", "productivity"],
     icons: [
       { src: "/img/favicon.png", sizes: "256x256", type: "image/png", purpose: "any" },

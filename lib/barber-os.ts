@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BRAND_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/seo/service-pages";
+import { OG_IMAGE, BRAND_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/seo/service-pages";
 
 /**
  * Barber OS — sistema de reservas y lealtad para barberías y salones.
@@ -208,20 +208,13 @@ export const barberOsMetadata: Metadata = {
     url: BARBER_OS_PATH,
     title: META_TITLE,
     description: META_DESCRIPTION,
-    images: [
-      {
-        url: "/img/og-bryanf-apex.png",
-        width: 1200,
-        height: 630,
-        alt: `${BRAND_NAME}: Haz que pase`,
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: META_TITLE,
     description: META_DESCRIPTION,
-    images: ["/img/og-bryanf-apex.png"],
+    images: [OG_IMAGE.url],
   },
   robots: { index: true, follow: true },
 };

@@ -7,23 +7,17 @@ import { FaWhatsapp } from "react-icons/fa";
 
 import { useLanguage } from "@/lib/i18n/context";
 import { useConfiguratorInView } from "@/lib/use-configurator-in-view";
+import { WHATSAPP_URL } from "@/lib/site-nav";
 import { useFooterInView } from "@/lib/use-footer-in-view";
 
-const WHATSAPP_URL = "https://wa.me/525663012505";
-
 /**
- * Dock de contacto: una sola píldora tinta, arriba del botón de Lumina, con
- * WhatsApp (icono lima) y, desde tableta, "volver arriba". No aparece hasta
- * dejar atrás el hero (ahí estorbaría a la tarjeta destacada) y se aparta
- * cuando el footer (que repite los contactos), el cotizador (botones de pago)
- * o el chat ocupan la pantalla. Entra y sale solo con transform + opacity.
+ * Dock de escritorio, a la izquierda del botón de Lumina: WhatsApp y "volver
+ * arriba". Aparece después de la portada y se aparta cuando el pie (que repite
+ * los contactos), el cotizador (botones de pago) o el chat ocupan la pantalla.
+ * Por debajo de 1024 px no existe: ahí está la barra inferior.
  *
- * Además coordina a todos los botones flotantes (Lumina y Accesibilidad
- * incluidos) con dos clases en <html>, solo en teléfono:
- *  - `fab-tucked`: al bajar se esconden y vuelven al subir, para no tapar los
- *    CTA y controles pegados al borde derecho.
- *  - `fab-config`: dentro del cotizador se aparta Lumina (el dock ya se
- *    esconde ahí por su cuenta).
+ * En pantallas táctiles anchas los flotantes se guardan al bajar y vuelven al
+ * subir (`fab-tucked` en <html>), para no tapar lo que se está leyendo.
  */
 export function FloatingDock() {
   const { t } = useLanguage();
@@ -32,7 +26,6 @@ export function FloatingDock() {
   const configuratorInView = useConfiguratorInView();
   const [pastHero, setPastHero] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [teaserOpen, setTeaserOpen] = useState(false);
 
   // ¿Ya quedó atrás el hero? En el home se observa #home; en las demás
   // páginas basta con haber bajado más de media pantalla.
@@ -61,13 +54,9 @@ export function FloatingDock() {
     };
   }, [pathname]);
 
-  // Teléfono: al bajar se guardan todos los botones flotantes; al subir (o
-  // cerca del inicio) vuelven. No se guardan con un panel flotante abierto.
   useEffect(() => {
     const root = document.documentElement;
-    // Teléfono, tableta y cualquier pantalla táctil: los flotantes se guardan
-    // al bajar. En escritorio ancho con mouse se quedan fijos.
-    const phone = window.matchMedia("(max-width: 1279px), (pointer: coarse)");
+    const phone = window.matchMedia("(pointer: coarse)");
     let lastY = window.scrollY;
     let frame = 0;
     const update = () => {
@@ -100,12 +89,6 @@ export function FloatingDock() {
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("fab-config", configuratorInView);
-    return () => root.classList.remove("fab-config");
-  }, [configuratorInView]);
-
-  useEffect(() => {
     function onChatVisibility(e: Event) {
       setChatOpen(!!(e as CustomEvent<{ open?: boolean }>).detail?.open);
     }
@@ -113,51 +96,19 @@ export function FloatingDock() {
     return () => window.removeEventListener("lumina:visibility", onChatVisibility);
   }, []);
 
-  // La burbuja de saludo de Lumina va justo encima de su botón, donde vive
-  // este dock: mientras se ve (7 s como máximo), el dock se aparta.
-  useEffect(() => {
-    function onTeaser(e: Event) {
-      setTeaserOpen(!!(e as CustomEvent<{ open?: boolean }>).detail?.open);
-    }
-    window.addEventListener("lumina:teaser", onTeaser);
-    return () => window.removeEventListener("lumina:teaser", onTeaser);
-  }, []);
-
   // La tarjeta digital trae su propia barra de contacto fija y el CV tiene a
   // Lumina abajo con sus propios botones.
   const onCard = (pathname?.startsWith("/tarjeta") || pathname?.startsWith("/cv")) ?? false;
-  const hidden =
-    onCard || !pastHero || footerInView || configuratorInView || chatOpen || teaserOpen;
+  const hidden = onCard || !pastHero || footerInView || configuratorInView || chatOpen;
 
   return (
-    <div
-      className="fab-slot fab-slot-dock fixed bottom-[calc(var(--fab-edge)+var(--lumina-fab,0px))] right-3 z-[119] sm:right-6"
-      data-hidden={hidden}
-    >
-      <div className="fab-dock">
-        <a
-          href={WHATSAPP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp"
-          tabIndex={hidden ? -1 : 0}
-          className="fab-dock-btn fab-wa inline-flex"
-        >
-          <FaWhatsapp aria-hidden className="h-[1.375rem] w-[1.375rem]" />
-          <span className="fab-label hidden pr-1.5 xl:inline">WhatsApp</span>
-        </a>
-        {/* En teléfono basta con tocar la barra de estado para subir. */}
-        <span aria-hidden className="hidden h-6 w-px bg-white/15 sm:block" />
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0 })}
-          aria-label={t.nav.backToTop}
-          tabIndex={hidden ? -1 : 0}
-          className="fab-dock-btn hidden sm:inline-flex"
-        >
-          <ArrowUp aria-hidden className="h-5 w-5" />
-        </button>
-      </div>
+    <div className="fab-slot fab-dock" data-hidden={hidden}>
+      <button type="button" onClick={() => window.scrollTo({ top: 0 })} aria-label={t.nav.backToTop} className="fab fab--square">
+        <ArrowUp aria-hidden className="h-5 w-5" />
+      </button>
+      <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="fab fab--square">
+        <FaWhatsapp aria-hidden className="h-6 w-6" />
+      </a>
     </div>
   );
 }

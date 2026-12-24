@@ -49,7 +49,7 @@ export default async function TarjetaPage() {
   // Los QR se dibujan en el servidor como SVG: nítidos a cualquier tamaño y
   // sin JavaScript extra en el teléfono. Uno lleva el contacto completo (para
   // la cámara y Google Wallet) y otro solo el enlace a esta página.
-  const color = { dark: "#101e19", light: "#00000000" };
+  const color = { dark: "#192440", light: "#00000000" };
   const [qrContactSvg, qrLinkSvg] = await Promise.all([
     QRCode.toString(buildQrVCard(), { ...QR_OPTIONS, type: "svg", color }),
     QRCode.toString(CARD.cardUrl, { ...QR_OPTIONS, type: "svg", color }),

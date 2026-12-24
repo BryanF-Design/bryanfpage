@@ -116,7 +116,7 @@ export function LuminaGuide({
         onClick={onOpen}
         aria-label={t.ui.showGuide}
         className={cn(
-          "grid size-[3.4rem] place-items-center overflow-hidden rounded-full bg-[var(--cv-lime)] ring-4 ring-[#050a08] transition-transform duration-200 hover:scale-105 print:hidden",
+          "grid size-[3.4rem] place-items-center overflow-hidden rounded-full bg-[var(--cv-lime)] ring-4 ring-[#0f1730] transition-transform duration-200 hover:scale-105 print:hidden",
           aside ? "relative mt-4" : "fixed bottom-[var(--fab-edge)] right-3 z-[118] sm:right-6 lg:hidden"
         )}
       >
@@ -131,7 +131,7 @@ export function LuminaGuide({
   if (aside) {
     return (
       <div role="region" aria-label={t.ui.guideOn} className="relative mt-4 print:hidden">
-        <div className={cn(s.dock, s.dialogIn, "relative rounded-[1.3rem] p-3")}>
+        <div className={cn(s.dock, s.dialogIn, "relative rounded-md p-3")}>
           <span aria-hidden className="absolute inset-x-5 -top-[2px] h-[3px] overflow-hidden rounded-full bg-white/10">
             <span className={cn(s.progressFill, "block h-full bg-[var(--cv-lime)]")} style={{ transform: `scaleX(${progress})` }} />
           </span>
@@ -140,17 +140,17 @@ export function LuminaGuide({
               <Image key={FACE[level]} src={FACE[level]} alt="" width={256} height={256} sizes="48px" className={cn(s.luminaSwap, "size-full object-cover")} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#0c1512]")}>{t.lumina.name}</span>
-              <span className="mt-0.5 block text-[0.68rem] text-white/50">{t.lumina.role}</span>
+              <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#192440]")}>{t.lumina.name}</span>
+              <span className="mt-0.5 block text-[0.68rem] text-white/70">{t.lumina.role}</span>
             </span>
-            <span className={cn(s.pixel, "text-[0.6rem] text-white/45")}>
+            <span className={cn(s.pixel, "text-[0.6rem] text-white/70")}>
               {String(levelIndex + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
             </span>
             <button
               type="button"
               onClick={onClose}
               aria-label={t.ui.muteGuide}
-              className="grid size-7 place-items-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+              className="grid size-7 place-items-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X aria-hidden className="h-4 w-4" />
             </button>
@@ -173,7 +173,7 @@ export function LuminaGuide({
               type="button"
               onClick={onPrev}
               disabled={levelIndex === 0}
-              className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
+              className="inline-flex h-9 items-center gap-1 rounded-sm px-3 text-xs font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:pointer-events-none disabled:opacity-30"
             >
               <ChevronLeft aria-hidden className="h-4 w-4" />
               {t.ui.prev}
@@ -183,7 +183,7 @@ export function LuminaGuide({
               onClick={onNext}
               className={cn(
                 s.pixel,
-                "inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--cv-lime)] px-4 text-[0.68rem] font-bold uppercase text-[#0c1512] transition-transform duration-200 hover:-translate-y-0.5"
+                "inline-flex h-9 items-center gap-1.5 rounded-sm bg-[var(--cv-lime)] px-4 text-[0.68rem] font-bold uppercase text-[#192440] transition-transform duration-200 hover:-translate-y-0.5"
               )}
             >
               {isLast ? t.ui.restart : t.ui.next}
@@ -206,7 +206,7 @@ export function LuminaGuide({
           : "fixed bottom-[var(--fab-edge)] left-[calc(var(--fab-size)+1rem)] right-3 z-[118] sm:left-[calc(var(--fab-size)+2.25rem)] sm:right-6 lg:hidden"
       )}
     >
-      <div className={cn(s.dock, s.dialogIn, "relative rounded-[1.3rem]")}>
+      <div className={cn(s.dock, s.dialogIn, "relative rounded-md")}>
         {/* Avance del recorrido. */}
         <span aria-hidden className="absolute inset-x-5 -top-[2px] h-[3px] overflow-hidden rounded-full bg-white/10">
           <span className={cn(s.progressFill, "block h-full bg-[var(--cv-lime)]")} style={{ transform: `scaleX(${progress})` }} />
@@ -217,7 +217,7 @@ export function LuminaGuide({
           type="button"
           onClick={onClose}
           aria-label={t.ui.muteGuide}
-          className="absolute -right-2 -top-2.5 z-10 grid size-7 place-items-center rounded-full bg-[#0c1512] text-white/70 ring-1 ring-white/15 transition-colors hover:text-white"
+          className="absolute -right-2 -top-2.5 z-10 grid size-7 place-items-center rounded-full bg-[#192440] text-white/70 ring-1 ring-white/15 transition-colors hover:text-white"
         >
           <X aria-hidden className="h-3.5 w-3.5" />
         </button>
@@ -261,10 +261,10 @@ export function LuminaGuide({
             className="min-w-0 flex-1 text-left"
           >
             <span className="flex items-center gap-1.5">
-              <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#0c1512]")}>
+              <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#192440]")}>
                 {t.lumina.name}
               </span>
-              <span className={cn(s.pixel, "text-[0.58rem] text-white/45")}>
+              <span className={cn(s.pixel, "text-[0.58rem] text-white/70")}>
                 {String(levelIndex + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
               </span>
               {!expanded ? (
@@ -290,7 +290,7 @@ export function LuminaGuide({
             type="button"
             onClick={onNext}
             aria-label={isLast ? t.ui.restart : t.ui.next}
-            className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--cv-lime)] text-[#0c1512] transition-transform duration-200 hover:scale-105"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--cv-lime)] text-[#192440] transition-transform duration-200 hover:scale-105"
           >
             {isLast ? (
               <RotateCcw aria-hidden className="h-4 w-4" />

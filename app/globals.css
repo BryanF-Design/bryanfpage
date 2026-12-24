@@ -3,661 +3,157 @@
 @tailwind utilities;
 
 /* ════════════════════════════════════════════════════════════════════════
-   BENTO POP · BryanF Design
-   Lienzo claro, paneles muy redondeados y tarjetas tipo app. Cuatro
-   superficies (blanco, tinta, lima y bosque) que invierten sus tokens por
-   dentro, así que cualquier componente sigue siendo legible sin tocarlo.
-   Tipografía: Archivo (rótulos, con eje de ancho), Plus Jakarta Sans (texto
-   e interfaz) e Instrument Serif itálica (acentos editoriales).
-   La lima de marca es el color de conversión; el bermellón solo es señal.
+   EL CORTE · BryanF Design
+
+   Todo el sistema sale de un trazo: la barra lima del logotipo. Es una
+   diagonal de 17° respecto a la vertical (tan 17° = 0.306) y se lee como la
+   "/" del código: diseño / código, la misma persona. Con ese corte se abre
+   la portada, se marca la página activa, se enlazan secciones, se separan
+   datos y termina el botón principal. Nada más en la página va inclinado.
+
+   Colores: marino, eléctrico, lima y hielo. Tipografía: Saira condensada
+   (rótulos, comparte la construcción cuadrada de "DESIGN" en el logo) y
+   Schibsted Grotesk (lectura e interfaz).
    ════════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
-    /* Lienzo y tinta. */
-    --canvas: 84 24% 93%;
-    --background: 84 24% 93%;
-    --foreground: 160 30% 9%;
+    /* ——— Paleta (valores de la referencia 01) ——— */
+    --navy: 223 44% 17.5%; /* #192440 */
+    --navy-deep: 223 48% 12%;
+    --navy-2: 223 38% 25%; /* bordes y planos sobre marino */
+    --electric: 225.5 85% 58%; /* #3965EF · planos y rótulos grandes */
+    --electric-deep: 226 66% 42%; /* enlaces y texto de acento sobre hielo (6.5:1) */
+    --lime: 78.3 81.3% 62.2%; /* #BDED50 · acción, foco sobre marino */
+    --lime-soft: 78 72% 86%;
+    --ice: 220 36.6% 92%; /* #E3E8F2 · lectura y texto sobre marino */
+    --ice-2: 220 44% 96.5%; /* fichas y campos sobre hielo */
+    --danger: 4 72% 40%;
+    --danger-soft: 4 100% 85%;
 
-    --ink: 160 30% 9%;
-    --ink-soft: 160 18% 17%;
-    --ink-foreground: 0 0% 100%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 160 30% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 160 30% 9%;
-
-    /* Lima de marca #B4E332: el color de conversión. */
-    --primary: 76 76% 54%;
-    --primary-foreground: 160 30% 9%;
-    --lime: 76 76% 54%;
-    --lime-soft: 80 72% 88%;
-    --lime-deep: 78 62% 34%;
-
-    /* Bosque: el segundo color de panel (el teal de las referencias). */
-    --forest: 165 28% 30%;
-    --forest-deep: 165 34% 15%;
-    --moss: 165 28% 30%;
-    --moss-deep: 165 34% 15%;
-    --mint: 96 40% 96%;
-    --cream: 48 40% 97%;
-
-    --secondary: 90 26% 95%;
-    --secondary-foreground: 160 30% 9%;
-    --muted: 90 18% 94%;
-    --muted-foreground: 160 9% 36%;
-    --accent: 80 62% 90%;
-    --accent-foreground: 160 30% 9%;
-
-    /* 朱 bermellón. Solo señal (puntos de estado), nunca acción. */
-    --signal: 6 80% 54%;
+    /* ——— Roles ——— */
+    --background: var(--ice);
+    --foreground: var(--navy);
+    --card: var(--ice-2);
+    --card-foreground: var(--navy);
+    --popover: var(--ice-2);
+    --popover-foreground: var(--navy);
+    --primary: var(--lime);
+    --primary-foreground: var(--navy);
+    --secondary: 220 32% 87%;
+    --secondary-foreground: var(--navy);
+    --muted: 220 32% 88%;
+    --muted-foreground: 223 24% 35%;
+    --accent: var(--electric-deep);
+    --accent-foreground: 0 0% 100%;
+    --destructive: var(--danger);
+    --destructive-foreground: 0 0% 100%;
+    --signal: var(--danger);
     --signal-foreground: 0 0% 100%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
+    --border: 221 24% 80%;
+    --input: 221 20% 56%;
+    --ring: var(--electric-deep);
 
-    --border: 100 12% 86%;
-    --input: 100 12% 82%;
-    --ring: 160 30% 9%;
+    /* Nombres heredados que siguen usando algunos componentes. */
+    --canvas: var(--ice);
+    --sheet: var(--ice);
+    --ink: var(--navy);
+    --ink-soft: var(--navy-2);
+    --ink-foreground: 0 0% 100%;
+    --lime-deep: var(--electric-deep);
+    --forest: var(--electric);
+    --forest-deep: var(--navy-deep);
+    --moss: var(--electric);
+    --moss-deep: var(--navy-deep);
+    --mint: var(--ice-2);
+    --cream: var(--ice-2);
 
-    /* Alias heredado: la "hoja" ahora es el lienzo claro. */
-    --sheet: 84 24% 93%;
-
-    /* Geometría. */
-    --radius: 20px;
-    --r-panel: 28px;
-    --r-card: 22px;
-    --r-inner: 16px;
-    --r-notch: 18px;
-    --gutter: 0.75rem;
-    --header-h: 5rem;
+    /* ——— Geometría ——— */
+    --tan: 0.306; /* tan 17° */
+    --radius: 6px;
+    --r-panel: 0px;
+    --r-card: 6px;
+    --r-inner: 4px;
+    --page-x: 1.25rem;
+    --gutter: 1rem;
+    --section-y: clamp(4.25rem, 8.5vw, 8.5rem);
+    --seam-h: clamp(2.5rem, 6vw, 6rem);
+    --header-h: 3.75rem;
+    --logo-h: 1.875rem;
+    --bar-h: 0px;
 
     --font-mono: var(--font-sans);
-    --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP",
-      Meiryo, sans-serif;
+    --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
 
-    --ease-material: cubic-bezier(0.2, 0, 0, 1);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --ease-slam: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-cut: cubic-bezier(0.7, 0, 0.18, 1);
+    --ease-pop: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* Botones flotantes. */
+    /* Botones flotantes (escritorio). */
     --fab-size: 3.25rem;
-    --fab-gap: 0.625rem;
-    --fab-edge: calc(0.875rem + env(safe-area-inset-bottom));
+    --fab-gap: 0.5rem;
+    --fab-edge: calc(1.25rem + env(safe-area-inset-bottom));
   }
 
   @media (min-width: 640px) {
     :root {
-      --fab-size: 3.5rem;
-      --fab-gap: 0.75rem;
-      --fab-edge: calc(1.25rem + env(safe-area-inset-bottom));
+      --page-x: 2rem;
     }
   }
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     :root {
-      --r-panel: 36px;
-      --r-card: 26px;
-      --r-inner: 18px;
-      --r-notch: 22px;
-      --gutter: 0.875rem;
-      --header-h: 5.75rem;
+      --page-x: 3rem;
+      --header-h: 4.75rem;
+      --logo-h: 2.25rem;
+      --gutter: 1.25rem;
     }
   }
-  @media (min-width: 1280px) {
-    :root {
-      --r-panel: 44px;
-      --r-card: 28px;
-      --r-inner: 20px;
-      --r-notch: 26px;
-      --gutter: 1rem;
-    }
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
   html {
     overflow-x: clip;
     scroll-behavior: smooth;
-    scroll-padding-top: calc(var(--header-h) + 1rem);
+    scroll-padding-top: calc(var(--header-h) + 1.25rem);
+    scroll-padding-bottom: calc(var(--bar-h) + 1rem);
     color-scheme: light;
-    background-color: hsl(var(--canvas));
+    background-color: hsl(var(--ice));
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--navy) / 0.4) transparent;
   }
   body {
     @apply text-foreground antialiased;
-    background-color: hsl(var(--canvas));
-    font-feature-settings: "ss01" 1, "cv11" 1;
+    background-color: hsl(var(--ice));
+    font-size: 1.0625rem;
+    line-height: 1.55;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
-  /* Japonés: corta por frases (BudouX nativo en Chromium 119+) y con reglas
-     estrictas de kinsoku, para no partir palabras en botones y etiquetas. */
   :lang(ja) {
     word-break: auto-phrase;
     line-break: strict;
-    /* Si una frase no cabe (títulos grandes en 360 px), que pueda partirse. */
     overflow-wrap: anywhere;
   }
-  :where(a, button, input, textarea, select, summary):focus-visible {
-    outline: 2.5px solid hsl(var(--ring));
+  :lang(ja) :is(button, a) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 3px solid hsl(var(--ring));
     outline-offset: 3px;
+  }
+  :where(main):focus-visible,
+  :where([tabindex="-1"]):focus-visible {
+    outline: none;
   }
   :where(a, button, input, textarea, select, summary) {
     touch-action: manipulation;
   }
   ::selection {
     background: hsl(var(--lime));
-    color: hsl(var(--ink));
-  }
-  html {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--ink) / 0.35) transparent;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--ink) / 0.28);
-    border: 3px solid hsl(var(--canvas));
-    border-radius: 999px;
-  }
-
-  .font-display {
-    letter-spacing: -0.02em;
-  }
-  /* Japonés: los botones y chips no se parten a media palabra. */
-  :lang(ja) :is(button, a, .eyebrow) {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  .font-serif {
-    letter-spacing: -0.01em;
-  }
-
-  /* ——— Contenedor de la página ———————————————————————————————————— */
-  /* Entre secciones hay más aire que entre los paneles de una misma sección
-     (`gap-gutter`), para que cada composición se lea por separado. */
-  .sheet-main {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(2rem, 5vw, 5.5rem);
-    width: 100%;
-    max-width: 1520px;
-    margin-inline: auto;
-    padding: calc(var(--header-h) + 0.25rem) var(--gutter) var(--gutter);
-    overflow-x: clip;
-  }
-  /* Pie que crece: `--fp` (0 → 1, ligado al scroll) abre el recorte desde la
-     tarjeta con márgenes y esquinas de la página hasta toda la pantalla. A 0
-     coincide con el ancho de `.sheet-main` (máx. 1520px menos el canal). */
-  .footer-grow {
-    --fp: 0;
-    --fq: calc(1 - var(--fp));
-    --fx: max(var(--gutter), calc((100% - 1520px) / 2 + var(--gutter)));
-    clip-path: inset(
-      0 calc(var(--fx) * var(--fq)) calc(var(--gutter) * var(--fq))
-      round calc(var(--r-panel) * var(--fq))
-    );
-  }
-
-  /* ——— Superficies ——————————————————————————————————————————————————
-     `.panel` es la pieza base: blanca por defecto. Las variantes invierten
-     los tokens por dentro (texto, bordes, botones, atenuados). */
-  .panel {
-    position: relative;
-    isolation: isolate;
-    border-radius: var(--r-panel);
-    background-color: hsl(var(--card));
-    color: hsl(var(--foreground));
-  }
-  .panel-sheet,
-  .panel-card,
-  .surface-white {
-    --background: 0 0% 100%;
-    --foreground: 160 30% 9%;
-    --muted-foreground: 160 9% 36%;
-    --border: 100 12% 88%;
-    background-color: hsl(0 0% 100%);
-    color: hsl(var(--foreground));
-  }
-  .panel-mint {
-    --background: 96 40% 96%;
-    background-color: hsl(var(--mint));
-  }
-  .panel-ink,
-  .surface-ink {
-    --background: 160 30% 9%;
-    --foreground: 0 0% 100%;
-    --card: 160 22% 14%;
-    --card-foreground: 0 0% 100%;
-    --secondary: 160 18% 16%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 160 16% 16%;
-    --muted-foreground: 140 10% 72%;
-    --accent: 160 18% 18%;
-    --accent-foreground: 0 0% 100%;
-    --border: 160 14% 22%;
-    --input: 160 14% 28%;
-    --ring: 76 76% 54%;
-    background-color: hsl(160 30% 9%);
-    color: hsl(var(--foreground));
-  }
-  .panel-moss,
-  .panel-forest,
-  .surface-forest {
-    --background: 165 28% 30%;
-    --foreground: 0 0% 100%;
-    --card: 165 26% 25%;
-    --card-foreground: 0 0% 100%;
-    --secondary: 165 24% 26%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 165 22% 26%;
-    --muted-foreground: 150 24% 86%;
-    --accent: 165 22% 34%;
-    --accent-foreground: 0 0% 100%;
-    --border: 165 20% 40%;
-    --input: 165 20% 42%;
-    --ring: 76 76% 54%;
-    background-color: hsl(165 28% 30%);
-    color: hsl(var(--foreground));
-  }
-  .panel-lime,
-  .surface-lime {
-    --background: 76 76% 54%;
-    --foreground: 160 30% 9%;
-    --muted-foreground: 160 26% 20%;
-    --card: 0 0% 100%;
-    --card-foreground: 160 30% 9%;
-    --secondary: 78 62% 66%;
-    --secondary-foreground: 160 30% 9%;
-    --accent: 78 60% 62%;
-    --accent-foreground: 160 30% 9%;
-    --border: 78 44% 42%;
-    --input: 160 30% 9%;
-    --primary: 160 30% 9%;
-    --primary-foreground: 76 76% 58%;
-    --ring: 160 30% 9%;
-    background-color: hsl(76 76% 54%);
-    color: hsl(var(--foreground));
-  }
-
-  /* Tarjeta tipo app: blanca, radio medio, sombra suave. */
-  .card-pop {
-    position: relative;
-    border-radius: var(--r-card);
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    box-shadow:
-      0 1px 0 hsl(var(--ink) / 0.04),
-      0 18px 40px -26px hsl(var(--ink) / 0.4);
-  }
-
-  /* ——— Recortes con esquinas cóncavas ————————————————————————————————
-     Una pestaña del color del lienzo "muerde" la esquina de un panel; sus
-     dos esquinas interiores son curvas (como en las referencias bento). */
-  .notch {
-    --nb: var(--notch-bg, var(--canvas));
-    position: absolute;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: hsl(var(--nb));
-  }
-  .notch::before,
-  .notch::after {
-    content: "";
-    position: absolute;
-    width: var(--r-notch);
-    height: var(--r-notch);
-    pointer-events: none;
-  }
-  .notch-tl {
-    top: 0;
-    left: 0;
-    padding: 0 var(--gutter) var(--gutter) 0;
-    border-bottom-right-radius: var(--r-notch);
-  }
-  .notch-tl::before {
-    top: 0;
-    left: 100%;
-    background: radial-gradient(circle at 100% 100%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-tl::after {
-    top: 100%;
-    left: 0;
-    background: radial-gradient(circle at 100% 100%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-tr {
-    top: 0;
-    right: 0;
-    padding: 0 0 var(--gutter) var(--gutter);
-    border-bottom-left-radius: var(--r-notch);
-  }
-  .notch-tr::before {
-    top: 0;
-    right: 100%;
-    background: radial-gradient(circle at 0% 100%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-tr::after {
-    top: 100%;
-    right: 0;
-    background: radial-gradient(circle at 0% 100%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-br {
-    right: 0;
-    bottom: 0;
-    padding: var(--gutter) 0 0 var(--gutter);
-    border-top-left-radius: var(--r-notch);
-  }
-  .notch-br::before {
-    bottom: 0;
-    right: 100%;
-    background: radial-gradient(circle at 0% 0%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-br::after {
-    bottom: 100%;
-    right: 0;
-    background: radial-gradient(circle at 0% 0%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-bl {
-    left: 0;
-    bottom: 0;
-    padding: var(--gutter) var(--gutter) 0 0;
-    border-top-right-radius: var(--r-notch);
-  }
-  .notch-bl::before {
-    bottom: 0;
-    left: 100%;
-    background: radial-gradient(circle at 100% 0%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-  .notch-bl::after {
-    bottom: 100%;
-    left: 0;
-    background: radial-gradient(circle at 100% 0%, transparent calc(var(--r-notch) - 0.5px), hsl(var(--nb)) var(--r-notch));
-  }
-
-  /* ——— Chips y etiquetas ——————————————————————————————————————————— */
-  /* Chip de sección: píldora con punto lima. */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-    padding: 0 0.95rem 0 0.4rem;
-    border-radius: 999px;
-    background: hsl(var(--foreground) / 0.06);
-    color: hsl(var(--foreground));
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
-  .eyebrow > b,
-  .eyebrow .eyebrow-index {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.6rem;
-    height: 1.6rem;
-    padding: 0 0.4rem;
-    border-radius: 999px;
-    background: hsl(var(--ink));
-    color: hsl(var(--lime));
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-  .panel-ink .eyebrow > b,
-  .panel-moss .eyebrow > b,
-  .panel-forest .eyebrow > b {
-    background: hsl(var(--lime));
-    color: hsl(var(--ink));
-  }
-  /* Heredado: la píldora que ocupa un recorte. */
-  .tag-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 2.5rem;
-    padding: 0 1rem 0 0.35rem;
-    border-radius: 999px;
-    background: hsl(var(--ink));
-    color: hsl(0 0% 100%);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .tag-pill .seal {
-    display: inline-grid;
-    place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
-    flex: none;
-    border-radius: 999px;
-    background: hsl(var(--lime));
-    color: hsl(var(--ink));
-    font-size: 0.75rem;
-  }
-  .tech-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .chapter-index {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: hsl(var(--foreground) / 0.55);
-  }
-  .chapter-index b {
-    color: hsl(var(--foreground));
-  }
-
-  /* ——— Tipografía de rótulo ———————————————————————————————————————— */
-  /* Rótulo grande: Archivo pesado, un poco condensado, en mayúsculas. */
-  .display-xl {
-    font-family: var(--font-display);
-    font-weight: 800;
-    /* Eje de ancho de Archivo: condensado para que los rótulos XXL quepan. */
-    font-variation-settings: "wdth" 78;
-    text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: -0.025em;
-  }
-  /* Titular de sección en caja normal (estilo "Where Comfort Meets…"). */
-  .display-title {
-    font-family: var(--font-display);
-    font-weight: 750;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-  }
-  /* Primera línea en itálica gruesa ("Define your…"). */
-  .display-italic {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 750;
-    letter-spacing: -0.03em;
-  }
-  .ghost-word {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-variation-settings: "wdth" 70;
-    text-transform: uppercase;
-    line-height: 0.8;
-    white-space: nowrap;
-    color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--foreground) / 0.08);
-    user-select: none;
-    pointer-events: none;
-  }
-  .text-stroke-lime {
-    color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--lime));
-  }
-  .text-stroke-bone {
-    color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--foreground) / 0.7);
-  }
-  .text-stroke-ink {
-    color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--ink) / 0.85);
-  }
-
-  /* ——— Superficies heredadas ————————————————————————————————————— */
-  .glass,
-  .px-window {
-    border-radius: var(--r-card);
-    background-color: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
-    box-shadow: 0 30px 60px -28px hsl(var(--ink) / 0.45);
-  }
-  .glass-tint {
-    background-color: hsl(var(--lime) / 0.14);
-    border: 1px solid hsl(var(--lime) / 0.6);
-  }
-  .glass-nav {
-    background-color: hsl(0 0% 100% / 0.92);
-  }
-  .glass-dark {
-    background-color: hsl(var(--ink) / 0.92);
-    color: white;
-  }
-  .editorial-panel {
-    position: relative;
-    border-radius: var(--r-card);
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-  }
-
-  /* ——— Texturas suaves ——————————————————————————————————————————— */
-  .dot-grid {
-    background-image: radial-gradient(hsl(var(--foreground) / 0.14) 1.1px, transparent 1.3px);
-    background-size: 18px 18px;
-  }
-  .route-grid,
-  .bg-blueprint {
-    background-image:
-      linear-gradient(hsl(var(--foreground) / 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--foreground) / 0.05) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-  .bg-grain {
-    background-image: radial-gradient(hsl(0 0% 100% / 0.03) 1px, transparent 1px);
-    background-size: 3px 3px;
-  }
-  .mesh-glow-a,
-  .mesh-glow-b,
-  .mesh-glow-c {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-  }
-  .mesh-glow-a {
-    background-image:
-      radial-gradient(ellipse 70% 60% at 12% 0%, hsl(var(--lime) / 0.22), transparent 62%),
-      radial-gradient(ellipse 60% 60% at 92% 12%, hsl(var(--forest) / 0.16), transparent 60%);
-  }
-  .mesh-glow-b {
-    background-image:
-      radial-gradient(ellipse 60% 60% at 88% 0%, hsl(var(--forest) / 0.16), transparent 60%),
-      radial-gradient(ellipse 70% 60% at 15% 100%, hsl(var(--lime) / 0.18), transparent 60%);
-  }
-  .mesh-glow-c {
-    background-image:
-      radial-gradient(ellipse 70% 60% at 50% 100%, hsl(var(--lime) / 0.2), transparent 60%),
-      radial-gradient(ellipse 50% 50% at 8% 0%, hsl(var(--forest) / 0.14), transparent 60%);
-  }
-  /* Patrón de puntos/corazones de las referencias, en lima. */
-  .dot-cluster {
-    background-image: radial-gradient(circle, hsl(var(--lime)) 0 5px, transparent 5.5px);
-    background-size: 22px 22px;
-  }
-
-  .corner-ticks {
-    position: relative;
-  }
-  .font-jp {
-    font-family: var(--font-jp);
-  }
-  .tategaki-display {
-    writing-mode: vertical-rl;
-    font-family: var(--font-jp);
-    line-height: 1;
-    letter-spacing: 0.15em;
-    user-select: none;
-  }
-  .maker-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: hsl(var(--lime));
-    color: hsl(var(--ink));
-    font-family: var(--font-jp);
-    line-height: 1;
-  }
-  .elevate {
-    transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
-  }
-  .elevate:hover {
-    transform: translateY(-4px);
-  }
-
-  /* Heredados que ya no forman parte del lenguaje: neutralizados. */
-  .hinomaru-dots,
-  .hinomaru-ring,
-  .hinomaru,
-  .seigaiha,
-  .chapter-seal {
-    display: none;
-  }
-  .data-strip {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: hsl(var(--foreground) / 0.6);
-  }
-  .data-strip .sep {
-    flex: 1 1 auto;
-    height: 1px;
-    background: hsl(var(--foreground) / 0.14);
-  }
-  .amiten {
-    position: relative;
-  }
-  .amiten img {
-    transition: transform 700ms var(--ease-out);
-  }
-  .group:hover .amiten img {
-    transform: scale(1.03);
-  }
-
-  /* ——— Cinta (marquee) ——————————————————————————————————————————— */
-  .tape {
-    position: relative;
-    z-index: 30;
-  }
-
-  .spin-slow {
-    animation: spin-slow 18s linear infinite;
-  }
-  @keyframes spin-slow {
-    to {
-      transform: rotate(360deg);
-    }
+    color: hsl(var(--navy));
   }
 }
 
@@ -665,259 +161,493 @@
    COMPONENTES
    ════════════════════════════════════════════════════════════════════════ */
 @layer components {
-  /* Círculo con flecha que acompaña a los botones píldora. */
+  /* ——— Contenedor y secciones ——————————————————————————————————————— */
+  .wrap {
+    width: 100%;
+    max-width: 100rem;
+    margin-inline: auto;
+    padding-inline: max(var(--page-x), env(safe-area-inset-left)) max(var(--page-x), env(safe-area-inset-right));
+  }
+  .band {
+    position: relative;
+    padding-block: var(--section-y);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+  }
+  .sheet-main {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  /* ——— Superficies: invierten sus tokens por dentro ————————————————— */
+  .on-navy,
+  .panel-ink,
+  .surface-ink {
+    --background: var(--navy);
+    --foreground: var(--ice);
+    --card: 223 40% 21.5%;
+    --card-foreground: var(--ice);
+    --secondary: var(--navy-2);
+    --secondary-foreground: var(--ice);
+    --muted: 223 40% 21.5%;
+    --muted-foreground: 220 26% 77%;
+    --accent: var(--lime);
+    --accent-foreground: var(--navy);
+    --border: 223 30% 31%;
+    --input: 222 24% 55%;
+    --ring: var(--lime);
+    --destructive: var(--danger-soft);
+    background-color: hsl(var(--navy));
+    color: hsl(var(--foreground));
+  }
+  .on-electric,
+  .panel-moss,
+  .panel-forest,
+  .surface-forest {
+    --background: var(--electric);
+    --foreground: 0 0% 100%;
+    --card: var(--navy);
+    --card-foreground: var(--ice);
+    --muted-foreground: 0 0% 100%;
+    --border: 0 0% 100% / 0.45;
+    --ring: 0 0% 100%;
+    background-color: hsl(var(--electric));
+    color: hsl(var(--foreground));
+  }
+  .on-ice,
+  .panel-sheet,
+  .panel-card,
+  .surface-white,
+  .panel-mint {
+    --background: var(--ice);
+    --foreground: var(--navy);
+    --card: var(--ice-2);
+    --card-foreground: var(--navy);
+    --muted-foreground: 223 24% 35%;
+    --accent: var(--electric-deep);
+    --border: 221 24% 80%;
+    --input: 221 20% 56%;
+    --ring: var(--electric-deep);
+    --destructive: var(--danger);
+    background-color: hsl(var(--ice));
+    color: hsl(var(--navy));
+  }
+  .on-paper {
+    --background: var(--ice-2);
+    --foreground: var(--navy);
+    --card: 0 0% 100%;
+    --muted-foreground: 223 24% 35%;
+    --accent: var(--electric-deep);
+    --border: 221 24% 84%;
+    --ring: var(--electric-deep);
+    background-color: hsl(var(--ice-2));
+    color: hsl(var(--navy));
+  }
+  .on-lime,
+  .panel-lime,
+  .surface-lime {
+    --background: var(--lime);
+    --foreground: var(--navy);
+    --muted-foreground: 223 44% 22%;
+    --card: 0 0% 100%;
+    --border: 78 50% 42%;
+    --primary: var(--navy);
+    --primary-foreground: var(--lime);
+    --ring: var(--navy);
+    background-color: hsl(var(--lime));
+    color: hsl(var(--navy));
+  }
+  .panel {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--r-card);
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+
+  /* ——— Costura: el plano de abajo sube por un lado con el corte de 17° ——
+     Une dos secciones sin línea ni degradado. `seam-r` sube por la derecha,
+     `seam-l` por la izquierda; `--seam-w` es el ancho de la pestaña. */
+  .seam-r::before,
+  .seam-l::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% - 1px);
+    height: var(--seam-h);
+    width: var(--seam-w, 42%);
+    background-color: inherit;
+    pointer-events: none;
+  }
+  .seam-r::before {
+    right: 0;
+    clip-path: polygon(calc(var(--seam-h) * var(--tan)) 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .seam-l::before {
+    left: 0;
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--seam-h) * var(--tan)) 100%, 0 100%);
+  }
+
+  /* ——— La barra "/" como carácter gráfico ————————————————————————— */
+  .slash {
+    display: inline-block;
+    width: 0.16em;
+    height: 1em;
+    background: hsl(var(--lime));
+    transform: skewX(-17deg);
+  }
+  .on-ice .slash,
+  .on-paper .slash,
+  .slash-electric {
+    background: hsl(var(--electric));
+  }
+  .slash-list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.85em;
+    row-gap: 0.35em;
+  }
+  .slash-list > * {
+    position: relative;
+  }
+  /* Más área de toque sin separar los renglones. */
+  .slash-list a {
+    padding-block: 0.8rem;
+  }
+  /* La barra va después de cada dato: si la línea se parte, queda al final. */
+  .slash-list > *:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -1.05em;
+    top: 0.32em;
+    width: 0.16em;
+    height: 0.95em;
+    background: hsl(var(--slash-c, var(--accent)));
+    transform: skewX(-17deg);
+  }
+
+  /* ——— Imagen con un canto en corte ————————————————————————————————
+     `--ar` es la proporción (ancho/alto); el corte sale exacto porque la
+     caja mantiene esa proporción. */
+  .cut {
+    --cut: calc(100% * var(--tan) / var(--ar, 1.44));
+    position: relative;
+    aspect-ratio: var(--ar, 1.44);
+    overflow: hidden;
+  }
+  .cut-l {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .cut-r {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .cut-both {
+    clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  }
+  .shot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  /* Bitono: la captura en luminosidad sobre el plano eléctrico. */
+  .duo {
+    background-color: hsl(var(--electric));
+    isolation: isolate;
+  }
+  .duo img {
+    mix-blend-mode: luminosity;
+    opacity: 0.6;
+    transition: opacity 0.45s var(--ease-out);
+  }
+
+  /* ——— Rótulos ———————————————————————————————————————————————————— */
+  .display,
+  .display-xl,
+  .display-title {
+    font-family: var(--font-display), var(--font-jp);
+    font-weight: 700;
+    font-stretch: 72%;
+    font-variation-settings: "wdth" 72;
+    letter-spacing: -0.018em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  .display-xl {
+    line-height: 0.94;
+  }
+  .display-title {
+    font-weight: 650;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  /* Impacto: mayúsculas muy condensadas para cifras y el lema. */
+  .display-hit {
+    font-family: var(--font-display), var(--font-jp);
+    font-weight: 800;
+    font-stretch: 56%;
+    font-variation-settings: "wdth" 56;
+    letter-spacing: -0.02em;
+    line-height: 0.82;
+  }
+  .t-h1 {
+    font-size: clamp(2.5rem, 1.2rem + 5.2vw, 6rem);
+  }
+  .t-h2 {
+    font-size: clamp(2.125rem, 1.3rem + 3.6vw, 4.5rem);
+  }
+  .t-h3 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  }
+  .t-h4 {
+    font-size: clamp(1.25rem, 1.13rem + 0.5vw, 1.5rem);
+  }
+  .t-lead {
+    font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .t-small {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  :lang(ja) .display,
+  :lang(zh) .display,
+  :lang(ja) .display-xl,
+  :lang(zh) .display-xl {
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  /* ——— Enlace con subrayado de trazo ———————————————————————————————— */
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: hsl(var(--accent) / 0.6);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.32em;
+    transition: text-decoration-color 0.18s linear;
+  }
+  .link:hover {
+    text-decoration-color: hsl(var(--accent));
+  }
+  .link svg {
+    transition: transform 0.25s var(--ease-out);
+  }
+  .link:hover svg,
+  .group:hover .nudge {
+    transform: translate(2px, -2px);
+  }
+
+  /* ——— Botones ———————————————————————————————————————————————————— */
+  .btn {
+    --bh: 3.375rem;
+    --bbg: var(--lime);
+    --bfg: var(--navy);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: var(--bh);
+    padding: 0.7rem calc(1.5rem + var(--bh) * var(--tan)) 0.7rem 1.5rem;
+    color: hsl(var(--bfg));
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: color 0.16s linear;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: hsl(var(--bbg));
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--bh) * var(--tan)) 100%, 0 100%);
+    transition: background-color 0.16s linear, clip-path 0.28s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .btn:hover::before {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    }
+  }
+  .btn:active::before {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--bh) * var(--tan)) 100%, 0 100%);
+    background: color-mix(in srgb, hsl(var(--bbg)) 86%, hsl(var(--navy)));
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    --bh: 2.75rem;
+    font-size: 0.9375rem;
+    padding-block: 0.5rem;
+    padding-left: 1.125rem;
+    padding-right: calc(1.125rem + var(--bh) * var(--tan));
+  }
+  .btn-lg {
+    --bh: 3.75rem;
+    font-size: 1.125rem;
+  }
+  .btn-navy {
+    --bbg: var(--navy);
+    --bfg: var(--ice);
+  }
+  .on-navy .btn-navy {
+    --bbg: var(--ice);
+    --bfg: var(--navy);
+  }
+  .btn-ice {
+    --bbg: var(--ice);
+    --bfg: var(--navy);
+  }
+  .btn-line {
+    --bfg: var(--foreground);
+    padding-inline: 1.25rem;
+    border: 2px solid hsl(var(--foreground) / 0.55);
+    border-radius: var(--r-inner);
+    transition: border-color 0.16s linear, background-color 0.16s linear;
+  }
+  .btn-line::before {
+    content: none;
+  }
+  .btn-line:hover {
+    border-color: hsl(var(--foreground));
+    background-color: hsl(var(--foreground) / 0.07);
+  }
+  .btn-wide {
+    width: 100%;
+  }
+
+  /* ——— Campos ————————————————————————————————————————————————————— */
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.7rem 0.95rem;
+    border: 1.5px solid hsl(var(--input));
+    border-radius: var(--r-inner);
+    background: hsl(0 0% 100%);
+    color: hsl(var(--navy));
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+  .field::placeholder {
+    color: hsl(223 18% 42%);
+    opacity: 1;
+  }
+  .field[aria-invalid="true"] {
+    border-color: hsl(var(--danger));
+    border-width: 2px;
+  }
+
+  /* ——— Ícono en su caja (sustituye los círculos) ——————————————————— */
+  .icon-box {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: var(--r-inner);
+  }
+
+  /* ——— Heredados que siguen en uso ————————————————————————————————— */
+  .card-pop,
+  .glass,
+  .px-window,
+  .editorial-panel {
+    position: relative;
+    border-radius: var(--r-card);
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border: 1px solid hsl(var(--border));
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+  .eyebrow::before {
+    content: "";
+    width: 0.2rem;
+    height: 1.05rem;
+    background: hsl(var(--slash-c, var(--accent)));
+    transform: skewX(-17deg);
+  }
+  .ghost-word {
+    display: none;
+  }
+  .font-jp {
+    font-family: var(--font-jp);
+  }
+  .bg-grain,
+  .dot-grid,
+  .dot-cluster,
+  .route-grid,
+  .bg-blueprint,
+  .mesh-glow-a,
+  .mesh-glow-b,
+  .mesh-glow-c {
+    display: none;
+  }
   .btn-arrow {
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     flex: none;
-    border-radius: 999px;
-    transition: transform 300ms var(--ease-out);
-  }
-  .group:hover .btn-arrow,
-  .group:focus-visible .btn-arrow {
-    transform: rotate(45deg);
   }
 
-  /* ——— Botones flotantes ————————————————————————————————————————— */
-  .fab {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.625rem;
-    min-width: var(--fab-size);
-    height: var(--fab-size);
-    padding: 0 0.375rem;
-    border-radius: 999px;
-    background: hsl(0 0% 100%);
-    color: hsl(var(--ink));
-    box-shadow:
-      0 0 0 1px hsl(var(--ink) / 0.06),
-      0 16px 34px -14px hsl(var(--ink) / 0.5);
-    transition:
-      transform 220ms var(--ease-out),
-      box-shadow 220ms var(--ease-out),
-      background-color 160ms linear,
-      color 160ms linear;
-    /* Toque inmediato y limpio: sin espera de doble toque, sin el destello
-       gris de iOS/Android y sin seleccionar el texto al mantener presionado. */
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  /* El "levantar" solo con mouse: en pantallas táctiles el :hover se queda
-     pegado después del toque y el botón se veía movido. */
-  @media (hover: hover) and (pointer: fine) {
-    .fab:hover {
-      transform: translateY(-2px);
-      box-shadow:
-        0 0 0 1px hsl(var(--ink) / 0.06),
-        0 22px 40px -14px hsl(var(--ink) / 0.55);
-    }
-  }
-  .fab:active {
-    transform: scale(0.96);
-    transition-duration: 90ms;
-  }
-  .fab-ink {
-    background: hsl(var(--ink));
-    color: hsl(0 0% 100%);
-  }
-  .fab-lime {
-    background: hsl(var(--lime));
-    color: hsl(var(--ink));
-  }
-  /* WhatsApp en la paleta de la marca: tinta con el icono en lima (el verde
-     de WhatsApp chocaba con la lima y no daba contraste con texto blanco). */
-  .fab-wa {
-    background: hsl(var(--ink));
-    color: hsl(0 0% 100%);
-  }
-  .fab-wa > svg {
-    color: hsl(var(--lime));
-  }
-  /* Dock de contacto: una píldora tinta con botones redondos dentro. */
-  .fab-dock {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    height: var(--fab-size);
-    padding: 0.25rem;
-    border-radius: 999px;
-    background: hsl(var(--ink));
-    color: hsl(0 0% 100%);
-    box-shadow:
-      0 0 0 1px hsl(var(--ink) / 0.06),
-      0 16px 34px -14px hsl(var(--ink) / 0.5);
-  }
-  .fab-dock-btn {
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-width: calc(var(--fab-size) - 0.5rem);
-    height: calc(var(--fab-size) - 0.5rem);
-    padding: 0 0.6875rem;
-    border-radius: 999px;
-    transition:
-      background-color 160ms linear,
-      transform 220ms var(--ease-out);
-  }
-  .fab-dock-btn:hover {
-    background-color: hsl(0 0% 100% / 0.1);
-  }
-  .fab-dock-btn:active {
-    transform: scale(0.94);
-  }
-  .fab-label {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    line-height: 1;
-    white-space: nowrap;
-  }
-  .fab-shadow {
-    /* Compatibilidad: la sombra ya vive en .fab. */
-  }
+  /* ——— Flotantes de escritorio ————————————————————————————————————— */
   .fab-slot {
-    transition:
-      transform 280ms var(--ease-out),
-      opacity 200ms linear,
-      visibility 0s linear 0s;
+    transition: transform 0.26s var(--ease-out), opacity 0.18s linear, visibility 0s linear 0s;
   }
   .fab-slot[data-hidden="true"],
   html.menu-open .fab-slot {
-    transform: translateY(16px) scale(0.92);
+    transform: translateY(14px);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition:
-      transform 240ms var(--ease-out),
-      opacity 180ms linear,
-      visibility 0s linear 240ms;
-  }
-  /* Teléfono/táctil: al bajar se guardan WhatsApp y Accesibilidad
-     (`fab-tucked`, lo pone FloatingDock en <html>). Lumina se queda: es la
-     entrada al chat y antes desaparecía casi todo el tiempo en teléfono. */
-  @media (max-width: 1279px), (pointer: coarse) {
-    html.fab-tucked .fab-slot:not(.fab-slot-lumina) {
-      transform: translateY(16px) scale(0.92);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        transform 240ms var(--ease-out),
-        opacity 180ms linear,
-        visibility 0s linear 240ms;
-    }
-  }
-  /* Teléfono, dentro del cotizador: Lumina comparte la fila de abajo con la
-     barra del total (`cfg-total-dock`, la pone el configurador) y se aparta
-     solo mientras se ven el resumen y los botones de pago. En tableta (una
-     columna con controles hasta el borde y sin barra del total) se aparta en
-     todo el cotizador; en escritorio se queda, compacto, sin tapar nada. */
-  @media (min-width: 640px) and (max-width: 1023px) {
-    html.fab-config .fab-slot-lumina:not(:has([aria-expanded="true"])) {
-      transform: translateY(16px) scale(0.92);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        transform 240ms var(--ease-out),
-        opacity 180ms linear,
-        visibility 0s linear 240ms;
-    }
-  }
-  @media (max-width: 639px) {
-    html.fab-config:not(.cfg-total-dock) .fab-slot-lumina {
-      transform: translateY(16px) scale(0.92);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        transform 240ms var(--ease-out),
-        opacity 180ms linear,
-        visibility 0s linear 240ms;
-    }
-  }
-
-  /* Heredados del sistema anterior: sin efecto. */
-  .px-shape,
-  .px-free,
-  .btn-px,
-  .btn-px-outline,
-  .btn-px-ghost,
-  .hp-bar,
-  .pixelated {
-  }
-  .px-blink {
-    animation: soft-blink 1.6s ease-in-out infinite;
-  }
-  @keyframes soft-blink {
-    50% {
-      opacity: 0.35;
-    }
+    transition: transform 0.22s var(--ease-out), opacity 0.16s linear, visibility 0s linear 0.22s;
   }
 }
 
 /* ════════════════════════════════════════════════════════════════════════
    ENTRADAS DE ESCENA
-   `[data-fx]` marca un objeto que llega; el observer de layout.tsx le pone
-   `data-fx-in` cuando entra en pantalla. Solo hay estado oculto cuando
-   `html.fx-on` existe: sin JS, o con movimiento reducido, todo se ve.
-   Desplazamientos cortos de transform + opacity: nada salta ni se traba.
+   `[data-fx]` marca un objeto que llega; el observador del layout le pone
+   `data-fx-in`. Solo hay estado oculto cuando existe `html.fx-on`: sin JS o
+   con movimiento reducido todo se ve desde el principio.
    ════════════════════════════════════════════════════════════════════════ */
 html.fx-on [data-fx]:not([data-fx-done]) > * {
-  transition:
-    transform 0.7s var(--ease-out),
-    opacity 0.5s ease-out;
+  transition: transform 0.6s var(--ease-out), opacity 0.4s ease-out;
   transition-delay: var(--fx-delay, 0ms);
 }
 html.fx-on [data-fx]:not([data-fx-in]) > * {
   opacity: 0;
+  transform: translate3d(0, 20px, 0);
 }
-html.fx-on [data-fx="up"]:not([data-fx-in]) > *,
-html.fx-on [data-fx="rise"]:not([data-fx-in]) > *,
-html.fx-on [data-fx="blur"]:not([data-fx-in]) > * {
-  transform: translate3d(0, 28px, 0);
+/* Corte: la imagen se descubre desde una franja con la inclinación del logo. */
+html.fx-on [data-fx="cut"]:not([data-fx-done]) > * {
+  transition: clip-path 0.85s var(--ease-cut);
 }
-html.fx-on [data-fx="left"]:not([data-fx-in]) > * {
-  transform: translate3d(-32px, 0, 0);
-}
-html.fx-on [data-fx="right"]:not([data-fx-in]) > * {
-  transform: translate3d(32px, 0, 0);
-}
-html.fx-on [data-fx="drop"]:not([data-fx-in]) > * {
-  transform: translate3d(0, -20px, 0);
-}
-html.fx-on [data-fx="pop"]:not([data-fx-in]) > * {
-  transform: scale(0.92);
-}
-html.fx-on [data-fx="pop"]:not([data-fx-done]) > * {
-  transition:
-    transform 0.6s var(--ease-pop),
-    opacity 0.35s ease-out;
-  transition-delay: var(--fx-delay, 0ms);
-}
-html.fx-on [data-fx="panel"]:not([data-fx-in]) > * {
-  transform: translate3d(0, 24px, 0) scale(0.985);
-}
-/* Listas que llegan en cascada: cada hijo sube un poco después del anterior. */
-html.fx-on [data-fx="stagger"]:not([data-fx-in]) > * {
-  transform: translate3d(0, 18px, 0);
-}
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(2) { transition-delay: calc(var(--fx-delay, 0ms) + 70ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(3) { transition-delay: calc(var(--fx-delay, 0ms) + 140ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(4) { transition-delay: calc(var(--fx-delay, 0ms) + 210ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(5) { transition-delay: calc(var(--fx-delay, 0ms) + 280ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(6) { transition-delay: calc(var(--fx-delay, 0ms) + 350ms); }
-html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(n + 7) { transition-delay: calc(var(--fx-delay, 0ms) + 420ms); }
-@media (max-width: 767px) {
-  html.fx-on [data-fx="left"]:not([data-fx-in]) > *,
-  html.fx-on [data-fx="right"]:not([data-fx-in]) > * {
-    transform: translate3d(0, 22px, 0);
-  }
+html.fx-on [data-fx="cut"]:not([data-fx-in]) > * {
+  opacity: 1;
+  transform: none;
+  clip-path: polygon(calc(46% + var(--cut, 21%)) 0, calc(48% + var(--cut, 21%)) 0, 48% 100%, 46% 100%) !important;
 }
 @media (prefers-reduced-motion: reduce) {
   html.fx-on [data-fx] > * {
@@ -930,274 +660,6 @@ html.fx-on [data-fx="stagger"]:not([data-fx-done]) > :nth-child(n + 7) { transit
   transform: none !important;
 }
 
-/* ════════════════════════════════════════════════════════════════════════
-   INTRO DE DISPOSITIVO (components/intro/device-intro.tsx)
-   230svh de recorrido montados 100svh sobre el hero: al final del scroll el
-   hero ya está debajo y la escena se funde. `--intro-p` (0→1) lo escribe el
-   componente; fundido, pista y botón salen de ahí, sin JS por cuadro. Sin JS
-   o con movimiento reducido la sección no existe.
-   ════════════════════════════════════════════════════════════════════════ */
-.device-intro {
-  --intro-p: 0;
-  position: relative;
-  z-index: 110;
-  height: 230vh;
-  height: 230svh;
-  margin-bottom: -100vh;
-  margin-bottom: -100svh;
-}
-.device-intro__stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  background: radial-gradient(120% 85% at 50% 58%, hsl(165 30% 14%) 0%, hsl(var(--ink)) 62%);
-  opacity: calc((0.95 - var(--intro-p)) / 0.17);
-}
-.device-intro[data-state="done"] .device-intro__stage {
-  visibility: hidden;
-  pointer-events: none;
-}
-.device-intro__glow {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: min(90vw, 64rem);
-  aspect-ratio: 1.6;
-  translate: -50% -50%;
-  background: radial-gradient(closest-side, hsl(var(--lime) / 0.14), transparent 70%);
-  filter: blur(20px);
-  pointer-events: none;
-}
-.device-intro[data-variant="phone"] .device-intro__glow {
-  width: 110vw;
-  aspect-ratio: 0.6;
-}
-.device-intro__loading {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  white-space: nowrap;
-  transition: opacity 0.4s ease-out;
-}
-.device-intro__loading[data-show="false"] {
-  opacity: 0;
-}
-.device-intro__skip {
-  position: absolute;
-  top: calc(var(--gutter) * 2 + 0.25rem);
-  right: calc(var(--gutter) * 2 + 0.25rem);
-  /* Se retira antes de que el header aparezca por debajo del fundido. */
-  opacity: calc((0.6 - var(--intro-p)) * 8);
-}
-.device-intro__hint {
-  position: absolute;
-  left: 50%;
-  bottom: max(calc(var(--gutter) * 2 + 0.5rem), env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  white-space: nowrap;
-  translate: -50% 0;
-  pointer-events: none;
-  opacity: calc(1 - var(--intro-p) * 14);
-  transition:
-    opacity 0.5s ease-out,
-    translate 0.7s var(--ease-out);
-}
-.device-intro__hint[data-show="false"] {
-  opacity: 0;
-  translate: -50% 0.75rem;
-}
-.device-intro__chev {
-  position: relative;
-  width: 1px;
-  height: 2.25rem;
-  overflow: hidden;
-  background: rgb(255 255 255 / 0.18);
-}
-.device-intro__chev::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: -40%;
-  height: 40%;
-  background: hsl(var(--lime));
-  animation: intro-chev 1.6s var(--ease-out) infinite;
-}
-@keyframes intro-chev {
-  to {
-    top: 100%;
-  }
-}
-/* El hero espera a que la cámara entre a la pantalla. */
-html[data-intro="pending"] .hero-in {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .device-intro {
-    display: none;
-  }
-  html[data-intro] .hero-in {
-    animation-play-state: running;
-  }
-}
-html.a11y-reduce-motion .device-intro {
-  display: none;
-}
-html.a11y-reduce-motion .hero-in {
-  animation-play-state: running;
-}
-
-/* ——— Entrada del hero (CSS puro, antes de hidratar) ——————————————— */
-.hero-in {
-  animation-duration: 0.8s;
-  animation-timing-function: var(--ease-out);
-  animation-fill-mode: both;
-  animation-delay: var(--hd, 0ms);
-}
-.hero-in-left {
-  animation-name: hero-in-left;
-}
-.hero-in-right {
-  animation-name: hero-in-right;
-}
-.hero-in-up {
-  animation-name: hero-in-up;
-}
-.hero-in-pop {
-  animation-name: hero-in-pop;
-  animation-timing-function: var(--ease-pop);
-}
-.hero-in-fade {
-  animation-name: hero-in-fade;
-}
-/* Solo desplazamiento, sin fundido: para la imagen LCP (no retrasa su pintado). */
-.hero-in-rise {
-  animation-name: hero-in-rise;
-}
-@keyframes hero-in-rise {
-  from {
-    transform: translate3d(0, 28px, 0);
-  }
-}
-@keyframes hero-in-left {
-  from {
-    opacity: 0;
-    transform: translate3d(-36px, 0, 0);
-  }
-}
-@keyframes hero-in-right {
-  from {
-    opacity: 0;
-    transform: translate3d(36px, 0, 0);
-  }
-}
-@keyframes hero-in-up {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 32px, 0);
-  }
-}
-@keyframes hero-in-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-@keyframes hero-in-fade {
-  from {
-    opacity: 0;
-  }
-}
-/* Palabra gigante que cabe en su columna en cualquier idioma: el contenedor
-   lleva `container-type: inline-size`, `--fit-own` es el ancho estimado de la
-   palabra en em y `--fit-max` el tamaño de diseño. Desde md las dos palabras
-   del hero comparten el tamaño de la más ancha (`--fit-shared`). */
-.fit-word {
-  --fit: var(--fit-own, 6);
-  font-size: min(var(--fit-max, 12rem), calc(100cqi / var(--fit)));
-}
-@media (min-width: 768px) {
-  .fit-word {
-    --fit: var(--fit-shared, var(--fit-own, 6));
-  }
-}
-.hero-line {
-  display: block;
-  overflow: hidden;
-  padding-block: 0.08em 0.06em;
-  margin-block: -0.08em -0.06em;
-}
-.hero-line > span {
-  display: block;
-  animation: hero-line 0.9s var(--ease-out) both;
-  animation-delay: var(--hd, 0ms);
-}
-@keyframes hero-line {
-  from {
-    transform: translate3d(0, 105%, 0);
-  }
-}
-/* Flotación suave para objetos decorativos (estrellas, órbitas). */
-/* Usa la propiedad `translate` (no `transform`) para no pisar los
-   centrados con translate de Tailwind del mismo elemento. */
-.float-y {
-  animation: float-y 6s ease-in-out infinite;
-}
-@keyframes float-y {
-  50% {
-    translate: 0 -10px;
-  }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .drift-x {
-      animation: drift-x linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    .drift-x-rev {
-      animation: drift-x-rev linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    .drift-y {
-      animation: drift-y linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-  }
-}
-@keyframes drift-x {
-  from {
-    transform: translate3d(4%, 0, 0);
-  }
-  to {
-    transform: translate3d(-12%, 0, 0);
-  }
-}
-@keyframes drift-x-rev {
-  from {
-    transform: translate3d(-12%, 0, 0);
-  }
-  to {
-    transform: translate3d(4%, 0, 0);
-  }
-}
-@keyframes drift-y {
-  from {
-    transform: translate3d(0, 8%, 0);
-  }
-  to {
-    transform: translate3d(0, -8%, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1206,28 +668,33 @@ html.a11y-reduce-motion .hero-in {
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* Accessibility panel overrides — toggled via classes on <html> */
+/* ════════════════════════════════════════════════════════════════════════
+   PANEL DE ACCESIBILIDAD (clases en <html>)
+   ════════════════════════════════════════════════════════════════════════ */
 .a11y-contrast {
-  --foreground: 0 0% 0%;
-  --muted-foreground: 0 0% 15%;
-  --border: 0 0% 35%;
-  --canvas: 0 0% 100%;
-  --background: 0 0% 100%;
-  --lime-deep: 78 80% 22%;
+  --ice: 0 0% 100%;
+  --ice-2: 0 0% 100%;
+  --navy: 223 60% 8%;
+  --muted-foreground: 0 0% 10%;
+  --border: 0 0% 30%;
+  --electric-deep: 226 90% 30%;
 }
-.a11y-contrast .panel-ink,
-.a11y-contrast .panel-moss,
-.a11y-contrast .panel-forest {
-  --foreground: 0 0% 100%;
-  --muted-foreground: 0 0% 92%;
-  background-color: hsl(0 0% 0%);
+.a11y-contrast :is(.on-ice, .on-paper, .surface-white, .panel-sheet) {
+  --muted-foreground: 0 0% 10%;
+  --border: 0 0% 30%;
 }
-/* Los textos atenuados con opacidad (`text-ink/55`, `text-white/60`…) no
-   pasan por los tokens: en alto contraste se fuerzan al color pleno. */
+.a11y-contrast :is(.on-navy, .panel-ink, .surface-ink) {
+  --muted-foreground: 0 0% 96%;
+  --border: 0 0% 70%;
+}
+.a11y-contrast .on-electric {
+  background-color: hsl(226 90% 30%);
+}
 .a11y-contrast [class*="text-ink/"] {
   color: hsl(var(--ink)) !important;
 }
@@ -1237,14 +704,10 @@ html.a11y-reduce-motion .hero-in {
 .a11y-contrast [class*="text-foreground/"] {
   color: hsl(var(--foreground)) !important;
 }
-.a11y-contrast [class*="text-muted-foreground/"] {
-  color: hsl(var(--muted-foreground)) !important;
-}
 .a11y-contrast ::placeholder {
-  color: hsl(var(--foreground) / 0.8) !important;
+  color: hsl(var(--navy) / 0.85) !important;
   opacity: 1;
 }
-
 .a11y-reduce-motion *,
 .a11y-reduce-motion *::before,
 .a11y-reduce-motion *::after {
@@ -1252,344 +715,45 @@ html.a11y-reduce-motion .hero-in {
   animation-iteration-count: 1 !important;
   animation-delay: 0ms !important;
   transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }
-
 .a11y-underline-links a {
   text-decoration: underline !important;
   text-underline-offset: 3px;
 }
-
 .a11y-readable,
 .a11y-readable * {
   letter-spacing: 0.02em !important;
   word-spacing: 0.05em !important;
   line-height: 1.7 !important;
 }
-
 .a11y-visible-focus *:focus-visible {
-  outline: 3px solid hsl(var(--ring)) !important;
+  outline: 4px solid hsl(var(--ring)) !important;
   outline-offset: 3px !important;
 }
 
-/* Lumina señala la sección a la que llevó: un halo lima que late dos veces. */
+/* Lumina señala la sección a la que llevó. */
 .lumina-spot {
-  animation: lumina-spot 1.2s var(--ease-out, ease-out) 2;
-  border-radius: var(--r-panel);
+  animation: lumina-spot 1.2s var(--ease-out) 2;
 }
 @keyframes lumina-spot {
   0% {
-    box-shadow: 0 0 0 0 hsl(var(--lime) / 0.75);
+    box-shadow: inset 0 0 0 6px hsl(var(--lime));
   }
   100% {
-    box-shadow: 0 0 0 18px hsl(var(--lime) / 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lumina-spot {
-    animation: none;
-    outline: 3px solid hsl(var(--lime));
-    outline-offset: 6px;
+    box-shadow: inset 0 0 0 0 hsl(var(--lime) / 0);
   }
 }
 
-/* ——— Página viva ————————————————————————————————————————————————————
-   Movimiento continuo y ligero: todo es CSS (compositor) y respeta tanto
-   `prefers-reduced-motion` como el ajuste "Reducir movimiento" del panel
-   de accesibilidad. Usan `translate`/`scale` sueltos para no pisar los
-   `transform` de Tailwind del mismo elemento. */
-@media (prefers-reduced-motion: no-preference) {
-  /* Discos de color que respiran detrás de los recortes. */
-  :root:not(.a11y-reduce-motion) .breathe {
-    animation: breathe 7s ease-in-out infinite;
-  }
-  /* Parches de puntos que titilan. */
-  :root:not(.a11y-reduce-motion) .dot-cluster {
-    animation: twinkle 5.5s ease-in-out infinite;
-  }
-  /* Barras de "medidor" que laten. */
-  :root:not(.a11y-reduce-motion) .meter-bar {
-    transform-origin: bottom;
-    animation: meter 2.8s ease-in-out infinite;
-  }
-}
-@keyframes breathe {
-  50% {
-    scale: 1.05;
-  }
-}
-@keyframes twinkle {
-  50% {
-    opacity: 0.45;
-  }
-}
-@keyframes meter {
-  50% {
-    scale: 1 0.72;
-  }
-}
-
-/* Ligado al scroll: los recortes suben a su sitio al entrar (solo hacia
-   abajo, para que nunca asome su base recortada) y los teléfonos flotan en
-   sentido contrario al scroll. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not(.a11y-reduce-motion) .scroll-rise {
-      animation: scroll-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 45%;
-    }
-    :root:not(.a11y-reduce-motion) .scroll-float {
-      animation: scroll-float linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-  }
-}
-@keyframes scroll-rise {
-  from {
-    translate: 0 9%;
-  }
-  to {
-    translate: 0 0;
-  }
-}
-@keyframes scroll-float {
-  from {
-    translate: 0 6%;
-  }
-  to {
-    translate: 0 -6%;
-  }
-}
-
-/* ── Tarjeta digital (/tarjeta) ─────────────────────────────────────────
-   Animación constante: la tarjeta flota y se mece en 3D, el aro de la foto
-   gira y un brillo la barre de vez en cuando. Con "reducir movimiento" las
-   reglas globales de arriba la dejan quieta. */
-.dc-float {
-  animation: dc-float 7s ease-in-out infinite;
-}
-
-@keyframes dc-float {
-  0%,
-  100% {
-    transform: translateY(0) rotateX(4deg) rotateY(-9deg);
-  }
-  25% {
-    transform: translateY(-8px) rotateX(-2deg) rotateY(-2deg);
-  }
-  50% {
-    transform: translateY(-3px) rotateX(3deg) rotateY(9deg);
-  }
-  75% {
-    transform: translateY(-10px) rotateX(-3deg) rotateY(3deg);
-  }
-}
-
-.dc-ring {
-  background: conic-gradient(
-    from 0deg,
-    hsl(var(--lime)),
-    hsl(var(--forest)),
-    hsl(var(--lime-soft)),
-    hsl(var(--lime))
-  );
-  animation: dc-spin 6s linear infinite;
-}
-
-.dc-spin-hint {
-  animation: dc-spin 3.5s cubic-bezier(0.6, 0, 0.3, 1) infinite;
-}
-
-@keyframes dc-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.dc-sheen {
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    hsl(0 0% 100% / 0.16) 47%,
-    hsl(0 0% 100% / 0.28) 50%,
-    hsl(0 0% 100% / 0.16) 53%,
-    transparent 65%
-  );
-  background-size: 250% 100%;
-  animation: dc-sheen 5s ease-in-out infinite;
-}
-
-@keyframes dc-sheen {
-  0% {
-    background-position: 130% 0;
-  }
-  45%,
-  100% {
-    background-position: -130% 0;
-  }
-}
-
-/* Impresión: hoja blanca y sin botones flotantes (el CV de /cv imprime su
-   propia hoja; ver components/cv/cv-print-sheet.tsx). */
 @media print {
   html,
   body {
     background: #fff !important;
   }
-  .fab-slot {
+  .fab-slot,
+  .site-bar,
+  .page-cut {
     display: none !important;
   }
-}
-
-/* Esquina inferior derecha sin amontonar. En escritorio con mouse el dock
-   (WhatsApp y "volver arriba") va a la izquierda del botón de Lumina, en la
-   misma fila, en vez de apilarse encima. Sin el botón de Lumina (footer, chat
-   incrustado de /lumina), el dock toma su lugar. Va al final del archivo para
-   ganarle a las utilidades de posición del componente. */
-@media (min-width: 1280px) and (pointer: fine) {
-  html .fab-slot-dock {
-    bottom: var(--fab-edge);
-    right: calc(1.5rem + var(--lumina-fab-w, var(--fab-size)) + var(--fab-gap));
-  }
-}
-html.lumina-fab-hidden .fab-slot-dock {
-  bottom: var(--fab-edge);
-}
-@media (min-width: 1280px) and (pointer: fine) {
-  html.lumina-fab-hidden .fab-slot-dock {
-    right: 1.5rem;
-  }
-}
-
-
-/* ════════════════════════════════════════════════════════════════════════
-   PRELOADER Y TRANSICIÓN ENTRE PÁGINAS
-   El telón de entrada llega en el HTML y se retira solo con CSS (~1.2 s):
-   el logotipo oficial se revela de izquierda a derecha, una línea lima corre
-   debajo y el telón sube. No bloquea la carga: el contenido se pinta debajo
-   desde el primer momento y el telón nunca recibe clics.
-   ════════════════════════════════════════════════════════════════════════ */
-.site-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  background: hsl(var(--ink));
-  pointer-events: none;
-  animation: pl-out 0.6s cubic-bezier(0.7, 0, 0.2, 1) 0.8s forwards;
-}
-.site-preloader__inner {
-  display: flex;
-  width: min(15rem, 62vw);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1.1rem;
-  animation: pl-lift 0.5s var(--ease-out) 0.8s forwards;
-}
-.site-preloader__logo {
-  display: block;
-  width: 100%;
-  height: auto;
-  clip-path: inset(0 100% 0 0);
-  animation: pl-reveal 0.6s var(--ease-out) 0.05s forwards;
-}
-.site-preloader__bar {
-  display: block;
-  height: 3px;
-  border-radius: 999px;
-  background: hsl(var(--lime));
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: pl-bar 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
-}
-@keyframes pl-reveal {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes pl-bar {
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes pl-lift {
-  to {
-    transform: translateY(-18px);
-    opacity: 0;
-  }
-}
-@keyframes pl-out {
-  to {
-    clip-path: inset(0 0 100% 0 round 0 0 2.5rem 2.5rem);
-    visibility: hidden;
-  }
-}
-html.pl-skip .site-preloader {
-  display: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-preloader {
-    display: none;
-  }
-}
-.a11y-reduce-motion .site-preloader {
-  display: none;
-}
-@media print {
-  .site-preloader,
-  .page-curtain {
-    display: none !important;
-  }
-}
-
-/* Transición al cambiar de página (app/template.tsx): un telón de tinta con
-   la marca B sube y descubre la página nueva. Fijo y sin clics: no mueve el
-   contenido ni el header. */
-.page-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 290;
-  display: grid;
-  place-items: center;
-  background: hsl(var(--ink));
-  border-bottom: 4px solid hsl(var(--lime));
-  pointer-events: none;
-  animation: curtain-up 0.62s cubic-bezier(0.76, 0, 0.24, 1) 0.06s forwards;
-}
-.page-curtain__mark {
-  width: 46px;
-  height: auto;
-  animation: curtain-mark 0.4s var(--ease-out) forwards;
-}
-@keyframes curtain-up {
-  from {
-    transform: translate3d(0, 0, 0);
-    border-radius: 0;
-  }
-  to {
-    transform: translate3d(0, -104%, 0);
-    border-radius: 0 0 3rem 3rem;
-    visibility: hidden;
-  }
-}
-@keyframes curtain-mark {
-  from {
-    transform: scale(0.85);
-    opacity: 1;
-  }
-  to {
-    transform: scale(1) translateY(-10px);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-curtain {
-    display: none;
-  }
-}
-.a11y-reduce-motion .page-curtain {
-  display: none;
 }

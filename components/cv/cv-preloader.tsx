@@ -10,13 +10,13 @@ import { cvStyles as s } from "./cv-parts";
 const SEEN_KEY = "cv-preloaded";
 
 /**
- * Intro corta (~1.5 s): logo, Lumina y una barra de carga por segmentos.
- * Llega en el HTML y se desvanece sola con CSS, así que nunca bloquea aunque
- * el JavaScript tarde. En la misma sesión ya no vuelve a salir.
+ * Intro corta (~0.9 s): logo, Lumina y una barra por segmentos, sin porcentaje
+ * porque no mide ninguna carga. Llega en el HTML y se desvanece sola con CSS,
+ * así que nunca bloquea aunque el JavaScript tarde. Cualquier toque o tecla la
+ * termina y en la misma sesión ya no vuelve a salir.
  */
 export function CvPreloader({ label }: { label: string }) {
   const [done, setDone] = useState(false);
-  const [pct, setPct] = useState(0);
 
   useEffect(() => {
     try {
@@ -28,18 +28,13 @@ export function CvPreloader({ label }: { label: string }) {
     } catch {
       /* storage bloqueado */
     }
-    const t0 = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(100, Math.round(((now - t0) / 1400) * 100));
-      setPct(p);
-      if (p < 100) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    const id = window.setTimeout(() => setDone(true), 2100);
+    const end = () => setDone(true);
+    const id = window.setTimeout(end, 1300);
+    const types = ["pointerdown", "keydown", "wheel"] as const;
+    types.forEach((type) => window.addEventListener(type, end, { passive: true, once: true }));
     return () => {
-      cancelAnimationFrame(raf);
       window.clearTimeout(id);
+      types.forEach((type) => window.removeEventListener(type, end));
     };
   }, []);
 
@@ -74,7 +69,6 @@ export function CvPreloader({ label }: { label: string }) {
             {label}
             <span className={s.blink}>_</span>
           </span>
-          <span className="tabular-nums">{String(pct).padStart(3, "0")}%</span>
         </div>
       </div>
     </div>

@@ -26,7 +26,7 @@ const CTA_HREF = /#precios|\/crear-web|\/contacto(?:$|[#?])/;
  *  - Enlaces al cotizador, a /contacto o cualquier elemento con
  *    `data-track-cta` → `cta_click`.
  * El envío del brief (`brief_submit`) y la compra (`purchase`) se miden en
- * public/gracias.html. Los clics salientes ya los mide la medición mejorada
+ * components/pages/gracias-page.tsx. Los clics salientes ya los mide la medición mejorada
  * de GA4.
  */
 export function ClickTracking() {

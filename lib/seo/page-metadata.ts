@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { BRAND_NAME } from "@/lib/seo/service-pages";
+import { OG_IMAGE, BRAND_NAME } from "@/lib/seo/service-pages";
 
 /** Metadatos de las páginas propias del sitio (mismo formato que las landings). */
 export function createPageMetadata({
@@ -23,20 +23,13 @@ export function createPageMetadata({
       url: path,
       title,
       description,
-      images: [
-        {
-          url: "/img/og-bryanf-apex.png",
-          width: 1200,
-          height: 630,
-          alt: `${BRAND_NAME}: Haz que pase`,
-        },
-      ],
+      images: [OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/img/og-bryanf-apex.png"],
+      images: [OG_IMAGE.url],
     },
     robots: { index: true, follow: true },
   };
