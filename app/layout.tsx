@@ -45,6 +45,10 @@ const display = Saira({
   variable: "--font-display",
   display: "swap",
   axes: ["wdth"],
+  // El respaldo automático se calcula con Saira normal y sale muy ancho para
+  // un rótulo condensado; "Rotulo" (globals.css) ya trae el ancho correcto.
+  adjustFontFallback: false,
+  fallback: ["Rotulo", "Arial Narrow", "sans-serif"],
 });
 
 const SITE_DESCRIPTION =

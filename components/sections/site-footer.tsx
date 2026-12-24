@@ -59,7 +59,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
             </a>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5.5fr)] lg:col-span-8">
             <nav aria-label={t.footer.navLabel}>
               <p className={heading}>{t.footer.navLabel}</p>
               <ul>

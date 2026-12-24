@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Rótulo provisional mientras baja Saira: misma anchura que la condensada, así
+   los títulos no cambian de renglones cuando llega la fuente. */
+@font-face {
+  font-family: "Rotulo";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold");
+  size-adjust: 71%;
+  ascent-override: 159.9%;
+  descent-override: 61.8%;
+  line-gap-override: 0%;
+}
+
 /* ════════════════════════════════════════════════════════════════════════
    EL CORTE · BryanF Design
 
