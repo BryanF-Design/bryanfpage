@@ -49,6 +49,7 @@ export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown>
   return (
     <SubPageShell jsonLd={[faqJsonLd]}>
       <PageIntro
+        accent="tu proyecto"
         eyebrow={t.pages.contacto.eyebrow}
         title={t.pages.contacto.title}
         subtitle={t.pages.contacto.subtitle}
@@ -61,8 +62,8 @@ export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown>
                   {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   className={
                     i === 0
-                      ? "group flex min-h-16 items-center gap-4 rounded-card bg-lime p-3 pr-3.5 text-ink transition-transform duration-200 hover:-translate-y-0.5"
-                      : "group flex min-h-16 items-center gap-4 rounded-card bg-mint p-3 pr-3.5 text-ink ring-1 ring-ink/[0.05] transition-transform duration-200 hover:-translate-y-0.5"
+                      ? "group flex min-h-16 items-center gap-2 sm:gap-4 rounded-card bg-lime p-3 pr-3.5 text-ink transition-transform duration-200 hover:-translate-y-0.5"
+                      : "group flex min-h-16 items-center gap-2 sm:gap-4 rounded-card bg-mint p-3 pr-3.5 text-ink ring-1 ring-ink/[0.05] transition-transform duration-200 hover:-translate-y-0.5"
                   }
                 >
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime">
@@ -70,9 +71,9 @@ export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown>
                   </span>
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block text-xs font-bold uppercase tracking-[0.08em] text-ink/60">{label}</span>
-                    <span className="block break-words text-[0.975rem] font-semibold">{value}</span>
+                    <span className="block break-words text-[0.925rem] sm:text-base font-semibold">{value}</span>
                   </span>
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-colors group-hover:bg-ink group-hover:text-lime">
+                  <span className="hidden sm:grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-colors group-hover:bg-ink group-hover:text-lime">
                     <ArrowUpRight aria-hidden className="h-4 w-4" />
                   </span>
                 </a>

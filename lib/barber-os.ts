@@ -1,5 +1,4 @@
-import type { Metadata } from "next";
-
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { BRAND_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/seo/service-pages";
 import { BARBER_OS_PLAN, STUDIO_FACTS } from "@/lib/catalog";
 
@@ -207,34 +206,11 @@ export const RELATED = [
 const META_TITLE = `Sistema para barberías con reservas y lealtad: $${MONTHLY_PRICE}/mes, ${TRIAL_DAYS} días gratis`;
 const META_DESCRIPTION = `Barber OS: reservas en línea, tarjeta de lealtad con QR y Google Wallet, caja y panel para tu barbería. ${MONTHLY_PRICE_LABEL} con setup incluido. Pruébalo ${TRIAL_DAYS} días gratis.`;
 
-export const barberOsMetadata: Metadata = {
+export const barberOsMetadata = createPageMetadata({
+  path: BARBER_OS_PATH,
   title: META_TITLE,
   description: META_DESCRIPTION,
-  alternates: { canonical: BARBER_OS_PATH },
-  openGraph: {
-    type: "website",
-    locale: "es_MX",
-    siteName: BRAND_NAME,
-    url: BARBER_OS_PATH,
-    title: META_TITLE,
-    description: META_DESCRIPTION,
-    images: [
-      {
-        url: "/img/og-bryanf-apex.png",
-        width: 1200,
-        height: 630,
-        alt: `${BRAND_NAME}: sistema para barberías con reservas y lealtad`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: META_TITLE,
-    description: META_DESCRIPTION,
-    images: ["/img/og-bryanf-apex.png"],
-  },
-  robots: { index: true, follow: true },
-};
+});
 
 export function barberOsJsonLd() {
   const url = `${SITE_URL}${BARBER_OS_PATH}`;

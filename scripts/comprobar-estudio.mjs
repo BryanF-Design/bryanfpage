@@ -68,12 +68,13 @@ async function run() {
   const urls = Array.from(map.text.matchAll(/<loc>\s*(.*?)\s*<\/loc>/gi), m => m[1]);
   check(map.status === 200 && urls.length, "/sitemap.xml", "falta listado de URLs");
   const listed = new Set();
+  const images = new Set();
   for (const loc of urls) {
     let parsed;
     try { parsed = new URL(loc); } catch { check(false, "/sitemap.xml", "URL mal formada"); continue; }
     check(parsed.origin === site && !parsed.search && !parsed.hash, loc, "origen o parámetros inesperados");
     check(!listed.has(parsed.href), loc, "entrada repetida");
-    check(!/^\/(?:gracias(?:\/|$)|api(?:\/|$))/.test(parsed.pathname) && !Object.hasOwn(redirects, parsed.pathname), loc, "URL excluida o antigua");
+    check(!/^\/(?:gracias|suscripcion|api)(?:\/|$)/.test(parsed.pathname) && !Object.hasOwn(redirects, parsed.pathname), loc, "URL excluida o antigua");
     listed.add(parsed.href);
   }
 
@@ -96,6 +97,7 @@ async function run() {
       continue;
     }
     check(listed.has(location(path)), path, "falta en sitemap");
+    check(/^es(?:-MX)?$/i.test(attr(html.match(/<html\b[^>]*>/i)?.[0] ?? "", "lang")), path, "revisar idioma del HTML del servidor");
     check(!blocked, path, "la ruta pública tiene noindex");
     const canonicals = (head.match(/<link\b[^>]*>/gi) ?? []).filter((m) => attr(m, "rel") === "canonical");
     check(canonicals.length === 1 && [location(path), ...(path === "/" ? [site] : [])].includes(attr(canonicals[0], "href")), path, "revisar canonical");
@@ -105,6 +107,24 @@ async function run() {
     check(ds.length === 1 && ds[0], path, "se espera una descripción");
     duplicate(ts[0], titles, path, "título");
     duplicate(ds[0], descriptions, path, "descripción");
+    // Título, descripción e imagen del enlace compartido, sin heredar la portada.
+    const meta = (key) => {
+      const tags = metas.filter(m => (attr(m, "property") || attr(m, "name")) === key);
+      check(tags.length === 1 && attr(tags[0], "content"), path, "revisar " + key);
+      return attr(tags[0] ?? "", "content");
+    };
+    check(meta("og:url") === attr(canonicals[0] ?? "", "href"), path, "og:url distinto de canonical");
+    check(meta("og:locale") === "es_MX", path, "revisar idioma de Open Graph");
+    for (const prefix of ["og", "twitter"]) {
+      check(norm(meta(prefix + ":title")) === ts[0], path, "título desactualizado en " + prefix);
+      check(norm(meta(prefix + ":description")) === ds[0], path, "descripción desactualizada en " + prefix);
+    }
+    const image = meta("og:image");
+    check(image === meta("twitter:image"), path, "revisar imágenes al compartir");
+    check(meta("og:image:alt") === meta("twitter:image:alt"), path, "revisar texto alternativo al compartir");
+    check(image.startsWith(site + "/img/"), path, "se esperaba una imagen del dominio público");
+    if (image.startsWith(site + "/img/")) images.add(new URL(image).pathname);
+
     const h1 = [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gis)];
     check(h1.length === 1 && plain(h1[0][1]), path, "se espera un H1 con texto en el HTML inicial");
     const links = (html.match(/<a\b[^>]*>/gi) ?? []).map(a => attr(a, "href"));
@@ -121,6 +141,11 @@ async function run() {
       }
       check(html.includes('class="studio-entry"') && html.includes('class="studio-skip"'), path, "faltan la intro o el botón para saltarla");
       check(html.includes("/img/brand/orbita.webp"), path, "no se recibió el diseño de fase 1");
+      for (const logo of ["koi", "gecomex", "mcspine", "cortmart", "efficient-plastic-colors", "partum", "indusecc"]) {
+        const src = "/img/cv/logos/" + logo + ".webp";
+        check(html.includes('src="' + src + '"'), path, "falta marca " + logo);
+        images.add(src);
+      }
       check(text.includes("openingHoursSpecification") && text.includes("19:30"),path,"falta el horario de Maps");
     }
     if(path==="/contacto") check(plain(html).includes("24 horas de lunes a viernes") && plain(html).includes("19:30"),path,"horario distinto al de Maps");
@@ -129,22 +154,47 @@ async function run() {
       for (const slug of cases) check(html.includes('id="' + slug + '"'), path, "falta el caso #" + slug);
     }
     const types = new Set();
+    const nodes = [];
     for (const match of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       if (attr(match[1], "type") !== "application/ld+json") continue;
       let obj;
       try { obj = JSON.parse(match[2]); } catch { check(false, path, "JSON-LD inválido"); continue; }
       for (const item of [obj].flat()) {
         for (const node of item?.["@graph"] ?? [item]) {
+          nodes.push(node);
           for (const kind of [node?.["@type"]].flat()) types.add(kind);
         }
       }
     }
     if (path === "/") check(types.has("WebSite") && types.has("Organization"), path, "falta WebSite u Organization");
+    if (path === "/casos") {
+      const entries = nodes.find(n => n?.["@type"] === "CollectionPage")?.mainEntity?.itemListElement ?? [];
+      for (const slug of cases) {
+        check(entries.some(e => e.name && e.url === location(path + "#" + slug)), path, "falta caso en JSON-LD " + slug);
+      }
+    }
+    if (path === "/conoceme" || path === "/cv") {
+      const person = nodes.find(n => n?.["@type"] === "ProfilePage")?.mainEntity;
+      check(person?.["@id"] === location("/conoceme#bryan"), path, "revisar perfil de Bryan en JSON-LD");
+    }
     if (services.includes(path)) check(types.has("BreadcrumbList") && types.has("Service"), path, "faltan datos del servicio o migas de pan");
     if (path === "/" || path === "/contacto") {
       check(types.has("FAQPage"), path, "falta el marcado FAQPage previsto en este diseño");
+      const faq = nodes.find(n => n?.["@type"] === "FAQPage");
+      const visible = plain(html);
+      for (const item of faq?.mainEntity ?? []) {
+        check(item.name && visible.includes(plain(item.name)), path, "pregunta del JSON-LD ausente del HTML");
+      }
       check((html.match(/<summary\b/gi) ?? []).length >= 4, path, "revisar preguntas disponibles sin JavaScript");
     }
+  }
+  const missing = await read("/prueba-estudio-ruta-inexistente");
+  const missingHead = missing.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  check(missing.status === 404 && missingHead.includes("noindex") && !missingHead.includes('rel="canonical"'), "404", "revisar noindex o canonical heredado");
+
+  for (const image of images) {
+    const { status, headers } = await read(image);
+    check(status === 200 && headers["content-type"]?.startsWith("image/"), image, "no se puede descargar la imagen");
   }
   for (const [from, to] of Object.entries(redirects)) {
     const { status, headers } = await read(from);
@@ -152,7 +202,7 @@ async function run() {
     const allowed = from === "/fundador" ? [301, 302, 307, 308] : [301, 308];
     check(allowed.includes(status) && dest.pathname === to && (dest.origin === site || dest.origin === "http://127.0.0.1:" + port), from, "revisar redirección a " + to);
   }
-  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, robots, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
+  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, imágenes, robots, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
   for (const item of findings) console.error("• " + item);
   if (findings.length) process.exitCode = 1;
   else console.log("Sin incidencias en estas comprobaciones locales.");

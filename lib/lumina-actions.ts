@@ -98,9 +98,9 @@ export function extractActions(reply: string): { text: string; actions: LuminaAc
   const text = reply.replace(MARK, (_, rawKind: string, rawArg?: string) => {
     const kind = rawKind.toLowerCase();
     const arg = (rawArg ?? "").trim();
-    if (kind === "ver" && arg in LUMINA_SECTIONS) {
+    if (kind === "ver" && Object.hasOwn(LUMINA_SECTIONS, arg)) {
       add(`go:${arg}`, { kind: "go", section: arg as LuminaSection });
-    } else if ((kind === "pagina" || kind === "página") && arg in LUMINA_PAGES) {
+    } else if ((kind === "pagina" || kind === "página") && Object.hasOwn(LUMINA_PAGES, arg)) {
       add(`page:${arg}`, { kind: "page", page: arg as LuminaPage });
     } else if (kind === "proyecto" && SHOWCASE_SLUGS.has(arg)) {
       if (actions.filter((a) => a.kind === "project").length < 3) {
@@ -134,8 +134,8 @@ export function isLuminaAction(value: unknown): value is LuminaAction {
   if (!value || typeof value !== "object") return false;
   const a = value as Record<string, unknown>;
   if (a.kind === "whatsapp") return true;
-  if (a.kind === "go") return typeof a.section === "string" && a.section in LUMINA_SECTIONS;
-  if (a.kind === "page") return typeof a.page === "string" && a.page in LUMINA_PAGES;
+  if (a.kind === "go") return typeof a.section === "string" && Object.hasOwn(LUMINA_SECTIONS, a.section);
+  if (a.kind === "page") return typeof a.page === "string" && Object.hasOwn(LUMINA_PAGES, a.page);
   if (a.kind === "project") return typeof a.slug === "string" && SHOWCASE_SLUGS.has(a.slug);
   if (a.kind === "quote") {
     const q = a.quote as Record<string, unknown> | undefined;
@@ -146,6 +146,7 @@ export function isLuminaAction(value: unknown): value is LuminaAction {
       Array.isArray(q.modules) &&
       q.modules.every((m) => typeof m === "string" && MODULE_IDS.has(m)) &&
       typeof q.sections === "number" &&
+      Number.isInteger(q.sections) && q.sections >= 0 && q.sections <= 10 &&
       (q.mode === undefined || q.mode === "anticipo" || q.mode === "liquidacion")
     );
   }
@@ -157,7 +158,7 @@ export function quoteHref(quote: LuminaQuote) {
   if (quote.modules.length) params.set("modules", quote.modules.join(","));
   if (quote.sections) params.set("sections", String(quote.sections));
   if (quote.mode) params.set("mode", quote.mode);
-  // #precios: se llega directo al cotizador ya armado, no a la portada.
+  // #configurador: se llega directo al cotizador ya armado, no a la portada.
   return `/crear-web?${params.toString()}#configurador`;
 }
 
@@ -179,9 +180,9 @@ export function currentSectionLabel(): string {
   return hit?.id || "inicio";
 }
 
-const mxn = (n: number) => `$${n.toLocaleString("en-US")} MXN`;
-const planPrice = (id: string) => CONFIGURATOR_PLANS.find((p) => p.id === id)?.price ?? 0;
-const modulePrice = (id: string) => CONFIGURATOR_MODULES.find((m) => m.id === id)?.price ?? 0;
+export const mxn = (n: number) => `$${n.toLocaleString("en-US")} MXN`;
+export const planPrice = (id: string) => CONFIGURATOR_PLANS.find((p) => p.id === id)?.price ?? 0;
+export const modulePrice = (id: string) => CONFIGURATOR_MODULES.find((m) => m.id === id)?.price ?? 0;
 const entryPrice = (id: string) => ENTRY_SERVICE_PRICES.find((e) => e.id === id);
 
 /**

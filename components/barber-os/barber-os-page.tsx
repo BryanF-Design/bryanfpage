@@ -7,9 +7,7 @@ import {
   BellRing,
   CalendarCheck,
   Check,
-  ChevronRight,
   CreditCard,
-  House,
   LayoutDashboard,
   MessageCircle,
   Minus,
@@ -59,7 +57,7 @@ import { cn } from "@/lib/utils";
 const MARQUEE_WORDS = ["Reservas", "Lealtad", "QR", "Caja", "Reportes", "Google Wallet"];
 
 /** El recorte de los paneles blancos dentro del marco (el hueco es blanco). */
-const NOTCH_ON_WHITE = { "--notch-bg": "0 0% 100%" } as CSSProperties;
+const NOTCH_ON_INK = { "--notch-bg": "var(--ink)" } as CSSProperties;
 
 const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
   calendar: CalendarCheck,
@@ -268,42 +266,18 @@ export function BarberOsPage() {
         <section
           id="barber-os"
           aria-labelledby="barber-title"
-          className="panel relative overflow-visible p-4 shadow-soft sm:p-6 lg:p-10"
+          className="studio-intro-panel panel-ink relative"
         >
           <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
             <div className="relative flex min-w-0 flex-col items-start gap-5 pt-1 lg:col-span-6 lg:gap-6 lg:pt-0">
-              <nav
-                aria-label="Breadcrumb"
-                className="hero-in hero-in-fade inline-flex max-w-full items-center gap-1 rounded-full bg-ink/[0.05] p-1 pr-4 text-sm font-semibold"
-                style={hd(40)}
-              >
-                <Link
-                  href="/"
-                  className="inline-flex h-10 min-w-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-ink shadow-[0_4px_14px_-8px_hsl(var(--ink)/0.45)] transition-colors hover:bg-lime"
-                >
-                  <House aria-hidden className="h-3.5 w-3.5" />
-                  Inicio
-                </Link>
-                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink/35" />
-                <span aria-current="page" className="truncate text-ink/70">
-                  {BARBER_OS_SERVICE}
-                </span>
+              <nav aria-label="Ruta de navegación" className="hero-in hero-in-fade studio-trail" style={hd(40)}>
+                <a href="/">Inicio</a>
+                <span aria-current="page">{BARBER_OS_NAME}</span>
               </nav>
 
-              <span className="hero-in hero-in-fade eyebrow" style={hd(80)}>
-                <b>
-                  <Scissors aria-hidden className="h-3 w-3" strokeWidth={2.5} />
-                </b>
-                {BARBER_OS_NAME} · para barberías y salones
-              </span>
-
-              <h1 id="barber-title" className="hero-in hero-in-up text-ink" style={hd(100)}>
-                <span className="display-italic block text-[clamp(2.3rem,4.6vw,4.5rem)] leading-[1.02] text-forest">
+              <h1 id="barber-title" className="hero-in hero-in-up" style={hd(100)}>
+                <span className="display-italic block text-[clamp(2.3rem,4.6vw,4.5rem)] leading-[1.02] text-lime">
                   {BARBER_OS_SERVICE}
-                  <Sparkle
-                    aria-hidden
-                    className="float-y relative -top-[0.25em] ml-1.5 inline-block size-[0.45em] fill-lime text-lime-deep"
-                  />
                 </span>{" "}
                 <span className="display-title mt-1 block text-balance text-[clamp(2.1rem,3.9vw,3.9rem)] leading-[1.02]">
                   Reservas, lealtad y caja en un solo lugar
@@ -336,11 +310,11 @@ export function BarberOsPage() {
                 className="hero-in hero-in-up flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap"
                 style={hd(240)}
               >
-                <Button asChild size="lg" variant="ink" className="h-auto min-h-14 whitespace-normal py-2 pr-2.5 text-left">
+                <Button asChild size="lg" className="h-auto min-h-14 whitespace-normal py-2 pr-2.5 text-left">
                   <TrackedWhatsAppLink href={BARBER_OS_TRIAL_URL} service={BARBER_OS_SLUG}>
-                    <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem] text-lime" />
+                    <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem] text-ink" />
                     {BARBER_OS_CTA}
-                    <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
+                    <ButtonArrow tone="ink" className="ml-auto -mr-0.5 sm:ml-2" />
                   </TrackedWhatsAppLink>
                 </Button>
                 <Button asChild size="lg" variant="outline">
@@ -359,9 +333,9 @@ export function BarberOsPage() {
                 {["Tu marca", "Tus servicios", "Tus barberos", "Tus horarios"].map((item) => (
                   <li
                     key={item}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.05] py-1.5 pl-1.5 pr-3.5 text-sm font-semibold text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 py-1.5 pl-1.5 pr-3.5 text-sm font-semibold text-white"
                   >
-                    <span className="grid size-6 place-items-center rounded-full bg-lime">
+                    <span className="grid size-6 place-items-center rounded-full bg-lime text-ink">
                       <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
                     {item}
@@ -374,7 +348,7 @@ export function BarberOsPage() {
                 tarjeta de lealtad se sobrepone abajo, como en un pase. */}
             <div className="hero-in hero-in-up relative min-w-0 lg:col-span-6" style={hd(160)}>
               <div className="panel-lime relative flex h-full min-h-[34rem] items-start justify-center overflow-hidden rounded-[calc(var(--r-panel)-0.5rem)] px-4 pb-44 pt-16 sm:min-h-[38rem] sm:pb-28 sm:pt-20">
-                <span className="notch notch-tl hidden sm:flex" style={NOTCH_ON_WHITE}>
+                <span className="notch notch-tl hidden sm:flex" style={NOTCH_ON_INK}>
                   <span className="eyebrow pl-3">
                     <span aria-hidden className="size-2 rounded-full bg-lime-deep" />
                     En vivo en {LIVE_CASE.name}

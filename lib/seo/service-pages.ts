@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://www.bryanfdesign.com";
-export const BRAND_NAME = "BryanF Design";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
+
+export { BRAND_NAME } from "@/lib/seo/page-metadata";
+export { CANONICAL_SITE_URL as SITE_URL } from "@/lib/site-url";
 export const CONTACT_EMAIL = "bryanf@bryanfdesign.com";
 export const WHATSAPP_URL = "https://wa.me/525663012505";
 
@@ -422,34 +424,9 @@ export function getRelatedServicePages(page: ServicePage) {
 }
 
 export function createServiceMetadata(page: ServicePage): Metadata {
-  const path = `/${page.slug}`;
-
-  return {
+  return createPageMetadata({
+    path: `/${page.slug}`,
     title: page.metaTitle,
     description: page.metaDescription,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      locale: "es_MX",
-      siteName: BRAND_NAME,
-      url: path,
-      title: page.metaTitle,
-      description: page.metaDescription,
-      images: [
-        {
-          url: "/img/og-bryanf-apex.png",
-          width: 1200,
-          height: 630,
-          alt: `${BRAND_NAME}: Haz que pase`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: page.metaTitle,
-      description: page.metaDescription,
-      images: ["/img/og-bryanf-apex.png"],
-    },
-    robots: { index: true, follow: true },
-  };
+  });
 }

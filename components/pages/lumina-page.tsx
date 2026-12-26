@@ -24,6 +24,7 @@ export function LuminaPage() {
   return (
     <SubPageShell>
       <PageIntro
+        accent="BryanF Design"
         eyebrow={t.pages.lumina.eyebrow}
         title={t.pages.lumina.title}
         subtitle={t.pages.lumina.subtitle}

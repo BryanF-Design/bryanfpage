@@ -1,5 +1,6 @@
 import { createSign, randomUUID } from "node:crypto";
 
+import { STUDIO_IMAGE } from "@/lib/seo/page-metadata";
 import { CARD, buildQrVCard } from "@/lib/contact-card";
 
 /**
@@ -104,7 +105,7 @@ function buildObject(issuerId: string) {
     cardTitle: text(CARD.company),
     header: text(CARD.fullName),
     subheader: text(CARD.role),
-    heroImage: image(`${CARD.website}/img/og-bryanf-apex.png`, `${CARD.company} · ${CARD.tagline}`),
+    heroImage: image(STUDIO_IMAGE.url, STUDIO_IMAGE.alt),
     barcode: {
       type: "QR_CODE",
       value: buildQrVCard(),

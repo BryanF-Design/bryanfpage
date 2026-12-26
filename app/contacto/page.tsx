@@ -18,6 +18,8 @@ const faqJsonLd = {
   "@id": `${SITE_URL}/contacto#faq`,
   url: `${SITE_URL}/contacto`,
   inLanguage: "es-MX",
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  about: { "@id": `${SITE_URL}/#organization` },
   mainEntity: DICTIONARIES.es.faq.items.map((item) => ({
     "@type": "Question",
     name: item.title,

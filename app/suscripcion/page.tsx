@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SubPageShell } from "@/components/pages/sub-page-shell";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { WHATSAPP_URL } from "@/lib/seo/service-pages";
 
 // Destino de publicaciones anteriores. No anunciar tarifas ni disponibilidad
@@ -8,12 +9,8 @@ const title = "Consulta sobre Todo Digital | BryanF Design";
 const description =
   "Pregunta por el servicio mensual Todo Digital o cotiza un proyecto web con BryanF Design.";
 export const metadata: Metadata = {
-  title,
-  description,
+  ...createPageMetadata({ path: "/suscripcion", title, description }),
   robots: { index: false, follow: true },
-  alternates: { canonical: "/suscripcion" },
-  openGraph: { title, description, url: "/suscripcion" },
-  twitter: { card: "summary", title, description },
 };
 
 export default function Suscripcion() {
@@ -21,9 +18,9 @@ export default function Suscripcion() {
     "Hola, Bryan. Vi la publicación de Todo Digital. ¿Me confirmas si está disponible y qué incluye actualmente?";
   return (
     <SubPageShell>
-      <section className="rounded-panel bg-ink px-6 py-16 text-white sm:px-14 sm:py-24">
+      <section className="studio-intro-panel panel-ink">
         <p className="text-sm font-semibold uppercase tracking-widest text-lime">Servicio mensual</p>
-        <h1 className="mt-6 font-display text-5xl tracking-tight sm:text-7xl">¿Buscas Todo Digital?</h1>
+        <h1 className="mt-6 display-title text-5xl sm:text-7xl">¿Buscas Todo Digital?</h1>
         <p className="mt-6 max-w-xl text-xl">
           Cuéntame qué necesitas cada mes. Te confirmo la disponibilidad, el alcance y el precio actual
           antes de que tomes una decisión.

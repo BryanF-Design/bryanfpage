@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
-import { Pause, Play, Globe2, Menu, X, Plus, Calculator, MoveHorizontal } from "lucide-react";
+import Link from "next/link";
+import { Pause, Play, Plus, Calculator, MoveHorizontal } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
-import { LOCALES, LOCALE_META, isLocale } from "@/lib/i18n/locales";
+import { studioCopy } from "@/lib/i18n/studio";
 import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
@@ -34,23 +35,19 @@ const work = [
     text: "Una galería para recorrer los espacios del despacho y contactar al equipo desde el celular.",
     link: "/casos#koi-arquitectura-vercel-app",
   },
-];
+] as const;
 const logos = [
   ["koi", "Koi Arquitectura"],
   ["gecomex", "Gecomex"],
   ["mcspine", "MC Spine"],
   ["cortmart", "CortMart"],
   ["efficient-plastic-colors", "Efficient Plasticolors"],
+  ["partum", "Partum Design"],
+  ["indusecc", "Indusecc"],
 ];
 const whatsapp = (text: string) => `https://wa.me/${STUDIO_FACTS.whatsapp}?text=` + encodeURIComponent(text);
 const contact = whatsapp("Hola, Bryan. Me gustaría platicarte de mi proyecto.");
 const shot = (slug: string) => "/img/portafolio/movil-top/" + slug + ".webp";
-const nav = [
-  ["Proyectos", "#casos"],
-  ["Servicios", "#precios"],
-  ["Estudio", "#nosotros"],
-  ["Contacto", "#contacto"],
-];
 const priceFor = (plan: string) => {
   const option = CONFIGURATOR_PLANS.find((p) => p.id === plan);
   return option ? formatMoney(option.price, "MXN") : "Consultar";
@@ -76,37 +73,70 @@ const offers = [
   ],
 ];
 
+const PROJECT_MS = 5000;
+
 function Showcase() {
+  const { t, locale } = useLanguage();
+  const [visible, setVisible] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotionPreference();
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const current = work[active];
+  const still = paused || reduced;
+  const autoplay = visible && !still && !dragging;
+
   useEffect(() => {
-    const visibility = new IntersectionObserver(([entry]) => {
-      stage.current?.classList.toggle("bf-rest", !entry.isIntersecting);
+    const node = stage.current;
+    if (!node) return;
+    let inView = true;
+    const update = () => {
+      const root = document.documentElement;
+      const run = inView && !document.hidden && !root.matches(".studio-show, .menu-open");
+      node.classList.toggle("bf-rest", !run);
+      setVisible(run);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
     });
-    if (stage.current) visibility.observe(stage.current);
-    return () => visibility.disconnect();
+    observer.observe(node);
+    const intro = new MutationObserver(update);
+    intro.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      intro.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = window.setTimeout(() => setActive((active + 1) % work.length), PROJECT_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoplay, active]);
+
   const tilt = (x = 0, y = 0) => {
     stage.current?.style.setProperty("--yaw", x + "deg");
     stage.current?.style.setProperty("--pitch", y + "deg");
   };
   const reset = () => {
     drag.current = null;
+    setDragging(false);
     tilt();
   };
-  const still = paused || reduced;
   return (
-    <div className="bf-show" aria-label="Vista móvil de proyectos" role="group">
+    <div className="bf-show" aria-label={t.nav.proyectos} role="group">
       <div
         className={"bf-stage" + (still ? " bf-still" : "")}
         ref={stage}
         aria-hidden="true"
         onPointerDown={(e) => {
           if (still || !e.isPrimary || e.button !== 0) return;
+          setDragging(true);
           drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
           e.currentTarget.setPointerCapture(e.pointerId);
         }}
@@ -145,14 +175,17 @@ function Showcase() {
               <i key={i} style={{ transform: "translateZ(" + (i - 15) + "px)" }} />
             ))}
             <div className="bf-glass">
-              <img
-                key={current.slug}
-                src={shot(current.slug)}
-                alt=""
-                width="390"
-                height="845"
-                draggable={false}
-              />
+              {work.map((project, i) => (
+                <img
+                  key={project.slug}
+                  src={shot(project.slug)}
+                  data-active={active === i}
+                  alt=""
+                  width="390"
+                  height="845"
+                  draggable={false}
+                />
+              ))}
               <span />
             </div>
           </div>
@@ -163,15 +196,20 @@ function Showcase() {
           {work.map((project, i) => (
             <button
               key={project.slug}
-              aria-label={"Mostrar " + project.name}
+              aria-label={(locale === "es" ? "Mostrar " : "") + project.name}
               aria-pressed={active === i}
               onClick={() => setActive(i)}
             >
               <img src={shot(project.slug)} alt="" width="39" height="84" />
+              {autoplay && active === i && (
+                <svg aria-hidden viewBox="0 0 44 44" className="bf-timer">
+                  <circle cx="22" cy="22" r="21" pathLength="1" style={{ animationDuration: PROJECT_MS + "ms" }} />
+                </svg>
+              )}
             </button>
           ))}
         </div>
-        <span aria-live="polite">{current.name}</span>
+        <span aria-live={still ? "polite" : "off"}>{current.name}</span>
         {!reduced && (
           <button
             className="bf-pause"
@@ -179,7 +217,7 @@ function Showcase() {
               reset();
               setPaused(!paused);
             }}
-            aria-label={paused ? "Reanudar movimiento" : "Pausar movimiento"}
+            aria-label={paused ? t.marquee.play : t.marquee.pause}
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -187,7 +225,7 @@ function Showcase() {
       </div>
       {!still && (
         <span aria-hidden="true" className="bf-hint">
-          <MoveHorizontal size={17} /> Arrastra para girar
+          <MoveHorizontal size={17} /> {studioCopy[locale].drag}
         </span>
       )}
     </div>
@@ -195,94 +233,37 @@ function Showcase() {
 }
 
 export function Estudio({ children }: { children: ReactNode }) {
-  const { t, setLocale } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLButtonElement>(null);
+  const { t, locale } = useLanguage();
+  const copy = studioCopy[locale];
+  const es = locale === "es";
+  const { landing, site, software } = t.v2.pricing.plans;
+  const plans = [landing, site, software];
   const [selected, setSelected] = useState(1);
   const current = work[selected];
   return (
     <div className="bf" id="inicio">
-      <header
-        className="bf-head bf-width"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            setOpen(false);
-            menu.current?.focus();
-          }
-        }}
-      >
-        <a href="#inicio" aria-label="BryanF Design, inicio">
-          <img
-            src="/img/brand/logo-light.png"
-            alt="BryanF Design"
-            width="720"
-            height="253"
-            className="bf-logo"
-          />
-        </a>
-        <nav aria-label="Principal" id="bf-nav" data-open={open}>
-          {nav.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}>
-              {label}
-            </a>
-          ))}
-        </nav>
-        <div className="bf-actions">
-          <label className="bf-lang">
-            <Globe2 size={17} />
-            ES
-            <select
-              aria-label="Idioma"
-              value="es"
-              onChange={({ target }) => {
-                if (isLocale(target.value)) setLocale(target.value);
-              }}
-            >
-              {LOCALES.map((l) => (
-                <option value={l} key={l}>
-                  {LOCALE_META[l].name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <a className="bf-btn bf-outline" href={contact} data-track-service="estudio_header">
-            <FaWhatsapp width={18} height={18} /> Hablemos
-          </a>
-          <button
-            ref={menu}
-            className="bf-menu"
-            aria-controls="bf-nav"
-            aria-expanded={open}
-            aria-label={open ? "Cerrar menú" : "Abrir menú"}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
       <main id="main-content" tabIndex={-1}>
         <section className="bf-hero bf-width" id="home">
           <div className="bf-copy">
             <p className="bf-over">
               <span className="bf-star" aria-hidden="true" />
-              Estudio digital · México
+              {copy.overline}
             </p>
             <h1>
-              Diseño web
+              {copy.title}
               <br />
-              <em>a tu medida.</em>
+              <em>{copy.accent}</em>
             </h1>
             <p className="bf-intro">
-              Soy Bryan. Diseño y desarrollo sitios web, tiendas en línea y software para negocios en
-              México.
+              {copy.intro}
             </p>
             <div className="bf-ctas">
               <a className="bf-btn" href="#configurador">
                 <Calculator size={18} />
-                Cotizar mi web
+                {copy.quote}
               </a>
               <a className="bf-text" href="#casos">
-                Ver proyectos
+                {t.nav.verProyectos}
               </a>
             </div>
           </div>
@@ -290,23 +271,22 @@ export function Estudio({ children }: { children: ReactNode }) {
         </section>
         <div className="bf-clients bf-width">
           <span className="bf-over">
-            Marcas con las
-            <br /> que he trabajado
+            {copy.brands}
           </span>
           {logos.map(([slug, name]) => (
-            <img key={slug} alt={name} src={"/img/cv/logos/" + slug + ".webp"} loading="lazy" />
+            <img key={slug} data-brand={slug} alt={name} src={"/img/cv/logos/" + slug + ".webp"} loading="lazy" />
           ))}
         </div>
 
         <div className="bf-paper">
           <section id="casos" className="bf-work bf-width bf-pad">
-            <div className="bf-heading" id="proyectos">
-              <h2>Proyectos</h2>
-              <a href="/casos" className="bf-text">
-                Ver portafolio completo
-              </a>
+            <div data-fx="up" className="bf-heading" id="proyectos">
+              <h2>{t.nav.proyectos}</h2>
+              <Link href="/casos" className="bf-text">
+                {es ? "Ver portafolio completo" : t.v2.cases.allCases}
+              </Link>
             </div>
-            <div className="bf-split">
+            <div data-fx="up" className="bf-split">
               <div className="bf-example" style={{ "--tone": current.color } as CSSProperties}>
                 <img className="bf-blur" src={shot(current.slug)} alt="" loading="lazy" />
                 <img
@@ -315,7 +295,7 @@ export function Estudio({ children }: { children: ReactNode }) {
                   src={shot(current.slug)}
                   width="390"
                   height="845"
-                  alt={"Diseño móvil de " + current.name}
+                  alt={current.name}
                   loading="lazy"
                 />
               </div>
@@ -332,10 +312,10 @@ export function Estudio({ children }: { children: ReactNode }) {
                       <Plus size={24} aria-hidden="true" />
                     </button>
                     <div id={"bf-p" + i} hidden={i !== selected}>
-                      <p className="bf-over">{p.sector}</p>
-                      <p>{p.text}</p>
+                      <p className="bf-over">{es ? p.sector : t.projects.descs[p.slug]}</p>
+                      <p>{es ? p.text : t.projects.cases[p.slug].result}</p>
                       <a className="bf-text" href={p.link}>
-                        Explorar el proyecto
+                        {es ? "Explorar el proyecto" : t.v2.cases.viewCase}
                       </a>
                     </div>
                   </div>
@@ -344,25 +324,25 @@ export function Estudio({ children }: { children: ReactNode }) {
             </div>
           </section>
           <section className="bf-cost bf-width bf-pad" id="precios">
-            <div className="bf-heading" id="servicios">
-              <h2>Servicios</h2>
-              <span className="bf-over">Precios desde · MXN</span>
+            <div data-fx="up" className="bf-heading" id="servicios">
+              <h2>{t.nav.servicios}</h2>
+              <span className="bf-over">{es ? "Precios desde" : t.v2.pricing.from} · MXN</span>
             </div>
-            {offers.map(([label, note, price, plan]) => (
-              <div className="bf-plan" key={label}>
-                <h3>{label}</h3>
-                <p>{note}</p>
+            {offers.map(([label, note, price, plan], i) => (
+              <div data-fx="up" className="bf-plan" key={label}>
+                <h3>{es ? label : plans[i].name}</h3>
+                <p>{es ? note : plans[i].bullets[0]}</p>
                 <strong>{price}</strong>
                 <a
                   className="bf-text"
-                  aria-label={"Cotizar " + label}
+                  aria-label={es ? "Cotizar " + label : plans[i].cta}
                   href={
                     plan
                       ? "/crear-web?plan=" + plan + "&currency=MXN#configurador"
-                      : whatsapp("Hola, Bryan. Quisiera cotizar un sistema a medida para mi negocio.")
+                      : whatsapp(software.msg)
                   }
                 >
-                  Cotizar
+                  {copy.quoteShort}
                 </a>
               </div>
             ))}
@@ -371,39 +351,36 @@ export function Estudio({ children }: { children: ReactNode }) {
             </ul>
             <div className="bf-more">
               <a href="#servicios-entrada" className="bf-text">
-                Tarjetas, firmas y kits digitales
+                {copy.more}
               </a>
               <a href="/mantenimiento-web-mexico" className="bf-text">
-                Mantenimiento
+                {t.footer.services.mantenimientoWeb}
               </a>
               <a className="bf-text" href="/diseno-ux-ui-mexico">
-                Diseño UX/UI
+                {es ? "Diseño UX/UI" : t.footer.services.uxUi}
               </a>
             </div>
           </section>
         </div>
         <div className="bf-quote">
-          <div className="bf-width flex flex-col gap-gutter">{children}</div>
+          <div className="bf-width flex flex-col">{children}</div>
         </div>
         <section className="bf-about bf-width" id="nosotros">
-          <div className="bf-pad">
+          <div data-fx="up" className="bf-pad">
             <p className="bf-over">
               <span className="bf-star" aria-hidden="true" />
-              El estudio
+              {es ? "El estudio" : copy.studio}
             </p>
-            <h2>Trabajas conmigo.</h2>
+            <h2>{es ? "Trabajas conmigo." : t.v2.about.title}</h2>
             <p id="proceso">
-              Soy Bryan Fernando López, diseñador UX/UI y desarrollador. Primero revisamos cómo llegan
-              tus clientes y qué necesitan hacer. Luego te muestro un prototipo, desarrollo el sitio y
-              te enseño a administrarlo.
+              {es ? "Soy Bryan Fernando López, diseñador UX/UI y desarrollador. Primero revisamos cómo llegan tus clientes y qué necesitan hacer. Luego te muestro un prototipo, desarrollo el sitio y te enseño a administrarlo." : t.about.subtitle}
             </p>
             <p>
-              {STUDIO_FACTS.projects} proyectos desde {STUDIO_FACTS.since}.
-              Trabajo en línea y también visito a mis clientes.
+              {es ? `${STUDIO_FACTS.projects} proyectos desde ${STUDIO_FACTS.since}. Trabajo en línea y también visito a mis clientes.` : t.v2.about.line}
             </p>
-            <a href="/conoceme" className="bf-text">
-              Conoce mi trabajo
-            </a>
+            <Link href="/conoceme" className="bf-text">
+              {es ? "Conoce mi trabajo" : t.v2.about.cta}
+            </Link>
           </div>
           <img
             src="/img/brand/bryan-hero.webp"
@@ -414,15 +391,11 @@ export function Estudio({ children }: { children: ReactNode }) {
           />
         </section>
         <div className="bf-paper">
-          <section className="bf-faq bf-width bf-pad" id="faq">
+          <section data-fx="up" className="bf-faq bf-width bf-pad" id="faq">
             <div>
-              <h2>
-                Preguntas
-                <br />
-                frecuentes
-              </h2>
+              <h2>{t.v2.faq.title}</h2>
               <a className="bf-text" href="/contacto#faq">
-                Ver todas las preguntas
+                {t.v2.faq.more}
               </a>
             </div>
             <div>
@@ -438,16 +411,16 @@ export function Estudio({ children }: { children: ReactNode }) {
             </div>
           </section>
         </div>
-        <section className="bf-end bf-width bf-pad" id="contacto">
+        <section data-fx="up" className="bf-end bf-width bf-pad" id="contacto">
           <div>
             <p className="bf-over">
               <span className="bf-star" aria-hidden="true" />
-              Contacto
+              {t.nav.contacto}
             </p>
-            <h2>Cuéntame tu idea.</h2>
-            <a href={contact} className="bf-btn" data-track-service="estudio_contacto">
+            <h2>{es ? "Cuéntame tu idea." : t.closingCta.title}</h2>
+            <a href={es ? contact : whatsapp(t.v2.hero.whatsappMsg)} className="bf-btn" data-track-service="estudio_contacto">
               <FaWhatsapp width={21} height={21} />
-              Escríbeme por WhatsApp
+              {es ? "Escríbeme por WhatsApp" : t.closingCta.ctaSecondary}
             </a>
           </div>
           <div>
@@ -455,16 +428,18 @@ export function Estudio({ children }: { children: ReactNode }) {
               bryanf@bryanfdesign.com
             </a>
             <p>
-              Lunes a viernes, 24 horas
+              {es ? <>Lunes a viernes, 24 horas
               <br />
               Sábado de 8:00 a 21:00
               <br />
               Domingo de 8:00 a 19:30
               <br />
-              Hora del centro de México
+              Hora del centro de México</> : t.faq.items[2].content}
             </p>
+            <Link href="/contacto" className="bf-text">{t.pages.contacto.title}</Link>
+            <br />
             <a href="https://maps.app.goo.gl/CWNcgPfAZt31K3ey6" className="bf-text">
-              Ver en Google Maps
+              {es ? "Ver en Google Maps" : "Google Maps"}
             </a>
           </div>
         </section>

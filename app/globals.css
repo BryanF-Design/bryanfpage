@@ -2,55 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ════════════════════════════════════════════════════════════════════════
-   BENTO POP · BryanF Design
-   Lienzo claro, paneles muy redondeados y tarjetas tipo app. Cuatro
-   superficies (blanco, tinta, lima y bosque) que invierten sus tokens por
-   dentro, así que cualquier componente sigue siendo legible sin tocarlo.
-   Tipografía: Archivo (rótulos, con eje de ancho), Plus Jakarta Sans (texto
-   e interfaz) e Instrument Serif itálica (acentos editoriales).
-   La lima de marca es el color de conversión; el bermellón solo es señal.
-   ════════════════════════════════════════════════════════════════════════ */
+@font-face {
+  font-family: BFArchivo;
+  src: url("/fonts/archivo-variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: BFSans;
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: BFMono;
+  src: url("/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  font-display: swap;
+}
 
 @layer base {
   :root {
     /* Lienzo y tinta. */
-    /* Crema de marca #F5F5F4. */
-    --canvas: 60 5% 96%;
-    --background: 60 5% 96%;
-    --foreground: 160 30% 9%;
+    --canvas: 60 26% 95%;
+    --background: 60 26% 95%;
+    --foreground: 180 3% 6.5%;
 
-    --ink: 160 30% 9%;
-    --ink-soft: 160 18% 17%;
+    --ink: 180 3% 6.5%;
+    --ink-soft: 120 2% 17%;
     --ink-foreground: 0 0% 100%;
 
     --card: 0 0% 100%;
-    --card-foreground: 160 30% 9%;
+    --card-foreground: 180 3% 6.5%;
     --popover: 0 0% 100%;
-    --popover-foreground: 160 30% 9%;
+    --popover-foreground: 180 3% 6.5%;
 
-    /* Lima de marca #B4E332: el color de conversión. */
-    --primary: 76 76% 54%;
-    --primary-foreground: 160 30% 9%;
-    /* Lima de marca #B3E331. */
-    --lime: 76.2 76% 54.1%;
+    --primary: 80 96% 60%;
+    --primary-foreground: 180 3% 6.5%;
+    --lime: 80 96% 60%;
     --lime-soft: 80 72% 88%;
     --lime-deep: 78 62% 34%;
 
-    /* Bosque: el segundo color de panel (el teal de las referencias). */
-    --forest: 165 28% 30%;
-    --forest-deep: 165 34% 15%;
-    --moss: 165 28% 30%;
-    --moss-deep: 165 34% 15%;
-    --mint: 96 40% 96%;
+    --forest: 90 4% 14%;
+    --forest-deep: 90 4% 10%;
+    --moss: 90 4% 14%;
+    --moss-deep: 90 4% 10%;
+    --mint: 60 18% 93%;
     --cream: 48 40% 97%;
 
     --secondary: 90 26% 95%;
-    --secondary-foreground: 160 30% 9%;
+    --secondary-foreground: 180 3% 6.5%;
     --muted: 90 18% 94%;
-    --muted-foreground: 160 9% 36%;
+    --muted-foreground: 90 4% 32%;
     --accent: 80 62% 90%;
-    --accent-foreground: 160 30% 9%;
+    --accent-foreground: 180 3% 6.5%;
 
     /* 朱 bermellón. Solo señal (puntos de estado), nunca acción. */
     --signal: 6 80% 54%;
@@ -60,23 +64,24 @@
 
     --border: 100 12% 86%;
     --input: 100 12% 82%;
-    --ring: 160 30% 9%;
+    --ring: 180 3% 6.5%;
 
     /* Alias heredado: la "hoja" ahora es el lienzo claro. */
-    --sheet: 60 5% 96%;
-    /* Los acentos en itálica también van en Fraunces. */
-    --font-serif: var(--font-display);
+    --sheet: 60 26% 95%;
+    --font-display: BFArchivo, Arial, sans-serif;
+    --font-sans: BFSans, Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
 
     /* Geometría. */
     --radius: 20px;
-    --r-panel: 28px;
-    --r-card: 22px;
-    --r-inner: 16px;
-    --r-notch: 18px;
+    --r-panel: 18px;
+    --r-card: 15px;
+    --r-inner: 12px;
+    --r-notch: 15px;
     --gutter: 0.75rem;
-    --header-h: 5rem;
+    --header-h: 4.25rem;
 
-    --font-mono: var(--font-sans);
+    --font-mono: BFMono, monospace;
     --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP",
       Meiryo, sans-serif;
 
@@ -101,20 +106,12 @@
   }
   @media (min-width: 768px) {
     :root {
-      --r-panel: 36px;
-      --r-card: 26px;
-      --r-inner: 18px;
-      --r-notch: 22px;
       --gutter: 0.875rem;
-      --header-h: 5.75rem;
+      --header-h: 5.25rem;
     }
   }
   @media (min-width: 1280px) {
     :root {
-      --r-panel: 44px;
-      --r-card: 28px;
-      --r-inner: 20px;
-      --r-notch: 26px;
       --gutter: 1rem;
     }
   }
@@ -192,23 +189,13 @@
     display: flex;
     flex-direction: column;
     gap: clamp(2rem, 5vw, 5.5rem);
-    width: 100%;
-    max-width: 1520px;
+    width: min(88%, 1360px);
     margin-inline: auto;
-    padding: calc(var(--header-h) + 0.25rem) var(--gutter) var(--gutter);
-    overflow-x: clip;
+    padding-bottom: clamp(52px, 6vw, 96px);
+    overflow-wrap: break-word;
   }
-  /* Pie que crece: `--fp` (0 → 1, ligado al scroll) abre el recorte desde la
-     tarjeta con márgenes y esquinas de la página hasta toda la pantalla. A 0
-     coincide con el ancho de `.sheet-main` (máx. 1520px menos el canal). */
-  .footer-grow {
-    --fp: 0;
-    --fq: calc(1 - var(--fp));
-    --fx: max(var(--gutter), calc((100% - 1520px) / 2 + var(--gutter)));
-    clip-path: inset(
-      0 calc(var(--fx) * var(--fq)) calc(var(--gutter) * var(--fq))
-      round calc(var(--r-panel) * var(--fq))
-    );
+  @media (max-width: 760px) {
+    .sheet-main { width: 89%; }
   }
 
   /* ——— Superficies ——————————————————————————————————————————————————
@@ -225,21 +212,21 @@
   .panel-card,
   .surface-white {
     --background: 0 0% 100%;
-    --foreground: 160 30% 9%;
-    --muted-foreground: 160 9% 36%;
+    --foreground: 180 3% 6.5%;
+    --muted-foreground: 90 4% 32%;
     --border: 100 12% 88%;
     background-color: hsl(0 0% 100%);
     color: hsl(var(--foreground));
   }
   .panel-mint {
-    --background: 96 40% 96%;
+    --background: 60 18% 93%;
     background-color: hsl(var(--mint));
   }
   .panel-ink,
   .surface-ink {
-    --background: 160 30% 9%;
+    --background: 180 3% 6.5%;
     --foreground: 0 0% 100%;
-    --card: 160 22% 14%;
+    --card: 90 3% 14%;
     --card-foreground: 0 0% 100%;
     --secondary: 160 18% 16%;
     --secondary-foreground: 0 0% 100%;
@@ -249,46 +236,46 @@
     --accent-foreground: 0 0% 100%;
     --border: 160 14% 22%;
     --input: 160 14% 28%;
-    --ring: 76 76% 54%;
-    background-color: hsl(160 30% 9%);
+    --ring: 80 96% 60%;
+    background-color: hsl(180 3% 6.5%);
     color: hsl(var(--foreground));
   }
   .panel-moss,
   .panel-forest,
   .surface-forest {
-    --background: 165 28% 30%;
+    --background: 90 4% 14%;
     --foreground: 0 0% 100%;
-    --card: 165 26% 25%;
+    --card: 90 3% 20%;
     --card-foreground: 0 0% 100%;
-    --secondary: 165 24% 26%;
+    --secondary: 90 3% 22%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 165 22% 26%;
+    --muted: 90 3% 22%;
     --muted-foreground: 150 24% 86%;
     --accent: 165 22% 34%;
     --accent-foreground: 0 0% 100%;
     --border: 165 20% 40%;
     --input: 165 20% 42%;
-    --ring: 76 76% 54%;
-    background-color: hsl(165 28% 30%);
+    --ring: 80 96% 60%;
+    background-color: hsl(90 4% 14%);
     color: hsl(var(--foreground));
   }
   .panel-lime,
   .surface-lime {
-    --background: 76 76% 54%;
-    --foreground: 160 30% 9%;
+    --background: 80 96% 60%;
+    --foreground: 180 3% 6.5%;
     --muted-foreground: 160 26% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 160 30% 9%;
+    --card-foreground: 180 3% 6.5%;
     --secondary: 78 62% 66%;
-    --secondary-foreground: 160 30% 9%;
+    --secondary-foreground: 180 3% 6.5%;
     --accent: 78 60% 62%;
-    --accent-foreground: 160 30% 9%;
+    --accent-foreground: 180 3% 6.5%;
     --border: 78 44% 42%;
-    --input: 160 30% 9%;
-    --primary: 160 30% 9%;
+    --input: 180 3% 6.5%;
+    --primary: 180 3% 6.5%;
     --primary-foreground: 76 76% 58%;
-    --ring: 160 30% 9%;
-    background-color: hsl(76 76% 54%);
+    --ring: 180 3% 6.5%;
+    background-color: hsl(80 96% 60%);
     color: hsl(var(--foreground));
   }
 
@@ -469,20 +456,20 @@
   /* Rótulo grande: Archivo pesado, un poco condensado, en mayúsculas. */
   .display-xl {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 740;
     line-height: 0.95;
     letter-spacing: -0.035em;
   }
   /* Titular de sección en caja normal (estilo "Where Comfort Meets…"). */
   .display-title {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 740;
     line-height: 1.02;
     letter-spacing: -0.028em;
   }
   /* Primera línea en itálica gruesa ("Define your…"). */
   .display-italic {
-    font-family: var(--font-display);
+    font-family: var(--font-serif);
     font-style: italic;
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -824,11 +811,9 @@
       opacity 180ms linear,
       visibility 0s linear 240ms;
   }
-  /* Teléfono/táctil: al bajar se guardan WhatsApp y Accesibilidad
-     (`fab-tucked`, lo pone FloatingDock en <html>). Lumina se queda: es la
-     entrada al chat y antes desaparecía casi todo el tiempo en teléfono. */
+  /* Al bajar en una pantalla táctil, deja libres los controles de la página. */
   @media (max-width: 1279px), (pointer: coarse) {
-    html.fab-tucked .fab-slot:not(.fab-slot-lumina):not(.fab-slot-dock) {
+    html.fab-tucked .fab-slot:not(:has([aria-expanded="true"])) {
       transform: translateY(16px) scale(0.92);
       opacity: 0;
       visibility: hidden;
@@ -2271,4 +2256,110 @@ html.intro-seen .device-intro {
     opacity: 0;
     transform: translate3d(0, 10px, 0) scale(0.97);
   }
+}
+
+/* El mismo ancho, jerarquía y ritmo desde la portada hasta el pie. */
+.studio-footer {
+  width: min(88%, 1360px);
+  margin-inline: auto;
+  border-top: 1px solid #ffffff29;
+  padding-block: clamp(42px, 5vw, 78px) 36px;
+  overflow-wrap: anywhere;
+}
+.studio-intro-panel {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(40px, 5vw, 80px) clamp(52px, 6vw, 92px);
+  background: hsl(var(--ink));
+  box-shadow: 0 0 0 100vmax hsl(var(--ink));
+  clip-path: inset(0 -100vmax);
+}
+.studio-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8%;
+}
+.studio-trail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 clamp(11px,.9vw,14px)/1.45 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .11em;
+}
+.studio-trail::before {
+  content: "";
+  flex: none;
+  width: 1.75em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(hsl(var(--lime)) 0deg 12deg,transparent 12deg 30deg);
+}
+.studio-trail a { color: #c5c7c2; padding-block: 12px; }
+.studio-trail a:hover { color: hsl(var(--lime)); }
+.studio-trail span::before { content: "/"; margin-right: 12px; color: #83857e; }
+.studio-intro-grid h1 {
+  margin-block: 22px;
+  font-size: clamp(52px, 6.3vw, 104px);
+  line-height: .99;
+  text-wrap: balance;
+}
+.studio-intro-grid h1 em {
+  display: block;
+  font: italic 400 1.045em/1 var(--font-serif);
+  color: hsl(var(--lime));
+  letter-spacing: -.055em;
+}
+.studio-intro-grid p {
+  color: #cccdca;
+  font-size: clamp(17px, 1.49vw, 24px);
+  font-weight: 450;
+  line-height: 1.48;
+  max-width: 32em;
+  text-wrap: pretty;
+}
+.studio-intro-orbit { position: relative; height: 100%; }
+.studio-intro-orbit img {
+  position: absolute;
+  width: 100%;
+  height: 122%;
+  top: -11%;
+  object-fit: contain;
+  animation: studio-drift 8s ease-in-out alternate infinite;
+}
+@keyframes studio-drift {
+  from { transform: rotate(-6deg) translateY(2%); }
+  to { transform: rotate(9deg) translateY(-2%); }
+}
+.sheet-main .shadow-soft, .sheet-main .shadow-pop { box-shadow: none; }
+.sheet-main .panel { border-radius: var(--r-panel); }
+.sheet-main .display-title { word-spacing: .055em; }
+.sheet-main .studio-intro-panel h1 { word-spacing: .03em; }
+.sheet-main .studio-intro-panel .text-muted-foreground { color: #cccdca; font-size: clamp(17px, 1.3vw, 22px); }
+.sheet-main .panel:not(.panel-ink,.panel-lime,.panel-forest,.panel-moss) {
+  outline: 1px solid hsl(var(--ink) / .08);
+  outline-offset: -1px;
+}
+@media (max-width: 1023px) {
+  .studio-intro-grid { grid-template-columns: minmax(0,1fr); gap: 34px; }
+  .studio-intro-orbit { display: none; }
+}
+@media (max-width: 760px) {
+  .studio-footer { width: 89%; }
+  .studio-intro-grid h1 { font-size: clamp(42px, 12.8vw, 74px); }
+  .studio-intro-panel { padding-block: 25px 44px; }
+  .studio-trail { font-size: 10px; gap: 9px; }
+  .studio-trail span::before { margin-right: 9px; }
+  .sheet-main .btn { max-width: 100%; white-space: normal; text-align: center; }
+}
+
+.studio-intro-panel .notch .eyebrow { color: #f5f5ee; }
+.studio-intro-panel .notch .eyebrow > span { background: hsl(var(--lime)); }
+.studio-intro-panel :is(a,button):focus-visible, .studio-footer :is(a,button):focus-visible {
+  outline-color: hsl(var(--lime));
+}
+@media (max-width: 380px) {
+  .sheet-main .studio-intro-panel .btn { padding-inline: 14px; }
+  .studio-intro-grid h1 { font-size: 12vw; }
 }

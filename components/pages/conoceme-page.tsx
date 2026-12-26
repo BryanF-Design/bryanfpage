@@ -23,6 +23,7 @@ export function ConocemePage() {
   return (
     <SubPageShell>
       <PageIntro
+        accent="Bryan"
         eyebrow={t.pages.conoceme.eyebrow}
         title={t.pages.conoceme.title}
         subtitle={t.pages.conoceme.subtitle}

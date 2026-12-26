@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { isReducedMotionRequested, subscribeReducedMotionPreference } from "@/lib/motion-preference";
+import { useLanguage } from "@/lib/i18n/context";
+import { studioCopy } from "@/lib/i18n/studio";
 import "./studio-intro.css";
 
 // Tiempo de la secuencia visual, no de descarga de la página.
 const SEQUENCE_MS = 2300;
 
 export function StudioIntro() {
+  const { locale, t } = useLanguage();
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const count = useRef<HTMLSpanElement>(null);
@@ -105,7 +108,7 @@ export function StudioIntro() {
       <div className="studio-top">
         <div className="studio-name"><span className="studio-star" />BryanF<span>Design</span></div>
         <button type="button" className="studio-skip" onClick={() => setDone(true)}>
-          Saltar <ArrowUpRight aria-hidden size={17} />
+          {t.experience.skip} <ArrowUpRight aria-hidden size={17} />
         </button>
       </div>
       <div aria-hidden className="studio-sculpture">
@@ -115,7 +118,7 @@ export function StudioIntro() {
         </div>
       </div>
       <div className="studio-bottom">
-        <div className="studio-status" role="status"><i />Cargando estudio</div>
+        <div className="studio-status" role="status"><i />{studioCopy[locale].loading}</div>
         <div aria-hidden className="studio-number"><span ref={count}>00</span><sup>%</sup></div>
         <div className="studio-track" aria-hidden><span /></div>
       </div>

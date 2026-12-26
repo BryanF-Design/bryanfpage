@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
 import dynamic from "next/dynamic";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
@@ -8,6 +7,10 @@ import { ClickTracking } from "@/components/analytics/click-tracking";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { MotionPreferenceProvider } from "@/components/motion-preference-provider";
 import { SkipLink } from "@/components/skip-link";
+import { STUDIO_FACTS } from "@/lib/catalog";
+import { CARD } from "@/lib/contact-card";
+import { BRAND_NAME, STUDIO_IMAGE, createPageMetadata } from "@/lib/seo/page-metadata";
+import { landingPrice, servicePrice } from "@/lib/seo/pricing";
 import { SITE_URL } from "@/lib/seo/service-pages";
 
 // Client-only widget, no SEO content: skip SSR entirely to shave initial payload.
@@ -24,84 +27,22 @@ const FloatingDock = dynamic(
   { ssr: false }
 );
 
-// Identidad BryanF: Inter para texto e interfaz y Fraunces para titulares y
-// acentos en itálica. Fuentes variables, solo el subconjunto latino (cubre
-// español, acentos y ñ), con font-display: swap.
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
 const SITE_DESCRIPTION =
-  "Diseño y programo páginas para negocios en México. Compara proyectos, revisa precios desde $2,000 MXN y arma tu cotización en línea.";
+  `Diseño y programo páginas para negocios en México. Compara proyectos, revisa precios desde ${landingPrice} MXN y arma tu cotización en línea.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Diseño y desarrollo web en México | BryanF Design",
-    // Service metadata already owns its complete title. A global suffix
-    // duplicated the brand and pushed several titles past the useful SERP width.
-    template: "%s",
-  },
-  description: SITE_DESCRIPTION,
-  applicationName: "BryanF Design",
-  authors: [{ name: "Bryan F.", url: SITE_URL }],
-  creator: "BryanF Design",
-  publisher: "BryanF Design",
+  ...createPageMetadata({
+    path: "/",
+    title: "Diseño y desarrollo web en México | BryanF Design",
+    description: SITE_DESCRIPTION,
+  }),
+  applicationName: BRAND_NAME,
+  authors: [{ name: CARD.fullName, url: `${SITE_URL}/conoceme` }],
+  creator: BRAND_NAME,
+  publisher: BRAND_NAME,
   category: "Diseño y desarrollo web",
-  keywords: [
-    "diseño y desarrollo web México",
-    "diseño web CDMX",
-    "diseño web DF",
-    "desarrollo de sitios web",
-    "crear una página web",
-    "crear pagina web",
-    "diseño web",
-    "diseño web México",
-    "desarrollo web",
-    "desarrollo web México",
-    "página web para mi negocio",
-    "páginas web para negocios",
-    "diseño UX/UI",
-    "landing page",
-    "tienda en línea",
-    "e-commerce",
-    "SEO técnico",
-    "mantenimiento web",
-    "BryanF Design",
-  ],
-  alternates: { canonical: "/" },
   formatDetection: { telephone: false, address: false, email: false },
-  openGraph: {
-    type: "website",
-    locale: "es_MX",
-    url: SITE_URL,
-    siteName: "BryanF Design",
-    title: "Diseño y desarrollo web en México | BryanF Design",
-    description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: "/img/og-bryanf-apex.png",
-        width: 1200,
-        height: 630,
-        alt: "BryanF Design. Haz que pase: precisión, ritmo y conexión.",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Diseño y desarrollo web en México | BryanF Design",
-    description: SITE_DESCRIPTION,
-    images: ["/img/og-bryanf-apex.png"],
-  },
   robots: {
     index: true,
     follow: true,
@@ -145,28 +86,32 @@ const jsonLd = {
     {
       "@type": ["ProfessionalService", "Organization"],
       "@id": ORG_ID,
-      name: "BryanF Design",
+      name: BRAND_NAME,
       alternateName: "BryanF Design Studio",
-      description:
-        "Estudio de diseño y desarrollo web en México. Creamos páginas web rápidas, animadas y orientadas a conversión para negocios que quieren vender más en línea.",
+      description: SITE_DESCRIPTION,
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/img/logotipo-blanco.png`,
-        width: 2904,
-        height: 1016,
+        url: `${SITE_URL}/img/brand/logo-dark.png`,
+        width: 720,
+        height: 253,
       },
-      image: `${SITE_URL}/img/og-bryanf-apex.png`,
-      email: "bryanf@bryanfdesign.com",
-      telephone: "+525663012505",
-      priceRange: "Desde $2,000 MXN",
+      image: STUDIO_IMAGE.url,
+      email: CARD.email,
+      telephone: CARD.phone,
+      priceRange: `Desde ${landingPrice} MXN`,
       currenciesAccepted: "MXN, USD",
       paymentAccepted: "Tarjeta de crédito, Tarjeta de débito, Mercado Pago, Transferencia bancaria",
-      foundingDate: "2020",
-      founder: { "@type": "Person", name: "Bryan F." },
+      foundingDate: String(STUDIO_FACTS.studioSince),
+      founder: {
+        "@type": "Person",
+        "@id": `${SITE_URL}/conoceme#bryan`,
+        name: CARD.fullName,
+        url: `${SITE_URL}/conoceme`,
+      },
       // Servicio en línea y en el domicilio del cliente. No marcar el
       // centro de la CDMX como una oficina con atención al público.
-      hasMap: "https://maps.app.goo.gl/CWNcgPfAZt31K3ey6",
+      hasMap: CARD.reviewUrl,
       areaServed: [
         { "@type": "Country", name: "México" },
         { "@type": "Country", name: "España" },
@@ -178,34 +123,29 @@ const jsonLd = {
         "@type": "ContactPoint",
         contactType: "sales",
         hoursAvailable: serviceHours,
-        telephone: "+525663012505",
-        email: "bryanf@bryanfdesign.com",
+        telephone: CARD.phone,
+        email: CARD.email,
         availableLanguage: ["Spanish", "English"],
         areaServed: "MX",
       },
-      sameAs: [
-        "https://www.instagram.com/bryanf_design/",
-        "https://www.facebook.com/share/1R1rS2ToKf/",
-        "https://www.linkedin.com/in/bryanfdesigner",
-        "https://github.com/BryanF-Design",
-      ],
+      sameAs: Object.values(CARD.social),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Servicios de diseño y desarrollo web",
         itemListElement: [
-          { name: "Desarrollo web a medida", price: 3500, url: `${SITE_URL}/desarrollo-web-mexico` },
-          { name: "Actualización de sitio web", price: 1800, url: `${SITE_URL}/crear-web` },
-          { name: "Mantenimiento web", price: 1000, url: `${SITE_URL}/mantenimiento-web-mexico` },
-          { name: "Landing page esencial", price: 2000, url: `${SITE_URL}/paginas-web-para-negocios` },
-          { name: "Kit de presencia digital", price: 1500, url: SITE_URL },
-          { name: "Tarjeta de presentación digital", price: 900, url: SITE_URL },
-          { name: "Tarjeta de presentación imprimible", price: 650, url: SITE_URL },
-          { name: "Firma de correo profesional", price: 350, url: SITE_URL },
+          { name: "Desarrollo web a medida", id: "full", url: `${SITE_URL}/desarrollo-web-mexico` },
+          { name: "Actualización de sitio web", id: "update", url: `${SITE_URL}/crear-web` },
+          { name: "Mantenimiento web", id: "maintenance", url: `${SITE_URL}/mantenimiento-web-mexico` },
+          { name: "Landing page esencial", id: "landing", url: `${SITE_URL}/paginas-web-para-negocios` },
+          { name: "Kit de presencia digital", id: "kitPresencia", url: SITE_URL },
+          { name: "Tarjeta de presentación digital", id: "tarjetaDigital", url: SITE_URL },
+          { name: "Tarjeta de presentación imprimible", id: "tarjetaImprimible", url: SITE_URL },
+          { name: "Firma de correo profesional", id: "firmaCorreo", url: SITE_URL },
         ].map((service) => ({
           "@type": "Offer",
           url: service.url,
           priceCurrency: "MXN",
-          price: service.price,
+          price: servicePrice(service.id),
           itemOffered: { "@type": "Service", name: service.name, provider: { "@id": ORG_ID } },
         })),
       },
@@ -214,7 +154,7 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": WEBSITE_ID,
       url: SITE_URL,
-      name: "BryanF Design",
+      name: BRAND_NAME,
       description: SITE_DESCRIPTION,
       inLanguage: "es-MX",
       publisher: { "@id": ORG_ID },
@@ -316,8 +256,7 @@ const preloaderBootstrap = `
       var replay = new URLSearchParams(location.search).get("intro");
       var played = false;
       try { played = sessionStorage.getItem("bfd-intro-seen") === "1"; } catch (_) {}
-      var lang = document.cookie.match(/(?:^|; )bryanf_lang=([^;]+)/);
-      if (replay === "1" || ((!lang || lang[1] === "es") && !played && replay !== "0")) {
+      if (replay === "1" || (!played && replay !== "0")) {
         d.classList.add("studio-show");
         var closeStudio = function() {
           d.classList.remove("studio-show");
@@ -350,10 +289,11 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
       <head>
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/archivo-variable-latin.woff2" />
+        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/instrument-sans-latin.woff2" />
         <script dangerouslySetInnerHTML={{ __html: a11yBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: fxBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />

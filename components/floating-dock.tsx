@@ -35,19 +35,13 @@ export function FloatingDock() {
   const [pastHero, setPastHero] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [teaserOpen, setTeaserOpen] = useState(false);
-  const [alwaysOn, setAlwaysOn] = useState(false);
   const [pulse, setPulse] = useState(true);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px), (pointer: coarse)");
-    const sync = () => setAlwaysOn(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
     try {
       if (window.sessionStorage.getItem(PULSE_KEY) === "1") setPulse(false);
     } catch {
       /* sessionStorage bloqueado */
     }
-    return () => mq.removeEventListener("change", sync);
   }, []);
   const stopPulse = () => {
     setPulse(false);
@@ -150,10 +144,7 @@ export function FloatingDock() {
   // La tarjeta digital trae su propia barra de contacto fija y el CV tiene a
   // Lumina abajo con sus propios botones.
   const onCard = (pathname?.startsWith("/tarjeta") || pathname?.startsWith("/cv")) ?? false;
-  // Teléfono/tableta: WhatsApp siempre visible (abajo a la derecha).
-  const hidden = alwaysOn
-    ? onCard || chatOpen || teaserOpen
-    : onCard || !pastHero || footerInView || configuratorInView || chatOpen || teaserOpen;
+  const hidden = onCard || !pastHero || footerInView || configuratorInView || chatOpen || teaserOpen;
 
   return (
     <div

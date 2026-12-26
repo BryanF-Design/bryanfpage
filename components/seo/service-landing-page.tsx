@@ -6,9 +6,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChevronRight,
   Heart,
-  House,
   MessageCircle,
   Sparkle,
 } from "lucide-react";
@@ -39,7 +37,7 @@ interface ServiceLandingPageProps {
 const MARQUEE_WORDS = ["Diseño", "Código", "SEO", "Performance", "E-commerce", "Branding"];
 
 /** El recorte de los paneles blancos dentro del marco (el hueco es blanco, no lienzo). */
-const NOTCH_ON_WHITE = { "--notch-bg": "0 0% 100%" } as CSSProperties;
+const NOTCH_ON_INK = { "--notch-bg": "var(--ink)" } as CSSProperties;
 
 function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
@@ -243,45 +241,23 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
       <SiteHeader spanishOnly />
 
       <main id="main-content" tabIndex={-1} className="sheet-main" data-language="es-only">
-        {/* ——— Hero: marco blanco con el titular partido y un panel lima del
+        {/* ——— Hero: titular partido y un panel lima del
             que sale Bryan, con el caso de referencia como tarjeta. ——— */}
         <section
           id="servicio"
           aria-labelledby="landing-title"
-          className="panel relative overflow-visible p-4 shadow-soft sm:p-6 lg:p-10"
+          className="studio-intro-panel panel-ink relative"
         >
           <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
             <div className="relative flex min-w-0 flex-col items-start gap-5 pt-1 lg:col-span-6 lg:gap-6 lg:pt-0">
-              <nav
-                aria-label="Breadcrumb"
-                className="hero-in hero-in-fade inline-flex max-w-full items-center gap-1 rounded-full bg-ink/[0.05] p-1 pr-4 text-sm font-semibold"
-                style={hd(40)}
-              >
-                <Link
-                  href="/"
-                  className="inline-flex h-10 min-w-11 shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 text-ink shadow-[0_4px_14px_-8px_hsl(var(--ink)/0.45)] transition-colors hover:bg-lime"
-                >
-                  <House aria-hidden className="h-3.5 w-3.5" />
-                  Inicio
-                </Link>
-                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink/35" />
-                <span aria-current="page" className="truncate text-ink/70">
-                  {page.serviceType}
-                </span>
+              <nav aria-label="Ruta de navegación" className="hero-in hero-in-fade studio-trail" style={hd(40)}>
+                <a href="/">Inicio</a>
+                <span aria-current="page">{page.serviceType}</span>
               </nav>
 
-              <span className="hero-in hero-in-fade eyebrow pl-3 sm:hidden" style={hd(80)}>
-                <span aria-hidden className="size-2 rounded-full bg-lime-deep" />
-                {page.eyebrow}
-              </span>
-
-              <h1 id="landing-title" className="hero-in hero-in-up text-ink" style={hd(100)}>
-                <span className="display-italic block text-[clamp(2.3rem,4.6vw,4.5rem)] leading-[1.02] text-forest">
+              <h1 id="landing-title" className="hero-in hero-in-up" style={hd(100)}>
+                <span className="display-italic block text-[clamp(2.3rem,4.6vw,4.5rem)] leading-[1.02] text-lime">
                   {titleLead}
-                  <Sparkle
-                    aria-hidden
-                    className="float-y relative -top-[0.55em] ml-1 inline-block size-[0.5em] fill-lime text-lime-deep"
-                  />
                 </span>{" "}
                 <span className="display-title mt-1 block text-balance text-[clamp(2.1rem,3.9vw,3.9rem)] leading-[1.02]">
                   {titleRest}
@@ -299,11 +275,11 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 className="hero-in hero-in-up flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap"
                 style={hd(240)}
               >
-                <Button asChild size="lg" variant="ink" className="pr-2.5">
+                <Button asChild size="lg" className="pr-2.5">
                   <TrackedWhatsAppLink href={whatsapp} service={page.slug}>
-                    <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem] text-lime" />
+                    <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem] text-ink" />
                     Cotizar por WhatsApp
-                    <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
+                    <ButtonArrow tone="ink" className="ml-auto -mr-0.5 sm:ml-2" />
                   </TrackedWhatsAppLink>
                 </Button>
                 <Button asChild size="lg" variant="outline">
@@ -316,7 +292,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
 
               {shownCases.length > 0 && (
                 <div
-                  className="hero-in hero-in-fade flex items-center gap-3 rounded-full bg-ink/[0.05] py-1.5 pl-1.5 pr-4 lg:mt-auto"
+                  className="hero-in hero-in-fade flex items-center gap-3 rounded-full bg-white/10 py-1.5 pl-1.5 pr-4 lg:mt-auto"
                   style={hd(300)}
                 >
                   <span className="flex -space-x-3">
@@ -335,10 +311,10 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                       </span>
                     ))}
                   </span>
-                  <span className="text-sm font-semibold leading-tight text-ink">
+                  <span className="text-sm font-semibold leading-tight text-white">
                     150+ proyectos, desde 2018
                   </span>
-                  <Heart aria-hidden className="h-4 w-4 fill-ink text-ink" />
+                  <Heart aria-hidden className="h-4 w-4 fill-lime text-lime" />
                 </div>
               )}
             </div>
@@ -351,9 +327,9 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
               className="hero-in hero-in-up relative mt-14 min-w-0 sm:mt-20 lg:col-span-6 lg:mt-0 lg:self-end"
               style={hd(160)}
             >
-              <Orbit className="float-y absolute -top-11 left-[3%] w-[94%] text-ink/25 sm:-top-16 sm:left-[14%] sm:w-[72%] lg:left-[8%] lg:w-[84%] xl:-top-24 xl:left-[24%] xl:w-[80%]" />
+              <Orbit className="float-y absolute -top-11 left-[3%] w-[94%] text-lime/35 sm:-top-16 sm:left-[14%] sm:w-[72%] lg:left-[8%] lg:w-[84%] xl:-top-24 xl:left-[24%] xl:w-[80%]" />
               <div className="panel-lime relative h-[23rem] rounded-[calc(var(--r-panel)-0.5rem)] sm:h-[30rem] lg:h-[26rem] xl:h-[28rem]">
-                <span className="notch notch-tl hidden sm:flex" style={NOTCH_ON_WHITE}>
+                <span className="notch notch-tl hidden sm:flex" style={NOTCH_ON_INK}>
                   <span className="eyebrow pl-3">
                     <span aria-hidden className="size-2 rounded-full bg-lime-deep" />
                     {page.eyebrow}
