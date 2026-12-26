@@ -1,6 +1,5 @@
 "use client";
 
-import { SectionOrbit } from "./section-orbit";
 import type { ReactNode } from "react";
 import { useLanguage } from "@/lib/i18n/context";
 
@@ -14,7 +13,7 @@ export function PageIntro({
   eyebrow: string;
   title: string;
   subtitle: string;
-  aside?: ReactNode;
+  aside: ReactNode;
   accent: string;
 }) {
   const { t, locale } = useLanguage();
@@ -32,11 +31,7 @@ export function PageIntro({
           </h1>
           <p className="hero-in hero-in-fade">{subtitle}</p>
         </div>
-        {aside ? (
-          <div className="hero-in hero-in-up min-w-0">{aside}</div>
-        ) : (
-          <SectionOrbit />
-        )}
+        <div className="hero-in hero-in-up min-w-0">{aside}</div>
       </div>
     </section>
   );

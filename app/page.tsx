@@ -1,46 +1,35 @@
-"use client";
-
-import dynamic from "next/dynamic";
 import { StudioIntro } from "@/components/intro/studio-intro";
 import { Estudio } from "@/components/home/estudio";
 import { LuminaWidget } from "@/components/lumina-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SiteHeader } from "@/components/sections/site-header";
+import { SiteFooter } from "@/components/sections/site-footer";
+import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
+import { BRAND_NAME, STUDIO_THUMBNAIL } from "@/lib/seo/page-metadata";
+import { CANONICAL_SITE_URL } from "@/lib/site-url";
 import "./estudio.css";
 
-// Below-the-fold sections: code-split so the initial hydration bundle stays
-// small (main lever on mobile TBT). SSR stays on (default) for all of these
-// so their text/links are still present in the server HTML for SEO/crawlers
-// — only the client JS is deferred into separate chunks.
-const LuminaDiagonal = dynamic(() =>
-  import("@/components/home/lumina-diagonal").then((m) => m.LuminaDiagonal)
-);
-const EntryServices = dynamic(() =>
-  import("@/components/sections/entry-services").then((m) => m.EntryServices)
-);
-const Configurator = dynamic(() =>
-  import("@/components/sections/configurator").then((m) => m.Configurator)
-);
-const SiteFooter = dynamic(() =>
-  import("@/components/sections/site-footer").then((m) => m.SiteFooter)
-);
-// Client-only widgets, no SEO content: skip SSR entirely to shave initial payload.
-const LegacyHashRedirect = dynamic(
-  () => import("@/components/legacy-hash-redirect").then((m) => m.LegacyHashRedirect),
-  { ssr: false }
-);
+const home = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": CANONICAL_SITE_URL + "/#webpage",
+  url: CANONICAL_SITE_URL + "/",
+  name: BRAND_NAME,
+  inLanguage: "es-MX",
+  isPartOf: { "@id": CANONICAL_SITE_URL + "/#website" },
+  about: { "@id": CANONICAL_SITE_URL + "/#organization" },
+  primaryImageOfPage: STUDIO_THUMBNAIL,
+  thumbnailUrl: STUDIO_THUMBNAIL.url,
+};
 
 export default function HomePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(home) }} />
       <StudioIntro />
       <ScrollProgress />
       <SiteHeader />
-      <Estudio>
-        <Configurator />
-        <EntryServices />
-        <LuminaDiagonal />
-      </Estudio>
+      <Estudio />
       <SiteFooter />
       <LuminaWidget />
       <LegacyHashRedirect />

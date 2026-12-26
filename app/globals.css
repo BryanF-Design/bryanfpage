@@ -2244,21 +2244,6 @@ html.intro-seen .device-intro {
   box-shadow: 0 0 0 100vmax hsl(var(--ink));
   clip-path: inset(0 -100vmax);
 }
-.studio-intro-panel::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: -10% -14% -10% 30%;
-  background:
-    url("/img/brand/trayectoria.svg") center / cover no-repeat,
-    radial-gradient(ellipse 46% 55%, #39452777, transparent),
-    radial-gradient(#e8f2ce21 .7px, transparent .9px) 0 0/19px 19px;
-  mask-image: radial-gradient(ellipse 52% 62%, #000 30%, transparent 99%);
-}
-@media (max-width: 760px) {
-  .studio-intro-panel::before { inset: 34% -38% -20% -23%; opacity: .74; }
-}
 .studio-intro-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
@@ -2354,7 +2339,7 @@ html.intro-seen .device-intro {
   height: 1px;
   background: linear-gradient(90deg,#f5f5ee40, #bafb3675);
 }
-.studio-signature img { width: clamp(68px, 12vw, 152px); }
+.studio-signature img { width: clamp(68px, 11vw, 145px); mask-image: radial-gradient(closest-side,#000 92%,transparent); }
 #site-footer {
   background-image: radial-gradient(ellipse 55% 50% at 90% 100%, #bafb360c, transparent 100%);
 }
@@ -2367,40 +2352,3 @@ html.intro-seen .device-intro {
 .project-ring canvas { opacity: 0; }
 .project-ring canvas[data-ready] { opacity: 1; }
 .project-ring canvas[data-ready] + img { visibility: hidden; }
-.studio-dial-links {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(142px, 40%);
-  align-items: center;
-  gap: 3%;
-}
-.studio-dial-action { display: grid; place-items: center; position: relative; }
-.studio-dial-action .project-ring { width: 114%; }
-.studio-dial-action > span:last-child {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: .2em;
-  font: 500 clamp(15px, 1.6vw, 28px)/1 var(--font-mono);
-}
-.studio-dial-action:hover { color: hsl(var(--lime)); }
-.studio-dial-links > div a {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 48px;
-  padding-block: 12px;
-  border-bottom: 1px solid #ffffff30;
-  font-size: clamp(16px,1.2vw,20px);
-  font-weight: 550;
-  transition: color .22s, transform .22s;
-}
-.studio-dial-links > div a:first-child { border-top: 1px solid #ffffff30; }
-.studio-dial-links > div a[data-active=true] { color: hsl(var(--lime)); transform: translateX(-5px); }
-.studio-dial-links > div span { font: 500 11px/1 var(--font-mono); opacity: .75; }
-@media (max-width: 1023px) {
-  .studio-dial-links { grid-template-columns: minmax(0, 43%) minmax(0, 1fr); gap: 8%; max-width: 530px; }
-}
-@media (max-width: 480px) {
-  .studio-dial-links > div a { font-size: 15px; gap: 8px; }
-  .studio-dial-action > span:last-child svg { display: none; }
-}

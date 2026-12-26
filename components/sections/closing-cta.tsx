@@ -11,7 +11,6 @@ import { GestureIcon } from "@/components/ui/gesture-icon";
 import { Magnetic } from "@/components/ui/magnetic";
 import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
 import { useLanguage } from "@/lib/i18n/context";
-import { useHomeHref } from "@/lib/use-home-href";
 import { mobileShot } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -84,7 +83,7 @@ function Phone({ slug }: { slug: string }) {
  */
 export function ClosingCta() {
   const { t, locale } = useLanguage();
-  const configureHref = useHomeHref("configurador");
+  const configureHref = "/crear-web#configurador";
   // El rótulo gigante se ajusta a la longitud real: los títulos largos
   // (francés, alemán) bajan un punto y el japonés/chino gana interlineado.
   const cjk = locale === "ja" || locale === "zh";

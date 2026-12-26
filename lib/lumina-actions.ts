@@ -19,29 +19,30 @@ import { projects } from "@/lib/projects";
  * marca desconocida o mal formada simplemente se descarta.
  */
 
-/** Secciones a las que Lumina puede llevar (marca → id en la página). */
+/** Cada respuesta, incluida la guardada en otra página, apunta a la ruta
+ * que contiene la información. Los nombres de las marcas siguen siendo válidos. */
 export const LUMINA_SECTIONS = {
-  proyectos: "casos",
-  casos: "casos",
-  proceso: "proceso",
-  servicios: "servicios-entrada",
-  precios: "precios",
-  configurador: "configurador",
-  pago: "pago",
-  lumina: "lumina",
-  nosotros: "nosotros",
-  presencia: "presencia",
-  faq: "faq",
+  proyectos: "/casos#indice",
+  casos: "/casos#indice",
+  proceso: "/conoceme#proceso",
+  stack: "/conoceme#stack",
+  servicios: "/crear-web#servicios-entrada",
+  precios: "/#precios",
+  configurador: "/crear-web#configurador",
+  pago: "/crear-web#pago",
+  lumina: "/lumina",
+  nosotros: "/conoceme#bryan",
+  presencia: "/conoceme#presencia",
+  faq: "/contacto#faq",
 } as const;
 export type LuminaSection = keyof typeof LUMINA_SECTIONS;
 
-/** Páginas del sitio a las que Lumina puede llevar (marca → ruta). */
 export const LUMINA_PAGES = {
-  conoceme: "/conoceme",
-  casos: "/casos",
+  conoceme: LUMINA_SECTIONS.nosotros,
+  casos: LUMINA_SECTIONS.casos,
   contacto: "/contacto",
   barberias: "/sistema-para-barberias",
-  cotizador: "/crear-web",
+  cotizador: LUMINA_SECTIONS.configurador,
 } as const;
 export type LuminaPage = keyof typeof LUMINA_PAGES;
 
@@ -74,7 +75,7 @@ const SHOWCASE_SLUGS = new Set(SHOWCASE.map((p) => p.slug));
  * Pagos, presupuestos y URLs externas no son destinos válidos aquí.
  */
 export type RequestedDestination =
-  | { kind: "go"; section: "nosotros" | "presencia" | "servicios" | "precios" | "configurador" | "faq" }
+  | { kind: "go"; section: Exclude<LuminaSection, "pago" | "proyectos" | "casos" | "lumina"> }
   | { kind: "page"; page: "casos" | "contacto" }
   | { kind: "project"; slug: string };
 
@@ -95,8 +96,14 @@ export function requestedDestination(question: string): RequestedDestination | n
     .replace(/^(?:(?:oye|hola|lumina|disculpa|por favor|porfa|hey|please) )+/, "")
     .replace(/ (?:por favor|porfa|gracias|please)$/, "");
   const subject = words.replace(/^(?:quisiera saber|quiero saber|me puedes decir|podrias decirme|dime|sabes) /, "");
-  if (/^(?:quien es (?:bryan(?: f| fernando(?: lopez)?)?|bryanf(?: design)?|el (?:dueno|fundador|disenador)(?: de bryanf(?: design)?)?)|quien esta detras de (?:bryanf(?: design)?|este sitio)|(?:cuentame|hablame) (?:mas )?(?:de|sobre) bryan|mas (?:de|sobre) bryan|who is bryan|qui est bryan|wer ist bryan|quem e (?:o )?bryan|bryanとは|bryan 是谁)$/.test(subject)) {
+  if (/^(?:quien es (?:bryan(?: f(?: design)?| fernando(?: lopez)?)?|bryanf(?: design)?|el (?:dueno|fundador|disenador)(?: de bryanf(?: design)?)?)|quien esta detras de (?:bryanf(?: design)?|este sitio)|(?:cuentame |cual es )?(?:la )?(?:historia|trayectoria) de bryan|como empezo bryan|(?:cuentame|hablame) (?:mas )?(?:de|sobre) bryan|mas (?:de|sobre) bryan|who is bryan|qui est bryan|wer ist bryan|quem e (?:o )?bryan|bryanとは|bryan 是谁)$/.test(subject)) {
     return { kind: "go", section: "nosotros" };
+  }
+  if (/^(?:como (?:trabaja bryan|trabajan|trabajas|es (?:el|tu|su) proceso(?: de trabajo| de bryan)?)|how does bryan work)$/.test(subject)) {
+    return { kind: "go", section: "proceso" };
+  }
+  if (/^(?:que (?:tecnologias|herramientas|lenguajes|stack) (?:usan?|usas|utiliza|utilizas|maneja)(?: bryan)?|con que programa bryan|what tools does bryan use)$/.test(subject)) {
+    return { kind: "go", section: "stack" };
   }
   if (/^(?:donde|en que (?:paises|lugares|ciudades|empresas)) (?:ha|has|han|he) trabajado(?: bryan)?$|^where (?:has bryan|have you) worked$/.test(subject)) {
     return { kind: "go", section: "presencia" };
@@ -117,7 +124,9 @@ export function requestedDestination(question: string): RequestedDestination | n
   const target = request[1]
     .replace(/^(?:la seccion de |el apartado de |apartado de )/, "")
     .replace(/^(?:el|la|los|las|sus|tus|tu|su|the|your) /, "");
-  if (/^(?:bryan|sobre bryan|nosotros|quien es bryan|biografia de bryan|perfil de bryan)$/.test(target)) return { kind: "go", section: "nosotros" };
+  if (/^(?:bryan|sobre bryan|nosotros|quien es bryan|historia de bryan|biografia de bryan|perfil de bryan)$/.test(target)) return { kind: "go", section: "nosotros" };
+  if (/^(?:proceso(?: de trabajo| de bryan)?|workflow|process)$/.test(target)) return { kind: "go", section: "proceso" };
+  if (/^(?:herramientas|stack|tecnologias|lenguajes|tools)(?: de bryan)?$/.test(target)) return { kind: "go", section: "stack" };
   if (/^(?:presencia|mapa|mapa de clientes|donde (?:ha|has|han|he) trabajado(?: bryan)?|map)$/.test(target)) return { kind: "go", section: "presencia" };
   if (/^(?:precios|planes|paquetes|servicios|pricing|prices|services)$/.test(target)) return { kind: "go", section: "precios" };
   if (/^(?:servicios de entrada|tarjetas y firmas)$/.test(target)) return { kind: "go", section: "servicios" };
@@ -257,13 +266,13 @@ export function catalogPrompt() {
   const landing = entryPrice("landingEsencial");
   const site = planPrice("full");
   return `PRECIOS REALES (los únicos que existen; nunca inventes otros, ni descuentos, ni promociones, ni meses sin intereses):
-Servicios de entrada (sección "servicios" del inicio):
+Servicios de entrada (sección "servicios" de Arma tu web):
 - Tarjeta de presentación digital: ${mxn(entryPrice("tarjetaDigital")?.price ?? 0)}
 - Tarjeta de presentación imprimible: ${mxn(entryPrice("tarjetaImprimible")?.price ?? 0)}
 - Firma de correo profesional: ${mxn(entryPrice("firmaCorreo")?.price ?? 0)}
 - Kit de presencia digital: ${mxn(entryPrice("kitPresencia")?.price ?? 0)}
 - Landing page esencial: ${landing?.from ? "desde " : ""}${mxn(landing?.price ?? 0)}
-Cotizador (sección "precios", se arma con [[cotizar:...]]):
+Cotizador (sección "configurador", se arma con [[cotizar:...]]):
 - Landing, una página que vende (plan landing): ${mxn(planPrice("landing"))}, lista desde ${STUDIO_FACTS.deliveryDays} días hábiles. Incluye diseño a medida, textos, botón de WhatsApp, SEO básico, dominio y hosting el primer año.
 - Sitio web a medida (plan full): ${mxn(site)}
 - Actualización de un sitio que ya tienes (plan update): ${mxn(planPrice("update"))}
@@ -286,12 +295,12 @@ PRESUPUESTO Y NEGOCIACIÓN (eres vendedora: ayudas a cerrar, pero con honestidad
 export function actionsPrompt(section: string) {
   const list = SHOWCASE.map((p) => `${p.slug} — ${p.name} — ${p.desc || "sitio web"}`).join("\n");
   return `ACCIONES EN EL SITIO: al final de tu respuesta puedes añadir marcas; el sitio las convierte en botones (no las expliques ni las pongas a mitad del texto):
-- [[ver:SECCION]] lleva al usuario a una sección. SECCION: proyectos, casos, proceso, servicios (servicios de entrada con sus precios), precios (Landing, Sitio completo y Software con lo que incluyen), configurador (arma su web), pago (el paso de pago del configurador: tarjeta, Mercado Pago o SPEI), nosotros (quién es Bryan, en el inicio), presencia (mapa de países con clientes) o faq.
+- [[ver:SECCION]] lleva al usuario a una sección. SECCION: proyectos, casos, proceso, servicios (servicios de entrada con sus precios), precios (Landing, Sitio completo y Software con lo que incluyen), configurador (arma su web), pago (el paso de pago del configurador: tarjeta, Mercado Pago o SPEI), nosotros (la historia de Bryan en Conóceme), presencia (mapa de países con clientes), stack (herramientas) o faq (preguntas de Contacto).
 - [[pagina:PAGINA]] lleva a otra página del sitio. PAGINA: conoceme (quién es Bryan, el fundador y dueño), casos (casos de estudio completos), contacto (canales y todas las preguntas frecuentes), barberias (sistema para barberías) o cotizador (/crear-web).
 - [[proyecto:SLUG]] muestra la ficha de un proyecto real con su portada (máx. 3, solo slugs de la lista).
 - [[cotizar:PLAN|MODULOS|SECCIONES|MODO]] arma el cotizador en vivo frente al usuario. PLAN: landing (landing de una página), full (sitio a medida), update (actualización) o maintenance (mantenimiento). MODULOS: ecommerce, payments, maintenance separados por coma, o vacío. SECCIONES extra: 0 a 10. MODO (opcional): anticipo (paga 50 % hoy) o liquidacion (paga todo). Ej.: [[cotizar:full|ecommerce,payments|0]] o [[cotizar:full||0|anticipo]].
 - [[whatsapp]] botón para mandarle a Bryan por WhatsApp el resumen de esta conversación.
-Cuándo usarlas: si pregunta quién es Bryan, quién es el dueño o quién está detrás, contesta en una línea y usa [[ver:nosotros]] (y [[pagina:conoceme]] para su historia completa); si pregunta cuánto cuesta una landing, [[ver:precios]]; si pregunta cómo pagar o por Mercado Pago, [[ver:pago]]; si pide ejemplos de barberías, [[pagina:barberias]]; si dice "quiero mi página", [[cotizar:landing||0]] y [[whatsapp]]; si dice su giro o pide ejemplos, 1 a 3 [[proyecto:...]] parecidos (si no sabes su giro, pregúntalo); si da un presupuesto, quiere precio o armar su web, [[cotizar:...]] o [[ver:servicios]] con lo que cabe; si quiere hablar con alguien o ya está decidido, [[whatsapp]]; si busca algo del sitio, [[ver:...]] o [[pagina:...]].
+Cuándo usarlas: si pregunta quién es Bryan, quién es el dueño o quién está detrás, contesta en una línea y usa solo [[ver:nosotros]]; si pregunta cómo trabaja, [[ver:proceso]]; si pregunta con qué herramientas, [[ver:stack]]; si pregunta cuánto cuesta una landing, [[ver:precios]]; si pregunta cómo pagar o por Mercado Pago, [[ver:pago]]; si pide ejemplos de barberías, [[pagina:barberias]]; si dice "quiero mi página", [[cotizar:landing||0]] y [[whatsapp]]; si dice su giro o pide ejemplos, 1 a 3 [[proyecto:...]] parecidos (si no sabes su giro, pregúntalo); si da un presupuesto, quiere precio o armar su web, [[cotizar:...]] o [[ver:servicios]] con lo que cabe; si quiere hablar con alguien o ya está decidido, [[whatsapp]]; si busca algo del sitio, [[ver:...]] o [[pagina:...]].
 Portafolio (slug — nombre — giro):
 ${list}
 El usuario está viendo ahora la sección: ${section}.`;

@@ -81,6 +81,7 @@ export default function Template({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) return;
     hydrated = true;
+    window.dispatchEvent(new Event("studio:ready"));
     // Precarga la marca para que la primera transición ya la tenga lista.
     const mark = new window.Image();
     mark.src = "/img/LOGOTIPO.png";

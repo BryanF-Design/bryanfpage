@@ -1,46 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Pause, Play, Plus, Calculator, MoveHorizontal } from "lucide-react";
-import { FaWhatsapp } from "@/components/ui/wa-icon";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MessageCircle } from "lucide-react";
+
 import { ProjectRing, type RingControl } from "@/components/three/project-ring";
-import { StudioFaq } from "@/components/sections/studio-faq";
-import { WorldPresence } from "@/components/sections/world-presence";
-import { ProjectStrip } from "./project-strip";
-import { projects } from "@/lib/projects";
+import { StoryArrow } from "@/components/ui/story-arrow";
+import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { projects, mobileShot as shot } from "@/lib/projects";
 import { studioCopy } from "@/lib/i18n/studio";
 import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 
-const work = [
-  {
-    name: "NKMOH Café",
-    slug: "nkmohcafe-com",
-    sector: "Café de especialidad",
-    color: "#ad6947",
-    text: "El recorrido empieza en el origen del café y lleva a conocer los servicios de la marca.",
-    link: "/casos#nkmohcafe-com",
-  },
-  {
-    name: "Efficient Plasticolors",
-    slug: "efficientplasticolors-com",
-    sector: "Industria del plástico",
-    color: "#9e285b",
-    text: "El cliente sube una foto, elige un color y compara tres referencias Pantone antes de cotizar por WhatsApp.",
-    link: "/casos#efficientplasticolors-com",
-  },
-  {
-    name: "Koi Arquitectura",
-    slug: "koi-arquitectura-vercel-app",
-    sector: "Arquitectura",
-    color: "#b9aa92",
-    text: "Una galería para recorrer los espacios del despacho y contactar al equipo desde el celular.",
-    link: "/casos#koi-arquitectura-vercel-app",
-  },
-] as const;
+const story = {
+  es: ["Proyecto anterior", "Siguiente proyecto", "Servicios y precios", "¿Qué necesitas?", "¿Por dónde empiezo?", "Hablemos de tu proyecto", "Cotizar por WhatsApp", "El estudio", "Ver proyecto"],
+  en: ["Previous project", "Next project", "Services and pricing", "What do you need?", "Where do I start?", "Let’s talk about your project", "Quote on WhatsApp", "The studio", "View project"],
+  pt: ["Projeto anterior", "Próximo projeto", "Serviços e preços", "Do que você precisa?", "Por onde começar?", "Vamos falar do seu projeto", "Orçamento pelo WhatsApp", "O estúdio", "Ver projeto"],
+  fr: ["Projet précédent", "Projet suivant", "Services et tarifs", "Votre besoin", "Par où commencer ?", "Parlons de votre projet", "Devis sur WhatsApp", "Le studio", "Voir le projet"],
+  de: ["Vorheriges Projekt", "Nächstes Projekt", "Leistungen und Preise", "Was brauchst du?", "Wo fange ich an?", "Dein Projekt besprechen", "Anfrage per WhatsApp", "Das Studio", "Projekt ansehen"],
+  ja: ["前の作品", "次の作品", "サービスと料金", "何を作りたいですか？", "どこから始める？", "プロジェクトのご相談", "WhatsAppで見積もり", "スタジオ", "作品を見る"],
+  zh: ["上一个项目", "下一个项目", "服务与报价", "你需要什么？", "从哪里开始？", "聊聊你的项目", "通过 WhatsApp 询价", "工作室", "查看项目"],
+};
+
 const logos = [
   ["koi", "Koi Arquitectura"],
   ["gecomex", "Gecomex"],
@@ -51,37 +35,14 @@ const logos = [
   ["indusecc", "Indusecc"],
 ];
 const whatsapp = (text: string) => `https://wa.me/${STUDIO_FACTS.whatsapp}?text=` + encodeURIComponent(text);
-const contact = whatsapp("Hola, Bryan. Me gustaría platicarte de mi proyecto.");
-const shot = (slug: string) => "/img/portafolio/movil-top/" + slug + ".webp";
 const priceFor = (plan: string) => {
   const option = CONFIGURATOR_PLANS.find((p) => p.id === plan);
   return option ? formatMoney(option.price, "MXN") : "Consultar";
 };
-const offers = [
-  [
-    "Landing page",
-    "Una página enfocada en un servicio, campaña o lanzamiento.",
-    priceFor("landing"),
-    "landing",
-  ],
-  [
-    "Sitio completo",
-    "Presenta tu negocio, servicios y proyectos en distintas secciones.",
-    priceFor("full"),
-    "full",
-  ],
-  [
-    "Software a medida",
-    "Conecta pedidos, inventario o atención a clientes en un sistema propio.",
-    "$10,000",
-    "",
-  ],
-];
-
 const previews = [
-  ...work,
-  ...projects.filter((p) => ["haften-lyart-vercel-app", "mixteca-web-vercel-app"].includes(p.slug)),
-];
+  "nkmohcafe-com", "efficientplasticolors-com", "koi-arquitectura-vercel-app",
+  "haften-lyart-vercel-app", "mixteca-web-vercel-app",
+].flatMap((slug) => projects.filter((p) => p.slug === slug && p.shots !== false));
 const PROJECT_MS = 5000;
 
 function Showcase() {
@@ -96,7 +57,9 @@ function Showcase() {
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const current = previews[active];
   const still = paused || reduced;
-  const autoplay = visible && !still && !dragging;
+  const [reading, setReading] = useState(false);
+  const autoplay = visible && !still && !dragging && !reading;
+  const words = story[locale];
 
   useEffect(() => {
     const node = stage.current;
@@ -225,242 +188,162 @@ function Showcase() {
         </div>
       </div>
       <div className="bf-control">
-        <div className="bf-tabs">
+        <div className="bf-sequence" aria-hidden="true">
           {previews.map((project, i) => (
-            <button
-              key={project.slug}
-              aria-label={(locale === "es" ? "Mostrar " : "") + project.name}
-              aria-pressed={active === i}
-              onClick={() => change(i - active)}
-            >
-              <img src={shot(project.slug)} alt="" width="39" height="84" />
-              {autoplay && active === i && (
-                <svg aria-hidden viewBox="0 0 44 44" className="bf-timer">
-                  <circle cx="22" cy="22" r="21" pathLength="1" style={{ animationDuration: PROJECT_MS + "ms" }} />
-                </svg>
-              )}
-            </button>
+            <span key={project.slug} data-complete={i < active || (i === active && !autoplay)}>
+              {i === active && autoplay && <i style={{ animationDuration: PROJECT_MS + "ms" }} />}
+            </span>
           ))}
         </div>
-        <span aria-live={still ? "polite" : "off"}>{current.name}</span>
-        {!reduced && (
-          <button
-            className="bf-pause"
-            onClick={() => {
-              reset();
-              setPaused(!paused);
-            }}
-            aria-label={paused ? t.marquee.play : t.marquee.pause}
+        <div className="bf-current">
+          <span aria-hidden>0{active + 1}</span>
+          <Link
+            prefetch={false}
+            href={"/casos#proyecto-" + current.slug}
+            aria-label={words[8] + " · " + current.name}
+            aria-live={still ? "polite" : "off"}
+            onFocus={() => setReading(true)}
+            onBlur={() => setReading(false)}
+            onPointerEnter={() => setReading(true)}
+            onPointerLeave={() => setReading(false)}
           >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-          </button>
-        )}
+            <span key={current.slug} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-300">
+              {current.name}
+            </span>
+            <ArrowUpRight size={17} aria-hidden />
+          </Link>
+        </div>
+        <div className="bf-switch">
+          <button type="button" onClick={() => change(-1)} aria-label={words[0]}><ArrowLeft size={19} /></button>
+          {!reduced && (
+            <button
+              type="button"
+              className="bf-pause"
+              onClick={() => { reset(); setPaused(!paused); }}
+              aria-label={paused ? t.marquee.play : t.marquee.pause}
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+          )}
+          <button type="button" onClick={() => change(1)} aria-label={words[1]}><ArrowRight size={19} /></button>
+        </div>
       </div>
-      <span id="phone-instructions" className="bf-hint">
-        <MoveHorizontal size={17} aria-hidden /> {studioCopy[locale].drag}
-      </span>
+      <span id="phone-instructions" className="sr-only">{studioCopy[locale].drag}</span>
     </div>
   );
 }
 
-export function Estudio({ children }: { children: ReactNode }) {
+function Services() {
+  const { t, locale } = useLanguage();
+  const { landing, site, software } = t.v2.pricing.plans;
+  const words = story[locale];
+  const offers = [
+    {
+      plan: landing, name: locale === "es" ? "Landing page" : landing.name, price: priceFor("landing"),
+      note: "Una página para presentar un servicio o lanzar una campaña.",
+      image: "/img/portafolio/escritorio/epiko-vercel-app.png",
+      link: "/crear-web?plan=landing&currency=MXN#configurador",
+    },
+    {
+      plan: site, name: site.name, price: priceFor("full"),
+      note: "Un sitio con espacio para tus servicios, tus proyectos y las personas que hay detrás.",
+      image: "/img/portafolio/escritorio/element-experiences-com.png",
+      link: "/crear-web?plan=full&currency=MXN#configurador",
+    },
+    {
+      plan: software, name: software.name, price: "$10,000",
+      note: "Conecta reservas, pedidos o inventario con la forma en que trabaja tu equipo.",
+      image: "/img/cv/shots/cortmart.webp", link: whatsapp(software.msg),
+    },
+  ];
+  return (
+    <section className="bf-width bf-cost" id="precios" aria-labelledby="services-title">
+      <div className="bf-cost-head" id="servicios">
+        <div>
+          <p className="bf-over"><span>02</span>{t.nav.servicios} · MXN</p>
+          <h2 id="services-title">{words[3]}</h2>
+        </div>
+        <a href="#estudio" className="bf-step">{words[4]} <StoryArrow direction="down" progress={2 / 3} /></a>
+      </div>
+      <div className="bf-offers" data-fx="stagger">
+        {offers.map(({ name, price, note, plan, image, link }, i) => (
+          <div className="bf-plan" key={name}>
+            <a href={link} className="bf-offer">
+              <div className="bf-preview" aria-hidden>
+                <Image src={image} width={1120} height={700} sizes="(max-width: 760px) 80vw, 42vw" alt="" />
+              </div>
+              <div className="bf-offer-copy">
+                <h3>{name}</h3>
+                <p>{locale === "es" ? note : plan.bullets[0]}</p>
+                <strong><small>{t.v2.pricing.from}</small> {price}</strong>
+                <span className="bf-offer-link">
+                  {i === 2 ? words[6] : plan.cta} <StoryArrow />
+                </span>
+              </div>
+            </a>
+          </div>
+        ))}
+      </div>
+      <ul className="bf-terms">
+        {t.v2.pricing.micro.map((term) => <li key={term}>{term}</li>)}
+      </ul>
+      <div className="bf-more">
+        <Link href="/crear-web#servicios-entrada">{studioCopy[locale].more} <ArrowUpRight size={16} /></Link>
+        <Link href="/mantenimiento-web-mexico">{t.footer.services.mantenimientoWeb} <ArrowUpRight size={16} /></Link>
+        <Link href="/diseno-ux-ui-mexico">{locale === "es" ? "Diseño UX/UI" : t.footer.services.uxUi} <ArrowUpRight size={16} /></Link>
+      </div>
+    </section>
+  );
+}
+
+export function Estudio() {
   const { t, locale } = useLanguage();
   const copy = studioCopy[locale];
-  const es = locale === "es";
-  const { landing, site, software } = t.v2.pricing.plans;
-  const plans = [landing, site, software];
-  const [selected, setSelected] = useState(1);
-  const current = work[selected];
+  const words = story[locale];
   return (
     <div className="bf" id="inicio">
       <main id="main-content" tabIndex={-1}>
-        <section className="bf-hero bf-width" id="home">
+        <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title">
           <div className="bf-copy">
-            <p className="bf-over">
-              <span className="bf-star" aria-hidden="true" />
-              {copy.overline}
-            </p>
-            <h1>
-              {copy.title}
-              <br />
-              <em>{copy.accent}</em>
-            </h1>
-            <p className="bf-intro">
-              {copy.intro}
-            </p>
+            <p className="bf-over"><span>01</span>{copy.overline}</p>
+            <h1 id="bf-title">{copy.title}<br /><em>{copy.accent}</em></h1>
+            <p className="bf-intro">{copy.intro}</p>
             <div className="bf-ctas">
-              <a className="bf-btn" href="#configurador">
-                <Calculator size={18} />
-                {copy.quote}
-              </a>
-              <Link prefetch={false} className="bf-text" href="/casos">
-                {t.nav.verProyectos}
-              </Link>
+              <Link className="bf-btn" href="/crear-web#configurador">{copy.quote}<ArrowUpRight size={21} /></Link>
+              <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}</Link>
             </div>
+            <a className="bf-step" href="#precios">
+              <StoryArrow direction="down" progress={1 / 3} />{words[2]}
+            </a>
           </div>
           <Showcase />
         </section>
         <div className="bf-clients bf-width">
-          <span className="bf-over">
-            {copy.brands}
-          </span>
+          <span className="bf-over">{copy.brands}</span>
           {logos.map(([slug, name]) => (
             <img key={slug} data-brand={slug} alt={name} src={"/img/cv/logos/" + slug + ".webp"} loading="lazy" />
           ))}
         </div>
-
         <div className="bf-paper">
-          <section id="casos" className="bf-work bf-width bf-pad">
-            <div data-fx="up" className="bf-heading" id="proyectos">
-              <h2>{t.nav.proyectos}</h2>
-              <Link href="/casos" className="bf-text">
-                {es ? "Ver portafolio completo" : t.v2.cases.allCases}
+          <Services />
+          <section className="bf-width bf-destinations" id="estudio" aria-labelledby="conversation-title">
+            <p className="bf-over"><span>03</span>{words[7]}</p>
+            <div className="bf-paths" data-fx="stagger">
+              <Link className="bf-meet" href="/conoceme#bryan">
+                <Image src="/img/brand/bryan-hero.webp" width={704} height={1184} sizes="(max-width: 760px) 50vw, 26vw" alt="" />
+                <span>{t.nav.conoceme}</span>
+                <StoryArrow />
+              </Link>
+              <button type="button" onClick={() => openLuminaChat()}>
+                <Image src="/img/lumina/v2/avatar/normal.webp" width={116} height={116} alt="" />
+                <span>{t.v2.lumina.cta}</span><MessageCircle aria-hidden />
+              </button>
+              <Link href="/contacto" className="bf-talk">
+                <h2 id="conversation-title">{words[5]}</h2><StoryArrow />
               </Link>
             </div>
-            <ProjectStrip />
-            <p className="bf-over bf-subheading">{t.nav.casos}</p>
-            <div data-fx="up" className="bf-split">
-              <div className="bf-example" style={{ "--tone": current.color } as CSSProperties}>
-                <img className="bf-blur" src={shot(current.slug)} alt="" loading="lazy" />
-                <img
-                  className="bf-sample"
-                  key={current.slug}
-                  src={shot(current.slug)}
-                  width="390"
-                  height="845"
-                  alt={current.name}
-                  loading="lazy"
-                />
-              </div>
-              <div className="bf-list">
-                {work.map((p, i) => (
-                  <div key={p.slug} className="bf-project">
-                    <button
-                      onClick={() => setSelected(i)}
-                      aria-expanded={i === selected}
-                      aria-controls={"bf-p" + i}
-                      disabled={i === selected}
-                    >
-                      {p.name}
-                      <Plus size={24} aria-hidden="true" />
-                    </button>
-                    <div id={"bf-p" + i} hidden={i !== selected}>
-                      <p className="bf-over">{es ? p.sector : t.projects.descs[p.slug]}</p>
-                      <p>{es ? p.text : t.projects.cases[p.slug].result}</p>
-                      <a className="bf-text" href={p.link}>
-                        {es ? "Explorar el proyecto" : t.v2.cases.viewCase}
-                      </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section className="bf-cost bf-width bf-pad" id="precios">
-            <div data-fx="up" className="bf-heading" id="servicios">
-              <h2>{t.nav.servicios}</h2>
-              <span className="bf-over">{es ? "Precios desde" : t.v2.pricing.from} · MXN</span>
-            </div>
-            {offers.map(([label, note, price, plan], i) => (
-              <div data-fx="up" className="bf-plan" key={label}>
-                <h3>{es ? label : plans[i].name}</h3>
-                <p>{es ? note : plans[i].bullets[0]}</p>
-                <strong>{price}</strong>
-                <a
-                  className="bf-text"
-                  aria-label={es ? "Cotizar " + label : plans[i].cta}
-                  href={
-                    plan
-                      ? "/crear-web?plan=" + plan + "&currency=MXN#configurador"
-                      : whatsapp(software.msg)
-                  }
-                >
-                  {copy.quoteShort}
-                </a>
-              </div>
-            ))}
-            <ul className="bf-terms">
-              {t.v2.pricing.micro.map((term) => <li key={term}>{term}</li>)}
-            </ul>
-            <div className="bf-more">
-              <a href="#servicios-entrada" className="bf-text">
-                {copy.more}
-              </a>
-              <a href="/mantenimiento-web-mexico" className="bf-text">
-                {t.footer.services.mantenimientoWeb}
-              </a>
-              <a className="bf-text" href="/diseno-ux-ui-mexico">
-                {es ? "Diseño UX/UI" : t.footer.services.uxUi}
-              </a>
-            </div>
           </section>
         </div>
-        <div className="bf-quote">
-          <div className="bf-width flex flex-col">{children}</div>
-        </div>
-        <section className="bf-about bf-width" id="nosotros">
-          <div data-fx="up" className="bf-pad">
-            <p className="bf-over">
-              <span className="bf-star" aria-hidden="true" />
-              {es ? "El estudio" : copy.studio}
-            </p>
-            <h2>{es ? "Trabajas conmigo." : t.v2.about.title}</h2>
-            <p id="proceso">
-              {es ? "Soy Bryan Fernando López, diseñador UX/UI y desarrollador. Primero revisamos cómo llegan tus clientes y qué necesitan hacer. Luego te muestro un prototipo, desarrollo el sitio y te enseño a administrarlo." : t.about.subtitle}
-            </p>
-            <p>
-              {es ? `${STUDIO_FACTS.projects} proyectos desde ${STUDIO_FACTS.since}. Trabajo en línea y también visito a mis clientes.` : t.v2.about.line}
-            </p>
-            <Link href="/conoceme" className="bf-text">
-              {es ? "Conoce mi trabajo" : t.v2.about.cta}
-            </Link>
-            <a href="#presencia" className="bf-text">{t.world.title}</a>
-            <Link href="/cv" className="bf-text">CV</Link>
-          </div>
-          <img
-            src="/img/brand/bryan-hero.webp"
-            loading="lazy"
-            width="704"
-            height="1184"
-            alt="Bryan Fernando López"
-          />
-        </section>
-        <div className="bf-width bf-presence">
-          <WorldPresence />
-        </div>
-        <StudioFaq />
-        <section data-fx="up" className="bf-end bf-width bf-pad" id="contacto">
-          <div>
-            <p className="bf-over">
-              <span className="bf-star" aria-hidden="true" />
-              {t.nav.contacto}
-            </p>
-            <h2>{es ? "Cuéntame tu idea." : t.closingCta.title}</h2>
-            <a href={es ? contact : whatsapp(t.v2.hero.whatsappMsg)} className="bf-btn" data-track-service="estudio_contacto">
-              <FaWhatsapp width={21} height={21} />
-              {es ? "Escríbeme por WhatsApp" : t.closingCta.ctaSecondary}
-            </a>
-          </div>
-          <div>
-            <a className="bf-text" href="mailto:bryanf@bryanfdesign.com">
-              bryanf@bryanfdesign.com
-            </a>
-            <p>
-              {es ? <>Lunes a viernes, 24 horas
-              <br />
-              Sábado de 8:00 a 21:00
-              <br />
-              Domingo de 8:00 a 19:30
-              <br />
-              Hora del centro de México</> : t.faq.items[2].content}
-            </p>
-            <Link href="/contacto" className="bf-text">{t.pages.contacto.title}</Link>
-            <br />
-            <a href="https://maps.app.goo.gl/CWNcgPfAZt31K3ey6" className="bf-text">
-              {es ? "Ver en Google Maps" : "Google Maps"}
-            </a>
-          </div>
-        </section>
       </main>
     </div>
   );

@@ -344,7 +344,7 @@ export function DigitalCard({
             ¿Trabajamos juntos? Déjame una reseña en Google
           </a>
           <p className="mt-2 text-center text-xs text-ink/65">
-            © {new Date().getFullYear()} {CARD.company} · Haz que pase.
+            © {new Date().getFullYear()} {CARD.company} · {CARD.tagline}
           </p>
         </div>
       </div>

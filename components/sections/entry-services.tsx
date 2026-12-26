@@ -1,5 +1,6 @@
 "use client";
 
+import "./entry-services.css";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { ENTRY_SERVICE_PRICES } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";

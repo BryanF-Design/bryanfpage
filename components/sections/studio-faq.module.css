@@ -10,12 +10,6 @@
   gap: 8%;
   align-items: start;
 }
-/* Contacto ya hereda este ancho y el espacio entre secciones de .sheet-main. */
-.home {
-  width: min(88%, 1360px);
-  margin-inline: auto;
-  padding-block: clamp(68px, 8vw, 130px);
-}
 .paper .grid .heading h2 {
   margin: 0;
   font: 740 clamp(48px, 5.8vw, 92px)/1 var(--font-display);
@@ -80,7 +74,6 @@
 }
 @media (max-width: 760px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .home { width: 89%; padding-block: 55px; }
   .paper .grid .heading h2 { font-size: clamp(41px, 10vw, 60px); }
   .actions { gap: 0 16px; margin-top: 12px; font-size: 15px; }
   .questions summary { padding-block: 20px; }

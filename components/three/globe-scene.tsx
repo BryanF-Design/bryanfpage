@@ -1,302 +1,294 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
+import { CAMERA, OVERVIEW, PIN_RADIUS, PLACES, STATIC_PINS, type GlobeView } from "@/components/three/globe-data";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { latLngToVec3, requestStageFrame, useThreeStage } from "@/lib/three/stage";
-import { LAND_DOTS } from "@/lib/three/land-dots";
 
-export interface GlobeLocation {
-  lat: number;
-  lng: number;
-  label: string;
-  accent?: "primary" | "signal";
+interface Props {
+  view: GlobeView;
+  paused: boolean;
+  pins: RefObject<(HTMLButtonElement | null)[]>;
+  onView: (view: GlobeView) => void;
+  onReady: (ready: boolean) => void;
 }
 
-interface GlobeSceneProps {
-  locations: GlobeLocation[];
-  /** Pares de índices en `locations` unidos por un arco. */
-  arcs: [number, number][];
-  className?: string;
-  selected?: number | null;
-  onDrag?: () => void;
+const rad = Math.PI / 180;
+const angles = ({ lat, lng }: { lat: number; lng: number }) => ({
+  pitch: lat * rad,
+  yaw: -(90 + lng) * rad,
+});
+
+// La textura contiene cobertura, fronteras y mercados. El relieve se modela
+// en la malla y un bisel más fino sigue cada costa en el sombreado.
+function planet(atlas: THREE.Texture) {
+  return new THREE.Mesh(
+    new THREE.SphereGeometry(1, 256, 128),
+    new THREE.ShaderMaterial({
+      uniforms: { atlas: { value: atlas } },
+      vertexShader: `
+        uniform sampler2D atlas;
+        varying vec2 mapUv;
+        varying vec3 vNormal, vView;
+        void main() {
+          mapUv = uv;
+          float relief = texture2D(atlas, uv).r;
+          vec4 eye = modelViewMatrix * vec4(position * (1.0 + relief * .009), 1.0);
+          vNormal = normalMatrix * normal;
+          vView = -eye.xyz;
+          gl_Position = projectionMatrix * eye;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D atlas;
+        varying vec2 mapUv;
+        varying vec3 vNormal, vView;
+        void main() {
+          vec3 map = texture2D(atlas, mapUv).rgb;
+          float land = smoothstep(.26,.78,map.r);
+          vec3 n = normalize(vNormal);
+          vec3 eye = normalize(vView);
+          vec3 light = normalize(vec3(-.48,.77,.54));
+          float facing = max(0.,dot(n,eye));
+          float fresnel = pow(1.-facing, 3.);
+          float sun = clamp(dot(n,light)*.48+.50, .0, 1.);
+          float gloss = max(dot(n,normalize(light+eye)),0.);
+          vec3 sea = mix(vec3(.023,.052,.050), vec3(.21,.28,.255), sun*sun);
+          sea += pow(gloss,16.) * vec3(.075,.085,.088);
+
+          // Paralelos y meridianos cada 15°, con líneas de ancho constante.
+          vec2 lattice = mapUv*vec2(24.,12.);
+          vec2 lines = abs(fract(lattice-.5)-.5)/max(fwidth(lattice),vec2(.0001));
+          float grid = 1. - smoothstep(.1,.85,min(lines.x,lines.y));
+          sea += vec3(.15,.19,.155)*grid*(.2+.55*facing);
+
+          // Superficie satinada. Las sombras en tierra se mantienen legibles
+          // incluso cuando se gira el hemisferio iluminado hacia el borde.
+          vec3 soil = mix(vec3(.16,.23,.205), vec3(.67,.71,.63), sun);
+          soil += .12 * pow(gloss,10.);
+          soil += .025 * sin(720. * mapUv.y) * smoothstep(.5,.8,facing);
+          soil *= 1. - map.g*.45;
+          soil = mix(soil, vec3(.73,.99,.19)*(.78+.22*sun), smoothstep(.24,.8,map.b));
+          vec3 color = mix(sea, soil, land);
+
+          vec2 pixel = vec2(1./2048.,1./1024.);
+          float edge = texture2D(atlas,mapUv-pixel).r - texture2D(atlas,mapUv+pixel).r;
+          color += edge*vec3(.15,.16,.14);
+          color += vec3(.43,.60,.42)*fresnel;
+          color += vec3(.12,.15,.11)*pow(1.-facing,1.4);
+          gl_FragColor = vec4(color,1.);
+        }
+      `,
+    })
+  );
 }
 
-const R = 1;
-const LIME = 0xbafb36;
+// Interpolar sobre la esfera evita que un arco atraviese el océano.
+// Madrid y París salen del mismo origen, a distinta altura para poder leer ambos.
+function route(a: THREE.Vector3, b: THREE.Vector3, height: number) {
+  return new THREE.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => {
+    const t = i / 40;
+    return a.clone().lerp(b, t).setLength(PIN_RADIUS + height * Math.sin(Math.PI * t));
+  }));
+}
 
-/**
- * Globo de puntos: los continentes son ~3,600 puntos precalculados
- * (lib/three/land-dots.ts), los proyectos son marcadores lima con arcos
- * animados entre países. Se arrastra con click/touch (horizontal), rota solo
- * cuando nadie lo toca y las etiquetas HTML siguen a sus marcadores.
- */
-export function GlobeScene({ locations, arcs, className, selected, onDrag }: GlobeSceneProps) {
-  const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const [ready, setReady] = useState(false);
-  const rotation = useRef({ yaw: 0, pitch: 0.32, velYaw: 0 });
-  const dragging = useRef(false);
-  const target = useRef(selected);
-
+export function GlobeScene({ view, paused, pins, onReady, onView }: Props) {
+  const state = useRef({ view, paused });
   const { containerRef } = useThreeStage({
-    fov: 34,
-    cameraZ: 4.1,
-    build: ({ scene, camera, container }) => {
-      const globe = new THREE.Group();
-      scene.add(globe);
+    ...CAMERA,
+    maxDpr: 1.65,
+    build: ({ container, scene, camera, renderer }) => {
+      // La primera proyección de los rótulos precede a renderer.render().
+      camera.updateMatrixWorld();
+      const sphere = new THREE.Group();
+      scene.add(sphere);
+      const angle = angles(OVERVIEW);
+      const start = angles(OVERVIEW);
+      const canvas = renderer.domElement;
+      let live = true;
+      let loaded = false;
+      let shown = false;
+      let time = 0;
+      let stale = true;
+      let velocity = 0;
+      let drag: { id: number; x: number; y: number; moved: boolean } | null = null;
 
-      // Esfera base, apenas más clara que el fondo.
-      const sphere = new THREE.Mesh(
-        new THREE.SphereGeometry(R * 0.995, 48, 48),
-        new THREE.MeshBasicMaterial({ color: 0x0a1710 })
-      );
-      globe.add(sphere);
-
-      // Halo fresnel en lima — el borde iluminado del planeta.
-      const halo = new THREE.Mesh(
-        new THREE.SphereGeometry(R * 1.04, 48, 48),
-        new THREE.ShaderMaterial({
-          transparent: true,
-          side: THREE.BackSide,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          uniforms: {},
-          vertexShader: `
-            varying float vIntensity;
-            void main() {
-              vec3 vNormal = normalize(normalMatrix * normal);
-              vIntensity = pow(0.62 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.6);
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            }`,
-          fragmentShader: `
-            varying float vIntensity;
-            void main() {
-              gl_FragColor = vec4(0.706, 0.89, 0.196, 1.0) * vIntensity;
-            }`,
-        })
-      );
-      scene.add(halo);
-
-      // Continentes: puntos precalculados [lat*10, lng*10].
-      const count = LAND_DOTS.length / 2;
-      const positions = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        const v = latLngToVec3(LAND_DOTS[i * 2] / 10, LAND_DOTS[i * 2 + 1] / 10, R);
-        positions[i * 3] = v.x;
-        positions[i * 3 + 1] = v.y;
-        positions[i * 3 + 2] = v.z;
+      function redraw() {
+        stale = true;
+        requestStageFrame(container);
       }
-      const dotsGeo = new THREE.BufferGeometry();
-      dotsGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      const dots = new THREE.Points(
-        dotsGeo,
-        new THREE.PointsMaterial({
-          color: 0xdfe5d2,
-          size: 0.0135,
-          transparent: true,
-          opacity: 0.62,
-          depthWrite: false,
-        })
-      );
-      globe.add(dots);
+      const atlas = new THREE.TextureLoader().load("/img/brand/globe-atlas.png", () => {
+        if (!live) return;
+        loaded = true;
+        redraw();
+      });
+      atlas.wrapS = THREE.RepeatWrapping;
+      atlas.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      sphere.add(planet(atlas));
 
-      // Marcadores + anillos de pulso.
-      const markerVecs = locations.map((l) => latLngToVec3(l.lat, l.lng, R * 1.005));
-      const pulses: THREE.Mesh[] = [];
-      markerVecs.forEach((v, index) => {
-        const color = locations[index]?.accent === "signal" ? 0xe8342a : LIME;
-        const marker = new THREE.Mesh(
-          new THREE.SphereGeometry(0.022, 12, 12),
-          new THREE.MeshBasicMaterial({ color })
+      const markers = PLACES.map(({ lat, lng }) => {
+        const origin = latLngToVec3(lat, lng, PIN_RADIUS);
+        const pin = new THREE.Group();
+        pin.position.copy(origin);
+        const base = new THREE.Mesh(new THREE.CircleGeometry(.033,32), new THREE.MeshBasicMaterial({color: 0x101111}));
+        const dot = new THREE.Mesh(new THREE.CircleGeometry(.020,32), new THREE.MeshBasicMaterial({ color: 0xbafb36 }));
+        base.position.z = .023;
+        dot.position.z = .025;
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(.045, .050, 48),
+          new THREE.MeshBasicMaterial({ color: 0xbafb36, transparent: true, depthWrite: false }),
         );
-        marker.position.copy(v);
-        globe.add(marker);
-
-        const pulse = new THREE.Mesh(
-          new THREE.RingGeometry(0.03, 0.05, 24),
-          new THREE.MeshBasicMaterial({
-            color,
-            transparent: true,
-            opacity: 0.5,
-            side: THREE.DoubleSide,
-            depthWrite: false,
-          })
+        pin.add(base, dot, ring);
+        sphere.add(pin);
+        return { origin, pin, ring };
+      });
+      const routes = markers.slice(1).map(({ origin }, i) => {
+        const path = route(markers[0].origin, origin, i === 0 ? .09 : .28);
+        const edge = new THREE.Mesh(
+          new THREE.TubeGeometry(path, 88, .008, 6, false),
+          new THREE.MeshBasicMaterial({ color: 0x101111, transparent: true, depthWrite: false }),
         );
-        pulse.position.copy(v);
-        pulse.lookAt(v.clone().multiplyScalar(2));
-        globe.add(pulse);
-        pulses.push(pulse);
+        const line = new THREE.Mesh(
+          new THREE.TubeGeometry(path, 88, .0038, 6, false),
+          new THREE.MeshBasicMaterial({ color: 0xbafb36, transparent: true }),
+        );
+        const spark = new THREE.Mesh(
+          new THREE.SphereGeometry(.014, 12, 8),
+          new THREE.MeshBasicMaterial({ color: 0xf5ffe1 }),
+        );
+        line.renderOrder = 1;
+        sphere.add(edge, line, spark);
+        return { path, edge, line, spark };
       });
 
-      // Arcos entre países + pulso viajero.
-      const travelers: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; offset: number }[] = [];
-      arcs.forEach(([a, b], i) => {
-        const start = markerVecs[a];
-        const end = markerVecs[b];
-        // Un arco hacia una ubicación que ya no existe no debe tumbar la escena.
-        if (!start || !end) return;
-        const mid = start
-          .clone()
-          .add(end)
-          .multiplyScalar(0.5)
-          .normalize()
-          .multiplyScalar(R * (1 + start.distanceTo(end) * 0.35));
-        const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
-        const arc = new THREE.Mesh(
-          new THREE.TubeGeometry(curve, 40, 0.0035, 6, false),
-          new THREE.MeshBasicMaterial({ color: LIME, transparent: true, opacity: 0.38 })
-        );
-        globe.add(arc);
-
-        const traveler = new THREE.Mesh(
-          new THREE.SphereGeometry(0.014, 8, 8),
-          new THREE.MeshBasicMaterial({ color: 0xf1f2e9 })
-        );
-        globe.add(traveler);
-        travelers.push({ mesh: traveler, curve, offset: i * 0.33 });
-      });
-
-      // Arranca mirando el Atlántico: México y Europa a la vista.
-      // (con esta proyección, lng -90° queda de frente cuando yaw = 0)
-      rotation.current.yaw = -0.75;
-
-      // Arrastre con inercia; pan-y conserva el scroll vertical en móvil.
-      const el = container;
-      el.style.touchAction = "pan-y";
-      el.style.cursor = "grab";
-      let lastX = 0;
-      let lastY = 0;
-      const onDown = (e: PointerEvent) => {
-        if (e.button !== 0 || !e.isPrimary) return;
-        target.current = null;
-        onDrag?.();
-        dragging.current = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        el.style.cursor = "grabbing";
-        el.setPointerCapture(e.pointerId);
-      };
-      const onMove = (e: PointerEvent) => {
-        if (!dragging.current) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        rotation.current.yaw += dx * 0.005;
-        rotation.current.velYaw = dx * 0.005;
-        rotation.current.pitch = THREE.MathUtils.clamp(
-          rotation.current.pitch + dy * 0.003,
-          -0.7,
-          0.9
-        );
-        lastX = e.clientX;
-        lastY = e.clientY;
-        requestStageFrame(el);
-      };
-      const onUp = (e: PointerEvent) => {
-        dragging.current = false;
-        el.style.cursor = "grab";
-        try {
-          el.releasePointerCapture(e.pointerId);
-        } catch {
-          /* ignore */
+      function startDrag(event: PointerEvent) {
+        if (!event.isPrimary || event.button !== 0) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+        canvas.setPointerCapture(event.pointerId);
+        velocity = 0;
+      }
+      function move(event: PointerEvent) {
+        if (!drag || drag.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.moved) {
+          if (Math.hypot(dx,dy) < 4) return;
+          drag.moved = true;
+          state.current.view = "free";
+          onView("free");
         }
-      };
-      el.addEventListener("pointerdown", onDown);
-      el.addEventListener("pointermove", onMove);
-      el.addEventListener("pointerup", onUp);
-      el.addEventListener("pointercancel", onUp);
+        const speed = 3 / Math.max(1, container.clientWidth);
+        velocity = THREE.MathUtils.clamp(dx * speed * 45, -2.4, 2.4);
+        angle.yaw += dx * speed;
+        angle.pitch = THREE.MathUtils.clamp(angle.pitch + dy * speed, -1.35, 1.35);
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        redraw();
+      }
+      function endDrag(event: PointerEvent) {
+        if (event.pointerId !== drag?.id) return;
+        drag = null;
+        if (event.type === "pointercancel") velocity = 0;
+      }
+      function lost() {
+        shown = false;
+        onReady(false);
+        pins.current?.forEach((pin, index) => {
+          if (!pin) return;
+          Object.assign(pin.style, STATIC_PINS[index], { visibility: "visible" });
+        });
+      }
 
+      canvas.addEventListener("pointerdown", startDrag);
+      canvas.addEventListener("pointermove", move);
+      canvas.addEventListener("pointercancel", endDrag);
+      canvas.addEventListener("lostpointercapture", endDrag);
+      canvas.addEventListener("webglcontextlost", lost);
+      canvas.addEventListener("webglcontextrestored", redraw);
       const projected = new THREE.Vector3();
-      const camDir = new THREE.Vector3(0, 0, 1);
+      const inverse = new THREE.Quaternion();
+      let previous: GlobeView | null = null;
+      let previousSize = 0;
+      let still = false;
 
-      function tick(dt: number, elapsed: number) {
+      function tick(dt: number) {
+        if (!loaded || renderer.getContext().isContextLost()) return false;
+        const { view: focus, paused: stop } = state.current;
         const reduced = isReducedMotionRequested();
-        const idle = reduced ? 0 : elapsed;
-        const rot = rotation.current;
-        const focus = target.current;
-        const place = focus == null ? null : locations[focus];
-        if (place && !dragging.current) {
-          // Toma la ruta más corta aunque el globo ya haya dado varias vueltas.
-          const delta = -(90 + place.lng) * Math.PI / 180 - rot.yaw;
-          const amount = reduced ? 1 : 1 - Math.exp(-dt * 6.5);
-          rot.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * amount;
-          rot.pitch += (place.lat * Math.PI / 180 - rot.pitch) * amount;
-          rot.velYaw = 0;
-        } else if (!dragging.current && !reduced) {
-          rot.velYaw *= Math.exp(-dt * 3);
-          rot.yaw += rot.velYaw * dt * 55;
-          rot.pitch += (0.32 - rot.pitch) * Math.min(1, dt * 0.5);
+        const fixed = stop || reduced;
+        const size = canvas.width;
+        if (fixed && still && !stale && previous === focus && previousSize === size) return false;
+        const changed = previous !== focus;
+        previous = focus;
+        previousSize = size;
+        still = fixed;
+        stale = false;
+        if (!fixed) time += dt;
+        if (focus !== "free" && (changed || !fixed)) {
+          const target = focus === "overview" ? start : angles(PLACES[focus]);
+          const drift = focus === "overview" && !fixed ? .095 * Math.sin(time * .26) : 0;
+          const delta = target.yaw + drift - angle.yaw;
+          const mix = fixed ? 1 : 1 - Math.exp(-dt * 5.5);
+          angle.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * mix;
+          angle.pitch += (target.pitch - angle.pitch) * mix;
+          velocity = 0;
+        } else if (!drag && !fixed && focus === "free") {
+          angle.yaw += velocity * dt;
+          velocity *= Math.exp(-5 * dt);
         }
-        globe.rotation.set(rot.pitch, rot.yaw, 0);
-
-        pulses.forEach((pulse, i) => {
-          const phase = (idle * 0.9 + i * 0.4) % 1;
-          const s = 1 + phase * 1.6;
-          pulse.scale.setScalar(s);
-          (pulse.material as THREE.MeshBasicMaterial).opacity = 0.55 * (1 - phase);
-        });
-
-        travelers.forEach(({ mesh, curve, offset }) => {
-          mesh.position.copy(curve.getPoint((idle * 0.14 + offset) % 1));
-        });
-
-        // Etiquetas HTML pegadas a sus marcadores; se ocultan al pasar atrás.
-        const rect = container.getBoundingClientRect();
-        markerVecs.forEach((v, i) => {
-          const label = labelRefs.current[i];
-          if (!label) return;
-          projected.copy(v).applyEuler(globe.rotation);
-          const facing = projected.dot(camDir) / projected.length();
+        sphere.rotation.set(angle.pitch, angle.yaw, 0);
+        inverse.copy(sphere.quaternion).invert();
+        markers.forEach(({ origin, pin, ring }, i) => {
+          pin.quaternion.copy(inverse);
+          const phase = (time * .52 + i * .34) % 1;
+          ring.scale.setScalar(1 + .7 * phase);
+          ring.material.opacity = (1 - phase) * (focus === i ? .95 : .54);
+          const node = pins.current?.[i];
+          if (!node) return;
+          projected.copy(origin).applyQuaternion(sphere.quaternion);
+          const front = projected.z > .28;
           projected.project(camera);
-          const x = (projected.x * 0.5 + 0.5) * rect.width;
-          const y = (-projected.y * 0.5 + 0.5) * rect.height;
-          // Madrid y París se encuentran muy próximas en esta escala.
-          const below = i === 1 && focus == null;
-          const bounded = Math.max(label.offsetWidth / 2, Math.min(x, rect.width - label.offsetWidth / 2));
-          label.style.transform = `translate(-50%, ${below ? "48%" : "-148%"}) translate(${bounded.toFixed(1)}px, ${y.toFixed(1)}px)`;
-          label.style.opacity = facing > 0.18 && (focus == null || i === focus) ? "1" : "0";
+          const visible = front && Math.abs(projected.y) < .7;
+          node.style.visibility = visible ? "visible" : "hidden";
+          if (!visible) return;
+          node.style.left = (50 + projected.x * 50).toFixed(2) + "%";
+          node.style.top = (50 - projected.y * 50).toFixed(2) + "%";
         });
+        routes.forEach(({ path, edge, line, spark }, i) => {
+          const active = typeof focus !== "number" || focus === 0 || focus === i + 1;
+          edge.material.opacity = active ? .32 : .1;
+          line.material.opacity = active ? 1 : .35;
+          spark.visible = active;
+          path.getPoint((time * .17 + i * .47 + .25) % 1, spark.position);
+        });
+        if (!shown) {
+          shown = true;
+          onReady(true);
+        }
       }
+
       return {
         tick,
         dispose() {
-          el.removeEventListener("pointerdown", onDown);
-          el.removeEventListener("pointermove", onMove);
-          el.removeEventListener("pointerup", onUp);
-          el.removeEventListener("pointercancel", onUp);
+          live = false;
+          canvas.removeEventListener("pointerdown", startDrag);
+          canvas.removeEventListener("pointermove", move);
+          canvas.removeEventListener("pointercancel", endDrag);
+          canvas.removeEventListener("lostpointercapture", endDrag);
+          canvas.removeEventListener("webglcontextlost", lost);
+          canvas.removeEventListener("webglcontextrestored", redraw);
+          atlas.dispose();
         },
       };
     },
   });
 
-  useEffect(() => setReady(true), []);
-
-  // Con movimiento reducido no hay bucle: el primer cuadro fijo se pinta antes
-  // de que existan las etiquetas, así que se pide otro para colocarlas.
   useEffect(() => {
-    target.current = selected;
-    if (ready) requestStageFrame(containerRef.current);
-  }, [ready, selected, locations, containerRef]);
+    state.current = { view, paused };
+    requestStageFrame(containerRef.current);
+  }, [view, paused, containerRef]);
 
-  return (
-    <div className={className}>
-      <div ref={containerRef} className="absolute inset-0" role="img" aria-label={locations.map((l) => l.label).join(" · ")} />
-      {ready &&
-        locations.map((l, i) => (
-          <span
-            key={l.label}
-            ref={(node) => {
-              labelRefs.current[i] = node;
-            }}
-            className={
-              l.accent === "signal"
-                ? "pointer-events-none absolute left-0 top-0 border border-signal/50 bg-background/90 px-2 py-0.5 font-mono text-[11px] text-signal transition-opacity duration-200"
-                : "pointer-events-none absolute left-0 top-0 border border-primary/40 bg-background/85 px-2 py-0.5 font-mono text-[11px] text-foreground transition-opacity duration-200"
-            }
-          >
-            {l.label}
-          </span>
-        ))}
-    </div>
-  );
+  return <div ref={containerRef} aria-hidden="true" />;
 }

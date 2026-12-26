@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { ArrowUpRight, Mail, Phone } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 
@@ -9,17 +9,6 @@ import { SubPageShell } from "@/components/pages/sub-page-shell";
 import { StudioFaq } from "@/components/sections/studio-faq";
 import { useLanguage } from "@/lib/i18n/context";
 
-const WorldPresence = dynamic(() =>
-  import("@/components/sections/world-presence").then((m) => m.WorldPresence)
-);
-const ClosingCta = dynamic(() =>
-  import("@/components/sections/closing-cta").then((m) => m.ClosingCta)
-);
-
-/**
- * /contacto — canales de contacto, todas las preguntas frecuentes y los
- * lugares donde hemos trabajado (los dos últimos, antes en el inicio).
- */
 export function ContactoPage() {
   const { t } = useLanguage();
   const channels = [
@@ -82,9 +71,8 @@ export function ContactoPage() {
           </ul>
         }
       />
-      <StudioFaq contact />
-      <WorldPresence />
-      <ClosingCta />
+      <StudioFaq />
+      <LegacyHashRedirect />
     </SubPageShell>
   );
 }

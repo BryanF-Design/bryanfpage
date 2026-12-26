@@ -33,6 +33,7 @@
   outline: 2px solid hsl(var(--lime));
   outline-offset: 4px;
 }
+.studio-desktop > a[aria-current="page"], .studio-drawer nav a[aria-current="page"] { color: hsl(var(--lime)); }
 .studio-services, .bf-lang { position: relative; }
 .bf-head button { min-height: 44px; gap: 5px; }
 .studio-services button[aria-expanded=true] svg, .studio-drawer details[open] summary svg { transform: rotate(180deg); }

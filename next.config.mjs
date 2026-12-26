@@ -17,6 +17,10 @@ const nextConfig = {
   // duplicadas de su versión limpia): todas apuntan a una sola URL.
   async redirects() {
     return [
+      // Miniaturas que todavía pueden solicitar los lectores de enlaces.
+      ...["/img/og-bryanf-apex.png", "/img/og-bryanf-apex.svg", "/img/brand/estudio-social.jpg"].map(source => ({
+        source, destination: "/img/brand/bryanf-design-web.jpg", permanent: true,
+      })),
       { source: "/fundador", destination: "/conoceme", permanent: false },
       { source: "/conoce-a-bryan", destination: "/conoceme", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },

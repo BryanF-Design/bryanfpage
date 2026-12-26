@@ -8,6 +8,7 @@ import { ArrowDown, ArrowLeft } from "lucide-react";
 import { SiteHeader } from "@/components/sections/site-header";
 import { LuminaWidget } from "@/components/lumina-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
+import { EntryServices } from "@/components/sections/entry-services";
 import { Configurator } from "@/components/sections/configurator";
 import { useLanguage } from "@/lib/i18n/context";
 import { studioCopy } from "@/lib/i18n/studio";
@@ -76,6 +77,7 @@ export function CrearWebExperience() {
         </section>
         <div className={styles.inner}>
           <Configurator hideHeading />
+          <EntryServices />
         </div>
       </main>
 

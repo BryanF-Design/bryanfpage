@@ -19,6 +19,9 @@ const pages = [
   "/conoceme", "/lumina", "/tarjeta", "/cv", "/privacidad", "/terminos",
 ];
 const redirects = {
+  "/img/og-bryanf-apex.png": "/img/brand/bryanf-design-web.jpg",
+  "/img/og-bryanf-apex.svg": "/img/brand/bryanf-design-web.jpg",
+  "/img/brand/estudio-social.jpg": "/img/brand/bryanf-design-web.jpg",
   "/fundador": "/conoceme", "/conoce-a-bryan": "/conoceme", "/index.html": "/",
   "/crear-web.html": "/crear-web", "/privacidad.html": "/privacidad",
   "/terminos.html": "/terminos", "/gracias.html": "/gracias",
@@ -71,7 +74,15 @@ async function run() {
   check(modified.length === urls.length && modified.every(t => t <= Date.now()), "/sitemap.xml", "revisar fechas ausentes, inválidas o futuras");
   const listed = new Set();
   const images = new Set();
-  let homeQuestions;
+  const square = "/img/brand/bryanf-3d.jpg";
+  const share = "/img/brand/bryanf-design-web.jpg";
+  const sitemapImages = Array.from(map.text.matchAll(/<image:loc>(.*?)<\/image:loc>/gi), m => m[1]);
+  for (const image of sitemapImages) {
+    check(image.startsWith(site + "/img/"), image, "imagen del sitemap fuera del dominio");
+    images.add(new URL(image).pathname);
+  }
+  check(images.has(square) && images.has(share), "/sitemap.xml", "faltan imágenes del estudio");
+  check(sitemapImages.filter(s => s.includes("/img/portafolio/")).length >= 31, "/sitemap.xml", "revisar imágenes del portafolio");
   for (const loc of urls) {
     let parsed;
     try { parsed = new URL(loc); } catch { check(false, "/sitemap.xml", "URL mal formada"); continue; }
@@ -142,7 +153,18 @@ async function run() {
       check(links.some(href => href.startsWith("https://wa.me/525663012505?text=")), path, "falta contacto con mensaje");
     }
     if (path === "/") {
-      for (const id of ["home","casos","precios","configurador","proceso","faq","contacto","nosotros","servicios-entrada","lumina","pago"]) {
+      for (const id of ["configurador","proceso","faq","contacto","nosotros","servicios-entrada","lumina","pago","presencia"]) {
+        check(!html.includes('id="' + id + '"'),path,"sección duplicada #" + id);
+      }
+      for (const url of ["/crear-web#configurador","/conoceme#bryan","/contacto","/casos"]) {
+        check(links.includes(url),path,"falta destino " + url);
+      }
+      check(image === location(share) && meta("og:image:width") === "1200" && meta("og:image:height") === "630", path, "revisar tarjeta social");
+      for (const url of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
+        check(head.includes('href="' + url), path, "falta icono " + url);
+        images.add(url);
+      }
+      for (const id of ["home","precios","estudio"]) {
         check(html.includes('id="' + id + '"'),path,"falta el destino #" + id);
       }
       for (const plan of ["landing", "full"]) {
@@ -158,7 +180,10 @@ async function run() {
       check(text.includes("openingHoursSpecification") && text.includes("19:30"),path,"falta el horario de Maps");
     }
     if(path==="/contacto") check(plain(html).includes("24 horas de lunes a viernes") && plain(html).includes("19:30"),path,"horario distinto al de Maps");
-    if (path === "/crear-web") check(html.includes('id="configurador"'), path, "falta el destino #configurador");
+    if (path === "/crear-web" || path === "/conoceme") {
+      const ids = path === "/crear-web" ? ["configurador","servicios-entrada","pago"] : ["bryan","historia","proceso","stack","presencia"];
+      for (const id of ids) check(html.includes('id="' + id + '"'), path, "falta el destino #" + id);
+    }
     if (path === "/casos") {
       for (const slug of cases) check(html.includes('id="' + slug + '"'), path, "falta el caso #" + slug);
     }
@@ -193,7 +218,12 @@ async function run() {
       check(person?.["@id"] === location("/conoceme#bryan"), path, "revisar perfil de Bryan en JSON-LD");
     }
     if (services.includes(path)) check(types.has("BreadcrumbList") && types.has("Service"), path, "faltan datos del servicio o migas de pan");
-    if (path === "/" || path === "/contacto") {
+    if (path === "/") {
+      check(!types.has("FAQPage"), path, "las preguntas deben estar solo en Contacto");
+      const page = nodes.find(n => n?.["@type"] === "WebPage");
+      check(page?.primaryImageOfPage?.url === location(square) && page?.thumbnailUrl === location(square), path, "miniatura del buscador desactualizada");
+    }
+    if (path === "/contacto") {
       const faqs = nodes.filter(n => n?.["@type"] === "FAQPage");
       check(faqs.length === 1 && faqs[0].url === location(path), path, "revisar FAQPage y su URL");
       const questions = faqs[0]?.mainEntity ?? [];
@@ -205,8 +235,6 @@ async function run() {
         const row = plain(rows[i]?.[1] ?? "");
         check(row === plain(question.name + " " + question.acceptedAnswer?.text), path, "HTML y JSON-LD difieren en la pregunta " + (i + 1));
       }
-      if (path === "/") homeQuestions = JSON.stringify(questions);
-      else check(JSON.stringify(questions) === homeQuestions, path, "las preguntas no coinciden con las del inicio");
     }
   }
   const missing = await read("/prueba-estudio-ruta-inexistente");

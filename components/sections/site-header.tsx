@@ -18,7 +18,7 @@ import "./site-header.css";
 function NavLink({ href, ...props }: React.ComponentProps<"a"> & { href: string }) {
   const pathname = usePathname();
   if (href === pathname) {
-    return <a href={href} {...props} onClick={(e) => {
+    return <a href={href} aria-current="page" {...props} onClick={(e) => {
       props.onClick?.(e);
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -36,7 +36,8 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const locale = spanishOnly ? "es" : language.locale;
   const t = DICTIONARIES[locale];
   const copy = studioCopy[locale];
-  const home = usePathname() === "/";
+  const pathname = usePathname();
+  const home = pathname === "/";
   const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
   const dropdown = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const services = [
     [t.nav.precios, home ? "#precios" : "/#precios"],
     [t.nav.armaTuWeb, "/crear-web"],
-    [t.nav.serviciosEntrada, home ? "#servicios-entrada" : "/#servicios-entrada"],
+    [t.nav.serviciosEntrada, "/crear-web#servicios-entrada"],
     [t.footer.services.paginasNegocios, "/paginas-web-para-negocios"],
     [t.footer.services.disenoWeb, "/diseno-web-mexico"],
     [t.footer.services.desarrolloWeb, "/desarrollo-web-mexico"],
@@ -98,7 +99,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   ));
   const links = (
     <>
-      <NavLink href="/conoceme">{copy.studio}</NavLink>
+      <NavLink href="/conoceme">{t.nav.conoceme}</NavLink>
       <NavLink href="/lumina">Lumina</NavLink>
       <NavLink href="/contacto">{t.nav.contacto}</NavLink>
     </>
@@ -137,7 +138,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
           <TrackedWhatsAppLink href={contact} className="studio-contact" service="estudio_header">
             <FaWhatsapp width={18} height={18} /> <span>{copy.talk}</span>
           </TrackedWhatsAppLink>
-          <span className="studio-lumina-space" aria-hidden />
+          {pathname !== "/lumina" && <span className="studio-lumina-space" aria-hidden />}
           <button className="bf-menu" aria-controls="bf-nav" aria-label={t.nav.menu} aria-expanded={open}
             onClick={() => {
               dialog.current?.querySelector("details")?.removeAttribute("open");
@@ -175,9 +176,9 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </nav>
           <div className="studio-secondary">
             <NavLink href="/crear-web">{t.nav.armaTuWeb} <ArrowUpRight aria-hidden size={16} /></NavLink>
-            <NavLink href={home ? "#presencia" : "/#presencia"}>{t.world.title}</NavLink>
+            <NavLink href="/conoceme#presencia">{t.world.title}</NavLink>
             <NavLink href="/cv">CV · Bryan F.</NavLink>
-            <NavLink href={home ? "#faq" : "/#faq"}>{t.v2.faq.title}</NavLink>
+            <NavLink href="/contacto#faq">{t.v2.faq.title}</NavLink>
           </div>
         </div>
       </dialog>

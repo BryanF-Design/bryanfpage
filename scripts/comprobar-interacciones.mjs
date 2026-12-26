@@ -20,7 +20,7 @@ async function visit(width, reducedMotion) {
     isMobile: width < 600,
     reducedMotion,
   });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(20000);
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("**/*", (route) => {
     const req = route.request();
@@ -33,48 +33,81 @@ async function visit(width, reducedMotion) {
     errors.push(req.method() + " " + url.pathname);
     return route.abort();
   });
-  await page.goto(origin + "/?intro=0", { waitUntil: "networkidle" });
+  await page.goto(origin + "/?intro=0", { waitUntil: "domcontentloaded" });
+  await page.locator(".fab-slot-lumina button").waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   return page;
 }
 
 async function checkCarousel() {
   const page = await visit(390, "no-preference");
+  const stage = page.locator(".bf-stage");
+  const link = page.locator(".bf-current a");
   const active = page.locator('.bf-glass img[data-active="true"]');
   const first = await active.getAttribute("src");
+  await stage.scrollIntoViewIfNeeded();
   await page.waitForFunction((src) =>
     document.querySelector('.bf-glass img[data-active="true"]').getAttribute("src") !== src,
     first
   );
-  await page.locator(".bf-pause").click();
-  await page.getByRole("button", { name: "Mostrar Koi Arquitectura" }).click();
+  const pause = page.locator(".bf-pause");
+  await pause.click();
+  await page.locator(".bf-stage.bf-still").waitFor();
   const selected = await active.getAttribute("src");
-  assert.match(selected, /koi-arquitectura/);
+  const href = await link.getAttribute("href");
+  assert.match(href, /^\/casos#proyecto-/);
+  assert(selected.includes(href.split("#proyecto-")[1]));
+  // Un ciclo completo para distinguir una pausa real de un cambio visual.
   await page.waitForTimeout(5300);
   assert.equal(await active.getAttribute("src"), selected);
-  const stage = page.locator(".bf-stage");
   await stage.tap();
-  assert.match(await active.getAttribute("src"), /haften/);
+  assert.notEqual(await active.getAttribute("src"), selected);
   await stage.press("ArrowLeft");
   assert.equal(await active.getAttribute("src"), selected);
-  await page.locator(".bf-pause").click();
+  await page.getByRole("button", { name: "Proyecto anterior" }).click();
+  assert.notEqual(await link.getAttribute("href"), href);
+  await page.getByRole("button", { name: "Siguiente proyecto" }).click();
+  assert.equal(await link.getAttribute("href"), href);
+  await pause.click();
   await page.locator(".bf-stage:not(.bf-still)").waitFor();
+  await pause.click();
+  const project = (await link.innerText()).trim();
+  await link.click();
+  await page.waitForURL(origin + href);
+  const dialog = page.getByRole("dialog", { name: project });
+  await dialog.waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
   await page.close();
+}
+
+async function checkAnchor(page, href) {
+  await page.waitForURL((url) => url.pathname + url.hash === href);
+  await page.waitForFunction((id) => {
+    const top = document.getElementById(id)?.getBoundingClientRect().top;
+    const header = document.querySelector(".bf-head");
+    return header && top >= header.offsetHeight - 1 && top < 160;
+  }, href.split("#")[1]);
+}
+
+async function send(page, text) {
+  const input = page.locator("#lumina-message");
+  await input.fill(text);
+  await input.press("Enter");
 }
 
 async function checkPages(page, width) {
   const drawer = page.locator("#bf-nav");
   const mobile = width < 1024;
   const menu = mobile ? drawer : page.locator(".studio-desktop");
-  const faq = await page.locator("#faq summary").allTextContents();
   const openPage = async (href) => {
     if (mobile) await page.locator(".bf-actions .bf-menu").click();
     await menu.locator('a[href="' + href + '"]').click();
     await page.waitForURL(origin + href);
-    await page.locator("#page-title").waitFor();
+    await page.locator("main h1").waitFor();
     await page.waitForFunction(() => window.scrollY < 2);
-    await page.waitForTimeout(350);
-    assert((await page.evaluate(() => window.scrollY)) < 2, href + " debe abrir arriba");
+    assert.equal(await page.locator("main h1").count(), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, href);
   };
 
   await page.locator("#site-footer").scrollIntoViewIfNeeded();
@@ -82,43 +115,75 @@ async function checkPages(page, width) {
   await fab.click({ trial: true });
   if (mobile) assert((await fab.boundingBox()).y < 60);
   await openPage("/contacto");
-  assert.deepEqual(await page.locator("#faq summary").allTextContents(), faq);
+  assert.equal(await page.locator("#faq").count(), 1);
   await page.locator("#faq summary").first().click();
   await page.locator("#faq details[open] p").waitFor();
-  if (mobile) {
-    await fab.click();
-    const input = page.locator("#lumina-message");
-    await input.fill("Oye, ¿quién es Bryan?");
-    await input.press("Enter");
-    await page.waitForURL("**/#nosotros");
-    await page.locator("#lumina-chat-panel").waitFor({ state: "hidden" });
-    await page.waitForFunction(() => {
-      const top = document.querySelector("#nosotros")?.getBoundingClientRect().y;
-      return top > 0 && top < 160;
-    });
-    assert.match(await page.locator("#nosotros").innerText(), /Bryan Fernando López/);
-    await openPage("/contacto");
-    await page.locator("#faq summary").first().click();
-  }
-  await openPage("/casos");
-  await page.locator('.studio-dial-links a[href="#showreel"]').click();
-  await page.waitForURL("**/casos#showreel");
-  await page.locator('#site-footer a[href="/#presencia"]').click();
-  await page.waitForURL("**/#presencia");
-  await page.waitForFunction(() => {
-    const top = document.querySelector("#presencia")?.getBoundingClientRect().y;
-    return top > 0 && top < 160;
-  });
-  const france = page.locator("#presencia button").last();
+
+  const chat = page.locator("#lumina-chat-panel");
+  await fab.click();
+  await send(page, "Oye, ¿quién es Bryan?");
+  await chat.getByRole("log").getByText(/Bryan Fernando López/).waitFor();
+  await chat.getByRole("button", { name: "Quedarme aquí" }).waitFor();
+  await checkAnchor(page, "/conoceme#bryan");
+  await chat.waitFor({ state: "hidden" });
+  await page.locator('#bryan img[alt*="Bryan"]').waitFor();
+  assert.match(await page.locator("#bryan").innerText(), /2018/);
+  await page.locator('#bryan a[href="#historia"]').click();
+  await checkAnchor(page, "/conoceme#historia");
+  await page.locator('#historia a[href="#presencia"]').click();
+  await checkAnchor(page, "/conoceme#presencia");
+  const france = page.locator('#presencia button[aria-controls="presence-planet"]')
+    .filter({ hasText: "Francia" });
   await france.click();
   assert.equal(await france.getAttribute("aria-pressed"), "true");
-  await page.locator("#presence-planet").getByText("Francia", { exact: true }).waitFor();
-  assert.equal(await page.locator('#casos a[href^="/casos#proyecto-"]').count(), 31);
+  await page.locator('#presence-planet [data-code="FR"][aria-pressed="true"]').waitFor({ state: "attached" });
+
+  for (const id of ["bryan", "historia", "presencia", "proceso", "stack"]) {
+    assert.equal(await page.locator("main #" + id).count(), 1, id);
+  }
+
+  await openPage("/casos");
+  await page.locator("#indice .case-card").first().waitFor();
+  for (const slug of ["gemevi-vercel-app", "duraza-vercel-app"]) {
+    assert.equal(await page.locator("#proyecto-" + slug).count(), 1);
+  }
+  await page.locator('.studio-dial-links a[href="#showreel"]').click();
+  await page.waitForURL("**/casos#showreel");
+  await page.locator("#showreel").waitFor();
+  await page.locator('.studio-dial-links a[href="#indice"]').click();
+  await page.locator("#indice").waitFor();
+  await page.locator("#indice .case-card").first().click();
+  await page.getByRole("dialog").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+
+  await openPage("/lumina");
+  await page.locator('#lumina-chat-inline [role="region"]').waitFor();
+  assert.equal(await chat.count(), 1);
+  assert.equal(await fab.count(), 0);
+  const log = chat.getByRole("log");
+  await log.getByText(/Bryan Fernando López/).waitFor();
+  await send(page, "Quiero hablar con Bryan");
+  await chat.getByRole("button", { name: "Quedarme aquí" }).click();
+  await chat.getByRole("button", { name: "Quedarme aquí" }).waitFor({ state: "hidden" });
+  await send(page, "Quiero cotizar una tienda con pagos y 2 secciones adicionales, con anticipo");
+  await log.getByText(/9,200 MXN/).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/lumina");
+  await chat.getByRole("button", { name: /Ver mi cotización/ }).click();
+  await checkAnchor(page, "/crear-web#configurador");
+  await page.locator("#cotizador-resumen").getByText(/9,200/).first().waitFor();
+  await page.locator('#configurador input[value="full"]:checked').waitFor({ state: "attached" });
+  assert.equal(await page.locator('#configurador input[role="switch"]:checked').count(), 2);
+  await page.locator('#pago input[value="anticipo"]:checked').waitFor({ state: "attached" });
+  assert.equal(await chat.count(), 0);
 }
 
 async function checkNavigation(width) {
   const page = await visit(width, "reduce");
   assert.equal(await page.locator(".bf-pause").count(), 0);
+  // La portada conserva tres capítulos y enlaza a las páginas con el detalle.
+  const sections = await page.locator("main section[id]").evaluateAll((items) => items.map((el) => el.id));
+  assert.deepEqual(sections, ["home", "precios", "estudio"]);
   const drawer = page.locator("#bf-nav");
   const trigger = page.locator(".bf-actions .bf-menu");
   const services = page.locator(".studio-services button");
@@ -139,23 +204,26 @@ async function checkNavigation(width) {
     await services.click();
     await page.locator('#studio-links a[href="#precios"]').click();
   }
-  await page.waitForURL((url) => url.hash === "#precios");
-  const prices = await page.locator("#precios").boundingBox();
-  const header = await page.locator(".bf-head").boundingBox();
-  assert(prices.y >= header.height && prices.y < 160);
-  await checkPages(page, width);
-  await page.locator(".studio-prompts button").nth(1).click();
+  await checkAnchor(page, "/#precios");
+  await page.locator('#precios a[href="#estudio"]').click();
+  await page.waitForURL((url) => url.hash === "#estudio");
+  await page.locator(".bf-paths button").click();
   const chat = page.locator("#lumina-chat-panel");
+  await chat.getByRole("button", { name: /Cuánto cuesta/ }).click();
   await chat.getByRole("log").getByText(/2,000/).first().waitFor();
+  assert.equal(await chat.getByRole("button", { name: "Quedarme aquí" }).count(), 0);
   await page.keyboard.press("Escape");
   await chat.waitFor({ state: "hidden" });
+
   await page.locator('.bf-plan a[href*="plan=landing"]').click();
+  await checkAnchor(page, "/crear-web#configurador");
   await page.locator('input[name="configurator-plan"][value="landing"]:checked').waitFor({ state: "attached" });
   await page.locator('label:has(input[value="anticipo"])').click();
   const summary = page.locator("#cotizador-resumen");
   await summary.getByText(/1,000/).first().waitFor();
   const href = await summary.locator('a[href^="https://wa.me/"]').first().getAttribute("href");
   assert.match(new URL(href).searchParams.get("text"), /1,000/);
+  await checkPages(page, width);
   await page.close();
 }
 

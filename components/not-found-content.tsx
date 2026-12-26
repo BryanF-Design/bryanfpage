@@ -51,10 +51,10 @@ export function NotFoundContent() {
 
   /** Atajos por si el visitante prefiere elegir antes de que corra la cuenta. */
   const shortcuts = [
-    { label: t.nav.proyectos, href: "/#casos" },
-    { label: t.nav.servicios, href: "/#servicios-entrada" },
+    { label: t.nav.proyectos, href: "/casos" },
+    { label: t.nav.servicios, href: "/crear-web#servicios-entrada" },
     { label: t.nav.precios, href: "/#precios" },
-    { label: t.nav.faq, href: "/#faq" },
+    { label: t.nav.faq, href: "/contacto#faq" },
   ];
 
   return (

@@ -1,107 +1,142 @@
 "use client";
 
-import { memo, startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, X } from "lucide-react";
-import { FaWhatsapp } from "@/components/ui/wa-icon";
-
-import { SHOWREEL_SLUGS, ShowreelToggle, ShowreelVideo } from "@/components/pages/showreel";
-import { Button, ButtonArrow } from "@/components/ui/button";
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Film, LayoutGrid, X,
+} from "lucide-react";
+import { CasosStories, galleryImage, stories, type CaseSlug } from "./casos-stories";
+import { SHOWREEL_SLUGS, ShowreelToggle, ShowreelVideo } from "./showreel";
 import { useLanguage } from "@/lib/i18n/context";
 import { LIVE_CASE } from "@/lib/barber-os";
 import { cardLoader, heroLoader } from "@/lib/image-loaders";
-import { SPRING } from "@/lib/motion-fx";
-import { projectCover, projects, type Project } from "@/lib/projects";
+import { projects, type Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 import styles from "./portfolio.module.css";
 
-const TIPOS = ["web", "branding", "motion", "sistemas"] as const;
-type Tipo = (typeof TIPOS)[number];
-type Filter = "all" | Tipo;
+const copy = {
+  es: ["Proyectos", "y casos.", "Galería", "Videos", "Casos", "Anterior", "Siguiente"],
+  en: ["Projects", "& stories.", "Gallery", "Videos", "Stories", "Previous", "Next"],
+  fr: ["Projets", "et études.", "Galerie", "Vidéos", "Études", "Précédent", "Suivant"],
+  de: ["Projekte", "& Einblicke.", "Galerie", "Videos", "Einblicke", "Zurück", "Weiter"],
+  pt: ["Projetos", "e cases.", "Galeria", "Vídeos", "Cases", "Anterior", "Próximo"],
+  ja: ["制作実績", "と事例", "一覧", "動画", "事例", "前へ", "次へ"],
+  zh: ["作品", "与案例", "作品集", "视频", "案例", "上一页", "下一页"],
+} as const;
 
-/** Casos con problema, decisión y resultado escritos (lib/i18n). */
-const CASE_SLUGS = ["koi-arquitectura-vercel-app", "efficientplasticolors-com", "element-experiences-com", "nkmohcafe-com"] as const;
-type CaseSlug = (typeof CASE_SLUGS)[number];
-const isCase = (slug: string): slug is CaseSlug => (CASE_SLUGS as readonly string[]).includes(slug);
-
-/** Categoría de cada proyecto según lo que el propio proyecto dice ser:
- *  todos son sitios web; Repissa es "Marca y sitio web"; HomeFlow es una
- *  plataforma y CortMart usa Barber OS (sistemas). Motion aún no tiene
- *  proyectos publicados: la píldora lo dice en vez de prometer. */
-const EXTRA_TIPOS: Record<string, Tipo[]> = {
-  "repissa-vercel-app": ["branding"],
-  "homeflowoficial-com": ["sistemas"],
-};
+const views = [
+  { id: "indice", icon: LayoutGrid },
+  { id: "showreel", icon: Film },
+  { id: "casos-de-estudio", icon: BookOpen },
+] as const;
+const types = ["all", "web", "sistemas", "branding"] as const;
+type View = (typeof views)[number]["id"];
+type Filter = (typeof types)[number];
+const GALLERY_SIZE = 5;
+const VIDEO_SIZE = 4;
+const PROJECT_HASH = "#proyecto-";
+const pad = (n: number) => String(n).padStart(2, "0");
 
 interface Item {
   id: string;
   name: string;
   desc: string;
-  url?: string;
-  href?: string;
+  url: string;
   image: string;
-  tipos: Tipo[];
-  caseSlug?: CaseSlug;
-  cortmart?: boolean;
+  types: Filter[];
+  story?: CaseSlug;
 }
 
-const PROJECT_HASH = "#proyecto-";
-const WA = "https://wa.me/525663012505";
+function filterItems(items: Item[], filter: Filter) {
+  return filter === "all" ? items : items.filter((item) => item.types.includes(filter));
+}
 
-/** #proyecto-<slug> abre la ficha, #<slug> conserva el caso de estudio completo. */
+function writeUrl(hash: string, filter: Filter, push = false) {
+  const url = new URL(window.location.href);
+  if (filter === "all") url.searchParams.delete("tipo");
+  else url.searchParams.set("tipo", filter);
+  url.hash = hash;
+  if (push) window.history.pushState(null, "", url);
+  else window.history.replaceState(window.history.state, "", url);
+}
+
 export function CasosIndex() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const [title, accent, gallery, video, storiesLabel, previous, next] = copy[locale];
+  const viewLabels = [gallery, video, storiesLabel];
   const c = t.v2.casesIndex;
+  const [view, setView] = useState<View>("indice");
   const [filter, setFilter] = useState<Filter>("all");
-  // La píldora cambia al instante; la retícula se filtra en segundo plano
-  // (useDeferredValue): el toque pinta enseguida y el INP queda bajo.
-  const listFilter = useDeferredValue(filter);
+  const [page, setPage] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
-  const lastTrigger = useRef<HTMLElement | null>(null);
+  const [story, setStory] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const toolbar = useRef<HTMLDivElement>(null);
 
-  const items = useMemo<Item[]>(() => {
+  const items = useMemo(() => {
     const cort: Item = {
       id: "cortmart",
       name: LIVE_CASE.name,
       desc: t.v2.cases.cortmart.done,
-      href: "/sistema-para-barberias",
+      url: "/sistema-para-barberias",
       image: "/img/cv/shots/cortmart.webp",
-      tipos: ["sistemas"],
-      cortmart: true,
+      types: ["sistemas"],
     };
     const toItem = (p: Project): Item => ({
       id: p.slug,
       name: p.name,
       desc: t.projects.descs[p.slug] ?? p.desc,
       url: p.url,
-      image: projectCover(p),
-      tipos: ["web", ...(EXTRA_TIPOS[p.slug] ?? [])],
-      caseSlug: isCase(p.slug) ? p.slug : undefined,
+      image: galleryImage(p),
+      types: [
+        "web",
+        ...(p.slug === "homeflowoficial-com" ? ["sistemas" as const] : []),
+        ...(p.slug === "repissa-vercel-app" ? ["branding" as const] : []),
+      ],
+      story: stories.find(({ slug }) => p.slug === slug)?.slug,
     });
     const available = projects.filter((p) => p.shots !== false || p.cover);
-    const cases = CASE_SLUGS.flatMap((slug) => available.filter((p) => !p.featured && p.slug === slug));
     return [
       ...available.filter((p) => p.featured).map(toItem),
       cort,
-      ...cases.map(toItem),
-      ...available.filter((p) => !p.featured && !isCase(p.slug)).map(toItem),
+      ...stories.filter(({ project }) => !project.featured).map(({ project }) => toItem(project)),
+      ...available.filter((p) => !p.featured && !stories.some(({ slug }) => p.slug === slug)).map(toItem),
     ];
   }, [t]);
 
-  const open = items.find((item) => item.id === openId) ?? null;
+  const clips = useMemo(() => items.filter((p) => SHOWREEL_SLUGS.has(p.id)), [items]);
+  const showingVideos = view === "showreel";
+  const showingStories = view === "casos-de-estudio";
+  const galleryItems = filterItems(items, filter);
+  const collection = showingVideos ? clips : galleryItems;
+  const size = showingVideos ? VIDEO_SIZE : GALLERY_SIZE;
+  const start = page * size;
+  const total = showingStories ? stories.length : collection.length;
+  const first = showingStories ? story + 1 : start + 1;
+  const last = showingStories ? first : Math.min(start + size, total);
+  const open = collection.find((item) => item.id === openId);
 
+  // Los enlaces compartidos seleccionan también la página que contiene la obra.
+  // Los enlaces anteriores ?tipo=motion conducen a la colección de videos.
   useEffect(() => {
     const read = () => {
-      const tipo = new URLSearchParams(window.location.search).get("tipo");
-      const hash = window.location.hash;
-      const id = hash.startsWith(PROJECT_HASH) ? hash.slice(PROJECT_HASH.length) : null;
-      const project = items.find((item) => item.id === id);
-      const category = TIPOS.find((value) => value === tipo);
-      setFilter(category && (!project || project.tipos.includes(category)) ? category : "all");
-      setOpenId(project?.id ?? null);
-      lastTrigger.current = project ? document.getElementById(hash.slice(1)) : null;
+      const type = new URLSearchParams(window.location.search).get("tipo");
+      const hash = window.location.hash.slice(1);
+      const slug = window.location.hash.startsWith(PROJECT_HASH)
+        ? window.location.hash.slice(PROJECT_HASH.length)
+        : null;
+      const item = items.find((p) => p.id === slug);
+      const selected = stories.findIndex((s) => s.slug === hash);
+      const requested = types.find((v) => v === type) ?? "all";
+      const category = item && requested !== "all" && !item.types.includes(requested) ? "all" : requested;
+      const matches = filterItems(items, category);
+      const nextView = views.find((v) => v.id === hash)?.id;
+      setFilter(category);
+      setView(item ? "indice" : selected >= 0 ? "casos-de-estudio" : nextView ?? (type === "motion" ? "showreel" : "indice"));
+      setPage(item ? Math.floor(matches.indexOf(item) / GALLERY_SIZE) : 0);
+      setStory(Math.max(0, selected));
+      setOpenId(item?.id ?? null);
     };
     read();
     window.addEventListener("popstate", read);
@@ -112,276 +147,305 @@ export function CasosIndex() {
     };
   }, [items]);
 
-  const choose = (f: Filter) => {
-    setFilter(f);
-    const url = new URL(window.location.href);
-    if (f === "all") url.searchParams.delete("tipo");
-    else url.searchParams.set("tipo", f);
-    window.history.replaceState(window.history.state, "", url.toString());
-  };
+  function changeView(id: View) {
+    if (id === view) return;
+    setView(id);
+    setPage(0);
+    setStory(0);
+    setOpenId(null);
+    writeUrl(id, filter, true);
+  }
 
-  const shown = useMemo(
-    () => (listFilter === "all" ? items : items.filter((i) => i.tipos.includes(listFilter))),
-    [items, listFilter]
-  );
-  const count = (f: Filter) => (f === "all" ? items.length : items.filter((i) => i.tipos.includes(f)).length);
+  function choose(value: Filter) {
+    setFilter(value);
+    setPage(0);
+    writeUrl("indice", value);
+  }
+
+  function selectStory(index: number) {
+    setStory(index);
+    writeUrl(stories[index].slug, filter);
+  }
+
+  function turn(direction: number) {
+    if (showingStories) selectStory(story + direction);
+    else setPage(page + direction);
+  }
+
+  function preview(item: Item) {
+    setOpenId(item.id);
+    writeUrl(PROJECT_HASH + item.id, filter);
+  }
 
   const close = useCallback(() => {
     setOpenId(null);
-    if (window.location.hash.startsWith(PROJECT_HASH)) {
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
-    }
-    lastTrigger.current?.focus({ preventScroll: true });
-  }, []);
-  const openItem = useCallback((item: Item, el: HTMLElement) => {
-    lastTrigger.current = el;
-    window.history.replaceState(window.history.state, "", PROJECT_HASH + item.id);
-    startTransition(() => setOpenId(item.id));
-  }, []);
+    writeUrl(view, filter);
+  }, [view, filter]);
+
+  function readStory(slug: CaseSlug) {
+    setView("casos-de-estudio");
+    setStory(stories.findIndex((s) => s.slug === slug));
+    setOpenId(null);
+    writeUrl(slug, filter, true);
+    requestAnimationFrame(() => {
+      document.getElementById("case-tab-" + slug)?.focus({ preventScroll: true });
+      toolbar.current?.scrollIntoView({ block: "nearest" });
+    });
+  }
 
   return (
-    <section id="indice" aria-label={c.label} className={styles.index}>
-      <div className={styles.filters}>
-        <div role="group" aria-label={c.label} className="flex min-w-0 flex-wrap gap-2">
-          {(["all", ...TIPOS] as Filter[]).map((f) => {
-            const active = filter === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={active}
-                onClick={() => choose(f)}
-                className={cn(
-                  "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-[0.9375rem] font-semibold transition-[background-color,color,transform] duration-200 active:scale-[0.97]",
-                  active ? "bg-ink text-white" : "text-ink ring-1 ring-inset ring-ink/20 hover:-translate-y-0.5 hover:ring-ink/50"
-                )}
-              >
-                {c[f]}
-                <span className={cn("rounded-full px-2 py-0.5 text-xs tabular-nums", active ? "bg-lime text-ink" : "bg-ink/[.07] text-ink/75")}>{count(f)}</span>
-              </button>
-            );
-          })}
+    <div className={styles.portfolio}>
+      <div className={styles.head}>
+        <div>
+          <nav className={styles.trail} aria-label={t.pages.breadcrumb}>
+            <a href="/">{t.nav.inicio}</a>
+            <span aria-current="page">{t.projects.eyebrow}</span>
+          </nav>
+          <h1 id="page-title">{title} <em>{accent}</em></h1>
         </div>
-        <p className="shrink-0 text-sm font-semibold text-ink/60" aria-live="polite">
-          {shown.length} {c.count}
-        </p>
+        <nav className={cn("studio-dial-links", styles.views)} aria-label={t.projects.eyebrow}>
+          {views.map(({ id, icon: Icon }, index) => (
+            <a
+              key={id}
+              href={"#" + id}
+              aria-current={view === id ? "page" : undefined}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                changeView(id);
+              }}
+            >
+              <Icon size={17} aria-hidden />
+              {viewLabels[index]}
+            </a>
+          ))}
+        </nav>
       </div>
 
-      {shown.length === 0 ? (
-        <div className="panel flex flex-col items-start gap-4 p-6 shadow-soft sm:p-8">
-          <p className="max-w-xl text-pretty text-lg text-ink/80">{c.empty}</p>
-          <Button asChild size="lg" className="gap-2">
-            <a href={`${WA}?text=${encodeURIComponent(`Hola, ¿tienes ejemplos de ${c[filter as Tipo]}?`)}`} target="_blank" rel="noopener noreferrer">
-              <FaWhatsapp aria-hidden className="h-4 w-4" />
-              {c.emptyCta}
-            </a>
-          </Button>
+      <div className={styles.toolbar} ref={toolbar}>
+        {view === "indice" && (
+          <>
+            <div role="group" aria-label={c.label} className={styles.filters}>
+              {types.map((type) => (
+                <button key={type} type="button" aria-pressed={filter === type} onClick={() => choose(type)}>
+                  {c[type]} <sup>{filterItems(items, type).length}</sup>
+                </button>
+              ))}
+            </div>
+            <label className={styles.select}>
+              <select aria-label={c.label} value={filter} onChange={(e) => choose(e.target.value as Filter)}>
+                {types.map((type) => <option value={type} key={type}>{c[type]}</option>)}
+              </select>
+              <ChevronDown aria-hidden size={16} />
+            </label>
+          </>
+        )}
+        {showingVideos && <ShowreelToggle />}
+        <div
+          hidden={!showingStories}
+          role="tablist"
+          aria-label={t.projects.casesTitle}
+          className={styles.tabs}
+          onKeyDown={(event) => {
+            const i = {
+              ArrowRight: (story + 1) % total,
+              ArrowLeft: (story + total - 1) % total,
+              Home: 0,
+              End: total - 1,
+            }[event.key];
+            if (i === undefined) return;
+            event.preventDefault();
+            selectStory(i);
+            tabs.current[i]?.focus();
+          }}
+        >
+          {stories.map(({ slug, project }, i) => (
+            <button
+              role="tab"
+              type="button"
+              key={slug}
+              id={"case-tab-" + slug}
+              aria-selected={i === story}
+              aria-controls={slug}
+              ref={(node) => { tabs.current[i] = node; }}
+              tabIndex={i === story ? 0 : -1}
+              onClick={() => selectStory(i)}
+            >
+              {project.name}
+            </button>
+          ))}
         </div>
-      ) : (
-        <CasosGrid items={shown} onOpen={openItem} />
-      )}
+        <div className={cn(styles.pager, showingStories && styles.storyPager)}>
+          <span role="status" aria-atomic="true">
+            {first === last ? pad(first) : pad(first) + "–" + pad(last)}
+            <span> / {pad(total)}</span>
+          </span>
+          {total > (showingStories ? 1 : size) && (
+            <>
+              <button type="button" aria-label={previous} disabled={showingStories ? story === 0 : page === 0} onClick={() => turn(-1)}>
+                <ArrowLeft size={21} aria-hidden />
+              </button>
+              <button type="button" aria-label={next} disabled={showingStories ? story === total - 1 : start + size >= total} onClick={() => turn(1)}>
+                <ArrowRight size={21} aria-hidden />
+              </button>
+            </>
+          )}
+        </div>
+      </div>
 
-      <CasoModal item={open} onClose={close} />
-    </section>
+      <section id="indice" aria-label={gallery} hidden={view !== "indice"}>
+        <ul className={cn(styles.grid, galleryItems.length - start <= 2 && styles.short)}>
+          {galleryItems.map((item, i) => {
+            const visible = i >= start && i < start + size;
+            return (
+              <li key={item.id} hidden={!visible} className={cn(i === start && styles.mainTile)}>
+                <button
+                  id={"proyecto-" + item.id}
+                  type="button"
+                  className={cn("case-card", styles.card)}
+                  aria-haspopup="dialog"
+                  onClick={() => preview(item)}
+                >
+                  <span className={styles.media}>
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      loader={i === start ? heroLoader : cardLoader}
+                      sizes={i === start ? "(min-width: 960px) 44vw, 90vw" : "(min-width: 960px) 25vw, 44vw"}
+                      className={styles.art}
+                      priority={i === 0}
+                    />
+                    {(item.story || item.id === "cortmart") && <span className={styles.badge}>{c.caseBadge}</span>}
+                  </span>
+                  <span className={styles.caption}>
+                    <span>
+                      <strong>{item.name}</strong>
+                      <span className={styles.description}>{item.desc}</span>
+                    </span>
+                    <span className={styles.arrow}><ArrowUpRight size={19} aria-hidden /></span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section id="showreel" aria-label={video} hidden={!showingVideos}>
+        {showingVideos && (
+          <ul className={styles.clips}>
+            {clips.map((item, i) => {
+              const visible = i >= start && i < start + size;
+              return (
+                <li key={item.id} hidden={!visible}>
+                  <button type="button" className={styles.card} aria-haspopup="dialog" onClick={() => preview(item)}>
+                    <span className={styles.media}>
+                      <ShowreelVideo slug={item.id} active={visible && !open} />
+                    </span>
+                    <span className={styles.caption}>
+                      <strong>{item.name}</strong>
+                      <span className={styles.arrow}><ArrowUpRight size={19} aria-hidden /></span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+      <section id="casos-de-estudio" aria-label={t.projects.casesTitle} hidden={!showingStories}>
+        <CasosStories current={story} />
+      </section>
+      {open && <CasoModal item={open} close={close} onStory={readStory} />}
+    </div>
   );
 }
 
-/** La retícula, memorizada: abrir o cerrar el modal no la vuelve a pintar.
- *  Cada tarjeta entra con un fundido y escala corta en CSS (sin medir layout). */
-const CasosGrid = memo(function CasosGrid({ items, onOpen }: { items: Item[]; onOpen: (item: Item, el: HTMLElement) => void }) {
+function CasoModal({ item, close, onStory }: {
+  item: Item;
+  close: () => void;
+  onStory: (slug: CaseSlug) => void;
+}) {
   const { t } = useLanguage();
   const c = t.v2.casesIndex;
-  return (
-    <ul className={styles.grid}>
-      {items.map((item, i) => (
-        <li key={item.id} className="casos-in min-w-0" style={{ "--i": Math.min(i, 8) } as CSSProperties}>
-          <button
-            type="button"
-            id={`proyecto-${item.id}`}
-            aria-haspopup="dialog"
-            onClick={(e) => onOpen(item, e.currentTarget)}
-            className="case-card flex h-full w-full flex-col text-left"
-          >
-            <span className="relative block aspect-[16/10] w-full overflow-hidden rounded-inner bg-ink/5">
-              <Image
-                src={item.image}
-                alt=""
-                fill
-                loader={cardLoader}
-                sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                className="case-card__img object-cover object-top"
-              />
-              <span aria-hidden className="case-card__shade absolute inset-0 bg-ink/45" />
-              <span aria-hidden className="case-card__cta absolute inset-x-0 bottom-4 mx-auto flex w-fit items-center gap-2 rounded-full bg-lime px-4 py-2 text-sm font-semibold text-ink">
-                {c.open}
-                <ArrowRight className="h-4 w-4" />
-              </span>
-              {(item.caseSlug || item.cortmart) && (
-                <span className="absolute left-3 top-3 rounded-full bg-lime px-3 py-1 text-xs font-bold text-ink">{c.caseBadge}</span>
-              )}
-            </span>
-            <span className={styles.caption}>
-              <span className={styles.projectName}>{item.name}</span>
-              <span className="text-[0.975rem] text-ink/75">{item.desc}</span>
-              <span className={styles.tags}>
-                {item.tipos.map((tp) => (
-                  <span key={tp} className="text-ink/70">{c[tp]}</span>
-                ))}
-              </span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-});
-
-function CasoModal({ item, onClose }: { item: Item | null; onClose: () => void }) {
-  const { t } = useLanguage();
-  const c = t.v2.casesIndex;
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const withVideo = SHOWREEL_SLUGS.has(item.id);
+  const story = item.story;
   useEffect(() => {
-    if (!item) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key !== "Tab") return;
-      const focusable = closeRef.current?.closest('[role="dialog"]')
-        ?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
-      const controls = Array.from(focusable ?? []).filter((el) => el.getClientRects().length > 0);
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (first && last && document.activeElement === (e.shiftKey ? first : last)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
+    const element = dialog.current;
+    if (!element) return;
+    const trigger = document.activeElement instanceof HTMLButtonElement
+      ? document.activeElement
+      : document.getElementById("proyecto-" + item.id);
+    const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus({ preventScroll: true });
+    element.showModal();
     return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      element.close();
+      document.body.style.overflow = previous;
+      trigger?.focus({ preventScroll: true });
     };
-  }, [item, onClose]);
-
-  const story = item?.caseSlug ? t.projects.cases[item.caseSlug] : null;
-  const labels = t.projects.caseLabels;
+  }, [item.id]);
 
   return (
-    <AnimatePresence>
-      {item && (
-        <motion.div
-          key="caso-modal"
-          className="case-modal__backdrop fixed inset-0 z-[125] grid place-items-center bg-ink/45 p-3 sm:p-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={onClose}
-        >
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="caso-modal-title"
-            className={cn(
-              "relative flex max-h-[92dvh] w-full min-w-0 max-w-4xl flex-col overflow-y-auto rounded-[1.25rem] bg-canvas p-3 sm:p-4",
-              SHOWREEL_SLUGS.has(item.id) && styles.withVideo
-            )}
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.18 } }}
-            transition={SPRING}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={onClose}
-              aria-label={t.lumina.close}
-              className="absolute right-5 top-5 z-[2] grid size-11 place-items-center rounded-full bg-ink text-white shadow-pop transition-transform active:scale-[0.97]"
-            >
-              <X aria-hidden className="h-5 w-5" />
-            </button>
-            <div className={styles.modalMedia}>
-              <Image src={item.image} alt="" fill loader={heroLoader} sizes="(min-width: 1024px) 56rem, 96vw" className="object-cover object-top" />
-            </div>
-            <div className="flex min-w-0 flex-col gap-4 px-2 pb-2 pt-5 sm:px-4">
-              <h2 id="caso-modal-title" className="font-display text-3xl font-bold leading-none tracking-[-0.02em] text-ink sm:text-5xl">
-                {item.name}
-              </h2>
-              <p className="text-[0.975rem] text-ink/70">{item.desc}</p>
-              {story && (
-                <dl className="grid gap-4 sm:grid-cols-3">
-                  {(["problem", "decision", "result"] as const).map((k) => (
-                    <div key={k} className="rounded-card bg-mint p-4">
-                      <dt className="text-sm font-bold text-ink">{labels[k]}</dt>
-                      <dd className="mt-1 text-[0.9375rem] text-ink/75">{story[k]}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {item.cortmart && (
-                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {LIVE_CASE.stats.map((s, i) => (
-                    <div key={s.label} className="rounded-card bg-ink p-4">
-                      <dd className="display-xl text-4xl leading-none text-lime">
-                        {s.value}
-                        {s.suffix}
-                      </dd>
-                      <dt className="mt-1 text-sm text-white/70">{t.v2.cases.cortmart.stats[i]}</dt>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-                {item.caseSlug && (
-                  <Button asChild size="lg" variant="ink" className="justify-between pl-6 pr-2.5">
-                    <a
-                      href={`#${item.caseSlug}`}
-                      onClick={() => {
-                        onClose();
-                        window.setTimeout(() => document.getElementById("casos-de-estudio")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-                      }}
-                    >
-                      {c.fullCase}
-                      <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
-                    </a>
-                  </Button>
-                )}
-                {item.href && (
-                  <Button asChild size="lg" variant="ink" className="justify-between pl-6 pr-2.5">
-                    <Link href={item.href}>
-                      {c.fullCase}
-                      <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
-                    </Link>
-                  </Button>
-                )}
-                {item.url && (
-                  <Button asChild size="lg" variant="ink" className="gap-3 [&>svg]:text-lime">
-                    <a href={item.url} target="_blank" rel="noopener noreferrer">
-                      {c.visit}
-                      <ArrowUpRight aria-hidden className="h-4 w-4" />
-                    </a>
-                  </Button>
-                )}
-              </div>
-            </div>
-            {/* El recorrido en video de la página real (showreel), con la
-                misma pausa global de toda la página. */}
-            {SHOWREEL_SLUGS.has(item.id) && (
-              <div className="hidden flex-col items-center justify-center gap-3 md:col-start-2 md:row-start-1 md:row-end-3 md:flex md:pt-14">
-                <div className="w-[11rem] rounded-[1.9rem] bg-ink p-[0.4rem] shadow-float">
-                  <div className="relative aspect-[270/585] overflow-hidden rounded-[1.55rem] bg-white">
-                    <ShowreelVideo slug={item.id} eager />
-                  </div>
+    <dialog
+      ref={dialog}
+      aria-labelledby="caso-modal-title"
+      className={styles.dialog}
+      onCancel={(e) => { e.preventDefault(); close(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+    >
+      <button type="button" aria-label={t.lumina.close} onClick={close} className={styles.close}>
+        <X aria-hidden size={20} />
+      </button>
+      <div className={cn(styles.detail, withVideo && styles.withVideo)}>
+        <div className={styles.modalMedia}>
+          <Image src={item.image} alt="" fill loader={heroLoader} sizes="(min-width: 980px) 760px, 96vw" className={styles.art} />
+        </div>
+        <div className={styles.detailBody}>
+          <h2 id="caso-modal-title">{item.name}</h2>
+          <p>{item.desc}</p>
+          {item.id === "cortmart" && (
+            <dl className={styles.facts}>
+              {LIVE_CASE.stats.map((s, i) => (
+                <div key={s.label}>
+                  <dt>{t.v2.cases.cortmart.stats[i]}</dt>
+                  <dd>{s.value}{s.suffix}</dd>
                 </div>
-                <ShowreelToggle />
-              </div>
+              ))}
+            </dl>
+          )}
+          <div className={styles.actions}>
+            {story && (
+              <a
+                className={styles.cta}
+                href={"#" + story}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onStory(story);
+                }}
+              >
+                {c.fullCase}<ArrowRight size={19} aria-hidden />
+              </a>
             )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            {item.id === "cortmart" ? (
+              <Link href={item.url} className={styles.cta}>{c.fullCase}<ArrowRight size={19} aria-hidden /></Link>
+            ) : (
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className={story ? styles.link : styles.cta}>
+                {c.visit}<ArrowUpRight size={19} aria-hidden />
+              </a>
+            )}
+          </div>
+        </div>
+        {withVideo && (
+          <div className={styles.preview}>
+            <div><ShowreelVideo slug={item.id} /></div>
+            <ShowreelToggle />
+          </div>
+        )}
+      </div>
+    </dialog>
   );
 }

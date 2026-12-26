@@ -69,13 +69,10 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const reducedMotion = useReducedMotionPreference();
   const nav = [
     { label: t.nav.inicio, href: "/" },
-    { label: t.nav.proceso, href: "/conoceme#proceso" },
     { label: t.nav.proyectos, href: "/casos" },
-    { label: t.nav.casos, href: "/casos#casos-de-estudio" },
-    { label: t.nav.serviciosEntrada, href: "/#servicios-entrada" },
+    { label: t.nav.serviciosEntrada, href: "/crear-web#servicios-entrada" },
     { label: t.nav.precios, href: "/#precios" },
-    { label: t.nav.faq, href: "/#faq" },
-    { label: t.world.title, href: "/#presencia" },
+    { label: t.nav.faq, href: "/contacto#faq" },
     { label: "CV · Bryan F.", href: "/cv" },
     { label: t.nav.conoceme, href: "/conoceme" },
     { label: t.nav.lumina, href: "/lumina" },
@@ -301,22 +298,6 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
                   bryanf@bryanfdesign.com
                 </a>
               </p>
-              {/* Aviso/Términos ya están en la barra legal: en teléfono no se
-                  repiten aquí. */}
-              <ul className="mt-3 hidden flex-col border-t border-white/10 pt-2 sm:flex">
-                <li>
-                  <Link href="/privacidad" prefetch={false} className={linkClass}>
-                    {t.footer.privacy}
-                    <LinkArrow />
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terminos" prefetch={false} className={linkClass}>
-                    {t.footer.terms}
-                    <LinkArrow />
-                  </Link>
-                </li>
-              </ul>
             </div>
           </div>
         </div>
@@ -324,7 +305,7 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
         <div className="studio-signature" aria-hidden>
           <span>BryanF <em>Design</em></span>
           <span className="studio-signature-line" />
-          <img src="/img/brand/orbita.webp" width="1000" height="800" loading="lazy" alt="" />
+          <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="BryanF Design" />
         </div>
 
         {/* Barra legal. Teléfono: la frase arriba y, debajo, derechos +

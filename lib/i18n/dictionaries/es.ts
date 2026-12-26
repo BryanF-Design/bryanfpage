@@ -96,14 +96,14 @@ const es = {
           "Te mando una propuesta clara con alcance, tiempos y precio. Sin letras chiquitas.",
       },
       {
-        title: "Brief",
+        title: "Tu negocio",
         content:
           "Platicamos de tu negocio, de lo que quieres lograr y de a quién le hablas. Con eso definimos el contenido.",
       },
       {
         title: "Desarrollo",
         content:
-          "Diseño la interfaz y la programo: que se vea bien en el celular, cargue rápido y pase las Core Web Vitals.",
+          "Primero te muestro un prototipo. Al programarlo reviso la velocidad, la accesibilidad y la experiencia en tu celular.",
       },
       {
         title: "Lanzamiento",
@@ -119,9 +119,9 @@ const es = {
   },
   stack: {
     eyebrow: "Stack",
-    title: "Los lenguajes que manejo",
+    title: "Mis herramientas",
     subtitle:
-      "Elijo cada herramienta por lo que tu proyecto necesita, no por moda: que el sitio cargue bien, crezca contigo y sea fácil de mantener.",
+      "Para un catálogo que tú administras puedo usar WordPress. Para un sistema de reservas con reglas propias, desarrollo la interfaz y el servidor a medida.",
     ctaPrimary: "Ver proyectos",
     ctaSecondary: "Trabajemos juntos",
     filtersLabel: "Filtrar herramientas por tipo",

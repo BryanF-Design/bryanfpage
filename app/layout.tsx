@@ -9,7 +9,7 @@ import { MotionPreferenceProvider } from "@/components/motion-preference-provide
 import { SkipLink } from "@/components/skip-link";
 import { STUDIO_FACTS } from "@/lib/catalog";
 import { CARD } from "@/lib/contact-card";
-import { BRAND_NAME, STUDIO_IMAGE, createPageMetadata } from "@/lib/seo/page-metadata";
+import { BRAND_NAME, STUDIO_IMAGE, STUDIO_THUMBNAIL, createPageMetadata } from "@/lib/seo/page-metadata";
 import { landingPrice, servicePrice } from "@/lib/seo/pricing";
 import { SITE_URL } from "@/lib/seo/service-pages";
 
@@ -22,19 +22,14 @@ const LanguageNotice = dynamic(
   () => import("@/components/language-notice").then((m) => m.LanguageNotice),
   { ssr: false }
 );
-const FloatingDock = dynamic(
-  () => import("@/components/floating-dock").then((m) => m.FloatingDock),
-  { ssr: false }
-);
-
 const SITE_DESCRIPTION =
-  `Diseño y programo páginas para negocios en México. Compara proyectos, revisa precios desde ${landingPrice} MXN y arma tu cotización en línea.`;
+  `Diseño sitios web, tiendas en línea y software a medida para negocios en México. Explora el portafolio de BryanF Design y cotiza desde ${landingPrice} MXN.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   ...createPageMetadata({
     path: "/",
-    title: "Diseño y desarrollo web en México | BryanF Design",
+    title: "BryanF Design | Diseño web y software a medida en México",
     description: SITE_DESCRIPTION,
   }),
   applicationName: BRAND_NAME,
@@ -58,8 +53,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  // El lienzo claro del sitio: la barra del navegador continúa el fondo.
-  themeColor: "#f5f5f4",
+  themeColor: "#101111",
 };
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -92,11 +86,11 @@ const jsonLd = {
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/img/brand/logo-dark.png`,
-        width: 720,
-        height: 253,
+        url: `${SITE_URL}/img/brand/icon-512.png`,
+        width: 512,
+        height: 512,
       },
-      image: STUDIO_IMAGE.url,
+      image: [STUDIO_THUMBNAIL, STUDIO_IMAGE.url],
       email: CARD.email,
       telephone: CARD.phone,
       priceRange: `Desde ${landingPrice} MXN`,
@@ -137,10 +131,10 @@ const jsonLd = {
           { name: "Actualización de sitio web", id: "update", url: `${SITE_URL}/crear-web` },
           { name: "Mantenimiento web", id: "maintenance", url: `${SITE_URL}/mantenimiento-web-mexico` },
           { name: "Landing page esencial", id: "landing", url: `${SITE_URL}/paginas-web-para-negocios` },
-          { name: "Kit de presencia digital", id: "kitPresencia", url: SITE_URL },
-          { name: "Tarjeta de presentación digital", id: "tarjetaDigital", url: SITE_URL },
-          { name: "Tarjeta de presentación imprimible", id: "tarjetaImprimible", url: SITE_URL },
-          { name: "Firma de correo profesional", id: "firmaCorreo", url: SITE_URL },
+          { name: "Kit de presencia digital", id: "kitPresencia", url: SITE_URL + "/crear-web#servicios-entrada" },
+          { name: "Tarjeta de presentación digital", id: "tarjetaDigital", url: SITE_URL + "/crear-web#servicios-entrada" },
+          { name: "Tarjeta de presentación imprimible", id: "tarjetaImprimible", url: SITE_URL + "/crear-web#servicios-entrada" },
+          { name: "Firma de correo profesional", id: "firmaCorreo", url: SITE_URL + "/crear-web#servicios-entrada" },
         ].map((service) => ({
           "@type": "Offer",
           url: service.url,
@@ -176,7 +170,7 @@ const a11yBootstrap = `
 
 // Entradas de escena. Un solo IntersectionObserver para todo el sitio marca
 // con `data-fx-in` cada elemento `[data-fx]` que entra en pantalla; el CSS hace
-// el resto. Vive fuera de React a propósito: no depende de la hidratación, no
+// el resto. Vive fuera de React a propósito: espera al montaje inicial, no
 // re-renderiza nada y, si el script no corre, `fx-on` nunca se activa y todo
 // el contenido queda visible desde el HTML inicial.
 // El envoltorio observado nunca se desplaza (viajan sus hijos, ver
@@ -188,7 +182,6 @@ const fxBootstrap = `
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         d.classList.contains("a11y-reduce-motion");
       if (reduce || !("IntersectionObserver" in window)) return;
-      d.classList.add("fx-on");
       var io = new IntersectionObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
           var e = entries[i];
@@ -222,6 +215,16 @@ const fxBootstrap = `
         for (var k = 0; k < rl.length; k++) ro.observe(rl[k]);
       };
       var boot = function () {
+        // No alterar los atributos del HTML durante la hidratación. La primera
+        // pantalla ya se ve al montar, así que animamos solo lo que va entrando.
+        var visible = document.querySelectorAll("[data-fx]");
+        for (var i = 0; i < visible.length; i++) {
+          if (visible[i].getBoundingClientRect().top < window.innerHeight) {
+            visible[i].setAttribute("data-fx-in", "");
+            visible[i].setAttribute("data-fx-done", "");
+          }
+        }
+        d.classList.add("fx-on");
         watch(document.body);
         new MutationObserver(function (records) {
           for (var r = 0; r < records.length; r++) {
@@ -230,8 +233,7 @@ const fxBootstrap = `
           }
         }).observe(document.body, { childList: true, subtree: true });
       };
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-      else boot();
+      window.addEventListener("studio:ready", boot, { once: true });
     } catch (_) {
       document.documentElement.classList.remove("fx-on");
     }
@@ -331,7 +333,6 @@ export default function RootLayout({
             <SkipLink />
             {children}
             <LanguageNotice />
-            <FloatingDock />
           </LanguageProvider>
           <AccessibilityPanel />
         </MotionPreferenceProvider>
