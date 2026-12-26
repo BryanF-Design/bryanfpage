@@ -2233,7 +2233,8 @@ html.intro-seen .device-intro {
   width: min(88%, 1360px);
   margin-inline: auto;
   border-top: 1px solid #ffffff29;
-  padding-block: clamp(42px, 5vw, 78px) 36px;
+  /* Deja accesibles los enlaces legales y Volver arriba entre ambos flotantes. */
+  padding-block: clamp(42px, 5vw, 78px) calc(var(--fab-edge) + var(--fab-size) + var(--fab-gap));
   overflow-wrap: anywhere;
 }
 .studio-intro-panel {

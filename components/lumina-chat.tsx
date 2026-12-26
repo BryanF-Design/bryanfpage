@@ -1590,7 +1590,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
           aria-hidden={hideFab}
           tabIndex={hideFab ? -1 : 0}
           className={cn(
-            "fab justify-start border px-[5px] text-left font-sans",
+            "fab group/lumina justify-start border px-[5px] text-left font-sans",
             open ? "border-ink/15 bg-lime text-ink" : "border-cream/20 bg-ink text-cream"
           )}
         >
@@ -1609,8 +1609,8 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </GestureIcon>
           <span
             className={cn(
-              "hidden min-w-0 pr-2.5 leading-tight lg:block",
-              (!pastHero || configuratorInView) && "lg:hidden"
+              "hidden min-w-0 pr-2.5 leading-tight",
+              !configuratorInView && "lg:group-hover/lumina:block lg:group-focus-visible/lumina:block"
             )}
           >
             <span className="fab-label flex items-center gap-1.5 font-display tracking-tight">

@@ -110,10 +110,19 @@ async function checkPages(page, width) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, href);
   };
 
-  await page.locator("#site-footer").scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   const fab = page.locator('.fab-slot-lumina button[aria-hidden="false"]');
   await fab.click({ trial: true });
   if (mobile) assert((await fab.boundingBox()).y < 60);
+  // Un flotante puede tapar el centro del botón aunque ambos sean visibles.
+  const up = page.locator("#site-footer").getByRole("button", { name: "Volver arriba" });
+  assert(await up.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+  }), "Acceso de Lumina encima de Volver arriba");
+  await up.click();
+  await page.waitForFunction(() => window.scrollY < 2);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await openPage("/contacto");
   assert.equal(await page.locator("#faq").count(), 1);
   await page.locator("#faq summary").first().click();
