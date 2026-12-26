@@ -1,0 +1,280 @@
+// Node.js 20+. Desde otra terminal, con la vista local activa:
+// node scripts/comprobar-estudio.mjs 3000
+// Solo GET a 127.0.0.1. No sigue redirecciones, no ejecuta JS ni envía formularios.
+import { get } from "node:http";
+
+const port = Number(process.argv[2] ?? 3000);
+if (process.argv.length > 3 || !Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error("Uso correcto → node scripts/comprobar-estudio.mjs 3000");
+  process.exit(2);
+}
+
+const site = "https://www.bryanfdesign.com";
+const services = [
+  "/desarrollo-web-mexico", "/diseno-web-mexico", "/diseno-ux-ui-mexico",
+  "/paginas-web-para-negocios", "/software-a-medida-mexico", "/mantenimiento-web-mexico",
+];
+const pages = [
+  "/", "/crear-web", ...services, "/sistema-para-barberias", "/contacto", "/casos",
+  "/conoceme", "/lumina", "/tarjeta", "/cv", "/privacidad", "/terminos",
+];
+const redirects = {
+  "/img/og-bryanf-apex.png": "/img/brand/bryanf-design-web.jpg",
+  "/img/og-bryanf-apex.svg": "/img/brand/bryanf-design-web.jpg",
+  "/img/brand/estudio-social.jpg": "/img/brand/bryanf-design-web.jpg",
+  "/fundador": "/conoceme", "/conoce-a-bryan": "/conoceme", "/index.html": "/",
+  "/crear-web.html": "/crear-web", "/privacidad.html": "/privacidad",
+  "/terminos.html": "/terminos", "/gracias.html": "/gracias",
+};
+const cases = ["koi-arquitectura-vercel-app", "element-experiences-com", "efficientplasticolors-com", "nkmohcafe-com"];
+const findings = [];
+const check = (pass, context, message) => {
+  if (!pass) findings.push(context + " → " + message);
+};
+const read = (path) => new Promise((resolve, reject) => {
+  const req = get({
+    hostname: "127.0.0.1", port, path, agent: false, signal: AbortSignal.timeout(20000),
+    headers: { "Accept-Encoding": "identity", "Accept-Language": "es-MX" },
+  }, (res) => {
+    let text = "";
+    res.setEncoding("utf8");
+    res.on("data", (part) => {
+      text += part;
+      if (text.length > 10000000) req.destroy(new Error("Respuesta mayor de 10 MB"));
+    });
+    res.on("error", reject);
+    res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, text }));
+  });
+  req.on("error", reject);
+});
+
+// Extracción orientada al HTML que genera este sitio. No evalúa scripts del documento.
+const attr = (tag, name) => tag.match(new RegExp('(?:^|\\s)' + name + '\\s*=\\s*["\']([^"\']*)["\']', "i"))?.[1]?.trim() ?? "";
+const norm = (s) => s.trim().normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+const plain = (s) => norm(s.replace(/<[^>]+>/g, " ").replace(/&(?:amp|nbsp|quot|#39);/gi, " "));
+const titles = new Map(), descriptions = new Map();
+const duplicate = (value, map, path, name) => {
+  if (!value) return;
+  check(!map.has(value), path, name + " igual a " + map.get(value));
+  map.set(value, path);
+};
+const location = (path) => new URL(path, site).href;
+
+async function run() {
+  const robots = await read("/robots.txt");
+  const rules = robots.text.split(/\r?\n/).map((s) => s.split("#")[0].trim());
+  check(robots.status === 200 && rules.some((s) => /^User-agent:\s*\*$/i.test(s)), "/robots.txt", "falta regla general");
+  check(!rules.some((s) => /^Disallow:\s*\/(?:\*|\$)?$/i.test(s)), "/robots.txt", "revisar bloqueo global");
+  check(rules.includes("Sitemap: " + site + "/sitemap.xml"), "/robots.txt", "falta referencia al sitemap público");
+
+  const map = await read("/sitemap.xml");
+  const urls = Array.from(map.text.matchAll(/<loc>\s*(.*?)\s*<\/loc>/gi), m => m[1]);
+  check(map.status === 200 && urls.length, "/sitemap.xml", "falta listado de URLs");
+  const modified = Array.from(map.text.matchAll(/<lastmod>(.*?)<\/lastmod>/g), m => Date.parse(m[1]));
+  check(modified.length === urls.length && modified.every(t => t <= Date.now()), "/sitemap.xml", "revisar fechas ausentes, inválidas o futuras");
+  const listed = new Set();
+  const images = new Set();
+  const square = "/img/brand/bryanf-3d.jpg";
+  const share = "/img/brand/bryanf-design-web.jpg";
+  const sitemapImages = Array.from(map.text.matchAll(/<image:loc>(.*?)<\/image:loc>/gi), m => m[1]);
+  for (const image of sitemapImages) {
+    check(image.startsWith(site + "/img/"), image, "imagen del sitemap fuera del dominio");
+    images.add(new URL(image).pathname);
+  }
+  check(images.has(square) && images.has(share), "/sitemap.xml", "faltan imágenes del estudio");
+  check(sitemapImages.filter(s => s.includes("/img/portafolio/")).length >= 31, "/sitemap.xml", "revisar imágenes del portafolio");
+  for (const loc of urls) {
+    let parsed;
+    try { parsed = new URL(loc); } catch { check(false, "/sitemap.xml", "URL mal formada"); continue; }
+    check(parsed.origin === site && !parsed.search && !parsed.hash, loc, "origen o parámetros inesperados");
+    check(!listed.has(parsed.href), loc, "entrada repetida");
+    check(!/^\/(?:gracias|suscripcion|api)(?:\/|$)/.test(parsed.pathname) && !Object.hasOwn(redirects, parsed.pathname), loc, "URL excluida o antigua");
+    listed.add(parsed.href);
+  }
+
+  for (const path of [...pages, "/gracias", "/suscripcion"]) {
+    const { status, headers, text } = await read(path);
+    check(status === 200 && headers["content-type"]?.includes("text/html"), path, "se esperaba HTML 200 y se recibió " + status);
+    const html = text.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+    const metas = head.match(/<meta\b[^>]*>/gi) ?? [];
+    const directives = metas.filter((m) => /^(robots|googlebot)$/i.test(attr(m, "name"))).map((m) => attr(m, "content"));
+    const blocked = /\b(noindex|none)\b/i.test([...directives, headers["x-robots-tag"]].join(","));
+    if (["/privacidad", "/terminos", "/gracias"].includes(path)) {
+      check(html.includes('id="bf-nav"') && html.includes('id="site-footer"'), path, "falta la navegación del estudio");
+      for (const href of ["/casos", "/contacto", "/conoceme", "/lumina", "/crear-web"]) {
+        check(html.includes('href="' + href + '"'), path, "falta el enlace a " + href);
+      }
+    }
+    if (path === "/suscripcion") {
+      check(blocked && !listed.has(location(path)),path,"la consulta temporal debe quedar fuera del índice");
+      check(html.includes("https://wa.me/525663012505?text=") && html.includes("/crear-web#configurador"),path,"faltan contactos para Todo Digital");
+      check(!/7,000|7000 MXN/.test(plain(html)),path,"revisar oferta desactualizada");
+      continue;
+    }
+    if (path === "/gracias") {
+      check(blocked, path, "falta noindex");
+      continue;
+    }
+    check(listed.has(location(path)), path, "falta en sitemap");
+    check(/^es(?:-MX)?$/i.test(attr(html.match(/<html\b[^>]*>/i)?.[0] ?? "", "lang")), path, "revisar idioma del HTML del servidor");
+    check(!blocked, path, "la ruta pública tiene noindex");
+    const canonicals = (head.match(/<link\b[^>]*>/gi) ?? []).filter((m) => attr(m, "rel") === "canonical");
+    check(canonicals.length === 1 && [location(path), ...(path === "/" ? [site] : [])].includes(attr(canonicals[0], "href")), path, "revisar canonical");
+    const ts = [...head.matchAll(/<title\b[^>]*>(.*?)<\/title>/gis)].map(m => norm(m[1]));
+    const ds = metas.filter(m => attr(m, "name") === "description").map(m => norm(attr(m, "content")));
+    check(ts.length === 1 && ts[0], path, "se espera un título");
+    check(ds.length === 1 && ds[0], path, "se espera una descripción");
+    duplicate(ts[0], titles, path, "título");
+    duplicate(ds[0], descriptions, path, "descripción");
+    // Título, descripción e imagen del enlace compartido, sin heredar la portada.
+    const meta = (key) => {
+      const tags = metas.filter(m => (attr(m, "property") || attr(m, "name")) === key);
+      check(tags.length === 1 && attr(tags[0], "content"), path, "revisar " + key);
+      return attr(tags[0] ?? "", "content");
+    };
+    check(meta("og:url") === attr(canonicals[0] ?? "", "href"), path, "og:url distinto de canonical");
+    check(meta("og:locale") === "es_MX", path, "revisar idioma de Open Graph");
+    for (const prefix of ["og", "twitter"]) {
+      check(norm(meta(prefix + ":title")) === ts[0], path, "título desactualizado en " + prefix);
+      check(norm(meta(prefix + ":description")) === ds[0], path, "descripción desactualizada en " + prefix);
+    }
+    const image = meta("og:image");
+    check(image === meta("twitter:image"), path, "revisar imágenes al compartir");
+    check(meta("og:image:alt") === meta("twitter:image:alt"), path, "revisar texto alternativo al compartir");
+    check(image.startsWith(site + "/img/"), path, "se esperaba una imagen del dominio público");
+    if (image.startsWith(site + "/img/")) images.add(new URL(image).pathname);
+
+    const h1 = [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gis)];
+    check(h1.length === 1 && plain(h1[0][1]), path, "se espera un H1 con texto en el HTML inicial");
+    const links = (html.match(/<a\b[^>]*>/gi) ?? []).map(a => attr(a, "href").replaceAll("&amp;", "&"));
+    if (services.includes(path)) {
+      check(links.includes("/crear-web#configurador"), path, "falta enlace directo al cotizador");
+      check(links.some(href => href.startsWith("https://wa.me/525663012505?text=")), path, "falta contacto con mensaje");
+    }
+    if (path === "/" || path === "/crear-web") {
+      for (const id of ["configurador", "pago", "cotizador-resumen"]) {
+        check(html.split('id="' + id + '"').length === 2, path, "se esperaba un único #" + id);
+      }
+      const inputs = html.match(/<input\b[^>]*>/gi) ?? [];
+      for (const [name, values] of [
+        ["configurator-plan", ["landing", "full", "update", "maintenance"]],
+        ["payment-mode", ["liquidacion", "anticipo"]],
+      ]) {
+        const options = inputs.filter(i => attr(i, "name") === name && attr(i, "type") === "radio");
+        for (const value of values) check(options.some(i => attr(i, "value") === value), path, "falta la opción " + value);
+      }
+    }
+    if (path === "/") {
+      for (const id of ["proceso","faq","contacto","nosotros","servicios-entrada","lumina","presencia"]) {
+        check(!html.includes('id="' + id + '"'),path,"sección duplicada #" + id);
+      }
+      for (const url of ["/conoceme#bryan","/contacto","/casos"]) {
+        check(links.includes(url),path,"falta destino " + url);
+      }
+      check(image === location(share) && meta("og:image:width") === "1200" && meta("og:image:height") === "630", path, "revisar tarjeta social");
+      for (const url of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
+        check(head.includes('href="' + url), path, "falta icono " + url);
+        images.add(url);
+      }
+      let previous = -1;
+      for (const id of ["home", "precios", "configurador", "pago", "cotizador-resumen", "estudio"]) {
+        const index = html.indexOf('id="' + id + '"');
+        check(index > previous, path, "destino ausente o fuera de orden #" + id);
+        previous = index;
+      }
+      const hero = html.match(/<section\b[^>]*id="home"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? "";
+      check(hero.includes('href="#configurador"'), path, "el botón de portada debe llevar al cotizador en la misma página");
+      for (const plan of ["landing", "full"]) {
+        check(links.includes("/?plan=" + plan + "&currency=MXN#configurador"), path, "falta el enlace local del plan " + plan);
+      }
+      check(html.includes('class="studio-entry"') && html.includes('class="studio-skip"'), path, "faltan la intro o el botón para saltarla");
+      check(html.includes("/img/brand/orbita.webp"), path, "no se recibió el diseño de fase 1");
+      for (const logo of ["koi", "gecomex", "mcspine", "cortmart", "efficient-plastic-colors", "partum", "indusecc"]) {
+        const src = "/img/cv/logos/" + logo + ".webp";
+        check(html.includes('src="' + src + '"'), path, "falta marca " + logo);
+        images.add(src);
+      }
+      check(text.includes("openingHoursSpecification") && text.includes("19:30"),path,"falta el horario de Maps");
+    }
+    if(path==="/contacto") check(plain(html).includes("24 horas de lunes a viernes") && plain(html).includes("19:30"),path,"horario distinto al de Maps");
+    if (path === "/crear-web" || path === "/conoceme") {
+      const ids = path === "/crear-web" ? ["servicios-entrada"] : ["bryan","historia","proceso","stack","presencia"];
+      for (const id of ids) check(html.includes('id="' + id + '"'), path, "falta el destino #" + id);
+    }
+    if (path === "/casos") {
+      for (const slug of cases) check(html.includes('id="' + slug + '"'), path, "falta el caso #" + slug);
+    }
+    const types = new Set();
+    const nodes = [];
+    for (const match of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (attr(match[1], "type") !== "application/ld+json") continue;
+      let obj;
+      try { obj = JSON.parse(match[2]); } catch { check(false, path, "JSON-LD inválido"); continue; }
+      for (const item of [obj].flat()) {
+        for (const node of item?.["@graph"] ?? [item]) {
+          nodes.push(node);
+          for (const kind of [node?.["@type"]].flat()) types.add(kind);
+        }
+      }
+    }
+    if (path === "/") check(types.has("WebSite") && types.has("Organization"), path, "falta WebSite u Organization");
+    if (path === "/casos") {
+      const entries = nodes.find(n => n?.["@type"] === "CollectionPage")?.mainEntity?.itemListElement ?? [];
+      for (const brand of ["Gemevi", "Duraza", "Haften"]) {
+        const entry = entries.find(e => e.name === brand);
+        check(entry?.url.startsWith(location("/casos#proyecto-")) && html.includes('id="' + entry.url.split("#")[1] + '"'), path, "falta la ficha de " + brand);
+        check(ds[0]?.includes(norm(brand)), path, "revisar descripción de " + brand);
+        if (entry?.image?.startsWith(site + "/img/")) images.add(new URL(entry.image).pathname);
+      }
+      for (const slug of cases) {
+        check(entries.some(e => e.name && e.url === location(path + "#" + slug)), path, "falta caso en JSON-LD " + slug);
+      }
+    }
+    if (path === "/conoceme" || path === "/cv") {
+      const person = nodes.find(n => n?.["@type"] === "ProfilePage")?.mainEntity;
+      check(person?.["@id"] === location("/conoceme#bryan"), path, "revisar perfil de Bryan en JSON-LD");
+    }
+    if (services.includes(path)) check(types.has("BreadcrumbList") && types.has("Service"), path, "faltan datos del servicio o migas de pan");
+    if (path === "/") {
+      check(!types.has("FAQPage"), path, "las preguntas deben estar solo en Contacto");
+      const page = nodes.find(n => n?.["@type"] === "WebPage");
+      check(page?.primaryImageOfPage?.url === location(square) && page?.thumbnailUrl === location(square), path, "miniatura del buscador desactualizada");
+    }
+    if (path === "/contacto") {
+      const faqs = nodes.filter(n => n?.["@type"] === "FAQPage");
+      check(faqs.length === 1 && faqs[0].url === location(path), path, "revisar FAQPage y su URL");
+      const questions = faqs[0]?.mainEntity ?? [];
+      const section = html.match(/<section\b[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? "";
+      const rows = [...section.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)];
+      check(rows.length >= 7 && rows.length === questions.length, path, "revisar número de preguntas disponibles sin JavaScript");
+      check(new Set(questions.map(q => norm(q.name))).size === questions.length, path, "preguntas repetidas");
+      for (const [i, question] of questions.entries()) {
+        const row = plain(rows[i]?.[1] ?? "");
+        check(row === plain(question.name + " " + question.acceptedAnswer?.text), path, "HTML y JSON-LD difieren en la pregunta " + (i + 1));
+      }
+    }
+  }
+  const missing = await read("/prueba-estudio-ruta-inexistente");
+  const missingHead = missing.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+  check(missing.status === 404 && missingHead.includes("noindex") && !missingHead.includes('rel="canonical"'), "404", "revisar noindex o canonical heredado");
+
+  for (const image of images) {
+    const { status, headers } = await read(image);
+    check(status === 200 && headers["content-type"]?.startsWith("image/"), image, "no se puede descargar la imagen");
+  }
+  for (const [from, to] of Object.entries(redirects)) {
+    const { status, headers } = await read(from);
+    const dest = new URL(headers.location ?? "/sin-destino", "http://127.0.0.1:" + port);
+    const allowed = from === "/fundador" ? [301, 302, 307, 308] : [301, 308];
+    check(allowed.includes(status) && dest.pathname === to && (dest.origin === site || dest.origin === "http://127.0.0.1:" + port), from, "revisar redirección a " + to);
+  }
+  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, imágenes, robots, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
+  for (const item of findings) console.error("• " + item);
+  if (findings.length) process.exitCode = 1;
+  else console.log("Sin incidencias en estas comprobaciones locales.");
+}
+run().catch((e) => {
+  console.error("No se completó la prueba local en el puerto " + port + ". " + e.message);
+  process.exitCode = 2;
+});

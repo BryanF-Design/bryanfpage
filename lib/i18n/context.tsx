@@ -52,7 +52,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
   useEffect(() => {
-    const stored = readStoredLocale();
+    // La URL compartida de la intro abre la propuesta en español sin
+    // modificar la preferencia de idioma guardada de quien la visita.
+    const demo = location.pathname === "/" && new URLSearchParams(location.search).get("intro") === "1";
+    const stored = demo ? null : readStoredLocale();
     if (stored && stored !== DEFAULT_LOCALE) {
       setLocaleState(stored);
     }
@@ -66,7 +69,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
     }
     function onVisibilityChange() {
-      if (document.hidden) return;
+      if (document.hidden || demo) return;
       const current = readStoredLocale();
       if (current) setLocaleState(current);
     }

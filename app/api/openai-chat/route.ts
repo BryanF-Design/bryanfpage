@@ -10,9 +10,13 @@ export async function OPTIONS() {
 export async function POST(req: NextRequest) {
   try {
     if (!process.env.OPENAI_API_KEY) {
+      // El chat nuevo puede seguir funcionando con la guía local del catálogo.
+      if (req.headers.get("x-lumina-guide") === "1") {
+        return NextResponse.json({ mode: "guide" });
+      }
       return NextResponse.json(
-        { error: "OPENAI_API_KEY missing" },
-        { status: 500 }
+        { error: "El asistente no está disponible por el momento." },
+        { status: 503 }
       );
     }
 
@@ -82,6 +86,7 @@ export async function POST(req: NextRequest) {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify(payload),
+      signal: req.signal,
     });
 
     const contentType = (

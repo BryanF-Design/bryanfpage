@@ -1,0 +1,88 @@
+.paper {
+  color: hsl(var(--ink));
+  background: hsl(var(--canvas));
+  font: 500 17px/1.5 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  gap: 8%;
+  align-items: start;
+}
+.paper .grid .heading h2 {
+  margin: 0;
+  font: 400 clamp(42px, 6.5vw, 98px)/1.03 var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -.028em;
+  word-spacing: .05em;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 20px;
+}
+.actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 12px 22px;
+  border-radius: 100px;
+  color: #f5f5ee;
+  background: #101111;
+  text-align: left;
+  font-weight: 600;
+}
+.actions svg { color: #bafb36; }
+.questions details {
+  border-top: 1px solid #131a113b;
+}
+.questions details:last-child {
+  border-bottom: 1px solid #131a113b;
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 25px;
+  list-style: none;
+  cursor: pointer;
+  font: 660 clamp(21px, 1.9vw, 30px)/1.15 var(--font-display);
+  letter-spacing: -.01em;
+  word-spacing: .055em;
+}
+.questions summary::-webkit-details-marker { display: none; }
+.paper svg { flex: none; }
+.questions svg { margin-right: 5px; }
+.questions [open] svg { transform: rotate(45deg); }
+.questions p {
+  margin: 0;
+  padding-bottom: 25px;
+  color: #44463f;
+  font: 450 clamp(17px, 1.32vw, 22px)/1.5 var(--font-sans);
+  text-wrap: pretty;
+}
+.paper :is(summary, a, button) { touch-action: manipulation; }
+.paper :is(summary, a, button):focus-visible {
+  outline: 3px solid #52770c;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .questions summary:hover { color: #426300; }
+  .actions button:hover { background: #bafb36; color: #101111; }
+  .actions button:hover svg { color: inherit; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .actions button { transition: background .2s, color .2s; }
+  .questions svg { transition: transform .25s; }
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .paper .grid .heading h2 { font-size: clamp(45px, 14vw, 78px); }
+  .actions { gap: 0 16px; margin-top: 12px; font-size: 15px; }
+  .questions summary { padding-block: 20px; }
+}

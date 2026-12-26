@@ -1,51 +1,31 @@
-import type { Metadata } from "next";
-import { Silkscreen } from "next/font/google";
+import "./fonts/silkscreen.css";
 
 import { CvGame } from "@/components/cv/cv-game";
 import { CV_CONTACT, QUESTS } from "@/lib/cv/data";
 import es from "@/lib/cv/i18n/es";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { SITE_URL } from "@/lib/seo/service-pages";
-
-// Fuente pixel solo para las etiquetas de HUD de esta página: no viaja al
-// resto del sitio.
-const pixel = Silkscreen({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "700"],
-  variable: "--font-pixel",
-  display: "swap",
-});
 
 const URL = `${SITE_URL}/cv`;
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/cv",
   title: es.meta.title,
   description: es.meta.description,
-  alternates: { canonical: "/cv" },
-  openGraph: {
-    type: "profile",
-    locale: "es_MX",
-    url: URL,
-    siteName: "BryanF Design",
-    title: es.meta.title,
-    description: es.meta.description,
-    images: [{ url: "/img/og-bryanf-apex.png", width: 1200, height: 630, alt: CV_CONTACT.fullName }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: es.meta.title,
-    description: es.meta.description,
-    images: ["/img/og-bryanf-apex.png"],
-  },
-  robots: { index: true, follow: true },
-};
+  type: "profile",
+});
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
+  "@id": `${URL}#profile`,
+  isPartOf: { "@id": `${SITE_URL}/#website` },
+  inLanguage: "es-MX",
   url: URL,
   name: es.meta.title,
   mainEntity: {
     "@type": "Person",
+    "@id": `${SITE_URL}/conoceme#bryan`,
     name: CV_CONTACT.fullName,
     alternateName: CV_CONTACT.shortName,
     jobTitle: "Líder de Desarrollo Web y Aplicaciones · Tech Architect · Operations Manager",
@@ -105,7 +85,7 @@ const personJsonLd = {
 
 export default function CvPage() {
   return (
-    <div className={pixel.variable}>
+    <div className="cv-font">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
       <CvGame />
     </div>

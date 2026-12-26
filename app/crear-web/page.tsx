@@ -1,31 +1,13 @@
-import type { Metadata } from "next";
-
 import { CrearWebExperience } from "@/components/crear-web-experience";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
+import { fullPrice, landingPrice } from "@/lib/seo/pricing";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/crear-web",
   title: "Cotiza y paga tu web en línea | BryanF Design",
   description:
-    "Arma tu página web, suma los módulos que necesites y paga en línea con tarjeta, Mercado Pago o transferencia. Precios claros, desde $3,500 MXN.",
-  alternates: { canonical: "/crear-web" },
-  openGraph: {
-    type: "website",
-    locale: "es_MX",
-    url: "https://www.bryanfdesign.com/crear-web",
-    siteName: "BryanF Design",
-    title: "Cotiza y paga tu web en línea | BryanF Design",
-    description:
-      "Arma tu página web, elige módulos y paga en línea. Precios transparentes, sin sorpresas.",
-    images: [
-      {
-        url: "/img/og-bryanf-apex.png",
-        width: 1200,
-        height: 630,
-        alt: "BryanF Design. Haz que pase: precisión, ritmo y conexión.",
-      },
-    ],
-  },
-  robots: { index: true, follow: true },
-};
+    `Elige una landing desde ${landingPrice} MXN o un sitio completo desde ${fullPrice} MXN. Agrega funciones, revisa el total y comparte tu cotización por WhatsApp.`,
+});
 
 export default function CrearWebPage() {
   return <CrearWebExperience />;

@@ -651,14 +651,21 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
   useEffect(() => {
     const sync = () => {
       const index = CASE_SLUGS.indexOf(window.location.hash.slice(1) as CaseSlug);
-      if (index >= 0) setActive(index);
+      if (index < 0) return;
+      setActive(index);
+      // Un enlace compartido puede apuntar a un panel inicialmente cerrado.
+      document.getElementById("casos-de-estudio")?.scrollIntoView({ block: "start" });
     };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
   const project = bySlug.get(slug);
-  const projectCase = t.projects.cases[slug];
+  const selectCase = (index: number) => {
+    setActive(index);
+    // Copiar el enlace debe conservar el caso seleccionado y los filtros.
+    window.history.replaceState(window.history.state, "", `#${CASE_SLUGS[index]}`);
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const last = CASE_SLUGS.length - 1;
@@ -674,12 +681,11 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
               : null;
     if (next === null) return;
     event.preventDefault();
-    setActive(next);
+    selectCase(next);
     tabRefs.current[next]?.focus();
   };
 
   if (!project) return null;
-  const desc = t.projects.descs[slug] ?? project.desc;
   const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
@@ -723,9 +729,9 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
                   role="tab"
                   id={`case-tab-${caseSlug}`}
                   aria-selected={selected}
-                  aria-controls="case-panel"
+                  aria-controls={caseSlug}
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => setActive(index)}
+                  onClick={() => selectCase(index)}
                   className={cn(
                     "h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors duration-200",
                     selected
@@ -786,62 +792,78 @@ export function ProjectCases({ hideHeading = false }: { hideHeading?: boolean } 
         </div>
       </div>
 
-      {/* Detalle del caso. */}
+      {/* Los cuatro relatos están en el HTML. Las pestañas controlan su visibilidad. */}
       <div data-fx="up" className="min-w-0 lg:col-span-7 lg:row-start-2" style={fx(80)}>
-        <div
-          role="tabpanel"
-          id="case-panel"
-          aria-labelledby={`case-tab-${slug}`}
-          className="panel flex h-full min-w-0 flex-col gap-5 p-4 shadow-soft sm:p-7 lg:p-8"
-        >
-          <div key={slug} className="flex flex-col gap-4 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-1 sm:px-0 sm:pt-0">
-              <p className="display-title text-[1.6rem] text-foreground sm:text-[2rem]">{project.name}</p>
-              {desc && <p className="text-sm font-semibold text-muted-foreground">{desc}</p>}
-            </div>
-            {/* Cada fila es dt + dd directos; el icono vive dentro del dt. */}
-            <dl className="rounded-card bg-mint p-1.5 sm:p-2">
-              {CASE_FIELDS.map(({ key, Icon }, index) => (
-                <div
-                  key={key}
-                  className={cn(
-                    "relative min-h-[4.5rem] rounded-inner py-3.5 pl-[4.375rem] pr-3 sm:min-h-[4.75rem] sm:py-4 sm:pl-[4.75rem] sm:pr-4",
-                    index === 1 && "bg-white"
-                  )}
-                >
-                  <dt className="text-xs font-bold uppercase tracking-[0.08em] text-forest">
-                    <span
-                      aria-hidden
-                      className="absolute left-3 top-3.5 grid size-11 place-items-center rounded-full bg-ink text-lime sm:left-4 sm:top-4"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    {t.projects.caseLabels[key]}
-                  </dt>
-                  <dd className="mt-1 text-pretty text-[0.95rem] leading-relaxed text-foreground/85 sm:text-base">
-                    {projectCase[key]}
-                  </dd>
+        <noscript>
+          <style>{`#casos-de-estudio [role=tablist]{display:none}#casos-de-estudio [role=tabpanel]{display:flex;height:auto;margin-bottom:1rem}`}</style>
+        </noscript>
+        {CASE_SLUGS.map((caseSlug) => {
+          const item = bySlug.get(caseSlug);
+          if (!item) return null;
+          const projectCase = t.projects.cases[caseSlug];
+          const desc = t.projects.descs[caseSlug] ?? item.desc;
+          return (
+            <div
+              key={caseSlug}
+              role="tabpanel"
+              id={caseSlug}
+              aria-labelledby={`case-tab-${caseSlug}`}
+              tabIndex={0}
+              className={cn(
+                "panel min-w-0 flex-col gap-5 p-4 shadow-soft sm:p-7 lg:h-full lg:p-8",
+                slug === caseSlug ? "flex" : "hidden"
+              )}
+            >
+              <div className="flex flex-col gap-4 duration-500 animate-in fade-in-0 slide-in-from-bottom-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1 pt-1 sm:px-0 sm:pt-0">
+                  <h2 className="display-title text-[1.6rem] text-foreground sm:text-[2rem]">{item.name}</h2>
+                  {desc && <p className="text-sm font-semibold text-muted-foreground">{desc}</p>}
                 </div>
-              ))}
-            </dl>
-            {/* El dato medible del caso: lo que cambió, en números. */}
-            <p className="flex items-start gap-3 rounded-card bg-lime p-4 text-ink sm:p-5">
-              <span className="shrink-0 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-lime">
-                {t.projects.caseLabels.metric}
-              </span>
-              <span className="text-pretty text-[0.95rem] font-semibold leading-snug sm:text-base">
-                {projectCase.metric}
-              </span>
-            </p>
-          </div>
-          <Button asChild variant="ink" size="lg" className="w-full pr-2.5 sm:w-fit">
-            <a href={project.url} target="_blank" rel="noopener noreferrer">
-              {t.projects.visitSite}
-              <span className="sr-only">: {project.name}</span>
-              <ButtonArrow tone="lime" className="-mr-0.5 ml-auto sm:ml-2" />
-            </a>
-          </Button>
-        </div>
+                {/* Cada fila es dt + dd directos; el icono vive dentro del dt. */}
+                <dl className="rounded-card bg-mint p-1.5 sm:p-2">
+                  {CASE_FIELDS.map(({ key, Icon }, index) => (
+                    <div
+                      key={key}
+                      className={cn(
+                        "relative min-h-[4.5rem] rounded-inner py-3.5 pl-[4.375rem] pr-3 sm:min-h-[4.75rem] sm:py-4 sm:pl-[4.75rem] sm:pr-4",
+                        index === 1 && "bg-white"
+                      )}
+                    >
+                      <dt className="text-xs font-bold uppercase tracking-[0.08em] text-forest">
+                        <span
+                          aria-hidden
+                          className="absolute left-3 top-3.5 grid size-11 place-items-center rounded-full bg-ink text-lime sm:left-4 sm:top-4"
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        {t.projects.caseLabels[key]}
+                      </dt>
+                      <dd className="mt-1 text-pretty text-[0.95rem] leading-relaxed text-foreground/85 sm:text-base">
+                        {projectCase[key]}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {/* El dato medible del caso: lo que cambió, en números. */}
+                <p className="flex items-start gap-3 rounded-card bg-lime p-4 text-ink sm:p-5">
+                  <span className="shrink-0 rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[0.08em] text-lime">
+                    {t.projects.caseLabels.metric}
+                  </span>
+                  <span className="text-pretty text-[0.95rem] font-semibold leading-snug sm:text-base">
+                    {projectCase.metric}
+                  </span>
+                </p>
+              </div>
+              <Button asChild variant="ink" size="lg" className="w-full pr-2.5 sm:w-fit">
+                <a href={item.url} target="_blank" rel="noopener noreferrer">
+                  {t.projects.visitSite}
+                  <span className="sr-only">: {item.name}</span>
+                  <ButtonArrow tone="lime" className="-mr-0.5 ml-auto sm:ml-2" />
+                </a>
+              </Button>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

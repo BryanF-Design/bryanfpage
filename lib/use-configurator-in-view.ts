@@ -4,16 +4,16 @@ import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 /**
- * Shared collision signal for the purchase configurator (#precios). Floating
+ * Shared collision signal for the purchase configurator (#configurador). Floating
  * helpers (Lumina, the contact dock, the accessibility tab, the language
  * notice and the configurator's own total bar) read the same value, so none
  * of them drift into the buying controls — and they always agree.
  *
- * Why not one IntersectionObserver per consumer: each one looked up #precios
+ * Why not one IntersectionObserver per consumer: each one looked up #configurador
  * once, on mount. The configurator is code-split, so consumers that mounted
  * before it (reliably with "reduce motion" on) got `null`, never retried and
  * stayed "not in view" for the whole visit. Here a single shared tracker
- * measures the *current* #precios on scroll/resize (one rect per frame), so a
+ * measures the *current* #configurador on scroll/resize (one rect per frame), so a
  * late or re-mounted configurator is always picked up.
  *
  * Same thresholds as before: the viewport shrunk 12% at top and bottom, "in"
@@ -31,7 +31,7 @@ let teardown: (() => void) | null = null;
 
 function measure() {
   frame = 0;
-  const el = document.getElementById("precios");
+  const el = document.getElementById("configurador");
   let next = false;
   if (el) {
     const rect = el.getBoundingClientRect();
@@ -87,7 +87,7 @@ export function useConfiguratorInView() {
     () => false
   );
 
-  // Client navigation swaps the page (and maybe #precios): measure again.
+  // Client navigation swaps the page (and maybe #configurador): measure again.
   useEffect(() => {
     schedule();
     const id = window.setTimeout(schedule, 400);

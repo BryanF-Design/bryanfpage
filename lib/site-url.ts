@@ -1,4 +1,4 @@
-const CANONICAL_SITE_URL = "https://www.bryanfdesign.com";
+export const CANONICAL_SITE_URL = "https://www.bryanfdesign.com";
 
 /**
  * URL pública del sitio para redirecciones de pago y webhooks. En producción

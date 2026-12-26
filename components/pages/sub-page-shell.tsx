@@ -1,17 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import dynamic from "next/dynamic";
 
+import { LuminaWidget } from "@/components/lumina-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
-
-// Igual que en el inicio: el chat no tiene contenido para buscadores.
-const LuminaChat = dynamic(
-  () => import("@/components/lumina-chat").then((m) => m.LuminaChat),
-  { ssr: false }
-);
 
 /**
  * Armazón de las páginas a las que se movieron secciones del inicio: el
@@ -38,7 +32,7 @@ export function SubPageShell({
       <main id="main-content" tabIndex={-1} className="sheet-main">
         {children}
       </main>
-      <LuminaChat />
+      <LuminaWidget />
       <SiteFooter />
     </>
   );

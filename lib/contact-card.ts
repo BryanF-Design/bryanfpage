@@ -10,7 +10,7 @@ export const CARD = {
   fullName: "Bryan F.",
   role: "Diseñador & desarrollador web",
   company: "BryanF Design",
-  tagline: "Haz que pase.",
+  tagline: "Diseño web a tu medida.",
   bio: "Diseño la experiencia y también escribo el código. Páginas web rápidas, animadas y pensadas para vender.",
   phone: "+525663012505",
   phoneLabel: "+52 56 6301 2505",

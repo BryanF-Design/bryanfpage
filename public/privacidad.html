@@ -1,30 +1,33 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX" id="inicio">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070d0b" />
+  <meta name="theme-color" content="#101111" />
   <meta name="color-scheme" content="dark" />
   <title>Aviso de Privacidad – BryanF Design</title>
-  <meta name="description" content="Aviso de privacidad y protección de datos de BryanF Design." />
+  <meta name="description" content="Conoce qué datos recoge BryanF Design, cómo los protege, para qué usa cookies y cómo contactar al estudio sobre tu privacidad." />
   <link rel="canonical" href="https://www.bryanfdesign.com/privacidad" />
-  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:site_name" content="BryanF Design" />
   <meta property="og:url" content="https://www.bryanfdesign.com/privacidad" />
   <meta property="og:title" content="Aviso de Privacidad – BryanF Design" />
-  <meta property="og:description" content="Aviso de privacidad y protección de datos de BryanF Design." />
-  <meta property="og:image" content="https://www.bryanfdesign.com/img/og-bryanf-apex.png" />
+  <meta property="og:description" content="Conoce qué datos recoge BryanF Design, cómo los protege, para qué usa cookies y cómo contactar al estudio sobre tu privacidad." />
+  <meta property="og:image" content="https://www.bryanfdesign.com/img/brand/bryanf-design-web.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="BryanF Design: Haz que pase" />
+  <meta property="og:image:alt" content="BryanF Design · Diseño y desarrollo web" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Aviso de Privacidad – BryanF Design" />
-  <meta name="twitter:description" content="Aviso de privacidad y protección de datos de BryanF Design." />
-  <meta name="twitter:image" content="https://www.bryanfdesign.com/img/og-bryanf-apex.png" />
-  <link rel="icon" type="image/png" href="img/FAVICON.png" />
+  <meta name="twitter:description" content="Conoce qué datos recoge BryanF Design, cómo los protege, para qué usa cookies y cómo contactar al estudio sobre tu privacidad." />
+  <meta name="twitter:image:alt" content="BryanF Design · Diseño y desarrollo web" />
+  <meta name="twitter:image" content="https://www.bryanfdesign.com/img/brand/bryanf-design-web.jpg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" sizes="192x192" type="image/png" href="/img/brand/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
   <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
   <link rel="dns-prefetch" href="//www.googletagmanager.com" />
   <link rel="preconnect" href="https://www.clarity.ms" crossorigin />
@@ -52,103 +55,168 @@
     })(window, document, "clarity", "script", "yub7b5691z");
   </script>
 
-  <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css?v=2.1" />
-
-  <style>
-    .legal-nav {
-      position: sticky; top: 0; z-index: 50;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: .9rem 2rem;
-      background: rgba(7,8,8,.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,.07);
-    }
-    .legal-nav__logo img { height: 42px; width: auto; object-fit: contain; }
-    .legal-nav__back {
-      display: inline-flex; align-items: center; gap: .5rem;
-      color: rgba(255,255,255,.6); font-size: .9rem; font-weight: 600;
-      text-decoration: none; transition: color .2s;
-    }
-    .legal-nav__back:hover { color: var(--brand, #b4e332); }
-    @media (max-width: 480px) {
-      .legal-nav { padding: .7rem 1rem; }
-      .legal-nav__logo img { height: 34px; }
-    }
-  </style>
-  <link rel="stylesheet" href="rebrand-shell.css?v=1.0" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=3" />
+  <script src="/rebrand-shell.js?v=3" defer></script>
 </head>
 
-<body style="min-height: 100vh; display: flex; flex-direction: column;">
+<body class="studio-document">
   <a class="bf-skip-link" href="#main-content">Saltar al contenido</a>
   <noscript>
     <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TMZWGFVJ"
       height="0" width="0" style="display:none;visibility:hidden"></iframe>
   </noscript>
 
-  <!-- Ambient Layers -->
-  <div class="aurora" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="glow" id="glow" aria-hidden="true"></div>
-
-  <!-- Navbar -->
-  <header class="legal-nav" id="navbar">
-    <a href="/" class="legal-nav__logo" aria-label="BryanF Design – Inicio">
-      <picture>
-        <source media="(max-width: 767px)" srcset="img/logotipo-blanco-320.png" />
-        <img src="img/logotipo-blanco.png" alt="BRYANF DESIGN" />
-      </picture>
-    </a>
-    <a href="/" class="legal-nav__back">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
-      Volver al inicio
-    </a>
+  <header class="bf-head">
+    <div class="bf-width studio-header-inner">
+      <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
+      <nav aria-label="Navegación" class="studio-desktop">
+        <a href="/casos">Proyectos</a>
+        <details class="studio-services">
+          <summary>Servicios</summary>
+          <div>
+            <a href="/#precios">Precios</a>
+            <a href="/crear-web">Arma tu web</a>
+            <a href="/crear-web#servicios-entrada">Servicios de entrada</a>
+            <a href="/paginas-web-para-negocios">Páginas para negocios</a>
+            <a href="/diseno-web-mexico">Diseño web</a>
+            <a href="/desarrollo-web-mexico">Desarrollo web</a>
+            <a href="/diseno-ux-ui-mexico">UX/UI</a>
+            <a href="/software-a-medida-mexico">Software a medida</a>
+            <a href="/mantenimiento-web-mexico">Mantenimiento web</a>
+            <a href="/sistema-para-barberias">Sistema para barberías</a>
+          </div>
+        </details>
+        <a href="/conoceme">Conoce a Bryan</a>
+        <a href="/lumina">Lumina</a>
+        <a href="/contacto">Contacto</a>
+      </nav>
+      <div class="bf-actions">
+        <a class="studio-contact" href="https://wa.me/525663012505?text=Hola%2C%20Bryan.%20Me%20gustar%C3%ADa%20platicarte%20de%20mi%20proyecto." target="_blank" rel="noopener noreferrer" aria-label="Hablemos por WhatsApp">
+          <svg viewBox="0 0 448 512" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="/img/icons/sprite.svg#wa" /></svg>
+          <span>Hablemos</span>
+        </a>
+        <a class="studio-assistant" href="/lumina"><img src="/img/lumina/v2/face/normal.webp" width="44" height="44" alt="Lumina" /></a>
+        <button type="button" class="bf-menu" aria-expanded="false" aria-label="Abrir menú" aria-controls="bf-nav">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <dialog id="bf-nav" aria-label="Navegación">
+      <div class="bf-width studio-drawer">
+        <div class="studio-header-inner">
+          <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
+          <form method="dialog"><button class="bf-menu" aria-label="Cerrar menú" autofocus>×</button></form>
+        </div>
+        <div class="studio-secondary">
+          <a href="/crear-web">Cotizar mi web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/conoceme#presencia">Dónde he trabajado</a>
+          <a href="/cv">CV · Bryan F.</a>
+          <a href="/contacto#faq">Preguntas frecuentes</a>
+        </div>
+      </div>
+    </dialog>
   </header>
 
-  <!-- Content -->
-  <main id="main-content" tabindex="-1" style="flex: 1; padding-top: 2rem; position: relative; z-index: 10;">
-    <section class="legal-section" style="padding: 2rem 1rem 6rem; max-width: 800px; margin: auto; color: var(--text); text-align: justify; text-justify: inter-word;">
-
-      <h1 style="color: var(--brand); font-size: clamp(2rem, 6vw, 3rem); margin-bottom: 1.5rem; letter-spacing: -0.03em;">Aviso de Privacidad</h1>
-      <p style="margin-bottom: 1rem; line-height: 1.6; font-size:1.05rem;">En <strong>BryanF Design</strong> nos tomamos muy en serio la seguridad y privacidad de tus datos. Este Aviso de Privacidad explica cómo recopilamos, utilizamos y protegemos la información personal de nuestros clientes y usuarios que interactúan con nuestros servicios de <strong>desarrollo web, creación de plataformas digitales y sistemas online</strong>.</p>
-
-      <h2 style="display: flex; align-items: center; gap: .6rem; font-size: 1.8rem; margin-top: 3rem; margin-bottom: 1rem; color: #fff;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        1. Información que Recolectamos
-      </h2>
-      <p style="margin-bottom: 1rem; line-height: 1.6;">Para brindarte el mejor servicio en el diseño y desarrollo de tu proyecto digital, recolectamos los siguientes datos personales y de negocio:</p>
-      <ul style="margin-bottom: 1rem; padding-left: 1.5rem; line-height: 1.6;">
-        <li>Nombre completo o razón social.</li>
-        <li>Correo electrónico y número de teléfono (WhatsApp).</li>
-        <li>Información general de tu empresa o proyecto.</li>
-        <li>Datos de facturación, procesados indirectamente a través de pasarelas seguras (Stripe, Mercado Pago).</li>
-      </ul>
-
-      <h2 style="display: flex; align-items: center; gap: .6rem; font-size: 1.8rem; margin-top: 3rem; margin-bottom: 1rem; color: #fff;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 11h6"/></svg>
-        2. Uso de la Información
-      </h2>
-      <p style="margin-bottom: 1rem; line-height: 1.6;">Tus datos son utilizados exclusivamente para: proporcionarte cotizaciones personalizadas de software a medida, mantener comunicación sobre los avances de tu página web, automatización de procesos digitales, notificaciones sobre servicios SaaS y soporte técnico.</p>
-
-      <h2 style="display: flex; align-items: center; gap: .6rem; font-size: 1.8rem; margin-top: 3rem; margin-bottom: 1rem; color: #fff;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-        3. Protección de Datos y Terceros
-      </h2>
-      <p style="margin-bottom: 1rem; line-height: 1.6;">No vendemos, alquilamos ni compartimos tus datos con terceros no autorizados. Sin embargo, utilizamos proveedores externos certificados y seguros como <strong style="color:#7b61ff;">Stripe</strong> y <strong style="color:#00a6ff;">Mercado Pago</strong> estrictamente para el procesamiento de transacciones financieras.</p>
-
-      <h2 style="display: flex; align-items: center; gap: .6rem; font-size: 1.8rem; margin-top: 3rem; margin-bottom: 1rem; color: #fff;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/></svg>
-        4. Uso de Cookies
-      </h2>
-      <p style="margin-bottom: 1rem; line-height: 1.6;">Nuestra plataforma digital utiliza cookies esenciales para analizar el tráfico del sitio, recordar las preferencias de los usuarios (como el idioma o cotizaciones en curso) y ofrecer una experiencia de usuario (UX) impecable.</p>
-
-      <h2 style="display: flex; align-items: center; gap: .6rem; font-size: 1.8rem; margin-top: 3rem; margin-bottom: 1rem; color: #fff;">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        5. Contacto sobre Privacidad
-      </h2>
-      <p style="margin-bottom: 1rem; line-height: 1.6;">Si deseas rectificar, cancelar u oponerte al uso de tus datos (Derechos ARCO), por favor escríbenos directamente a: <a href="mailto:bryanf@bryanfdesign.com" style="color: var(--brand); font-weight: bold; text-decoration: underline; text-underline-offset:3px;">bryanf@bryanfdesign.com</a>.</p>
+  <main id="main-content" tabindex="-1">
+    <section class="studio-intro studio-privacidad">
+      <div class="bf-width">
+        <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Privacidad</span></nav>
+        <div class="studio-copy">
+          <h1>Aviso de <em>Privacidad</em></h1>
+          <p>En <strong>BryanF Design</strong> nos tomamos muy en serio la seguridad y privacidad de tus datos. Este Aviso de Privacidad explica cómo recopilamos, utilizamos y protegemos la información personal de nuestros clientes y usuarios que interactúan con nuestros servicios de <strong>desarrollo web, creación de plataformas digitales y sistemas online</strong>.</p>
+        </div>
+        <nav class="legal-index" aria-label="Índice de secciones">
+          <p>Índice</p>
+          <a href="#datos"><span>01</span>Información que recolectamos</a>
+          <a href="#uso"><span>02</span>Uso de la información</a>
+          <a href="#proteccion"><span>03</span>Protección de datos y terceros</a>
+          <a href="#cookies"><span>04</span>Uso de cookies</a>
+          <a href="#contacto"><span>05</span>Contacto sobre privacidad</a>
+        </nav>
+      </div>
     </section>
+    <div class="bf-width legal-section">
+      <section id="datos" tabindex="-1">
+        <h2><span>1.</span> Información que Recolectamos</h2>
+        <div>
+          <p>Para brindarte el mejor servicio en el diseño y desarrollo de tu proyecto digital, recolectamos los siguientes datos personales y de negocio:</p>
+          <ul>
+            <li>Nombre completo o razón social.</li>
+            <li>Correo electrónico y número de teléfono (WhatsApp).</li>
+            <li>Información general de tu empresa o proyecto.</li>
+            <li>Datos de facturación, procesados indirectamente a través de pasarelas seguras (Stripe, Mercado Pago).</li>
+          </ul>
+        </div>
+      </section>
+      <section id="uso" tabindex="-1">
+        <h2><span>2.</span> Uso de la Información</h2>
+        <div>
+          <p>Tus datos son utilizados exclusivamente para: proporcionarte cotizaciones personalizadas de software a medida, mantener comunicación sobre los avances de tu página web, automatización de procesos digitales, notificaciones sobre servicios SaaS y soporte técnico.</p>
+        </div>
+      </section>
+      <section id="proteccion" tabindex="-1">
+        <h2><span>3.</span> Protección de Datos y Terceros</h2>
+        <div>
+          <p>No vendemos, alquilamos ni compartimos tus datos con terceros no autorizados. Sin embargo, utilizamos proveedores externos certificados y seguros como <strong>Stripe</strong> y <strong>Mercado Pago</strong> estrictamente para el procesamiento de transacciones financieras.</p>
+        </div>
+      </section>
+      <section id="cookies" tabindex="-1">
+        <h2><span>4.</span> Uso de Cookies</h2>
+        <div>
+          <p>Nuestra plataforma digital utiliza cookies esenciales para analizar el tráfico del sitio, recordar las preferencias de los usuarios (como el idioma o cotizaciones en curso) y ofrecer una experiencia de usuario (UX) impecable.</p>
+        </div>
+      </section>
+      <section id="contacto" tabindex="-1">
+        <h2><span>5.</span> Contacto sobre Privacidad</h2>
+        <div>
+          <p>Si deseas rectificar, cancelar u oponerte al uso de tus datos (Derechos ARCO), por favor escríbenos directamente a: <a href="mailto:bryanf@bryanfdesign.com">bryanf@bryanfdesign.com</a>.</p>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer id="site-footer">
+    <div class="bf-width">
+      <div class="studio-columns">
+        <div class="studio-brand">
+          <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" loading="lazy" alt="BryanF Design" /></a>
+          <p><em>Diseño con intención</em>. Webs rápidas, claras y hechas a tu medida, desde México.</p>
+          <a href="https://access.bryanfdesign.com/">Acceso clientes <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+        </div>
+        <nav aria-label="Navegación del pie">
+          <p>Navegación</p>
+          <a href="/">Inicio</a>
+          <a href="/casos">Proyectos</a>
+          <a href="/conoceme">Conoce a Bryan</a>
+          <a href="/lumina">Lumina</a>
+          <a href="/contacto">Contacto</a>
+          <a href="/contacto#faq">Preguntas frecuentes</a>
+        </nav>
+        <nav aria-label="Servicios">
+          <p>Servicios</p>
+          <a href="/crear-web">Arma tu web</a>
+          <a href="/diseno-web-mexico">Diseño web</a>
+          <a href="/desarrollo-web-mexico">Desarrollo web</a>
+          <a href="/diseno-ux-ui-mexico">UX/UI</a>
+          <a href="/software-a-medida-mexico">Software a medida</a>
+          <a href="/mantenimiento-web-mexico">Mantenimiento web</a>
+        </nav>
+        <nav aria-label="Contacto y documentos">
+          <p>Contacto</p>
+          <a href="tel:+525663012505">+52 56 6301 2505</a>
+          <a href="mailto:bryanf@bryanfdesign.com">bryanf@<wbr />bryanfdesign.com</a>
+          <a href="https://wa.me/525663012505">WhatsApp directo <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/privacidad">Aviso de privacidad</a>
+          <a href="/terminos">Términos y condiciones</a>
+        </nav>
+      </div>
+      <div class="studio-signature" aria-hidden="true">
+        <span>BryanF <em>Design</em></span>
+        <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="" />
+      </div>
+      <div class="studio-bottom"><span>© BryanF Design</span><a href="#inicio">Volver arriba ↑</a></div>
+    </div>
+  </footer>
 </body>
 </html>

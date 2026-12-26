@@ -5,30 +5,40 @@ import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDown, ArrowRight, ArrowUpRight, Calculator, MessageCircle, RotateCcw, Send, X } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { ArrowUpRight, Calculator, MessageCircle, RotateCcw, Send, X } from "lucide-react";
+import { StoryArrow } from "@/components/ui/story-arrow";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
 
 import { cn } from "@/lib/utils";
+import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useFooterInView } from "@/lib/use-footer-in-view";
 import { useLanguage } from "@/lib/i18n/context";
+import { DICTIONARIES, type Dictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/locales";
+import { STUDIO_FACTS, BARBER_OS_PLAN, ENTRY_SERVICE_PRICES, SECTION_PRICE } from "@/lib/catalog";
 import { useConfiguratorInView } from "@/lib/use-configurator-in-view";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { trackEvent } from "@/lib/analytics";
-import { mobileShot, projects } from "@/lib/projects";
+import { projectCoverMobile, projects } from "@/lib/projects";
 import {
-  LUMINA_PAGES,
   LUMINA_QUOTE_EVENT,
-  LUMINA_SECTIONS,
   actionsPrompt,
   catalogPrompt,
   currentSectionLabel,
   extractActions,
   isLuminaAction,
+  luminaActionHref,
+  mentionedProjects,
+  modulePrice,
+  mxn,
+  planPrice,
   quoteHref,
+  requestedDestination,
   type LuminaAction,
   type LuminaPage,
   type LuminaQuote,
   type LuminaSection,
+  type RequestedDestination,
 } from "@/lib/lumina-actions";
 
 type Mood = "Normal" | "Enfocada" | "Duda" | "Offline";
@@ -68,7 +78,36 @@ function MoodAvatar({ mood, sizes, reducedMotion }: { mood: Mood; sizes: string;
   return <Image src={MOOD_IMG[mood]} alt="" fill sizes={sizes} unoptimized className="object-cover" />;
 }
 
-const WHATSAPP_NUMBER = "525663012505";
+const NAV_SECONDS = 5;
+
+function RouteNotice({ label, copy, cancel }: {
+  label: string;
+  copy: Dictionary["notFound"];
+  cancel: () => void;
+}) {
+  const [seconds, setSeconds] = useState(NAV_SECONDS);
+  useEffect(() => {
+    const timer = window.setInterval(() => setSeconds(n => Math.max(1, n - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div className="mx-3 mt-2 flex shrink-0 items-center gap-1 rounded-2xl bg-cream/10 pl-2 text-xs font-medium text-cream sm:text-sm">
+      <span className="grid shrink-0 place-items-center text-lime [--arrow-size:1.6rem]">
+        <StoryArrow progress={seconds / NAV_SECONDS} />
+      </span>
+      <span role="status" className="sr-only">{label} · {copy.redirecting(NAV_SECONDS)}</span>
+      <span aria-hidden className="min-w-0 flex-1 px-1">{copy.redirecting(seconds)}</span>
+      <button
+        type="button"
+        className="min-h-11 max-w-[47%] rounded-2xl px-2 font-semibold text-lime hover:underline sm:px-3"
+        onClick={cancel}
+      >
+        {copy.stay}
+      </button>
+    </div>
+  );
+}
+
 const projectBySlug = new Map(projects.map((p) => [p.slug, p]));
 
 function buildSystemPrompt(languageName: string, section: string) {
@@ -77,8 +116,11 @@ Hablas en primera persona, con el tono de Bryan: cálido, cercano y directo, com
 Tu trabajo: guiar al visitante a la parte del sitio que responde lo que pregunta y ayudarle a cerrar su proyecto aunque Bryan no esté conectado.
 
 Lo que hacemos: diseño UX/UI, desarrollo web, landing pages, tiendas en línea, SEO técnico, mantenimiento, automatización y sistemas a medida (como el sistema para barberías).
-Quién está detrás: Bryan, fundador y dueño de BryanF Design; su historia y experiencia están en la página Conóceme.
-Tiempos: desde 3 días hábiles cuando la información está completa.
+Quién está detrás: Bryan Fernando López, diseñador UX/UI, desarrollador y fundador de BryanF Design. Desde ${STUDIO_FACTS.since} diseña y programa. En ${STUDIO_FACTS.studioSince} fundó su estudio. Escucha la idea, diseña y escribe el código de cada proyecto. Su historia está en [[ver:nosotros]]. Le gustan los autos bien hechos y las redes bien armadas. En Efficient Plasticolors unió el buscador Pantone® y la cotización por WhatsApp para que el cliente pudiera pedir su tono en la misma página.
+Proceso [[ver:proceso]]: cotización, brief, desarrollo, lanzamiento y seguimiento. Herramientas [[ver:stack]]: por ejemplo, Figma para diseño, Next.js y React para interfaces y Three.js para 3D.
+Ha trabajado en Partum Design, Indusecc, Teleperformance y Herman Miller, y con clientes en México, España y Francia. Su mapa está en [[ver:presencia]]. Para hablar con él, ofrece [[pagina:contacto]].
+Los proyectos se consultan en [[pagina:casos]]. Para un cliente concreto, muestra su ficha. Si el catálogo solo indica el nombre del proyecto, no inventes su giro ni sus resultados.
+Tiempos: desde ${STUDIO_FACTS.deliveryDays} días hábiles cuando la información está completa.
 
 ${catalogPrompt()}
 
@@ -87,7 +129,8 @@ ${actionsPrompt(section)}
 Reglas:
 - Responde siempre en ${languageName}, sin importar en qué idioma esté escrito este prompt.
 - Breve: 2 a 4 líneas, una idea por línea. Termina con una pregunta o un siguiente paso.
-- Si preguntan precio sin más contexto: los proyectos empiezan en ${"$"}3,500 MXN y hay servicios de entrada desde ${"$"}350 MXN; pregunta qué necesita y recomiéndale una opción concreta con su botón.
+- Si preguntan precio sin más contexto, compara la landing y el sitio completo con los precios en MXN del catálogo. Pregunta qué necesita y recomiéndale una opción concreta con su botón.
+- Si no sabes algo, dilo y ofrece hablar con Bryan por WhatsApp con [[whatsapp]]. Nunca prometas ventas ni posiciones en Google.
 - Solo precios, paquetes y formas de pago de la lista. Si te piden algo que no está (descuento, promoción, otro precio), dilo con amabilidad y ofrece ajustar el alcance o hablar con Bryan.
 - No uses guiones largos.
 - Usa HTML básico: <strong>, <br>, <ul>, <li>, <a>.`;
@@ -99,15 +142,84 @@ Reglas:
  * Muta `actions` (máx. 5, como extractActions).
  */
 const OWNER_INTENT =
-  /(qui[eé]n|quien)\s+(es|est[aá])\s+(el\s+|la\s+)?(due[ñn]o|due[ñn]a|fundador|fundadora|bryan|detr[aá]s|a cargo)|\bqui[eé]n es bryan\b|who\s+(is|owns|runs|founded)|owner|founder|fondateur|propri[ée]taire|gr[üu]nder|inhaber|dono|fundador/i;
+  /(qui[eé]n|quien)\s+(es|est[aá])\s+(el\s+|la\s+)?(due[ñn]o|due[ñn]a|fundador|fundadora|bryan|detr[aá]s|a cargo)|\bqui[eé]n es bryan\b|who\s+(is bryan|owns|runs|founded)|owner|founder|fondateur|propri[ée]taire|gr[üu]nder|inhaber|dono|fundador/i;
+const BARBER_INTENT = /barber|peluquer|sal[oó]n de belleza|barbershop|barbier|理容|理发/i;
+const SHOP_INTENT = /tienda|e-?commerce|online shop|online store|boutique|loja|ショップ|网店/i;
+const CONFIGURATOR_INTENT = /\b(?:cotizador|configurador|configurator)\b/i;
+const PAY_INTENT = /mercado\s*pago|tarjetas?\b(?!\s+(de presentaci[oó]n|digital|imprimible))|spei|transferencia|c[oó]mo (se )?pag|formas? de pago|\b(?:pagos?|pagar)\b|pay with|payment|paiement|zahl|pagamento|支払|付款/i;
+const PRICE_INTENT = /cu[aá]nto (cuesta|vale|cobras)|precio|cost|price|prix|preis|preço|料金|多少钱|landing|coûte|custa|いくら/i;
+const WANT_INTENT = /quiero (armar |crear )?(mi|una?) (p[aá]gina|web|sitio)|cotiza(r|ci[oó]n)?( (una?|mi) (web|sitio|p[aá]gina))?[.!?]*$|i want (to build )?(my|a) (website|site)|je veux (créer )?mon site|quero (montar )?meu site|ich möchte meine website|サイトを作りたい|我想定制网站/i;
+const EXAMPLES_INTENT = /ejemplos?|proyectos?|portafolio|portfolio|projects?|projets?|projetos?|実績|项目/i;
+const MAP_INTENT = /(?:d[oó]nde|pa[ií]ses|ciudades|lugares|empresas).*(?:trabaj|cliente|proyecto)|mapa|where.*work|which countries|pays.*travaill|pa[ií]ses.*trabalh/i;
+const CONTACT_INTENT = /contact|hablar con bryan|escribirle a bryan|whats ?app|correo de bryan|tel[eé]fono|e-?mail|talk to bryan|kontakt|連絡|联系/i;
+const HELP_INTENT = /ay[uú]da|qu[eé] (?:haces|puedes hacer)|preguntas frecuentes|dudas|faq|help|aide|ajuda|hilfe|ヘルプ|帮助/i;
+const TIME_INTENT = /tarda|tiempos?|plazos?|cu[aá]ndo|how long|wie lange|combien de temps|quanto tempo|何日|多久/i;
 const BUDGET_INTENT =
   /(\$\s?\d|\d[\d,.]*\s*(mxn|pesos|mil)\b|presupuesto|budget|caro|car[ií]simo|no me alcanza|muy justo|se me hace justo|expensive|cher|teuer|caro demais)/i;
 
+/** Intención de la pregunta (para medir qué preguntas llevan a qué sección). */
+function intentOf(userText: string) {
+  if (MAP_INTENT.test(userText)) return "presencia";
+  if (OWNER_INTENT.test(userText)) return "bryan";
+  if (BARBER_INTENT.test(userText)) return "barberias";
+  if (PAY_INTENT.test(userText)) return "pago";
+  if (TIME_INTENT.test(userText)) return "tiempos";
+  if (WANT_INTENT.test(userText)) return "quiero_pagina";
+  if (PRICE_INTENT.test(userText) || BUDGET_INTENT.test(userText)) return "precio";
+  if (EXAMPLES_INTENT.test(userText)) return "proyectos";
+  if (CONTACT_INTENT.test(userText)) return "contacto";
+  if (HELP_INTENT.test(userText)) return "ayuda";
+  return "otra";
+}
+
 function ensureIntentActions(userText: string, actions: LuminaAction[]) {
   const has = (kind: LuminaAction["kind"]) => actions.some((a) => a.kind === kind);
-  if (OWNER_INTENT.test(userText) && !actions.some((a) => a.kind === "page" && a.page === "conoceme")) {
-    if (actions.length < 5) actions.unshift({ kind: "page", page: "conoceme" });
+  const hasGo = (section: LuminaSection) => actions.some((a) => a.kind === "go" && a.section === section);
+  const hasPage = (page: LuminaPage) => actions.some((a) => a.kind === "page" && a.page === page);
+  if (MAP_INTENT.test(userText) && !hasGo("presencia") && actions.length < 5) actions.unshift({ kind: "go", section: "presencia" });
+  if (CONTACT_INTENT.test(userText) && !hasPage("contacto") && actions.length < 5) actions.push({ kind: "page", page: "contacto" });
+  for (const project of mentionedProjects(userText)) {
+    if (actions.length >= 5 || actions.filter((a) => a.kind === "project").length >= 3) break;
+    if (!actions.some((a) => a.kind === "project" && a.slug === project.slug)) {
+      actions.push({ kind: "project", slug: project.slug });
+    }
   }
+  if (OWNER_INTENT.test(userText)) {
+    if (!hasGo("nosotros") && actions.length < 5) actions.unshift({ kind: "go", section: "nosotros" });
+  }
+  if (BARBER_INTENT.test(userText) && !hasPage("barberias") && actions.length < 5) {
+    actions.unshift({ kind: "page", page: "barberias" });
+  }
+  if (
+    CONFIGURATOR_INTENT.test(userText) && !hasGo("configurador") &&
+    !hasPage("cotizador") && !has("quote") && actions.length < 5
+  ) {
+    actions.push({ kind: "go", section: "configurador" });
+  }
+  // Preguntas de pago: siempre a la sección de pago (antes que cualquier otra).
+  if (!SHOP_INTENT.test(userText) && PAY_INTENT.test(userText) && !hasGo("pago") && actions.length < 5) {
+    actions.unshift({ kind: "go", section: "pago" });
+  }
+  if (WANT_INTENT.test(userText)) {
+    if (!has("quote") && actions.length < 5) actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
+    if (!has("whatsapp") && actions.length < 5) actions.push({ kind: "whatsapp" });
+  }
+  // "¿Cuánto cuesta…?" lleva a la sección de precios (las tarjetas), aunque
+  // el modelo también haya armado una cotización.
+  if (
+    PRICE_INTENT.test(userText) &&
+    !WANT_INTENT.test(userText) &&
+    !BARBER_INTENT.test(userText) &&
+    !has("go") &&
+    actions.length < 5
+  ) {
+    actions.unshift({ kind: "go", section: "precios" });
+  }
+  if (EXAMPLES_INTENT.test(userText) && !has("project") && !has("page") && actions.length < 5) {
+    actions.push({ kind: "page", page: "casos" });
+  }
+  // Nunca sin siguiente paso: si no quedó ningún botón, WhatsApp con Bryan.
+  if (!actions.length) actions.push({ kind: "whatsapp" });
   if (BUDGET_INTENT.test(userText) && !has("quote") && !has("go") && !has("page") && actions.length < 5) {
     actions.push({ kind: "go", section: "precios" });
   }
@@ -118,6 +230,168 @@ interface Msg {
   content: string;
   /** Botones que Lumina dejó con su respuesta (ver lib/lumina-actions). */
   actions?: LuminaAction[];
+}
+
+// Solo propone una configuración. El usuario elige si quiere aplicarla.
+function quoteForQuestion(text: string, t: Dictionary) {
+  const shop = SHOP_INTENT.test(text);
+  const plan = shop || /(?:sitio|web|p[aá]gina) (?:complet[ao]|a (?:la )?medida)|full website/i.test(text) ? "full"
+    : /actualiza|renovaci[oó]n|renovar (?:mi |la )?web/i.test(text) ? "update"
+    : /mantenimiento|maintenance|manutenç[aã]o|wartung|保守|维护/i.test(text) ? "maintenance"
+    : /landing/i.test(text) ? "landing" : null;
+  if (!plan) return null;
+  const modules: (keyof typeof t.configurator.modules)[] = shop ? ["ecommerce"] : [];
+  const onlinePayments = /(?:con |aceptar |y )pagos?|pasarela|cobrar en l[ií]nea|with payments|avec paiement|com pagamentos|mit zahlungen|決済|在线支付/i;
+  if (onlinePayments.test(text) && !/sin (?:pasarela|pagos?)|without payments/i.test(text)) {
+    modules.push("payments");
+  }
+  const extra = text.match(/\b(\d+)\s+(?:secci(?:[oó]n|ones) (?:extra|adicional)|extra sections?)/i);
+  const sections = Math.min(10, Number(extra?.[1] || 0));
+  const mode = /anticipo|50\s?%/i.test(text) ? "anticipo" : /pago completo|liquidaci[oó]n/i.test(text) ? "liquidacion" : undefined;
+  const quote: LuminaQuote = { plan, modules, sections, mode };
+  const total = planPrice(plan) + modules.reduce((sum, id) => sum + modulePrice(id), 0) + sections * SECTION_PRICE;
+  const scope = [t.configurator.plans[plan].name, ...modules.map(id => t.configurator.modules[id])];
+  if (sections) scope.push(t.configurator.additionalSectionsLabel(sections));
+  const detail = /incluye|include|comprend|inclus|enthält|含/i.test(text)
+    ? t.configurator.plans[plan].includes.join(" · ")
+    : t.configurator.plans[plan].desc;
+  const content = `${scope.join(" + ")}<br><strong>${mxn(total)}</strong><br>${detail}`;
+  return { content, quote };
+}
+
+// Sin clave o con un fallo de red, la guía ofrece las mismas respuestas
+// verificadas y los mismos destinos que el sitio, en el idioma seleccionado.
+function guideReply(question: string, t: Dictionary, locale: Locale, destination: RequestedDestination | null): Msg {
+  const { pricing, faq, lumina } = t.v2;
+  const { quick } = t.lumina;
+  const actions: LuminaAction[] = [];
+  const intent = intentOf(question);
+  const section = destination?.kind === "go" ? destination.section : null;
+  const page = destination?.kind === "page" ? destination.page : null;
+  const namedProjects = mentionedProjects(question);
+  const estimate = quoteForQuestion(question, t);
+  const service = t.entryServices.items.find((item) =>
+    item.question === question || question.toLowerCase().includes(item.name.toLowerCase())
+  );
+  const matchedFaq = [...faq.items, ...t.faq.items.map(({ title, content }) => ({ q: title, a: content }))]
+    .find(({ q }) => q.toLowerCase() === question.toLowerCase());
+  const price = (plan: string) => mxn(planPrice(plan));
+  let content: string;
+  if (service) {
+    const entry = ENTRY_SERVICE_PRICES.find(({ id }) => id === service.id);
+    const amount = entry ? mxn(entry.price) : service.price;
+    content = `<strong>${service.name}</strong><br>${service.desc}<br>${entry?.from ? t.entryServices.fromPrice(amount) : amount}`;
+    if (service.id === "landingEsencial") {
+      actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
+    }
+  } else if (section === "presencia" || intent === "presencia") {
+    content = locale === "es"
+      ? "Bryan ha trabajado en Partum Design, Indusecc, Teleperformance y Herman Miller. Hoy colabora con clientes en <strong>México, España y Francia</strong>."
+      : t.world.subtitle;
+    actions.push({ kind: "go", section: "presencia" }, { kind: "page", page: "casos" });
+  } else if (section === "nosotros" || question === lumina.chips[0] || intent === "bryan") {
+    content = locale === "es"
+      ? `<strong>Bryan Fernando López</strong> empezó a diseñar y programar en ${STUDIO_FACTS.since}. En ${STUDIO_FACTS.studioSince} fundó BryanF Design.<br>Hoy él mismo escucha tu idea, diseña tu sitio y escribe el código.`
+      : `<strong>Bryan Fernando López</strong> · ${t.about.role}<br>“${t.v2.about.line}”`;
+    actions.push({ kind: "go", section: "nosotros" }, { kind: "go", section: "proceso" });
+  } else if (section === "proceso" || /proceso de trabajo|c[oó]mo (?:trabaja|trabajan|trabajas)\b/i.test(question)) {
+    content = locale === "es"
+      ? "Primero Bryan te propone un alcance y un precio. Después hablan de tu cliente ideal para definir el contenido. Él diseña, programa y publica tu sitio, y te acompaña durante el primer mes."
+      : t.process.steps.map(step => step.title).join(" → ");
+    actions.push({ kind: "go", section: "proceso" }, { kind: "go", section: "stack" });
+  } else if (section === "stack" || /herramientas|tecnolog[ií]as|lenguajes|\bstack\b|what tools/i.test(question)) {
+    content = locale === "es"
+      ? "Bryan diseña en <strong>Figma</strong> y programa con React, Next.js y TypeScript. Para escenas en 3D, como el globo de esta web, usa Three.js."
+      : `${t.stack.title}<br>Figma · React · Next.js · TypeScript · Three.js`;
+    actions.push({ kind: "go", section: "stack" }, { kind: "page", page: "casos" });
+  } else if (locale === "es" && /(?:qu[eé] le (?:gusta|inspira)|qu[eé] inspira a bryan|qu[eé] lo inspira)/i.test(question)) {
+    content = "A Bryan le gustan los autos bien hechos y las redes bien armadas. En <strong>Efficient Plasticolors</strong> conectó un buscador Pantone® con WhatsApp para que puedas encontrar tu tono y pedir una cotización sin salir de la página.";
+    actions.push({ kind: "project", slug: "efficientplasticolors-com" }, { kind: "go", section: "nosotros" });
+  } else if (namedProjects.length || page === "casos" || question === quick[1] || intent === "proyectos") {
+    const list = namedProjects.length ? namedProjects : projects.filter(p => p.featured);
+    const examples = list.slice(0, 3);
+    content = examples.length === 1
+      ? `<strong>${examples[0].name}</strong><br>${t.projects.descs[examples[0].slug] || examples[0].desc || t.nav.proyectos}`
+      : `<strong>${t.nav.proyectos}</strong><br>${examples.map(p => p.name).join(" · ")}`;
+    for (const project of examples) actions.push({ kind: "project", slug: project.slug });
+    actions.push({ kind: "page", page: "casos" });
+  } else if (page === "contacto" || intent === "contacto") {
+    content = `<strong>${t.pages.contacto.title}</strong><br>${t.pages.contacto.whatsapp} +${STUDIO_FACTS.whatsapp}<br>bryanf@bryanfdesign.com`;
+    actions.push({ kind: "page", page: "contacto" });
+  } else if (section === "faq" || intent === "ayuda") {
+    content = locale === "es"
+      ? "Puedo explicarte los precios, mostrarte proyectos o ayudarte a configurar tu web. ¿Qué necesitas?"
+      : t.lumina.greeting;
+    actions.push({ kind: "go", section: "faq" }, { kind: "go", section: "precios" }, { kind: "page", page: "contacto" });
+  } else if (section === "configurador" || (CONFIGURATOR_INTENT.test(question) && intent !== "pago" && !estimate)) {
+    content = t.configurator.subtitle;
+    actions.push({ kind: "go", section: "configurador" });
+  } else if (section === "servicios") {
+    content = t.entryServices.subtitle;
+    actions.push({ kind: "go", section: "servicios" });
+  } else if (intent === "barberias") {
+    const { monthly, trialDays } = BARBER_OS_PLAN;
+    const trial = {
+      es: `al mes · ${trialDays} días de prueba gratis`,
+      en: `per month · ${trialDays}-day free trial`,
+      de: `pro Monat · ${trialDays} Tage kostenlos testen`,
+      fr: `par mois · ${trialDays} jours d’essai gratuit`,
+      pt: `por mês · ${trialDays} dias de teste grátis`,
+      ja: `/月 · ${trialDays}日間無料体験`,
+      zh: `/月 · 免费试用 ${trialDays} 天`,
+    };
+    content = `<strong>Barber OS</strong><br>$${monthly} MXN ${trial[locale]}`;
+    actions.push({ kind: "page", page: "barberias" });
+  } else if (estimate && intent !== "tiempos" && (intent !== "pago" || estimate.quote.modules.includes("payments"))) {
+    content = estimate.content;
+    actions.push({ kind: "quote", quote: estimate.quote });
+  } else if (question === lumina.chips[2] || intent === "pago") {
+    content = pricing.micro.slice(1).join(".<br>");
+    actions.push({ kind: "go", section: "pago" });
+  } else if (matchedFaq && intent === "otra") {
+    content = matchedFaq.a;
+    actions.push({ kind: "page", page: "contacto" });
+  } else if (intent === "tiempos") {
+    content = faq.items[0].a;
+    actions.push({ kind: "go", section: "proceso" });
+  } else if (/software|sistema a medida|custom system|logiciel|ソフトウェア|软件/i.test(question)) {
+    content = faq.items[1].a;
+    actions.push({ kind: "go", section: "precios" });
+  } else if (question === quick[2] || intent === "quiero_pagina") {
+    content = `<strong>${pricing.plans.landing.name} · ${price("landing")}</strong><br>${faq.items[2].a}`;
+    actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
+  } else if (/servicio|service|leistung|serviço|サービス|服务/i.test(question)) {
+    content = locale === "es"
+      ? "Bryan diseña y desarrolla páginas web, tiendas en línea y software a medida. También ofrece tarjetas digitales, firmas de correo y mantenimiento."
+      : Object.values(pricing.plans).map(p => p.name).join(" · ");
+    actions.push({ kind: "go", section: "precios" }, { kind: "go", section: "servicios" });
+  } else if (section === "precios" || question === quick[0] || question === lumina.chips[1] || intent === "precio") {
+    content = `${pricing.plans.landing.name} · <strong>${price("landing")}</strong><br>${pricing.plans.site.name} · <strong>${price("full")}</strong><br>${pricing.micro[1]}`;
+    actions.push({ kind: "go", section: "precios" }, { kind: "go", section: "configurador" });
+  } else if (/hola|buen[oa]s|hello|^hi\b|bonjour|hallo|olá|こんにちは|你好/i.test(question)) {
+    content = t.configurator.subtitle;
+    actions.push({ kind: "go", section: "precios" }, { kind: "go", section: "servicios" });
+  } else {
+    content = locale === "es"
+      ? "No tengo ese dato. ¿Quieres revisar las preguntas frecuentes o consultarlo directamente con Bryan?"
+      : t.lumina.errorFallback;
+    actions.push({ kind: "go", section: "faq" }, { kind: "page", page: "contacto" });
+  }
+  if (!destination && actions.length < 3) actions.push({ kind: "whatsapp" });
+  return { role: "assistant", content: sanitizeHtml(content), actions };
+}
+
+// Límites de /api/openai-chat: el historial mostrado no se recorta.
+function requestHistory(system: string, messages: Msg[]) {
+  const recent: Pick<Msg, "role" | "content">[] = [];
+  let budget = 16_000 - system.length;
+  for (let i = messages.length - 1; i >= 0 && recent.length < 29; i--) {
+    const { role, content } = messages[i];
+    if (content.length > budget) break;
+    recent.unshift({ role, content });
+    budget -= content.length;
+  }
+  return [{ role: "system", content: system }, ...recent];
 }
 
 // sessionStorage, not localStorage: the conversation should survive a reload
@@ -141,7 +415,8 @@ function readStoredMessages(): Msg[] | null {
       )
     ) {
       return (parsed as Msg[]).map((message) => ({
-        ...message,
+        role: message.role,
+        content: message.role === "assistant" ? sanitizeHtml(message.content) : message.content,
         actions: Array.isArray(message.actions) ? message.actions.filter(isLuminaAction) : undefined,
       }));
     }
@@ -181,7 +456,7 @@ function sanitizeHtml(html: string): string {
       const isSafeHref =
         el.tagName === "A" &&
         name === "href" &&
-        !/^\s*javascript:/i.test(attr.value);
+        /^(?:https:\/\/|\/(?![\\/])|#)/i.test(attr.value);
       if (!isSafeHref) el.removeAttribute(attr.name);
     });
     if (el.tagName === "A") {
@@ -192,17 +467,18 @@ function sanitizeHtml(html: string): string {
   return tpl.innerHTML;
 }
 
-/** Teléfono = la hoja de chat ocupa toda la pantalla (por debajo de `sm`). */
-function useIsPhone() {
-  const [isPhone, setIsPhone] = useState(false);
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia(query).matches
+  );
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
-    const update = () => setIsPhone(mq.matches);
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
-  return isPhone;
+  }, [query]);
+  return matches;
 }
 
 /**
@@ -237,9 +513,6 @@ function useVisualViewportBox(enabled: boolean) {
   }, [enabled]);
   return box;
 }
-
-/** Al llegar a /crear-web desde "Ver mi cotización armada", el chat reaparece. */
-const REOPEN_KEY = "bryanf_lumina_reopen";
 
 /**
  * ¿El resumen de pago del cotizador (#cotizador-resumen) está en pantalla?
@@ -279,11 +552,11 @@ function usePayZoneVisible() {
   return visible;
 }
 
-/** true cuando el héroe (#home) ya quedó arriba; sin héroe, siempre true. */
+/** La sugerencia espera hasta que la portada haya salido de la pantalla. */
 function usePastHero() {
   const [past, setPast] = useState(false);
   useEffect(() => {
-    const hero = document.getElementById("home");
+    const hero = document.querySelector('#home, #bryan, [aria-labelledby="page-title"], [data-quote-hero]');
     if (!hero) {
       setPast(true);
       return;
@@ -297,17 +570,40 @@ function usePastHero() {
   return past;
 }
 
-export function LuminaChat() {
-  const { t } = useLanguage();
+function scrollToSection(target: HTMLElement, focus: boolean, reduced: boolean) {
+  target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+  if (focus) {
+    if (!target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
+  }
+  if (reduced) return;
+  target.classList.remove("lumina-spot");
+  void target.offsetWidth;
+  target.classList.add("lumina-spot");
+  window.setTimeout(() => target.classList.remove("lumina-spot"), 2000);
+}
+
+export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
+  const language = useLanguage();
+  const locale = spanishOnly ? "es" : language.locale;
+  const t = DICTIONARIES[locale];
   const reducedMotion = useReducedMotionPreference();
   const [open, setOpen] = useState(false);
   const configuratorInView = useConfiguratorInView();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [guideMode, setGuideMode] = useState(false);
+  const requestRef = useRef<AbortController | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => () => requestRef.current?.abort(), []);
   const [mood, setMood] = useState<Mood>("Normal");
   const [teaser, setTeaser] = useState(false);
   const [teaserDue, setTeaserDue] = useState(false);
-  const isPhone = useIsPhone();
+  const isPhone = useMediaQuery("(max-width: 639px)");
+  const compact = useMediaQuery("(max-width: 1023px)");
   const pastHero = usePastHero();
   const router = useRouter();
   const pathname = usePathname();
@@ -315,21 +611,22 @@ export function LuminaChat() {
   // si no cabe, se recoge en la píldora): nunca tapa los botones de pago.
   const payZoneVisible = usePayZoneVisible();
   const [dockLeft, setDockLeft] = useState(false);
-  // Texto especial para la burbuja (p. ej. "Tu cotización ya está armada").
-  const [teaserText, setTeaserText] = useState<string | null>(null);
   // /lumina: el chat real vive dentro de la página (#lumina-chat-inline) en
   // vez de un diálogo flotante encima de una maqueta.
   const [inlineHost, setInlineHost] = useState<HTMLElement | null>(null);
-  const [inlineVisible, setInlineVisible] = useState(false);
   const inlineHostRef = useRef<HTMLElement | null>(null);
   inlineHostRef.current = inlineHost;
   const viewportBox = useVisualViewportBox(open && isPhone);
+  const greeting = locale === "es"
+    ? "¿Te cuento la historia de <strong>Bryan</strong>, te enseño sus proyectos o cotizamos tu web?"
+    : t.lumina.greeting;
   const [messages, setMessages] = useState<Msg[]>([
-    { role: "assistant", content: t.lumina.greeting },
+    { role: "assistant", content: greeting },
   ]);
   const [messagesRestored, setMessagesRestored] = useState(false);
   const [retryText, setRetryText] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const afterCloseRef = useRef<(() => void) | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
@@ -337,15 +634,16 @@ export function LuminaChat() {
   const openRef = useRef(open);
   openRef.current = open;
   const footerInView = useFooterInView();
-  const footerInViewRef = useRef(footerInView);
-  footerInViewRef.current = footerInView;
 
   const restoreChatFocus = useCallback(() => {
     window.setTimeout(() => {
-      const target = footerInViewRef.current
-        ? document.querySelector<HTMLElement>('footer a[href], footer button:not([disabled])')
-        : fabRef.current;
-      target?.focus();
+      if (openRef.current) return;
+      const opener = openerRef.current;
+      if (opener?.isConnected && opener !== fabRef.current && !opener.closest("[inert]")) {
+        opener.focus({ preventScroll: true });
+        if (document.activeElement === opener) return;
+      }
+      fabRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -382,20 +680,11 @@ export function LuminaChat() {
     return () => window.clearTimeout(id);
   }, [pathname]);
   useEffect(() => {
-    if (!inlineHost) {
-      setInlineVisible(false);
-      return;
-    }
-    setOpen(false);
-    const io = new IntersectionObserver(([entry]) => setInlineVisible(entry.isIntersecting), {
-      threshold: 0.2,
-    });
-    io.observe(inlineHost);
-    return () => io.disconnect();
+    if (inlineHost) setOpen(false);
   }, [inlineHost]);
 
-  // El resumen de pago entra en pantalla con el chat abierto: el panel se
-  // muda a la izquierda; si la pantalla es angosta (no hay dónde), se recoge.
+  // Si el resumen está visible, mover el panel a la izquierda donde quepa.
+  // El acceso de ayuda del paso de pago también funciona en tabletas angostas.
   useEffect(() => {
     if (!open) {
       setDockLeft(false);
@@ -403,37 +692,7 @@ export function LuminaChat() {
     }
     if (isPhone || !payZoneVisible || dockLeft) return;
     if (window.innerWidth >= 768) setDockLeft(true);
-    else setOpen(false);
   }, [open, isPhone, payZoneVisible, dockLeft]);
-
-  // Llegando desde "Ver mi cotización armada" (otra página): el chat vuelve
-  // a abrirse con su historial. En teléfono la hoja taparía la cotización,
-  // así que reaparece como burbuja que la reabre con un toque.
-  useEffect(() => {
-    let flag: string | null = null;
-    try {
-      flag = window.sessionStorage.getItem(REOPEN_KEY);
-      window.sessionStorage.removeItem(REOPEN_KEY);
-    } catch {
-      /* sessionStorage bloqueado */
-    }
-    if (!flag) return;
-    const phone = window.matchMedia("(max-width: 639px)").matches;
-    // Llegando a otra página que Lumina abrió: en teléfono se deja ver la
-    // página (la burbuja sigue a un toque); en escritorio el chat la acompaña.
-    if (flag === "page" && phone) return;
-    const timer = window.setTimeout(() => {
-      markTeased();
-      if (phone) {
-        setTeaserText(t.lumina.quoteReady);
-        setTeaser(true);
-      } else {
-        setOpen(true);
-      }
-    }, 700);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Ancho real del botón: el dock de WhatsApp se acomoda a su lado en escritorio.
   useEffect(() => {
@@ -496,15 +755,19 @@ export function LuminaChat() {
   useEffect(() => {
     setMessages((prev) =>
       prev.length === 1 && prev[0].role === "assistant"
-        ? [{ role: "assistant", content: t.lumina.greeting }]
+        ? [{ role: "assistant", content: greeting }]
         : prev
     );
-  }, [t.lumina.greeting]);
+  }, [greeting]);
 
-  // Al final de la conversación al abrir, con cada mensaje y cuando el
-  // teclado del teléfono encoge la hoja (el último mensaje no se esconde).
+  // En una pantalla corta, el principio de la respuesta tiene prioridad
+  // sobre los botones. Scroll local para no desplazar la página de fondo.
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    const log = scrollRef.current;
+    if (!log) return;
+    const reply = log.querySelector<HTMLElement>("[data-last-reply]");
+    const start = reply ? reply.getBoundingClientRect().top - log.getBoundingClientRect().top + log.scrollTop - 12 : log.scrollHeight;
+    log.scrollTo({ top: messages.length === 1 ? 0 : start });
   }, [messages, open, loading, viewportBox?.height, inlineHost]);
 
   useEffect(() => {
@@ -586,8 +849,7 @@ export function LuminaChat() {
   }, [open, isPhone, restoreChatFocus]);
 
   // Burbuja proactiva: saluda una sola vez si aún no abrieron el chat. Llega
-  // a los 12.5 s (el aviso de idioma se va a los 11.2 s) y, en teléfono, solo
-  // cuando el héroe ya quedó atrás para no tapar su contenido.
+  // a los 12.5 s, solo en escritorio y fuera de la portada.
   useEffect(() => {
     try {
       hasTeasedRef.current =
@@ -601,7 +863,7 @@ export function LuminaChat() {
     return () => window.clearTimeout(dueAt);
   }, []);
 
-  const quietTeaser = !!inlineHost || !!pathname?.startsWith("/crear-web");
+  const quietTeaser = compact || !!inlineHost || !!pathname?.startsWith("/crear-web");
   useEffect(() => {
     if (!teaserDue || hasTeasedRef.current || open || configuratorInView || quietTeaser) return;
     // Nunca encima del hero (ahí taparía la tarjeta destacada o los CTA).
@@ -610,16 +872,9 @@ export function LuminaChat() {
     setTeaser(true);
   }, [teaserDue, open, configuratorInView, isPhone, pastHero, quietTeaser]);
 
-  // El botón solo se aparta con el footer (que repite los contactos). Sobre
-  // el hero no tapa nada (queda en el canto del panel) y en el cotizador se
-  // queda compacto; en teléfono, dentro del cotizador, comparte fila con la
-  // barra del total y se aparta mientras se ven los botones de pago (CSS:
-  // `html.fab-config:not(.cfg-total-dock)` en globals.css).
-  // En /lumina, mientras el chat incrustado está a la vista, el botón sobra.
-  // Con el resumen de pago en pantalla también se aparta: su esquina caía
-  // sobre los enlaces del resumen (el panel abierto tiene su propia ×).
-  const hideFab =
-    (!open && footerInView) || (!!inlineHost && inlineVisible) || (payZoneVisible && !isPhone);
+  // El acceso se conserva al desplazarse, también al consultar el total.
+  // En el chat a pantalla completa o incrustado ya está la conversación.
+  const hideFab = (open && isPhone) || pathname === "/lumina" || !!inlineHost;
 
   // Si el botón de Lumina se oculta (footer, chat incrustado de /lumina), el
   // dock de WhatsApp baja a su lugar en vez de quedarse flotando con un hueco.
@@ -629,19 +884,15 @@ export function LuminaChat() {
     return () => root.classList.remove("lumina-fab-hidden");
   }, [hideFab]);
 
-  // La burbuja de "cotización armada" sí puede salir dentro del cotizador.
   const teaserShown =
-    teaser && !open && !footerInView && (!configuratorInView || teaserText !== null) && !inlineVisible;
+    teaser && !open && !hideFab && !footerInView && !configuratorInView && !compact && pastHero;
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("lumina:teaser", { detail: { open: teaserShown } }));
   }, [teaserShown]);
 
   // Se retira sola a los 7 s.
   useEffect(() => {
-    if (!teaser) {
-      setTeaserText(null);
-      return;
-    }
+    if (!teaser) return;
     const hideAt = window.setTimeout(() => setTeaser(false), 7_000);
     return () => window.clearTimeout(hideAt);
   }, [teaser]);
@@ -660,6 +911,7 @@ export function LuminaChat() {
   function openChat() {
     markTeased();
     if (!openRef.current) trackEvent("lumina_open", { source: teaser ? "teaser" : "fab" });
+    else cancelAutoNav();
     setTeaser(false);
     if (inlineHostRef.current) {
       focusInline();
@@ -667,8 +919,11 @@ export function LuminaChat() {
     }
     // Abrirlo con el resumen de pago a la vista: directo a la izquierda.
     if (!openRef.current && !isPhone && payZoneVisible && window.innerWidth >= 768) setDockLeft(true);
+    if (!openRef.current) {
+      afterCloseRef.current = null;
+      openerRef.current = fabRef.current;
+    }
     setOpen((o) => !o);
-    setTeaser(false);
     // Al abrir, de vuelta a su cara sonriente (salvo si sigue trabajando).
     setMood((m) => (m === "Enfocada" ? m : "Normal"));
   }
@@ -680,7 +935,12 @@ export function LuminaChat() {
   useEffect(() => {
     function onOpenEvent(e: Event) {
       markTeased();
-      if (!openRef.current) trackEvent("lumina_open", { source: "page" });
+      if (!openRef.current) {
+        afterCloseRef.current = null;
+        const opener = document.activeElement;
+        openerRef.current = opener instanceof HTMLElement && opener !== document.body ? opener : fabRef.current;
+        trackEvent("lumina_open", { source: "page" });
+      }
       setTeaser(false);
       const message = (e as CustomEvent<{ message?: string }>).detail?.message;
       if (inlineHostRef.current) {
@@ -689,137 +949,123 @@ export function LuminaChat() {
       }
       setOpen(true);
       setMood((m) => (m === "Enfocada" ? m : "Normal"));
-      if (message) window.setTimeout(() => sendRef.current(message), 350);
+      if (message) window.setTimeout(() => {
+        if (openRef.current) sendRef.current(message);
+      }, 350);
     }
     window.addEventListener("lumina:open", onOpenEvent);
     return () => window.removeEventListener("lumina:open", onOpenEvent);
   }, []);
 
-  async function send(text: string) {
+  async function send(text: string, retry = false) {
     const content = text.trim();
-    if (!content || loading) return;
+    if (!content || loading || requestRef.current) return;
     cancelAutoNav();
-    const userMsg: Msg = { role: "user", content };
-    const next = [...messages, userMsg];
+    // Reintentar sustituye la última respuesta local sin repetir la pregunta.
+    const next: Msg[] = retry
+      ? messages.slice(0, -1)
+      : [...messages, { role: "user", content }];
     setMessages(next);
-    setInput("");
+    if (!retry) setInput("");
+    setRetryText(null);
+    // Un destino inequívoco se responde desde el sitio sin depender de la
+    // latencia, disponibilidad o decisiones del modelo.
+    const destination = requestedDestination(content);
+    if (destination || guideMode) {
+      setMessages([...next, guideReply(content, t, locale, destination)]);
+      setMood("Normal");
+      if (destination) scheduleAutoNav(destination);
+      return;
+    }
     setLoading(true);
     setMood("Enfocada");
-    setRetryText(null);
+    const controller = new AbortController();
+    requestRef.current = controller;
+    const timer = window.setTimeout(() => controller.abort(), 18_000);
     try {
+      const system = buildSystemPrompt(t.lumina.languageInstruction, currentSectionLabel());
       const res = await fetch("/api/openai-chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: "system",
-              content: buildSystemPrompt(t.lumina.languageInstruction, currentSectionLabel()),
-            },
-            ...next.map((m) => ({ role: m.role, content: m.content })),
-          ],
-          temperature: 0.4,
-        }),
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json", "x-lumina-guide": "1" },
+        body: JSON.stringify({ messages: requestHistory(system, next), temperature: 0.4 }),
       });
       const data = await res.json();
-      const uncertain = !data?.choices?.[0]?.message?.content && !data?.error;
-      const reply =
-        data?.choices?.[0]?.message?.content ||
-        (data?.error ? t.lumina.errorFallback : t.lumina.misunderstood);
+      if (data?.mode === "guide") {
+        setGuideMode(true);
+        setMessages([...next, guideReply(content, t, locale, null)]);
+        setMood("Normal");
+        return;
+      }
+      const reply = data?.choices?.[0]?.message?.content;
+      if (!res.ok || typeof reply !== "string" || !reply.trim()) throw new Error();
       const { text, actions } = extractActions(reply);
-      if (!data?.error) ensureIntentActions(content, actions);
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content: sanitizeHtml(text),
-          actions: actions.length ? actions : undefined,
-        },
-      ]);
-      setMood(uncertain ? "Duda" : "Normal");
-      if (uncertain) window.setTimeout(() => setMood("Normal"), 4000);
-      if (data?.error) setRetryText(content);
-      else scheduleAutoNav(actions);
+      ensureIntentActions(content, actions);
+      setMessages([...next, { role: "assistant", content: sanitizeHtml(text), actions }]);
+      setMood("Normal");
     } catch {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content: t.lumina.connectionError,
-        },
-      ]);
-      setMood("Offline");
+      setMessages([...next, guideReply(content, t, locale, null)]);
+      setMood(navigator.onLine ? "Duda" : "Offline");
       setRetryText(content);
     } finally {
+      window.clearTimeout(timer);
+      requestRef.current = null;
       setLoading(false);
     }
   }
   sendRef.current = send;
 
-  function retry() {
-    if (!retryText || loading) return;
-    const text = retryText;
-    setRetryText(null);
-    send(text);
-  }
-
-  // ——— Acciones de Lumina sobre el sitio ———
-  // En teléfono el chat tapa la pantalla: se cierra para que se vea a dónde
-  // llevó. En escritorio sigue abierto en su esquina.
-  function revealSection(id: string) {
-    const target = document.getElementById(id);
-    if (!target) {
-      window.location.href = `/#${id}`;
+  // La navegación espera al cierre real del diálogo, incluido el desbloqueo
+  // del fondo y el teclado móvil. Así no compiten dos diálogos por el foco.
+  function afterClose(action: () => void) {
+    if (!openRef.current || inlineHostRef.current) {
+      action();
       return;
     }
-    // En teléfono la hoja tapa todo: se cierra para que se vea a dónde llevó.
-    // En escritorio, al ir al cotizador, el panel se muda a la izquierda para
-    // no tapar el resumen ni los botones de pago (si no cabe, se recoge).
-    if (isPhone) setOpen(false);
-    else if (id === "precios") {
-      if (window.innerWidth >= 768) setDockLeft(true);
-      else setOpen(false);
-    }
-    window.setTimeout(
-      () => {
-        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-        target.classList.remove("lumina-spot");
-        void target.offsetWidth;
-        target.classList.add("lumina-spot");
-        window.setTimeout(() => target.classList.remove("lumina-spot"), 2600);
-      },
-      isPhone ? 260 : 0
-    );
+    afterCloseRef.current = action;
+    setOpen(false);
   }
 
-  function goTo(section: LuminaSection) {
-    trackEvent("lumina_action", { action: "go", section });
-    revealSection(LUMINA_SECTIONS[section]);
+  function finishClosing() {
+    const action = afterCloseRef.current;
+    afterCloseRef.current = null;
+    if (!openRef.current) action?.();
   }
 
-  /** Lleva a otra página del sitio. En escritorio el chat la acompaña: se
-   *  vuelve a abrir al llegar, con su historial. En teléfono se queda como
-   *  burbuja para que se vea la página. */
-  function goToPage(page: LuminaPage) {
-    trackEvent("lumina_action", { action: "page", page });
-    const href = LUMINA_PAGES[page];
-    if (window.location.pathname === href) {
-      if (isPhone) setOpen(false);
-      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-      return;
-    }
-    try {
-      window.sessionStorage.setItem(REOPEN_KEY, "page");
-    } catch {
-      /* sessionStorage bloqueado */
-    }
-    if (isPhone) setOpen(false);
-    router.push(href);
+  // El cambio de ruta delega la alineación al template. En la misma página
+  // basta un desplazamiento, sin reabrir el panel sobre la sección elegida.
+  function navigate(href: string) {
+    const [path, id] = href.split("#");
+    afterClose(() => {
+      if (path !== pathname) {
+        router.push(href, { scroll: !id });
+        return;
+      }
+      if (!id) {
+        if (window.location.hash) window.history.replaceState(null, "", path);
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+        return;
+      }
+      const target = document.getElementById(id);
+      if (!target) return;
+      if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+      if (target.hidden && path === "/casos") {
+        // El índice comparte ruta con vídeos y estudios de caso.
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        requestAnimationFrame(() => scrollToSection(target, true, reducedMotion));
+      } else scrollToSection(target, true, reducedMotion);
+    });
+  }
+
+  function goTo(action: Extract<LuminaAction, { kind: "go" | "page" }>) {
+    if (action.kind === "go") trackEvent("lumina_action", { action: "go", section: action.section });
+    else trackEvent("lumina_action", { action: "page", page: action.page });
+    navigate(luminaActionHref(action, pathname));
   }
 
   function pageLabel(page: LuminaPage) {
     const labels: Record<LuminaPage, string> = {
-      conoceme: t.nav.conoceme,
+      conoceme: t.v2.about.cta,
       casos: t.nav.casos,
       contacto: t.nav.contacto,
       barberias: t.footer.services.barberias,
@@ -828,45 +1074,72 @@ export function LuminaChat() {
     return labels[page];
   }
 
-  // Si la respuesta trae UNA sola acción de navegación, en escritorio Lumina
-  // la ejecuta sola tras un momento (para que se alcance a leer). En
-  // teléfono no: la hoja taparía la página, ahí queda el botón.
+  function openProject(slug: string) {
+    trackEvent("lumina_action", { action: "project", slug });
+    afterClose(() => {
+      const hash = `#proyecto-${slug}`;
+      if (pathname !== "/casos") router.push(`/casos${hash}`);
+      else window.location.hash = hash;
+    });
+  }
+
+  // Aviso cancelable para destinos solicitados. Una nueva consulta, escribir,
+  // cerrar, volver atrás o cambiar de pestaña cancelan el desplazamiento.
   const autoNavRef = useRef<number | null>(null);
-  function cancelAutoNav() {
-    if (autoNavRef.current) window.clearTimeout(autoNavRef.current);
+  const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+  const cancelAutoNav = useCallback(() => {
+    if (autoNavRef.current !== null) window.clearTimeout(autoNavRef.current);
     autoNavRef.current = null;
-  }
-  function scheduleAutoNav(actions: LuminaAction[]) {
-    cancelAutoNav();
-    if (isPhone || window.matchMedia("(max-width: 767px)").matches) return;
-    const nav = actions.filter((a) => a.kind === "page" || a.kind === "go" || a.kind === "quote");
-    if (nav.length !== 1) return;
-    const action = nav[0];
+    setPendingRoute(null);
+  }, []);
+  function scheduleAutoNav(destination: RequestedDestination) {
+    const label = destination.kind === "go" ? sectionLabel(destination.section)
+      : destination.kind === "page" ? pageLabel(destination.page)
+      : projectBySlug.get(destination.slug)?.name;
+    const href = luminaActionHref(destination, pathname);
+    if (!label || pathname + window.location.hash === href) return;
+    setPendingRoute(label);
     autoNavRef.current = window.setTimeout(() => {
-      autoNavRef.current = null;
-      if (action.kind === "page") goToPage(action.page);
-      else if (action.kind === "go") goTo(action.section);
-      else if (action.kind === "quote") applyQuote(action.quote);
-    }, 1600);
+      cancelAutoNav();
+      if ((!openRef.current && !inlineHostRef.current) || inputRef.current?.value || document.hidden) return;
+      if (destination.kind === "project") openProject(destination.slug);
+      else goTo(destination);
+    }, NAV_SECONDS * 1000);
   }
-  useEffect(() => () => cancelAutoNav(), []);
+  useEffect(() => {
+    if (!open && !inlineHost) cancelAutoNav();
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") cancelAutoNav();
+    };
+    window.addEventListener("keydown", escape);
+    window.addEventListener("popstate", cancelAutoNav);
+    document.addEventListener("visibilitychange", cancelAutoNav);
+    return () => {
+      cancelAutoNav();
+      window.removeEventListener("keydown", escape);
+      window.removeEventListener("popstate", cancelAutoNav);
+      document.removeEventListener("visibilitychange", cancelAutoNav);
+    };
+  }, [open, inlineHost, pathname, cancelAutoNav]);
 
   function applyQuote(quote: LuminaQuote) {
     trackEvent("lumina_action", { action: "quote", plan: quote.plan });
-    // Con el cotizador en la página, se arma en vivo; si no, se abre ya armado.
-    if (!document.getElementById("precios")) {
-      // El chat reaparece al llegar (con su historial) para que la cotización
-      // que armó Lumina no se pierda de vista.
-      try {
-        window.sessionStorage.setItem(REOPEN_KEY, "quote");
-      } catch {
-        /* sessionStorage bloqueado */
+    const href = quoteHref(quote, pathname);
+    afterClose(() => {
+      const target = document.getElementById("configurador");
+      // En otra ruta el cotizador inicializa la propuesta desde los parámetros.
+      // Si ya está montado, su estado y su URL se actualizan sin recargar.
+      if (!target || (pathname !== "/" && pathname !== "/crear-web")) {
+        router.push(href, { scroll: false });
+        return;
       }
-      window.location.href = quoteHref(quote);
-      return;
-    }
-    window.dispatchEvent(new CustomEvent(LUMINA_QUOTE_EVENT, { detail: quote }));
-    revealSection("precios");
+      // Atrás permite comparar con una oferta anterior, sin duplicar la misma.
+      if (window.location.pathname + window.location.search + window.location.hash !== href) {
+        window.history.pushState(null, "", href);
+      }
+      window.dispatchEvent(new CustomEvent(LUMINA_QUOTE_EVENT, { detail: quote }));
+      scrollToSection(target, true, reducedMotion);
+    });
   }
 
   function whatsappHref() {
@@ -875,7 +1148,7 @@ export function LuminaChat() {
       .slice(-4)
       .map((m) => `• ${m.content.slice(0, 220)}`);
     const text = [t.lumina.actions.whatsappIntro, ...asks].join("\n");
-    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${STUDIO_FACTS.whatsapp}?text=${encodeURIComponent(text)}`;
   }
 
   function sectionLabel(section: LuminaSection) {
@@ -883,8 +1156,14 @@ export function LuminaChat() {
       proyectos: t.nav.proyectos,
       casos: t.lumina.actions.cases,
       proceso: t.nav.proceso,
+      stack: locale === "es" ? "Herramientas de Bryan" : t.stack.eyebrow,
       servicios: t.nav.serviciosEntrada,
       precios: t.nav.precios,
+      configurador: t.nav.armaTuWeb,
+      pago: t.configurator.step3.replace(/^\d+\.\s*/, ""),
+      lumina: t.lumina.name,
+      nosotros: locale === "es" ? "Ver la historia de Bryan" : t.v2.about.cta,
+      presencia: t.world.eyebrow,
       faq: t.nav.faq,
     };
     return labels[section];
@@ -892,7 +1171,13 @@ export function LuminaChat() {
 
   function renderActions(actions: LuminaAction[]) {
     const cards = actions.filter((a): a is Extract<LuminaAction, { kind: "project" }> => a.kind === "project");
-    const buttons = actions.filter((a) => a.kind !== "project");
+    const seen = new Set<string>();
+    const buttons = actions.filter((a) => a.kind !== "project").filter((a) => {
+      const key = a.kind === "go" || a.kind === "page" ? luminaActionHref(a, pathname) : a.kind;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     const pill =
       "group inline-flex min-h-11 max-w-full items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-left text-sm font-semibold transition-colors";
     return (
@@ -906,22 +1191,25 @@ export function LuminaChat() {
               return (
                 <li key={slug} className="w-[11.5rem] shrink-0 snap-start">
                   <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackEvent("lumina_action", { action: "project", slug })}
+                    href={`/casos#proyecto-${slug}`}
+                    onClick={(event) => {
+                      cancelAutoNav();
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      openProject(slug);
+                    }}
                     className="group flex h-full items-center gap-2.5 rounded-[1.1rem] bg-white p-1.5 pr-2.5 ring-1 ring-ink/[0.08] transition-shadow hover:shadow-soft"
                   >
                     {/* La miniatura sobresale de la ficha, como las capturas del portafolio. */}
                     <span className="relative -my-3 h-[4.5rem] w-11 shrink-0 overflow-hidden rounded-[0.6rem] bg-ink shadow-[0_10px_18px_-10px_hsl(var(--ink)/0.6)] ring-2 ring-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-3">
-                      <Image src={mobileShot(slug)} alt="" fill sizes="44px" className="object-cover object-top" />
+                      <Image src={projectCoverMobile(project)} alt="" fill sizes="44px" className="object-cover object-top" />
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[0.875rem] font-bold text-ink">{project.name}</span>
                       <span className="mt-0.5 line-clamp-2 text-xs text-ink/60">{desc}</span>
                     </span>
                     <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-forest transition-transform group-hover:rotate-45" />
-                    <span className="sr-only">: {t.lumina.actions.visit}</span>
+                    <span className="sr-only">: {t.v2.casesIndex.open}</span>
                   </a>
                 </li>
               );
@@ -929,39 +1217,23 @@ export function LuminaChat() {
           </ul>
         )}
         {buttons.map((action) => {
-          if (action.kind === "page") {
+          if (action.kind === "page" || action.kind === "go") {
+            const href = luminaActionHref(action, pathname);
+            const label = action.kind === "page" ? pageLabel(action.page) : sectionLabel(action.section);
             return (
               <button
-                key={`page-${action.page}`}
+                key={href}
                 type="button"
                 onClick={() => {
                   cancelAutoNav();
-                  goToPage(action.page);
+                  goTo(action);
                 }}
                 className={cn(pill, "self-start bg-white text-ink ring-1 ring-ink/10 hover:bg-ink hover:text-white")}
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                  <ArrowRight aria-hidden className="h-4 w-4" />
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink [--arrow-size:2rem]">
+                  <StoryArrow direction={href.startsWith(`${pathname}#`) ? "down" : "out"} />
                 </span>
-                {pageLabel(action.page)}
-              </button>
-            );
-          }
-          if (action.kind === "go") {
-            return (
-              <button
-                key={`go-${action.section}`}
-                type="button"
-                onClick={() => {
-                  cancelAutoNav();
-                  goTo(action.section);
-                }}
-                className={cn(pill, "self-start bg-white text-ink ring-1 ring-ink/10 hover:bg-ink hover:text-white")}
-              >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                  <ArrowDown aria-hidden className="h-4 w-4" />
-                </span>
-                {t.lumina.actions.go.replace("{section}", sectionLabel(action.section))}
+                {label}
               </button>
             );
           }
@@ -989,7 +1261,10 @@ export function LuminaChat() {
               href={whatsappHref()}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackEvent("lumina_action", { action: "whatsapp" })}
+              onClick={() => {
+                cancelAutoNav();
+                trackEvent("lumina_action", { action: "whatsapp" });
+              }}
               className={cn(pill, "self-start bg-lime text-ink hover:bg-white hover:ring-1 hover:ring-ink/10")}
             >
               <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-lime">
@@ -1003,50 +1278,61 @@ export function LuminaChat() {
     );
   }
 
-  const statusText =
-    mood === "Offline" ? t.lumina.offline : loading ? t.lumina.thinking : t.lumina.online;
+  const statusText = loading
+    ? t.lumina.thinking
+    : mood === "Offline"
+      ? t.lumina.offline
+      : guideMode || retryText
+        ? t.luminaSection.quickLabel
+        : t.lumina.online;
 
   // El contenido del chat (cabecera, conversación y caja de texto), igual en
   // el diálogo flotante y en el chat incrustado de /lumina.
+  const panelClassName = "flex min-w-0 flex-col overflow-hidden bg-ink font-sans text-cream outline-none";
   const panelBody = (inline: boolean) => (
     <>
-            {/* Cabecera: avatar redondo con el ánimo de Lumina + estado. */}
-            <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4">
-              <span className="relative size-12 shrink-0">
-                <span className="absolute inset-0 overflow-hidden rounded-full bg-ink ring-[3px] ring-lime">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={mood}
-                      initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.85 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.85 }}
-                      transition={{ duration: 0.22 }}
-                      className="absolute inset-0"
-                    >
-                      <MoodAvatar mood={mood} sizes="48px" reducedMotion={!!reducedMotion} />
-                    </motion.span>
-                  </AnimatePresence>
-                </span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute bottom-0 right-0 size-3.5 rounded-full border-[3px] border-white",
-                    mood === "Offline" ? "bg-ink/30" : "bg-forest"
-                  )}
-                />
-              </span>
-              <div className="min-w-0 flex-1 leading-tight">
-                <p id="lumina-chat-title" className="display-title text-xl text-ink">
-                  {t.lumina.name}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 truncate text-[0.8125rem] font-medium text-ink/60">
-                  {loading && (
-                    <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-forest motion-reduce:animate-none" />
-                  )}
-                  {statusText}
-                </p>
+            {inline ? (
+              <div className="flex shrink-0 items-center gap-2 px-5 py-3 font-mono text-xs font-medium uppercase tracking-wide text-cream sm:py-4">
+                <span id="lumina-chat-title" className="sr-only">{t.lumina.name}</span>
+                <span aria-hidden className={cn("size-2 rounded-full", mood === "Offline" ? "bg-white/40" : "bg-lime")} />
+                {statusText}
               </div>
-              {!inline && (
+            ) : (
+              <div className="flex shrink-0 items-center gap-3 px-4 pb-3 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4">
+                <span className="relative size-12 shrink-0">
+                  <span className="absolute inset-0 overflow-hidden rounded-full bg-ink ring-[3px] ring-lime">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={mood}
+                        initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.85 }}
+                        transition={{ duration: 0.22 }}
+                        className="absolute inset-0"
+                      >
+                        <MoodAvatar mood={mood} sizes="48px" reducedMotion={!!reducedMotion} />
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute bottom-0 right-0 size-3.5 rounded-full border-[3px] border-ink",
+                      mood === "Offline" ? "bg-white/40" : "bg-lime"
+                    )}
+                  />
+                </span>
+                <div className="min-w-0 flex-1 leading-tight">
+                  <p id="lumina-chat-title" className="text-2xl uppercase text-cream [font-family:var(--font-poster)]">
+                    {t.lumina.name}
+                  </p>
+                  <p className="mt-1 flex items-center gap-1.5 truncate text-[0.8125rem] font-medium text-cream/75">
+                    {loading && (
+                      <span aria-hidden className="size-1.5 shrink-0 animate-pulse rounded-full bg-lime motion-reduce:animate-none" />
+                    )}
+                    {statusText}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
@@ -1054,31 +1340,52 @@ export function LuminaChat() {
                     restoreChatFocus();
                   }}
                   aria-label={t.lumina.close}
-                  className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-ink transition-colors hover:bg-ink hover:text-white"
+                  className="grid size-11 shrink-0 place-items-center rounded-full border border-cream/25 text-cream transition-colors hover:bg-cream hover:text-ink"
                 >
                   <X className="h-5 w-5" />
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
-            {/* Conversación: lienzo menta con burbujas redondeadas. */}
+            {/* Conversación y respuestas de la guía. */}
             <div
               ref={scrollRef}
               role="log"
+              aria-label={t.lumina.name}
               aria-live="polite"
               aria-relevant="additions"
               aria-busy={loading}
               className={cn(
-                "mx-2.5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-[1.6rem] bg-mint p-3 [scrollbar-width:thin] sm:mx-3 sm:p-3.5",
-                !inline && "sm:max-h-[50vh] sm:min-h-[16rem] sm:flex-none"
+                "mx-2.5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-[1.35rem] bg-cream p-3 text-ink [overflow-wrap:anywhere] [scrollbar-width:thin] sm:mx-3 sm:p-3.5",
+                !inline && "sm:max-h-[55dvh] sm:flex-auto"
               )}
             >
+              {!inline && messages.length === 1 && (
+                <motion.div
+                  aria-hidden
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35 }}
+                  className="my-auto flex min-h-0 max-h-56 flex-1 justify-center"
+                >
+                  <div className="relative aspect-square h-full">
+                    <span className="absolute inset-x-[6%] bottom-0 aspect-square rounded-full bg-lime" />
+                    <Image
+                      src="/img/lumina/v2/cutout/normal.webp"
+                      alt=""
+                      fill
+                      sizes="224px"
+                      className="rounded-full object-contain"
+                    />
+                  </div>
+                </motion.div>
+              )}
               {messages.map((m, i) => {
                 const className = cn(
                   "max-w-[86%] px-4 py-2.5 text-[0.9375rem] leading-relaxed [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
                   m.role === "user"
-                    ? "self-end rounded-[1.35rem] rounded-br-md bg-ink text-white [&_a]:text-lime"
-                    : "self-start rounded-[1.35rem] rounded-bl-md bg-white text-ink shadow-[0_10px_24px_-18px_hsl(var(--ink)/0.5)] [&_a]:text-forest"
+                    ? "shrink-0 self-end rounded-[1.25rem] rounded-br-md bg-ink text-cream"
+                    : "self-start rounded-[1.25rem] rounded-bl-md bg-white text-ink ring-1 ring-ink/[0.08]"
                 );
                 // User input is never trusted as HTML — only sanitized assistant
                 // replies (see sanitizeHtml) go through dangerouslySetInnerHTML.
@@ -1090,7 +1397,7 @@ export function LuminaChat() {
                   );
                 }
                 return (
-                  <div key={i} className="flex flex-col gap-2">
+                  <div key={i} data-last-reply={i === messages.length - 1 ? "" : undefined} className="flex shrink-0 flex-col gap-2">
                     {m.content && (
                       <div className={className} dangerouslySetInnerHTML={{ __html: m.content }} />
                     )}
@@ -1115,7 +1422,7 @@ export function LuminaChat() {
               {retryText && !loading && (
                 <button
                   type="button"
-                  onClick={retry}
+                  onClick={() => send(retryText, true)}
                   className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white"
                 >
                   <RotateCcw aria-hidden className="h-4 w-4" />
@@ -1123,8 +1430,9 @@ export function LuminaChat() {
                 </button>
               )}
               {messages.length <= 1 && (
-                <div className="mt-auto flex flex-col items-end gap-2 pt-2">
-                  {t.lumina.quick.map((q) => (
+                <div className="mt-auto flex shrink-0 flex-col items-end gap-2 pt-2">
+                  <p className="pr-2 font-mono text-xs font-medium uppercase tracking-wide text-ink/65">{t.luminaSection.quickLabel}</p>
+                  {[t.v2.lumina.chips[0], ...t.lumina.quick].map((q) => (
                     <button
                       key={q}
                       type="button"
@@ -1132,14 +1440,18 @@ export function LuminaChat() {
                       className="group inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-white py-2 pl-4 pr-2 text-left text-sm font-semibold text-ink ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-white"
                     >
                       {q}
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lime text-ink">
-                        <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lime text-ink [--arrow-size:1.75rem]">
+                        <StoryArrow direction="next" />
                       </span>
                     </button>
                   ))}
                 </div>
               )}
             </div>
+
+            {pendingRoute && (
+              <RouteNotice key={pendingRoute} label={pendingRoute} copy={t.notFound} cancel={cancelAutoNav} />
+            )}
 
             {/* Caja de texto en píldora + botón redondo lima. */}
             <form
@@ -1157,16 +1469,20 @@ export function LuminaChat() {
                 id="lumina-message"
                 name="message"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                maxLength={2000}
+                onChange={(e) => {
+                  cancelAutoNav();
+                  setInput(e.target.value);
+                }}
                 placeholder={t.lumina.placeholder}
                 enterKeyHint="send"
-                className="h-12 min-w-0 flex-1 rounded-full border border-ink/[0.12] bg-white px-5 text-base text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink/60 focus-visible:border-forest focus-visible:shadow-[0_0_0_4px_hsl(var(--lime)/0.45)] sm:text-[0.9375rem]"
+                className="h-12 min-w-0 flex-1 rounded-full border border-cream/25 bg-cream/10 px-4 text-base text-cream outline-none transition-colors placeholder:text-cream/70 focus-visible:border-lime sm:text-[0.9375rem]"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label={t.lumina.send}
-                className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-ink shadow-[0_10px_20px_-12px_hsl(var(--ink)/0.5)] transition-[transform,opacity] duration-200 hover:-rotate-12 active:scale-95 disabled:opacity-45 disabled:hover:rotate-0"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-ink shadow-[0_10px_20px_-12px_hsl(var(--ink)/0.5)] transition-[transform,opacity] duration-200 hover:-rotate-12 active:scale-95 disabled:bg-cream/15 disabled:text-cream/70 disabled:hover:rotate-0"
               >
                 <Send aria-hidden className="h-[1.1rem] w-[1.1rem]" />
               </button>
@@ -1177,22 +1493,26 @@ export function LuminaChat() {
   return (
     <>
       {/* Hoja de pantalla completa en móvil; hoja flotante redondeada desde sm. */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={finishClosing}>
         {open && !inlineHost && (
           <motion.div
             ref={panelRef}
             id="lumina-chat-panel"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            initial={reducedMotion ? false : { x: dockLeft ? "-110%" : "110%" }}
+            animate={{ x: 0 }}
+            exit={{
+              x: reducedMotion ? 0 : dockLeft ? "-110%" : "110%",
+              transition: { duration: reducedMotion ? 0 : .22, ease: [.55, 0, .85, .4] },
+            }}
+            transition={{ duration: reducedMotion ? 0 : .34, ease: [.2, .78, .2, 1] }}
             style={
               viewportBox
                 ? { top: viewportBox.top, height: viewportBox.height, bottom: "auto" }
                 : undefined
             }
             className={cn(
-              "fixed inset-0 z-[130] flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-ink outline-none sm:inset-auto sm:bottom-[calc(var(--fab-edge)+var(--fab-size)+var(--fab-gap))] sm:h-auto sm:max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom))] sm:w-[min(92vw,24.5rem)] sm:rounded-[2rem] sm:shadow-[0_40px_80px_-30px_hsl(var(--ink)/0.55)] sm:ring-1 sm:ring-ink/[0.06]",
+              panelClassName,
+              "fixed inset-0 z-[130] h-[100dvh] w-full sm:inset-auto sm:bottom-[calc(var(--fab-edge)+var(--fab-size)+var(--fab-gap))] sm:h-[min(42rem,calc(100dvh-7rem-env(safe-area-inset-bottom)))] sm:w-[min(92vw,24.5rem)] sm:rounded-[2rem] sm:shadow-[0_40px_80px_-30px_hsl(var(--ink)/0.55)] sm:ring-1 sm:ring-cream/20",
               // A la izquierda mientras el resumen de pago está a la vista (en
               // md y lg el resumen es ancho: un poco más angosto para no
               // rozar la columna de los botones).
@@ -1216,7 +1536,7 @@ export function LuminaChat() {
             id="lumina-chat-panel"
             role="region"
             aria-labelledby="lumina-chat-title"
-            className="flex h-full min-h-[32rem] flex-col overflow-hidden rounded-[inherit] bg-white text-ink sm:min-h-[34rem]"
+            className={cn(panelClassName, "absolute inset-0 rounded-[inherit]")}
           >
             {panelBody(true)}
           </div>,
@@ -1245,8 +1565,7 @@ export function LuminaChat() {
                 className="min-w-0 flex-1 rounded-lg text-left text-sm font-semibold leading-snug sm:pt-0.5 sm:font-medium"
               >
                 <span className="block text-xs font-bold text-ink/70 max-sm:sr-only">{t.lumina.name}</span>
-                <span className={cn("sm:hidden", teaserText ? "line-clamp-3" : "line-clamp-2")}>{teaserText ?? t.lumina.teaserShort}</span>
-                <span className="hidden sm:inline">{teaserText ?? t.lumina.teaser}</span>
+                {t.lumina.teaser}
               </button>
               <button
                 type="button"
@@ -1261,9 +1580,7 @@ export function LuminaChat() {
         )}
       </AnimatePresence>
 
-      {/* FAB: píldora blanca con el avatar de Lumina. Se aparta con el
-          footer y dentro del cotizador (ahí mandan los botones de pago), salvo
-          que el chat esté abierto. La etiqueta solo aparece desde escritorio. */}
+      {/* Acceso compacto. La etiqueta solo aparece en escritorio. */}
       <div
         className="fab-slot fab-slot-lumina fixed bottom-[var(--fab-edge)] right-3 z-[120] sm:right-6"
         data-hidden={hideFab}
@@ -1273,31 +1590,35 @@ export function LuminaChat() {
           type="button"
           onClick={openChat}
           aria-label={open ? t.lumina.close : t.lumina.open}
-          aria-controls="lumina-chat-panel"
+          aria-controls={open || inlineHost ? "lumina-chat-panel" : undefined}
           aria-expanded={open}
           aria-hidden={hideFab}
           tabIndex={hideFab ? -1 : 0}
-          className={cn("fab justify-start px-1.5 text-left", open && "fab-ink")}
+          className={cn(
+            "fab group/lumina justify-start border px-[5px] text-left font-sans",
+            open ? "border-ink/15 bg-lime text-ink" : "border-cream/20 bg-ink text-cream"
+          )}
         >
-          <span className="relative size-10 shrink-0 sm:size-11">
-            <span className="absolute inset-0 overflow-hidden rounded-full bg-ink ring-2 ring-lime">
+          <GestureIcon gesture="lumina" className="relative size-10 shrink-0 sm:size-11">
+            <span className="relative block size-10 overflow-hidden rounded-full bg-ink ring-2 ring-lime sm:size-11">
               <Image src={MOOD_IMG.Normal} alt="" fill sizes="44px" priority unoptimized className="object-cover" />
             </span>
             <span
               className={cn(
-                "absolute -bottom-0.5 -right-0.5 size-3.5 rounded-full border-[2.5px]",
-                open ? "border-ink" : "border-white",
-                mood === "Offline" ? "bg-ink/30" : "bg-lime"
+                "absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full border-2 border-ink bg-lime text-ink lg:-bottom-0.5 lg:-right-0.5 lg:size-3.5",
+                mood === "Offline" && "bg-cream"
               )}
-            />
-          </span>
+            >
+              <MessageCircle aria-hidden className="size-3.5 lg:hidden" strokeWidth={2.5} />
+            </span>
+          </GestureIcon>
           <span
             className={cn(
-              "hidden min-w-0 pr-2.5 leading-tight lg:block",
-              configuratorInView && "lg:hidden"
+              "hidden min-w-0 pr-2.5 leading-tight",
+              !configuratorInView && "lg:group-hover/lumina:block lg:group-focus-visible/lumina:block"
             )}
           >
-            <span className="fab-label flex items-center gap-1.5">
+            <span className="fab-label flex items-center gap-1.5 font-display tracking-tight">
               {t.lumina.name}
               {open ? (
                 <X aria-hidden className="h-3.5 w-3.5" />
@@ -1305,7 +1626,7 @@ export function LuminaChat() {
                 <MessageCircle aria-hidden className="h-3.5 w-3.5" />
               )}
             </span>
-            <span className="mt-1 block whitespace-nowrap text-[11px] font-medium opacity-60">
+            <span className="mt-1 block whitespace-nowrap text-xs font-medium opacity-75">
               {statusText}
             </span>
           </span>

@@ -18,11 +18,35 @@ function isDismissed() {
 }
 
 export function LanguageNotice() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
   const configuratorInView = useConfiguratorInView();
   const [chatOpen, setChatOpen] = useState(false);
+  const [overActions, setOverActions] = useState(false);
+
+  // Reservar el borde inferior para los enlaces de proyecto y cotización.
+  useEffect(() => {
+    const actions = document.querySelector(".bf-ctas");
+    if (!actions || !visible) return;
+    let observer: IntersectionObserver;
+    function watch(target: Element) {
+      observer?.disconnect();
+      const inset = Math.max(0, window.innerHeight - 182);
+      observer = new IntersectionObserver(([entry]) => {
+        setOverActions(entry.isIntersecting);
+      }, { rootMargin: `-${inset}px 0px 0px` });
+      observer.observe(target);
+    }
+    const resize = () => watch(actions);
+    resize();
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("resize", resize);
+      observer.disconnect();
+      setOverActions(false);
+    };
+  }, [pathname, visible]);
 
   // The mobile Lumina chat is a full-screen sheet at the same bottom edge —
   // step aside while it's open instead of covering its input on top of it.
@@ -36,7 +60,13 @@ export function LanguageNotice() {
 
   useEffect(() => {
     // El CV anuncia el idioma detectado en el primer diálogo de Lumina.
-    if (document.querySelector('main[data-language="es-only"]') || pathname?.startsWith("/cv")) {
+    // Sin pop-ups para el público principal: el aviso solo sale cuando el
+    // sitio cambió solo a otro idioma (visitas fuera de México).
+    if (
+      locale === "es" ||
+      document.querySelector('main[data-language="es-only"]') ||
+      pathname?.startsWith("/cv")
+    ) {
       setVisible(false);
       return;
     }
@@ -54,7 +84,7 @@ export function LanguageNotice() {
       window.clearTimeout(showTimer);
       window.clearTimeout(hideTimer);
     };
-  }, [pathname]);
+  }, [pathname, locale]);
 
   function markDismissed() {
     document.cookie = `${DISMISS_COOKIE}=1; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
@@ -65,7 +95,7 @@ export function LanguageNotice() {
     markDismissed();
   }
 
-  if (!visible || configuratorInView || chatOpen) return null;
+  if (!visible || configuratorInView || chatOpen || overActions) return null;
 
   return (
     // Móvil: tarjeta sobre la fila de accesibilidad/Lumina. Desktop: tarjeta

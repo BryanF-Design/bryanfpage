@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX" id="inicio">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070d0b" />
+  <meta name="theme-color" content="#101111" />
   <meta name="color-scheme" content="dark" />
   <title>¡Gracias por tu compra! – BryanF Design</title>
   <meta name="description" content="Gracias por contratar BryanF Design. Completa tu briefing para arrancar tu proyecto web." />
@@ -16,431 +16,21 @@
   <meta property="og:url" content="https://www.bryanfdesign.com/gracias" />
   <meta property="og:title" content="¡Gracias por tu compra! – BryanF Design" />
   <meta property="og:description" content="Gracias por contratar BryanF Design. Completa tu briefing para arrancar tu proyecto web." />
-  <meta property="og:image" content="https://www.bryanfdesign.com/img/og-bryanf-apex.png" />
+  <meta property="og:image" content="https://www.bryanfdesign.com/img/brand/bryanf-design-web.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="BryanF Design: Haz que pase" />
+  <meta property="og:image:alt" content="BryanF Design · Diseño y desarrollo web" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="¡Gracias por tu compra! – BryanF Design" />
   <meta name="twitter:description" content="Gracias por contratar BryanF Design. Completa tu briefing para arrancar tu proyecto web." />
-  <meta name="twitter:image" content="https://www.bryanfdesign.com/img/og-bryanf-apex.png" />
-  <link rel="icon" type="image/png" href="img/FAVICON.png" />
-  <!-- FontAwesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <!-- Styles -->
-  <link rel="stylesheet" href="style.css?v=2.1" />
-  <style>
-    :root {
-      --brand: #b4e332;
-      --brand-glow: rgba(180,227,50,.18);
-    }
-
-    .gracias-page {
-      min-height: 100vh;
-      background: #070808;
-      color: #e8eae6;
-      font-family: var(--bf-sans);
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* ── HEADER ── */
-    .gracias-nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1rem 2rem;
-      background: rgba(7,8,8,.92);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255,255,255,.06);
-    }
-    .gracias-nav__logo img {
-      height: 44px;
-      width: auto;
-      object-fit: contain;
-    }
-    .gracias-nav__back {
-      display: inline-flex;
-      align-items: center;
-      gap: .5rem;
-      color: rgba(255,255,255,.6);
-      font-size: .9rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: color .2s;
-    }
-    .gracias-nav__back:hover { color: var(--brand); }
-
-    /* ── HERO ── */
-    .gracias-hero {
-      position: relative;
-      overflow: hidden;
-      padding: 5rem 1.5rem 4rem;
-      text-align: center;
-    }
-    .gracias-hero::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(180,227,50,.12), transparent 70%);
-      pointer-events: none;
-    }
-    .gracias-hero__badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      background: rgba(180,227,50,.12);
-      border: 2px solid rgba(180,227,50,.35);
-      margin: 0 auto 2rem;
-      animation: heroScale .6s cubic-bezier(.175,.885,.32,1.275) both;
-      position: relative;
-    }
-    .gracias-hero__badge::after {
-      content: '';
-      position: absolute;
-      inset: -8px;
-      border-radius: 50%;
-      border: 1px solid rgba(180,227,50,.15);
-      animation: ping 2.5s ease-out infinite;
-    }
-    @keyframes heroScale {
-      from { opacity: 0; transform: scale(.5); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes ping {
-      0% { transform: scale(1); opacity: .5; }
-      100% { transform: scale(1.6); opacity: 0; }
-    }
-    .gracias-hero__badge i {
-      font-size: 2.8rem;
-      color: var(--brand);
-    }
-    .gracias-hero h1 {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      font-weight: 900;
-      letter-spacing: -.03em;
-      line-height: 1.1;
-      margin-bottom: 1rem;
-      animation: fadeUp .5s .2s both;
-    }
-    .gracias-hero h1 span { color: var(--brand); }
-    .gracias-hero__sub {
-      font-size: 1.1rem;
-      color: rgba(255,255,255,.6);
-      max-width: 520px;
-      margin: 0 auto 2.5rem;
-      line-height: 1.65;
-      animation: fadeUp .5s .35s both;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── PROGRESS STEPS ── */
-    .gracias-steps {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
-      margin: 0 auto 3.5rem;
-      max-width: 600px;
-      width: 100%;
-      padding: 0 1.5rem;
-      animation: fadeUp .5s .45s both;
-    }
-    .gracias-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .5rem;
-      flex: 1;
-      position: relative;
-    }
-    .gracias-step:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: 22px;
-      left: 50%;
-      width: 100%;
-      height: 2px;
-      background: rgba(255,255,255,.12);
-    }
-    .gracias-step.done:not(:last-child)::after {
-      background: var(--brand);
-    }
-    .gracias-step__dot {
-      position: relative;
-      z-index: 1;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.05);
-      border: 2px solid rgba(255,255,255,.12);
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: .85rem;
-      color: rgba(255,255,255,.4);
-    }
-    .gracias-step.done .gracias-step__dot {
-      background: rgba(180,227,50,.15);
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-    .gracias-step.active .gracias-step__dot {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #141414;
-      font-weight: 900;
-      box-shadow: 0 0 24px rgba(180,227,50,.4);
-    }
-    .gracias-step__label {
-      font-size: .72rem;
-      font-weight: 700;
-      color: rgba(255,255,255,.4);
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      text-align: center;
-    }
-    .gracias-step.done .gracias-step__label,
-    .gracias-step.active .gracias-step__label { color: var(--brand); }
-
-    /* ── FORM CARD ── */
-    .gracias-card {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 0 1.5rem 6rem;
-      animation: fadeUp .5s .55s both;
-    }
-    .gracias-form-wrap {
-      background: rgba(255,255,255,.03);
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 24px;
-      padding: clamp(1.5rem, 4vw, 2.5rem);
-      backdrop-filter: blur(20px);
-      position: relative;
-      overflow: hidden;
-    }
-    .gracias-form-wrap::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent, var(--brand), transparent);
-    }
-    .gracias-form-wrap h2 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin-bottom: .5rem;
-      color: #fff;
-    }
-    .gracias-form-wrap > p {
-      color: rgba(255,255,255,.55);
-      line-height: 1.6;
-      margin-bottom: 2rem;
-      font-size: .95rem;
-    }
-
-    /* ── FORM FIELDS ── */
-    .gf-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.1rem;
-    }
-    .gf-field {
-      display: grid;
-      gap: .45rem;
-    }
-    .gf-field--full { grid-column: 1 / -1; }
-    .gf-field label {
-      font-size: .84rem;
-      font-weight: 700;
-      color: rgba(255,255,255,.65);
-    }
-    .gf-field input,
-    .gf-field textarea,
-    .gf-field select {
-      width: 100%;
-      background: rgba(0,0,0,.35);
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 12px;
-      color: #fff;
-      font-family: inherit;
-      font-size: .95rem;
-      padding: .85rem 1rem;
-      transition: border-color .2s, box-shadow .2s;
-    }
-    .gf-field input:focus,
-    .gf-field textarea:focus,
-    .gf-field select:focus {
-      outline: none;
-      border-color: rgba(180,227,50,.55);
-      box-shadow: 0 0 0 3px rgba(180,227,50,.12);
-    }
-    .gf-field input::placeholder,
-    .gf-field textarea::placeholder { color: rgba(255,255,255,.25); }
-    .gf-field textarea { resize: vertical; min-height: 96px; }
-    .gf-field select { appearance: none; cursor: pointer; }
-    .gf-field select option { background: #141414; }
-
-    /* ── PAYMENT LOGOS ── */
-    .gracias-payment-badge {
-      display: flex;
-      align-items: center;
-      gap: .75rem;
-      flex-wrap: wrap;
-      margin-bottom: 1.5rem;
-      padding: 1rem 1.25rem;
-      background: rgba(255,255,255,.03);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 14px;
-    }
-    .gracias-payment-badge span {
-      font-size: .8rem;
-      color: rgba(255,255,255,.45);
-      font-weight: 600;
-    }
-    .pay-logo {
-      height: 28px;
-      width: auto;
-      object-fit: contain;
-      filter: grayscale(1) brightness(1.5);
-      opacity: .75;
-      transition: filter .2s, opacity .2s;
-    }
-    .pay-logo:hover { filter: none; opacity: 1; }
-    .pay-logo-stripe {
-      background: #635BFF;
-      color: white;
-      padding: .3rem .7rem;
-      border-radius: 8px;
-      font-size: .85rem;
-      font-weight: 900;
-      letter-spacing: -.02em;
-    }
-
-    /* ── SUBMIT ── */
-    .gracias-submit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .6rem;
-      width: 100%;
-      min-height: 56px;
-      margin-top: 1.5rem;
-      padding: .9rem 2rem;
-      border-radius: 16px;
-      background: var(--brand);
-      color: #141414;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 900;
-      border: none;
-      cursor: pointer;
-      transition: transform .25s ease, box-shadow .25s ease;
-      box-shadow: 0 8px 32px rgba(180,227,50,.35);
-    }
-    .gracias-submit:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 40px rgba(180,227,50,.5);
-    }
-    .gracias-submit:active { transform: scale(.98); }
-    .gracias-submit:disabled { opacity: .6; pointer-events: none; }
-
-    .gracias-wa-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .6rem;
-      width: 100%;
-      min-height: 52px;
-      margin-top: .85rem;
-      padding: .85rem 2rem;
-      border-radius: 16px;
-      background: rgba(37,211,102,.14);
-      border: 1px solid rgba(37,211,102,.35);
-      color: #25d366;
-      font-family: inherit;
-      font-size: .95rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background .2s, box-shadow .2s;
-    }
-    .gracias-wa-btn:hover {
-      background: rgba(37,211,102,.22);
-      box-shadow: 0 8px 28px rgba(37,211,102,.25);
-    }
-
-    /* ── STATUS ── */
-    #graciasStatus {
-      min-height: 1.4rem;
-      text-align: center;
-      font-size: .9rem;
-      padding: .6rem;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-
-    /* ── NEXT STEPS ── */
-    .gracias-next {
-      margin-top: 2rem;
-      padding-top: 2rem;
-      border-top: 1px solid rgba(255,255,255,.07);
-    }
-    .gracias-next h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      color: rgba(255,255,255,.7);
-      margin-bottom: 1.25rem;
-    }
-    .gracias-next-list {
-      display: grid;
-      gap: .85rem;
-    }
-    .gracias-next-item {
-      display: flex;
-      align-items: flex-start;
-      gap: .85rem;
-    }
-    .gracias-next-item__icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(180,227,50,.1);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      color: var(--brand);
-      font-size: .9rem;
-    }
-    .gracias-next-item__text strong {
-      display: block;
-      font-size: .9rem;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: .2rem;
-    }
-    .gracias-next-item__text span {
-      font-size: .82rem;
-      color: rgba(255,255,255,.5);
-      line-height: 1.5;
-    }
-
-    @media (max-width: 580px) {
-      .gf-grid { grid-template-columns: 1fr; }
-      .gracias-steps { padding: 0 .5rem; }
-      .gracias-step__label { font-size: .62rem; }
-    }
-  </style>
-  <link rel="stylesheet" href="rebrand-shell.css?v=1.0" />
+  <meta name="twitter:image:alt" content="BryanF Design · Diseño y desarrollo web" />
+  <meta name="twitter:image" content="https://www.bryanfdesign.com/img/brand/bryanf-design-web.jpg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" sizes="192x192" type="image/png" href="/img/brand/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=3" />
+  <script src="/rebrand-shell.js?v=3" defer></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573"></script>
   <script>
@@ -462,38 +52,81 @@
   </script>
 </head>
 
-<body class="gracias-page">
+<body class="studio-document gracias-page">
   <a class="bf-skip-link" href="#main-content">Saltar al contenido</a>
-  <!-- Header -->
-  <header class="gracias-nav">
-    <a href="/" class="gracias-nav__logo" aria-label="BryanF Design – Inicio">
-      <picture>
-        <source media="(max-width: 767px)" srcset="img/logotipo-blanco-320.png" />
-        <img src="img/logotipo-blanco.png" alt="BRYANF DESIGN" />
-      </picture>
-    </a>
-    <a href="/" class="gracias-nav__back">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
-      Volver al inicio
-    </a>
+  <header class="bf-head">
+    <div class="bf-width studio-header-inner">
+      <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
+      <nav aria-label="Navegación" class="studio-desktop">
+        <a href="/casos">Proyectos</a>
+        <details class="studio-services">
+          <summary>Servicios</summary>
+          <div>
+            <a href="/#precios">Precios</a>
+            <a href="/crear-web">Arma tu web</a>
+            <a href="/crear-web#servicios-entrada">Servicios de entrada</a>
+            <a href="/paginas-web-para-negocios">Páginas para negocios</a>
+            <a href="/diseno-web-mexico">Diseño web</a>
+            <a href="/desarrollo-web-mexico">Desarrollo web</a>
+            <a href="/diseno-ux-ui-mexico">UX/UI</a>
+            <a href="/software-a-medida-mexico">Software a medida</a>
+            <a href="/mantenimiento-web-mexico">Mantenimiento web</a>
+            <a href="/sistema-para-barberias">Sistema para barberías</a>
+          </div>
+        </details>
+        <a href="/conoceme">Conoce a Bryan</a>
+        <a href="/lumina">Lumina</a>
+        <a href="/contacto">Contacto</a>
+      </nav>
+      <div class="bf-actions">
+        <a class="studio-contact" href="https://wa.me/525663012505?text=Hola%2C%20Bryan.%20Me%20gustar%C3%ADa%20platicarte%20de%20mi%20proyecto." target="_blank" rel="noopener noreferrer" aria-label="Hablemos por WhatsApp">
+          <svg viewBox="0 0 448 512" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="/img/icons/sprite.svg#wa" /></svg>
+          <span>Hablemos</span>
+        </a>
+        <a class="studio-assistant" href="/lumina"><img src="/img/lumina/v2/face/normal.webp" width="44" height="44" alt="Lumina" /></a>
+        <button type="button" class="bf-menu" aria-expanded="false" aria-label="Abrir menú" aria-controls="bf-nav">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <dialog id="bf-nav" aria-label="Navegación">
+      <div class="bf-width studio-drawer">
+        <div class="studio-header-inner">
+          <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
+          <form method="dialog"><button class="bf-menu" aria-label="Cerrar menú" autofocus>×</button></form>
+        </div>
+        <div class="studio-secondary">
+          <a href="/crear-web">Cotizar mi web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/conoceme#presencia">Dónde he trabajado</a>
+          <a href="/cv">CV · Bryan F.</a>
+          <a href="/contacto#faq">Preguntas frecuentes</a>
+        </div>
+      </div>
+    </dialog>
   </header>
 
-  <!-- Hero -->
-  <section class="gracias-hero">
-    <div class="gracias-hero__badge" aria-hidden="true">
-      <i class="fa-solid fa-circle-check"></i>
-    </div>
-    <h1>¡Gracias por tu <span>confianza!</span></h1>
-    <p class="gracias-hero__sub">Tu pago quedó registrado. Ahora cuéntame de tu proyecto en este briefing para arrancar cuanto antes.</p>
-  </section>
-
+  <main id="main-content" tabindex="-1">
+    <section class="studio-intro studio-gracias">
+      <div class="bf-width">
+        <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Briefing</span></nav>
+        <div class="studio-copy">
+          <h1>¡Gracias por tu <em>confianza!</em></h1>
+          <p class="gracias-hero__sub">Tu pago quedó registrado. Ahora cuéntame de tu proyecto en este briefing para arrancar cuanto antes.</p>
+          <a class="gracias-start" href="#briefing">Ir al briefing <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="gracias-cover">
+          <img src="/img/brand/bryan-cutout.webp" alt="Bryan F." width="1122" height="1114" />
+          <a href="/contacto">¿Tienes dudas? <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
   <!-- Progress steps -->
   <div class="gracias-steps" aria-label="Progreso del proceso">
     <div class="gracias-step done">
-      <div class="gracias-step__dot"><i class="fa-solid fa-check"></i></div>
+      <div class="gracias-step__dot">✓</div>
       <span class="gracias-step__label">Pago</span>
     </div>
-    <div class="gracias-step active">
+    <div class="gracias-step active" aria-current="step">
       <div class="gracias-step__dot">2</div>
       <span class="gracias-step__label">Briefing</span>
     </div>
@@ -508,11 +141,12 @@
   </div>
 
   <!-- Form -->
-  <main class="gracias-card" id="main-content" tabindex="-1">
+  <div class="gracias-card" id="briefing" tabindex="-1">
     <div class="gracias-form-wrap">
-      <h2>Cuéntame de tu proyecto</h2>
-      <p>Con esto armo tu sitio a tu medida y te entrego justo lo que necesitas. Te toma menos de 3 minutos.</p>
-
+      <header>
+        <h2>Cuéntame de tu proyecto</h2>
+        <p>Con esto armo tu sitio a tu medida y te entrego justo lo que necesitas. Te toma menos de 3 minutos.</p>
+      </header>
       <form id="graciasBriefForm" novalidate>
         <div class="gf-grid">
           <!-- Nombre -->
@@ -604,17 +238,16 @@
         </div>
 
         <!-- Payment badge -->
-        <div class="gracias-payment-badge" style="margin-top: 1.5rem;">
+        <div class="gracias-payment-badge">
           <span>Pago verificado por</span>
           <img src="img/MP_RGB_HANDSHAKE_pluma_horizontal.png" alt="Mercado Pago" class="pay-logo" />
-          <span class="pay-logo-stripe"><i class="fa-brands fa-stripe"></i> Stripe</span>
+          <span class="pay-logo-stripe">Stripe</span>
           <img src="img/BBVA_logo_2025.svg.png" alt="BBVA" class="pay-logo" />
         </div>
 
-        <p id="graciasStatus" style="display:none;"></p>
+        <p id="graciasStatus" role="status" aria-live="polite"></p>
 
         <button type="submit" class="gracias-submit" id="graciasSubmitBtn">
-          <i class="fa-solid fa-paper-plane"></i>
           Enviar briefing y comenzar proyecto
         </button>
 
@@ -622,7 +255,7 @@
           class="gracias-wa-btn"
           target="_blank"
           rel="noopener noreferrer">
-          <i class="fa-brands fa-whatsapp"></i>
+          <svg viewBox="0 0 448 512" width="22" height="22" fill="currentColor" aria-hidden="true"><use href="/img/icons/sprite.svg#wa" /></svg>
           También puedes contactarnos directo por WhatsApp
         </a>
       </form>
@@ -632,21 +265,21 @@
         <h3>¿Qué sigue después?</h3>
         <div class="gracias-next-list">
           <div class="gracias-next-item">
-            <div class="gracias-next-item__icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+            <div class="gracias-next-item__icon">01</div>
             <div class="gracias-next-item__text">
               <strong>Reviso tu briefing</strong>
               <span>Lo reviso en menos de 24 horas hábiles y te mando una propuesta detallada.</span>
             </div>
           </div>
           <div class="gracias-next-item">
-            <div class="gracias-next-item__icon"><i class="fa-solid fa-video"></i></div>
+            <div class="gracias-next-item__icon">02</div>
             <div class="gracias-next-item__text">
               <strong>Kickoff por videollamada</strong>
               <span>Agendamos una videollamada de arranque para ponernos de acuerdo en expectativas, tiempos y siguientes pasos.</span>
             </div>
           </div>
           <div class="gracias-next-item">
-            <div class="gracias-next-item__icon"><i class="fa-solid fa-rocket"></i></div>
+            <div class="gracias-next-item__icon">03</div>
             <div class="gracias-next-item__text">
               <strong>¡Arrancamos a construir!</strong>
               <span>Empiezo el desarrollo y te mantengo al tanto con avances cada semana.</span>
@@ -655,7 +288,51 @@
         </div>
       </div>
     </div>
+  </div>
   </main>
+
+  <footer id="site-footer">
+    <div class="bf-width">
+      <div class="studio-columns">
+        <div class="studio-brand">
+          <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" loading="lazy" alt="BryanF Design" /></a>
+          <p><em>Diseño con intención</em>. Webs rápidas, claras y hechas a tu medida, desde México.</p>
+          <a href="https://access.bryanfdesign.com/">Acceso clientes <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+        </div>
+        <nav aria-label="Navegación del pie">
+          <p>Navegación</p>
+          <a href="/">Inicio</a>
+          <a href="/casos">Proyectos</a>
+          <a href="/conoceme">Conoce a Bryan</a>
+          <a href="/lumina">Lumina</a>
+          <a href="/contacto">Contacto</a>
+          <a href="/contacto#faq">Preguntas frecuentes</a>
+        </nav>
+        <nav aria-label="Servicios">
+          <p>Servicios</p>
+          <a href="/crear-web">Arma tu web</a>
+          <a href="/diseno-web-mexico">Diseño web</a>
+          <a href="/desarrollo-web-mexico">Desarrollo web</a>
+          <a href="/diseno-ux-ui-mexico">UX/UI</a>
+          <a href="/software-a-medida-mexico">Software a medida</a>
+          <a href="/mantenimiento-web-mexico">Mantenimiento web</a>
+        </nav>
+        <nav aria-label="Contacto y documentos">
+          <p>Contacto</p>
+          <a href="tel:+525663012505">+52 56 6301 2505</a>
+          <a href="mailto:bryanf@bryanfdesign.com">bryanf@<wbr />bryanfdesign.com</a>
+          <a href="https://wa.me/525663012505">WhatsApp directo <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/privacidad">Aviso de privacidad</a>
+          <a href="/terminos">Términos y condiciones</a>
+        </nav>
+      </div>
+      <div class="studio-signature" aria-hidden="true">
+        <span>BryanF <em>Design</em></span>
+        <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="" />
+      </div>
+      <div class="studio-bottom"><span>© BryanF Design</span><a href="#inicio">Volver arriba ↑</a></div>
+    </div>
+  </footer>
 
   <script>
     (function() {
@@ -709,10 +386,15 @@
         }
       }
 
-      function setStatus(msg, color) {
-        statusEl.style.display = 'block';
-        statusEl.style.color = color || '#b4e332';
-        statusEl.style.background = color === '#ff7b7b' ? 'rgba(255,100,100,.08)' : 'rgba(180,227,50,.06)';
+      if (['failure', 'cancel', 'pending'].includes(payStatus)) {
+        var step = document.querySelector('.gracias-step.done');
+        step.classList.remove('done');
+        step.querySelector('.gracias-step__dot').textContent = '1';
+        document.querySelector('.gracias-payment-badge').hidden = true;
+      }
+
+      function setStatus(msg, state) {
+        statusEl.dataset.state = state;
         statusEl.textContent = msg;
       }
 
@@ -745,17 +427,20 @@
         e.preventDefault();
         var data = Object.fromEntries(new FormData(form));
 
-        // Basic validation
-        if (!data.fullName || !data.businessName || !data.phone) {
-          setStatus('Completa tu nombre, tu negocio y tu WhatsApp para continuar.', '#ff7b7b');
+        if (submitBtn.disabled) return;
+        if (!form.reportValidity()) return;
+        if (!data.fullName.trim() || !data.businessName.trim() || !data.phone.trim() || !data.projectIdea.trim()) {
+          setStatus('Completa tu nombre, negocio, WhatsApp y descripción del proyecto.', 'error');
           return;
         }
 
         submitBtn.disabled = true;
-        setStatus('Enviando tu briefing…', '#d4d8d0');
+        setStatus('Enviando tu briefing…', 'sending');
+        var waLink = form.querySelector('.gracias-wa-btn');
+        waLink.href = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(buildWAText(data));
 
         try {
-          await fetch('/api/onboarding-submit', {
+          var response = await fetch('/api/onboarding-submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -763,12 +448,27 @@
               source: 'gracias-page',
               paymentRef: paymentRef,
               paymentMethod: paymentMethod,
-              form: data
+              payment: { method: paymentMethod },
+              form: {
+                fullName: data.fullName,
+                businessName: data.businessName,
+                contactPhone: data.phone,
+                contactEmail: data.email,
+                projectBrief: data.projectIdea,
+                services: [data.projectType, data.sections].filter(Boolean).join(' · '),
+                references: data.references,
+                mainGoal: [data.style, data.deadline, data.materials, data.notes].filter(Boolean).join(' · ')
+              }
             })
           });
-        } catch (_) {}
+          if (!response.ok || !(await response.json()).ok) throw new Error('briefing');
+        } catch (_) {
+          setStatus('No se confirmó el envío. Puedes reintentar o enviar el briefing por WhatsApp con el enlace de abajo.', 'error');
+          submitBtn.disabled = false;
+          return;
+        }
 
-        setStatus('¡Listo, recibí tu briefing! Te abro WhatsApp para confirmar.', '#b4e332');
+        setStatus('¡Listo, recibí tu briefing! Te abro WhatsApp para confirmar.', 'success');
         track('brief_submit', {
           project_type: data.projectType || 'sin_dato',
           payment_provider: paymentMethod || 'sin_dato',
@@ -777,7 +477,7 @@
 
         setTimeout(function() {
           window.open(
-            'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(buildWAText(data)),
+            waLink.href,
             '_blank', 'noopener,noreferrer'
           );
           submitBtn.disabled = false;

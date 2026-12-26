@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
+    // Nunca variantes de 3840 px: el máximo es 1600 (hero). Tarjetas a 800 y
+    // miniaturas a 400 con los cargadores de lib/image-loaders.ts.
+    deviceSizes: [400, 800, 1200, 1600],
+    imageSizes: [32, 64, 128, 256],
+    formats: ["image/webp"],
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "lottie.host" },
@@ -12,6 +17,10 @@ const nextConfig = {
   // duplicadas de su versión limpia): todas apuntan a una sola URL.
   async redirects() {
     return [
+      // Miniaturas que todavía pueden solicitar los lectores de enlaces.
+      ...["/img/og-bryanf-apex.png", "/img/og-bryanf-apex.svg", "/img/brand/estudio-social.jpg"].map(source => ({
+        source, destination: "/img/brand/bryanf-design-web.jpg", permanent: true,
+      })),
       { source: "/fundador", destination: "/conoceme", permanent: false },
       { source: "/conoce-a-bryan", destination: "/conoceme", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },

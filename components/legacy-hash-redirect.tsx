@@ -1,24 +1,43 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
-/**
- * Secciones que se mudaron del inicio a su propia página. Los enlaces viejos
- * (`/#lumina`, `/#bryan`…) que haya en redes, correos o buscadores llegan a
- * la página nueva en vez de quedarse arriba del inicio sin explicación.
- */
-const MOVED: Record<string, string> = {
-  bryan: "/conoceme",
-  stack: "/conoceme",
+// Los fragmentos no llegan al servidor. Conservamos los enlaces publicados
+// y los parámetros de una cotización que se hubiera guardado en la portada.
+const moved: Record<string, string> = {
+  bryan: "/conoceme#bryan",
+  nosotros: "/conoceme#bryan",
+  proceso: "/conoceme#proceso",
+  stack: "/conoceme#stack",
+  presencia: "/conoceme#presencia",
+  contacto: "/contacto",
+  faq: "/contacto#faq",
   lumina: "/lumina",
   "lumina-journey": "/lumina",
-  presencia: "/contacto#presencia",
+  projects: "/casos#indice",
+  proyectos: "/casos#indice",
+  casos: "/casos#indice",
+  "casos-de-estudio": "/casos#casos-de-estudio",
+  "servicios-entrada": "/crear-web#servicios-entrada",
 };
 
 export function LegacyHashRedirect() {
+  const router = useRouter();
+  const pathname = usePathname();
   useEffect(() => {
-    const target = MOVED[window.location.hash.slice(1)];
-    if (target) window.location.replace(target);
-  }, []);
+    const follow = () => {
+      const hash = location.hash.slice(1);
+      const target = pathname === "/" ? moved[hash] :
+        pathname === "/contacto" && hash === "presencia" ? moved.presencia : null;
+      if (!target || typeof target !== "string") return;
+      const url = new URL(target, location.origin);
+      if (url.pathname === "/crear-web") url.search = location.search;
+      router.replace(url.pathname + url.search + url.hash);
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [pathname, router]);
   return null;
 }

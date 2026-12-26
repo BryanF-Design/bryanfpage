@@ -1,0 +1,28 @@
+.arrow {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--arrow-size, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: inherit;
+  overflow: hidden;
+  transition: color .22s, background .22s, transform .22s;
+  --dx: 115%;
+  --dy: -115%;
+}
+.arrow[data-direction=down] { --dx: 0%; --dy: 155%; }
+.arrow[data-direction=next] { --dx: 155%; --dy: 0%; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; stroke: currentColor; stroke-width: 1.4; transform: rotate(-90deg); }
+.ring circle { transition: stroke-dashoffset .42s var(--ease-out); }
+.glyph { width: 49%; height: 49%; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(a,button):is(:hover,:focus-visible) .glyph { animation: advance .46s cubic-bezier(.2,.75,.18,1); }
+  :is(a,button):active .arrow { transform: scale(.93); }
+}
+@keyframes advance {
+  46% { transform: translate(var(--dx),var(--dy)); opacity: 0; }
+  47% { transform: translate(calc(-1 * var(--dx)),calc(-1 * var(--dy))); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}

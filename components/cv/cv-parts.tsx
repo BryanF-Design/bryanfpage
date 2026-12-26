@@ -225,7 +225,7 @@ export function LevelHeader({
       <p className={cn(s.pixel, "text-[0.7rem] uppercase text-[var(--cv-lime)] md:text-xs")}>
         {levelLabel} {String(index + 1).padStart(2, "0")} · {eyebrow}
       </p>
-      <h2 className="mt-1.5 text-balance font-display text-[1.65rem] font-extrabold leading-[1.02] tracking-[-0.02em] [font-stretch:112%] sm:text-3xl md:text-[2.4rem]">
+      <h2 className={s.levelTitle}>
         {title}
       </h2>
     </header>

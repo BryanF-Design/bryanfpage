@@ -331,11 +331,11 @@ export function AccessibilityPanel() {
         )}
       </AnimatePresence>
 
-      {/* En teléfono el disparador es una pestaña delgada pegada al canto
+      {/* En teléfono y tableta el disparador es una pestaña delgada pegada al canto
           izquierdo: queda sobre el margen del lienzo y no tapa el texto ni
-          los botones de las secciones. Desde sm vuelve a ser un flotante. */}
+          los botones de las secciones. Desde lg vuelve a ser un flotante. */}
       <div
-        className="fab-slot fixed bottom-[var(--fab-edge)] left-0 z-[120] sm:left-6"
+        className="fab-slot fixed bottom-[var(--fab-edge)] left-0 z-[120] lg:left-6"
         data-hidden={footerInView}
       >
         <button
@@ -349,7 +349,7 @@ export function AccessibilityPanel() {
           tabIndex={footerInView ? -1 : 0}
           className={cn(
             "fab",
-            "max-sm:h-12 max-sm:w-7 max-sm:min-w-0 max-sm:rounded-l-none max-sm:rounded-r-full max-sm:bg-ink max-sm:p-0 max-sm:pr-0.5 max-sm:text-lime",
+            "max-lg:h-12 max-lg:w-7 max-lg:min-w-0 max-lg:rounded-l-none max-lg:rounded-r-full max-lg:bg-ink max-lg:p-0 max-lg:pr-0.5 max-lg:text-lime",
             open && "fab-ink"
           )}
         >

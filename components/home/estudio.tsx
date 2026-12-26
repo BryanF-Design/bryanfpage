@@ -1,0 +1,366 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MessageCircle } from "lucide-react";
+
+import { ProjectRing, type RingControl } from "@/components/three/project-ring";
+import { Configurator, selectOffer } from "@/components/sections/configurator";
+import { StoryArrow } from "@/components/ui/story-arrow";
+import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { projects, mobileShot as shot } from "@/lib/projects";
+import { studioCopy } from "@/lib/i18n/studio";
+import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
+import { formatMoney } from "@/lib/currency";
+import { useLanguage } from "@/lib/i18n/context";
+import { useReducedMotionPreference } from "@/lib/motion-preference";
+
+const story = {
+  es: ["Proyecto anterior", "Siguiente proyecto", "Servicios y precios", "¿Qué necesitas?", "¿Por dónde empiezo?", "Hablemos de tu proyecto", "Cotizar por WhatsApp", "El estudio", "Ver proyecto"],
+  en: ["Previous project", "Next project", "Services and pricing", "What do you need?", "Where do I start?", "Let’s talk about your project", "Quote on WhatsApp", "The studio", "View project"],
+  pt: ["Projeto anterior", "Próximo projeto", "Serviços e preços", "Do que você precisa?", "Por onde começar?", "Vamos falar do seu projeto", "Orçamento pelo WhatsApp", "O estúdio", "Ver projeto"],
+  fr: ["Projet précédent", "Projet suivant", "Services et tarifs", "Votre besoin", "Par où commencer ?", "Parlons de votre projet", "Devis sur WhatsApp", "Le studio", "Voir le projet"],
+  de: ["Vorheriges Projekt", "Nächstes Projekt", "Leistungen und Preise", "Was brauchst du?", "Wo fange ich an?", "Dein Projekt besprechen", "Anfrage per WhatsApp", "Das Studio", "Projekt ansehen"],
+  ja: ["前の作品", "次の作品", "サービスと料金", "何を作りたいですか？", "どこから始める？", "プロジェクトのご相談", "WhatsAppで見積もり", "スタジオ", "作品を見る"],
+  zh: ["上一个项目", "下一个项目", "服务与报价", "你需要什么？", "从哪里开始？", "聊聊你的项目", "通过 WhatsApp 询价", "工作室", "查看项目"],
+};
+
+const logos = [
+  ["koi", "Koi Arquitectura"],
+  ["gecomex", "Gecomex"],
+  ["mcspine", "MC Spine"],
+  ["cortmart", "CortMart"],
+  ["efficient-plastic-colors", "Efficient Plasticolors"],
+  ["partum", "Partum Design"],
+  ["indusecc", "Indusecc"],
+];
+const whatsapp = (text: string) => `https://wa.me/${STUDIO_FACTS.whatsapp}?text=` + encodeURIComponent(text);
+const priceFor = (plan: string) => {
+  const option = CONFIGURATOR_PLANS.find((p) => p.id === plan);
+  return option ? formatMoney(option.price, "MXN") : "Consultar";
+};
+const previews = [
+  "nkmohcafe-com", "efficientplasticolors-com", "koi-arquitectura-vercel-app",
+  "haften-lyart-vercel-app", "mixteca-web-vercel-app",
+].flatMap((slug) => projects.filter((p) => p.slug === slug && p.shots !== false));
+const PROJECT_MS = 5000;
+
+function Showcase() {
+  const { t, locale } = useLanguage();
+  const [visible, setVisible] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const ring = useRef<RingControl>(null);
+  const reduced = useReducedMotionPreference();
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const current = previews[active];
+  const still = paused || reduced;
+  const [reading, setReading] = useState(false);
+  const autoplay = visible && !still && !dragging && !reading;
+  const words = story[locale];
+
+  useEffect(() => {
+    const node = stage.current;
+    if (!node) return;
+    let inView = true;
+    const update = () => {
+      const root = document.documentElement;
+      const run = inView && !document.hidden && !root.matches(".studio-show, .menu-open");
+      node.classList.toggle("bf-rest", !run);
+      setVisible(run);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      update();
+    });
+    observer.observe(node);
+    const intro = new MutationObserver(update);
+    intro.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      intro.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const timer = window.setTimeout(() => {
+      setActive((active + 1) % previews.length);
+      ring.current?.advance(1);
+    }, PROJECT_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoplay, active]);
+
+  const change = (delta: number) => {
+    if (!still) ring.current?.advance(Math.sign(delta));
+    setActive((i) => (i + delta + previews.length) % previews.length);
+  };
+  const tilt = (x = 0, y = 0) => {
+    ring.current?.tilt(x / 28, y / 22);
+    stage.current?.style.setProperty("--yaw", x + "deg");
+    stage.current?.style.setProperty("--pitch", y + "deg");
+  };
+  const reset = () => {
+    drag.current = null;
+    setDragging(false);
+    tilt();
+  };
+  return (
+    <div className="bf-show" aria-label={t.nav.proyectos} role="group">
+      <div
+        className={"bf-stage" + (still ? " bf-still" : "")}
+        ref={stage}
+        role="button"
+        tabIndex={0}
+        aria-label={t.nav.proyectos + " · " + current.name}
+        aria-describedby="phone-instructions"
+        onKeyDown={(e) => {
+          if (![" ", "Enter", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+          e.preventDefault();
+          change(e.key === "ArrowLeft" ? -1 : 1);
+        }}
+        onClick={(e) => {
+          if (e.detail === 0) change(1);
+        }}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          setDragging(true);
+          drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (still) return;
+          const d = drag.current;
+          if (d && d.id === e.pointerId) {
+            const clamp = (n: number) => Math.max(-1, Math.min(n, 1));
+            tilt(clamp((e.clientX - d.x) / 130) * 58, clamp((d.y - e.clientY) / 145) * 30);
+          } else if (!d && e.pointerType === "mouse") {
+            const r = e.currentTarget.getBoundingClientRect();
+            tilt(
+              ((e.clientX - r.left - r.width / 2) / r.width) * 23,
+              ((r.height / 2 - e.clientY + r.top) / r.height) * 17,
+            );
+          }
+        }}
+        onPointerCancel={reset}
+        onLostPointerCapture={reset}
+        onPointerUp={(e) => {
+          const start = drag.current;
+          if (start && start.id === e.pointerId) {
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) change(dx < 0 ? 1 : -1);
+            else if (Math.hypot(dx, dy) < 9) change(1);
+          }
+          reset();
+        }}
+        onPointerLeave={() => {
+          if (!drag.current) reset();
+        }}
+      >
+        <div className="bf-orbit">
+          <ProjectRing enabled={visible && !reduced} ref={ring} />
+        </div>
+        <div className="bf-lift">
+          <div className="bf-phone">
+            {Array.from({ length: 15 }, (_, i) => (
+              <i key={i} style={{ transform: "translateZ(" + (i - 15) + "px)" }} />
+            ))}
+            <div className="bf-glass">
+              {previews.map((project, i) => (
+                <img
+                  key={project.slug}
+                  src={shot(project.slug)}
+                  data-active={active === i}
+                  alt=""
+                  width="390"
+                  height="845"
+                  draggable={false}
+                />
+              ))}
+              <span />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="bf-control">
+        <div className="bf-sequence" aria-hidden="true">
+          {previews.map((project, i) => (
+            <span key={project.slug} data-complete={i < active || (i === active && !autoplay)}>
+              {i === active && autoplay && <i style={{ animationDuration: PROJECT_MS + "ms" }} />}
+            </span>
+          ))}
+        </div>
+        <div className="bf-current">
+          <span aria-hidden>0{active + 1}</span>
+          <Link
+            prefetch={false}
+            href={"/casos#proyecto-" + current.slug}
+            aria-label={words[8] + " · " + current.name}
+            aria-live={still ? "polite" : "off"}
+            onFocus={() => setReading(true)}
+            onBlur={() => setReading(false)}
+            onPointerEnter={() => setReading(true)}
+            onPointerLeave={() => setReading(false)}
+          >
+            <span key={current.slug} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-300">
+              {current.name}
+            </span>
+            <ArrowUpRight size={17} aria-hidden />
+          </Link>
+        </div>
+        <div className="bf-switch">
+          <button type="button" onClick={() => change(-1)} aria-label={words[0]}><ArrowLeft size={19} /></button>
+          {!reduced && (
+            <button
+              type="button"
+              className="bf-pause"
+              onClick={() => { reset(); setPaused(!paused); }}
+              aria-label={paused ? t.marquee.play : t.marquee.pause}
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+          )}
+          <button type="button" onClick={() => change(1)} aria-label={words[1]}><ArrowRight size={19} /></button>
+        </div>
+      </div>
+      <span id="phone-instructions" className="sr-only">{studioCopy[locale].drag}</span>
+    </div>
+  );
+}
+
+function Services() {
+  const { t, locale } = useLanguage();
+  const { landing, site, software } = t.v2.pricing.plans;
+  const words = story[locale];
+  const offers = [
+    {
+      plan: landing, name: locale === "es" ? "Landing page" : landing.name, price: priceFor("landing"),
+      note: "Una página para presentar un servicio o lanzar una campaña.",
+      image: "/img/portafolio/escritorio/epiko-vercel-app.png",
+      link: "/?plan=landing&currency=MXN#configurador",
+    },
+    {
+      plan: site, name: site.name, price: priceFor("full"),
+      note: "Un sitio con espacio para tus servicios, tus proyectos y las personas que hay detrás.",
+      image: "/img/portafolio/escritorio/element-experiences-com.png",
+      link: "/?plan=full&currency=MXN#configurador",
+    },
+    {
+      plan: software, name: software.name, price: "$10,000",
+      note: "Conecta reservas, pedidos o inventario con la forma en que trabaja tu equipo.",
+      image: "/img/cv/shots/cortmart.webp", link: whatsapp(software.msg),
+    },
+  ];
+  return (
+    <section className="bf-width bf-cost" id="precios" aria-labelledby="services-title">
+      <div className="bf-cost-head" id="servicios">
+        <div>
+          <p className="bf-over"><span>02</span>{t.nav.servicios} · MXN</p>
+          <h2 id="services-title">{words[3]}</h2>
+        </div>
+        <a href="#configurador" className="bf-step">{studioCopy[locale].quote} <StoryArrow direction="down" progress={.5} /></a>
+      </div>
+      <div className="bf-offers" data-fx="stagger">
+        {offers.map(({ name, price, note, plan, image, link }, i) => (
+          <div className="bf-plan" key={name}>
+            <a href={link} onClick={i === 2 ? undefined : selectOffer} className="bf-offer">
+              <div className="bf-preview" aria-hidden>
+                <Image src={image} width={1120} height={700} sizes="(max-width: 760px) 80vw, 42vw" alt="" />
+              </div>
+              <div className="bf-offer-copy">
+                <h3>{name}</h3>
+                <p>{locale === "es" ? note : plan.bullets[0]}</p>
+                <strong><small>{t.v2.pricing.from}</small> {price}</strong>
+                <span className="bf-offer-link">
+                  {i === 2 ? words[6] : plan.cta} <StoryArrow direction={i === 2 ? "out" : "down"} />
+                </span>
+              </div>
+            </a>
+          </div>
+        ))}
+      </div>
+      <ul className="bf-terms">
+        {t.v2.pricing.micro.map((term) => <li key={term}>{term}</li>)}
+      </ul>
+      <div className="bf-more">
+        <Link href="/crear-web#servicios-entrada">{studioCopy[locale].more} <ArrowUpRight size={16} /></Link>
+        <Link href="/mantenimiento-web-mexico">{t.footer.services.mantenimientoWeb} <ArrowUpRight size={16} /></Link>
+        <Link href="/diseno-ux-ui-mexico">{locale === "es" ? "Diseño UX/UI" : t.footer.services.uxUi} <ArrowUpRight size={16} /></Link>
+      </div>
+    </section>
+  );
+}
+
+export function Estudio() {
+  const { t, locale } = useLanguage();
+  const copy = studioCopy[locale];
+  const [lead, end] = locale === "de" ? ["Web", "design"] :
+    locale === "ja" || locale === "zh" ? [copy.title, ""] : copy.title.split(" ");
+  const words = story[locale];
+  return (
+    <div className="bf" id="inicio">
+      <main id="main-content" tabIndex={-1}>
+        <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title" data-reverse={lead === "Web"}>
+          <div className="bf-index">
+            <p className="bf-over"><span>01</span>{copy.overline}</p>
+            <a className="bf-step" href="#precios">
+              <span className="bf-step-title">{words[2]}</span>
+              <span className="bf-step-short">{t.nav.servicios}</span>
+              <StoryArrow direction="down" progress={.25} />
+            </a>
+          </div>
+          <h1 id="bf-title" aria-label={copy.title + " " + copy.accent}>
+            <span className="bf-billboard" aria-hidden>
+              <span>{lead}</span>{" "}<span>{end}</span>
+            </span>
+            <em>{copy.accent}</em>
+          </h1>
+          <div className="bf-copy">
+            <p className="bf-intro">{copy.intro}</p>
+            <div className="bf-ctas">
+              <a className="bf-btn" href="#configurador">{copy.quote}<ArrowDown aria-hidden size={20} /></a>
+              <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}<ArrowUpRight aria-hidden size={17} /></Link>
+            </div>
+          </div>
+          <Showcase />
+        </section>
+        <div className="bf-clients bf-width">
+          <span className="bf-over">{copy.brands}</span>
+          {logos.map(([slug, name]) => (
+            <img key={slug} data-brand={slug} alt={name} src={"/img/cv/logos/" + slug + ".webp"} loading="lazy" />
+          ))}
+        </div>
+        <div className="bf-paper">
+          <Services />
+          <div className="bf-width">
+            <Configurator home nextLabel={words[7]} />
+          </div>
+          <section className="bf-width bf-destinations" id="estudio" aria-labelledby="conversation-title">
+            <p className="bf-over"><span>04</span>{words[7]}</p>
+            <div className="bf-paths" data-fx="stagger">
+              <Link className="bf-meet" href="/conoceme#bryan">
+                <span className="bf-print-name" aria-hidden>Bryan</span>
+                <Image src="/img/brand/bryan-hero.webp" width={704} height={1184} sizes="(max-width: 760px) 50vw, 26vw" alt="" />
+                <span>{t.nav.conoceme}</span>
+                <StoryArrow />
+              </Link>
+              <button type="button" onClick={() => openLuminaChat()}>
+                <Image src="/img/lumina/v2/cutout/normal.webp" width={1058} height={1100} sizes="(max-width: 760px) 28vw, 16vw" alt="" />
+                <span>{t.v2.lumina.cta}</span><MessageCircle aria-hidden />
+              </button>
+              <Link href="/contacto" className="bf-talk">
+                <h2 id="conversation-title">{words[5]}</h2><StoryArrow />
+              </Link>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}

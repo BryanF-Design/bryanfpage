@@ -1,43 +1,67 @@
 import type { Metadata } from "next";
 
-import { BRAND_NAME } from "@/lib/seo/service-pages";
+import { CANONICAL_SITE_URL } from "@/lib/site-url";
 
-/** Metadatos de las páginas propias del sitio (mismo formato que las landings). */
+export const BRAND_NAME = "BryanF Design";
+export const STUDIO_THUMBNAIL = {
+  "@type": "ImageObject",
+  "@id": CANONICAL_SITE_URL + "/#studio-image",
+  url: CANONICAL_SITE_URL + "/img/brand/bryanf-3d.jpg",
+  width: 960,
+  height: 960,
+  caption: "Emblema tridimensional de BryanF Design",
+};
+export const STUDIO_IMAGE = {
+  url: `${CANONICAL_SITE_URL}/img/brand/bryanf-design-web.jpg`,
+  width: 1200,
+  height: 630,
+  alt: "BryanF Design · Diseño y desarrollo web",
+};
+
+/**
+ * Next reemplaza openGraph y twitter por separado. Definir ambos desde
+ * el mismo contenido evita heredar el título del inicio en otras rutas.
+ * Las URL absolutas mantienen el dominio público al generar vistas previas.
+ */
 export function createPageMetadata({
   path,
   title,
   description,
+  type = "website",
+  image = STUDIO_IMAGE,
+  card = "summary_large_image",
 }: {
   path: string;
   title: string;
   description: string;
+  type?: "website" | "profile";
+  image?: typeof STUDIO_IMAGE;
+  card?: "summary_large_image" | "summary";
 }): Metadata {
+  // La tarjeta de un PR debe poder cargarse antes de que el archivo llegue
+  // al dominio principal. Las URL canónicas se mantienen en producción.
+  const host = process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_URL : undefined;
+  const preview = host && host.endsWith(".vercel.app") && image.url.startsWith(CANONICAL_SITE_URL + "/")
+    ? { ...image, url: image.url.replace(CANONICAL_SITE_URL, "https://" + host) }
+    : image;
   return {
     title,
     description,
     alternates: { canonical: path },
     openGraph: {
-      type: "website",
+      type,
       locale: "es_MX",
       siteName: BRAND_NAME,
       url: path,
       title,
       description,
-      images: [
-        {
-          url: "/img/og-bryanf-apex.png",
-          width: 1200,
-          height: 630,
-          alt: `${BRAND_NAME}: Haz que pase`,
-        },
-      ],
+      images: [preview],
     },
     twitter: {
-      card: "summary_large_image",
+      card,
       title,
       description,
-      images: ["/img/og-bryanf-apex.png"],
+      images: [preview],
     },
-    robots: { index: true, follow: true },
   };
 }

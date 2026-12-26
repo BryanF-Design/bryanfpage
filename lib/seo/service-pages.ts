@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://www.bryanfdesign.com";
-export const BRAND_NAME = "BryanF Design";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
+
+export { BRAND_NAME } from "@/lib/seo/page-metadata";
+export { CANONICAL_SITE_URL as SITE_URL } from "@/lib/site-url";
 export const CONTACT_EMAIL = "bryanf@bryanfdesign.com";
 export const WHATSAPP_URL = "https://wa.me/525663012505";
 
@@ -85,7 +87,7 @@ export const servicePages: ServicePage[] = [
       {
         question: "¿Trabajas con negocios fuera de la CDMX?",
         answer:
-          "Sí. Trabajo a distancia con negocios de toda la República, de Los Cabos a Mérida, y también con clientes en España y Francia. Todo se resuelve por videollamada, WhatsApp y correo.",
+          "Sí. Trabajo en línea con negocios de toda la República y también con clientes en España y Francia. Podemos reunirnos por videollamada o coordinar una visita a tu negocio según tu ubicación.",
       },
     ],
     relatedSlugs: [
@@ -102,9 +104,9 @@ export const servicePages: ServicePage[] = [
     serviceType: "Diseño web",
     eyebrow: "Diseño web en CDMX y todo México",
     title: "Diseño web en CDMX para que tu negocio se vea como lo que es",
-    metaTitle: "Diseño web en CDMX (DF) y todo México | BryanF Design",
+    metaTitle: "Diseño web en CDMX y todo México | BryanF Design",
     metaDescription:
-      "Diseño web en la Ciudad de México (el antiguo DF) para negocios de todo el país: sitios claros, rápidos y hechos a tu medida, con trato directo conmigo.",
+      "Diseño web en la Ciudad de México para negocios de todo el país: sitios que se ven tan bien como tu marca, desde $3,500 MXN, con trato directo conmigo.",
     intro:
       "Diseño tu sitio pensando en quien lo va a visitar: qué necesita ver primero, qué dudas tiene y qué le ayuda a decidirse a escribirte. Trabajo desde la CDMX con negocios de todo México.",
     problems: [
@@ -151,7 +153,7 @@ export const servicePages: ServicePage[] = [
       {
         question: "¿Solo trabajas en la CDMX?",
         answer:
-          "Estoy en la Ciudad de México, pero trabajo a distancia con negocios de todo el país. Nos vemos por videollamada y avanzamos por WhatsApp y correo.",
+          "Trabajo en línea con negocios de todo México. Podemos usar videollamadas, WhatsApp y correo. Si prefieres que visite tu negocio, dime en qué zona estás para coordinarlo.",
       },
     ],
     relatedSlugs: [
@@ -422,34 +424,9 @@ export function getRelatedServicePages(page: ServicePage) {
 }
 
 export function createServiceMetadata(page: ServicePage): Metadata {
-  const path = `/${page.slug}`;
-
-  return {
+  return createPageMetadata({
+    path: `/${page.slug}`,
     title: page.metaTitle,
     description: page.metaDescription,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      locale: "es_MX",
-      siteName: BRAND_NAME,
-      url: path,
-      title: page.metaTitle,
-      description: page.metaDescription,
-      images: [
-        {
-          url: "/img/og-bryanf-apex.png",
-          width: 1200,
-          height: 630,
-          alt: `${BRAND_NAME}: Haz que pase`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: page.metaTitle,
-      description: page.metaDescription,
-      images: ["/img/og-bryanf-apex.png"],
-    },
-    robots: { index: true, follow: true },
-  };
+  });
 }

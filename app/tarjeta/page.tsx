@@ -1,34 +1,32 @@
-import type { Metadata } from "next";
 import QRCode from "qrcode";
 
 import { DigitalCard } from "@/components/digital-card";
 import { CARD, QR_OPTIONS, buildQrVCard } from "@/lib/contact-card";
 import { isWalletConfigured } from "@/lib/google-wallet";
+import { createPageMetadata } from "@/lib/seo/page-metadata";
 
 const TITLE = "Bryan F. · Tarjeta digital | BryanF Design";
 const DESCRIPTION =
   "Tarjeta digital de Bryan F., diseñador y desarrollador web en la CDMX. Guarda el contacto, escríbele por WhatsApp o comparte la tarjeta con un QR.";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
+  path: "/tarjeta",
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/tarjeta" },
-  openGraph: {
-    type: "profile",
-    locale: "es_MX",
-    url: CARD.cardUrl,
-    siteName: "BryanF Design",
-    title: TITLE,
-    description: DESCRIPTION,
-    images: [{ url: CARD.photo.src, width: CARD.photo.width, height: CARD.photo.height, alt: CARD.fullName }],
+  type: "profile",
+  card: "summary",
+  image: {
+    url: `${CARD.website}${CARD.photo.src}`,
+    width: CARD.photo.width,
+    height: CARD.photo.height,
+    alt: CARD.fullName,
   },
-  twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [CARD.photo.src] },
-  robots: { index: true, follow: true },
-};
+});
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${CARD.website}/conoceme#bryan`,
   name: CARD.fullName,
   jobTitle: CARD.role,
   image: `${CARD.website}${CARD.photo.src}`,
