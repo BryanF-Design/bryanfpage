@@ -456,7 +456,7 @@ const fr: Dictionary = {
       },
       {
         title: "Quels sont vos horaires ?",
-        content: "Du lundi au vendredi, de 9h à 19h, heure de Mexico (CDMX).",
+        content: "Je suis disponible 24 h sur 24 du lundi au vendredi, le samedi de 8 h à 21 h et le dimanche de 8 h à 19 h 30, heure de Mexico. Nous pouvons échanger en ligne ou convenir d’une visite dans vos locaux selon votre situation géographique.",
       },
       {
         title: "Quels sont les tarifs ?",
@@ -886,7 +886,7 @@ const fr: Dictionary = {
     contacto: {
       eyebrow: "Contact",
       title: "Parlons de votre projet",
-      subtitle: "Écrivez-nous sur le canal de votre choix. Plus bas, les réponses aux questions les plus fréquentes et les lieux où nous avons travaillé.",
+      subtitle: "Contactez-moi par le moyen de votre choix. Nous pouvons échanger en ligne ou convenir d’une visite dans vos locaux selon votre situation géographique.",
       whatsapp: "WhatsApp",
       email: "E-mail",
       phone: "Téléphone",

@@ -85,7 +85,7 @@ export const servicePages: ServicePage[] = [
       {
         question: "¿Trabajas con negocios fuera de la CDMX?",
         answer:
-          "Sí. Trabajo a distancia con negocios de toda la República, de Los Cabos a Mérida, y también con clientes en España y Francia. Todo se resuelve por videollamada, WhatsApp y correo.",
+          "Sí. Trabajo en línea con negocios de toda la República y también con clientes en España y Francia. Podemos reunirnos por videollamada o coordinar una visita a tu negocio según tu ubicación.",
       },
     ],
     relatedSlugs: [
@@ -151,7 +151,7 @@ export const servicePages: ServicePage[] = [
       {
         question: "¿Solo trabajas en la CDMX?",
         answer:
-          "Estoy en la Ciudad de México, pero trabajo a distancia con negocios de todo el país. Nos vemos por videollamada y avanzamos por WhatsApp y correo.",
+          "Trabajo en línea con negocios de todo México. Podemos usar videollamadas, WhatsApp y correo. Si prefieres que visite tu negocio, dime en qué zona estás para coordinarlo.",
       },
     ],
     relatedSlugs: [

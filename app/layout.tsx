@@ -41,7 +41,7 @@ const fraunces = Fraunces({
 });
 
 const SITE_DESCRIPTION =
-  "Diseño y desarrollo web en México, desde la CDMX. Hago páginas web rápidas, claras y a tu medida para negocios de todo el país. Entregas desde 3 días hábiles.";
+  "Diseño y programo páginas para negocios en México. Compara proyectos, revisa precios desde $2,000 MXN y arma tu cotización en línea.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -86,8 +86,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "BryanF Design",
     title: "Diseño y desarrollo web en México | BryanF Design",
-    description:
-      "Páginas web a la medida de tu negocio, rápidas y claras, hechas desde la CDMX para todo México. Arma tu web y arrancamos.",
+    description: SITE_DESCRIPTION,
     images: [
       {
         url: "/img/og-bryanf-apex.png",
@@ -100,8 +99,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Diseño y desarrollo web en México | BryanF Design",
-    description:
-      "Páginas web a la medida de tu negocio, rápidas y claras, hechas desde la CDMX para todo México.",
+    description: SITE_DESCRIPTION,
     images: ["/img/og-bryanf-apex.png"],
   },
   robots: {
@@ -125,6 +123,19 @@ export const viewport: Viewport = {
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
+
+// Horario habitual de atención en hora local de Ciudad de México.
+// En el marcado para buscadores, 00:00–23:59 indica un día de 24 horas.
+const serviceHours = [
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "00:00",
+    closes: "23:59",
+  },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "08:00", closes: "21:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "08:00", closes: "19:30" },
+];
 
 // Un solo grafo: el estudio (negocio local de servicios), el sitio y el
 // catálogo con los precios reales de lib/catalog.ts.
@@ -153,22 +164,20 @@ const jsonLd = {
       paymentAccepted: "Tarjeta de crédito, Tarjeta de débito, Mercado Pago, Transferencia bancaria",
       foundingDate: "2020",
       founder: { "@type": "Person", name: "Bryan F." },
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Ciudad de México",
-        addressRegion: "CDMX",
-        addressCountry: "MX",
-      },
-      geo: { "@type": "GeoCoordinates", latitude: 19.4326, longitude: -99.1332 },
+      // Servicio en línea y en el domicilio del cliente. No marcar el
+      // centro de la CDMX como una oficina con atención al público.
+      hasMap: "https://maps.app.goo.gl/CWNcgPfAZt31K3ey6",
       areaServed: [
         { "@type": "Country", name: "México" },
         { "@type": "Country", name: "España" },
         { "@type": "Country", name: "Francia" },
       ],
       knowsLanguage: ["es", "en"],
+      openingHoursSpecification: serviceHours,
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "sales",
+        hoursAvailable: serviceHours,
         telephone: "+525663012505",
         email: "bryanf@bryanfdesign.com",
         availableLanguage: ["Spanish", "English"],
@@ -301,6 +310,26 @@ const preloaderBootstrap = `
     var seen = false;
     try { seen = sessionStorage.getItem("bfd-preloaded") === "1"; sessionStorage.setItem("bfd-preloaded", "1"); } catch (_) {}
     var home = location.pathname === "/";
+    // La entrada 3D del estudio tiene su propio límite antes de hidratar.
+    if (home && !location.hash && !d.classList.contains("a11y-reduce-motion") &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var replay = new URLSearchParams(location.search).get("intro");
+      var played = false;
+      try { played = sessionStorage.getItem("bfd-intro-seen") === "1"; } catch (_) {}
+      var lang = document.cookie.match(/(?:^|; )bryanf_lang=([^;]+)/);
+      if (replay === "1" || ((!lang || lang[1] === "es") && !played && replay !== "0")) {
+        d.classList.add("studio-show");
+        var closeStudio = function() {
+          d.classList.remove("studio-show");
+          document.removeEventListener("click", skipStudio);
+        };
+        var skipStudio = function(e) {
+          if (e.target.closest && e.target.closest(".studio-skip")) closeStudio();
+        };
+        document.addEventListener("click", skipStudio);
+        setTimeout(closeStudio, 5200);
+      }
+    }
     var mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
     if (seen || home || mobile || location.pathname.indexOf("/cv") === 0 || d.classList.contains("a11y-reduce-motion") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

@@ -456,7 +456,7 @@ const en: Dictionary = {
       },
       {
         title: "What are your business hours?",
-        content: "Monday to Friday, 9:00 AM to 7:00 PM, Mexico City time (CDMX).",
+        content: "I’m available around the clock Monday through Friday, on Saturdays from 8:00 AM to 9:00 PM and on Sundays from 8:00 AM to 7:30 PM, Mexico City time. We can meet online or arrange a visit to your business depending on your location.",
       },
       {
         title: "What does it cost?",
@@ -886,7 +886,7 @@ const en: Dictionary = {
     contacto: {
       eyebrow: "Contact",
       title: "Let's talk about your project",
-      subtitle: "Reach us on whichever channel you prefer. Below are answers to the most common questions and the places we've worked.",
+      subtitle: "Reach out however you prefer. We can meet online or arrange a visit to your business depending on your location.",
       whatsapp: "WhatsApp",
       email: "Email",
       phone: "Phone",

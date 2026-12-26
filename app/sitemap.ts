@@ -14,20 +14,22 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
  */
 const COPY_PASS = new Date("2026-11-07T00:00:00.000Z");
 
+const STUDIO_PASS = new Date("2026-12-25T00:00:00.000Z");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: SITE_URL, lastModified: COPY_PASS, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, lastModified: STUDIO_PASS, changeFrequency: "weekly", priority: 1 },
     // Cotizador con URL propia: arma y paga tu web.
     {
       url: `${SITE_URL}/crear-web`,
-      lastModified: COPY_PASS,
+      lastModified: STUDIO_PASS,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     // Landings de servicio (lib/seo/service-pages.ts).
     ...servicePages.map((page) => ({
       url: `${SITE_URL}/${page.slug}`,
-      lastModified: COPY_PASS,
+      lastModified: STUDIO_PASS,
       changeFrequency: "monthly" as const,
       priority: page.priority,
     })),
@@ -40,8 +42,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     // Páginas que salieron del inicio: contacto (con todas las preguntas
     // frecuentes), casos completos, Bryan y Lumina.
-    { url: `${SITE_URL}/contacto`, lastModified: COPY_PASS, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${SITE_URL}/casos`, lastModified: COPY_PASS, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE_URL}/contacto`, lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/casos`, lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/conoceme`, lastModified: COPY_PASS, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/lumina`, lastModified: COPY_PASS, changeFrequency: "monthly", priority: 0.7 },
     // Tarjeta digital: fuera de la navegación, se comparte por QR o enlace.

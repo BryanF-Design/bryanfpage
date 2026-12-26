@@ -223,6 +223,10 @@ export function Orbit({ className }: { className?: string }) {
 
 export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
   const relatedPages = getRelatedServicePages(page);
+  // El mensaje distingue el servicio sin interferir con la medición del enlace.
+  const whatsapp = `${WHATSAPP_URL}?text=${encodeURIComponent(
+    `Hola, Bryan. Me interesa el servicio de ${page.serviceType}. ¿Podemos revisar mi proyecto?`
+  )}`;
   const [titleLead, titleRest] = splitTitle(page.title, page.serviceType);
   const cases = findCases(page.relatedCases);
   const shownCases = cases.filter((c) => c.project);
@@ -296,7 +300,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                 style={hd(240)}
               >
                 <Button asChild size="lg" variant="ink" className="pr-2.5">
-                  <TrackedWhatsAppLink href={WHATSAPP_URL} service={page.slug}>
+                  <TrackedWhatsAppLink href={whatsapp} service={page.slug}>
                     <MessageCircle aria-hidden className="h-[1.1rem] w-[1.1rem] text-lime" />
                     Cotizar por WhatsApp
                     <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
@@ -528,7 +532,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
 
               <span className="notch notch-br">
                 <TrackedWhatsAppLink
-                  href={WHATSAPP_URL}
+                  href={whatsapp}
                   service={page.slug}
                   className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink pl-5 pr-1.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 sm:h-14 sm:pl-6"
                 >
@@ -735,7 +739,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   </p>
                 </div>
                 <Button asChild className="w-full justify-between pl-6 pr-2">
-                  <TrackedWhatsAppLink href={WHATSAPP_URL} service={page.slug}>
+                  <TrackedWhatsAppLink href={whatsapp} service={page.slug}>
                     Preguntar por WhatsApp
                     <ButtonArrow tone="ink" className="-mr-0.5" />
                   </TrackedWhatsAppLink>
@@ -914,13 +918,13 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   </p>
                   <div className="flex flex-col gap-2.5">
                     <Button asChild size="lg" className="w-full justify-between bg-lime pl-6 pr-2.5 text-ink">
-                      <TrackedWhatsAppLink href={WHATSAPP_URL} service={page.slug}>
+                      <TrackedWhatsAppLink href={whatsapp} service={page.slug}>
                         Hablar por WhatsApp
                         <ButtonArrow tone="ink" className="-mr-0.5" />
                       </TrackedWhatsAppLink>
                     </Button>
                     <Button asChild size="lg" variant="outline" className="w-full border-white/25 text-white">
-                      <Link href="/#precios">Armar cotización</Link>
+                      <Link href="/crear-web#configurador">Cotizar una página web</Link>
                     </Button>
                   </div>
                 </div>

@@ -1,6 +1,9 @@
 // Source-of-truth dictionary. Every other locale file is typed against this
 // shape (see dictionaries/index.ts) so a missing key is a compile error, not
 // a silent fallback to Spanish at runtime.
+export const CONTACT_HOURS_ES =
+  "Atiendo las 24 horas de lunes a viernes, los sábados de 8:00 a 21:00 y los domingos de 8:00 a 19:30, en horario de la Ciudad de México. Podemos trabajar en línea o coordinar una visita a tu negocio según tu ubicación.";
+
 const es = {
   nav: {
     inicio: "Inicio",
@@ -474,8 +477,7 @@ const es = {
       },
       {
         title: "¿Cuál es tu horario de atención?",
-        content:
-          "De lunes a viernes, de 9:00 a 19:00, hora de la Ciudad de México.",
+        content: CONTACT_HOURS_ES,
       },
       {
         title: "¿Cuáles son los costos?",
@@ -914,7 +916,7 @@ const es = {
     contacto: {
       eyebrow: "Contacto",
       title: "Hablemos de tu proyecto",
-      subtitle: "Escríbeme por donde te quede más cómodo. Abajo están las respuestas a las preguntas más comunes y los lugares donde he trabajado.",
+      subtitle: "Escríbeme por el medio que prefieras. Podemos reunirnos en línea o coordinar una visita a tu negocio según tu ubicación.",
       whatsapp: "WhatsApp",
       email: "Correo",
       phone: "Teléfono",

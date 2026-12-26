@@ -36,7 +36,8 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
 import { trackEvent } from "@/lib/analytics";
-import { LUMINA_QUOTE_EVENT, type LuminaQuote } from "@/lib/lumina-actions";
+import { LUMINA_QUOTE_EVENT, quoteHref, type LuminaQuote } from "@/lib/lumina-actions";
+import { CANONICAL_SITE_URL } from "@/lib/site-url";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { useConfiguratorInView } from "@/lib/use-configurator-in-view";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -90,36 +91,6 @@ function StepHeader({ n, id, label }: { n: number; id?: string; label: string })
 }
 
 /** Un paso del cobro: la insignia y un riel punteado que baja al siguiente. */
-/** Cifra que se mueve suave (200 ms) al cambiar, nunca de golpe (Prompt 4). */
-function TweenMoney({ value, currency }: { value: number; currency: Currency }) {
-  const [shown, setShown] = useState(value);
-  const from = useRef(value);
-  useEffect(() => {
-    if (from.current === value) return;
-    if (isReducedMotionRequested()) {
-      from.current = value;
-      setShown(value);
-      return;
-    }
-    const start = performance.now();
-    const a = from.current;
-    let raf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - start) / 200);
-      const eased = 1 - Math.pow(1 - k, 3);
-      setShown(k < 1 ? a + (value - a) * eased : value);
-      if (k < 1) raf = requestAnimationFrame(tick);
-      else from.current = value;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      from.current = value;
-    };
-  }, [value]);
-  return <>{formatMoney(shown === value ? value : Math.round(shown), currency)}</>;
-}
-
 function Step({ children, last = false, id }: { children: ReactNode; last?: boolean; id?: string }) {
   return (
     <div id={id} data-fx="up" className="relative scroll-mt-28">
@@ -656,12 +627,32 @@ export function Configurator({
     }
   }
 
+  // Solo se comparten opciones de catálogo. El enlace no hereda el correo,
+  // datos del pago ni parámetros de seguimiento de la URL de la visita.
+  const moduleIds = MODULES.filter((m) => mods[m.id]).map((m) => m.id);
+  const quoteUrl = new URL(
+    quoteHref({ plan: planId, modules: moduleIds, sections, mode }),
+    CANONICAL_SITE_URL
+  );
+  quoteUrl.searchParams.set("currency", currency);
+  const quoteKey = quoteUrl.href;
+
+  // Al editar la cotización, conservar la dirección y permitir el reenvío.
+  // Una respuesta tardía solo puede confirmar la versión que se envió.
+  const emailRequest = useRef(0);
+  useEffect(() => {
+    emailRequest.current += 1;
+    setEmailState("idle");
+  }, [quoteKey]);
+
   async function sendQuoteEmail() {
+    if (emailState === "sending") return;
     const email = emailValue.trim();
     if (!EMAIL_RE.test(email)) {
       setEmailState("invalid");
       return;
     }
+    const request = ++emailRequest.current;
     setEmailState("sending");
     try {
       const res = await fetch("/api/quote-email", {
@@ -671,23 +662,20 @@ export function Configurator({
           email,
           currency,
           modalidad: mode,
-          selection: {
-            planId,
-            moduleIds: MODULES.filter((m) => mods[m.id]).map((m) => m.id),
-            sections,
-          },
+          selection: { planId, moduleIds, sections },
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (res.ok && data.ok) {
+        trackEvent("generate_lead", { method: "quote_email", location: "precios" });
+        if (request !== emailRequest.current) return;
         setEmailSentTo(email);
         setEmailState("sent");
-        trackEvent("generate_lead", { method: "quote_email", location: "precios" });
-      } else {
+      } else if (request === emailRequest.current) {
         setEmailState(data.error === "invalid_email" ? "invalid" : "failed");
       }
     } catch {
-      setEmailState("failed");
+      if (request === emailRequest.current) setEmailState("failed");
     }
   }
 
@@ -701,15 +689,18 @@ export function Configurator({
     }
   }
 
-  // Respaldo si el correo no sale: la misma cotización por WhatsApp.
+  // El botón directo y el respaldo de correo comparten el mismo resumen.
+  const paymentLabel = mode === "anticipo" ? t.configurator.modeAdvanceLabel : t.configurator.modeFullLabel;
   const quoteWhatsapp = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(
     [
       t.configurator.whatsappQuoteIntro,
       "",
       ...items.map((it) => `• ${it.source}: ${display(it.price)}`),
       "",
-      `${t.configurator.totalProject}: ${formatMoney(projectTotal, currency)}`,
-      `${t.configurator.payNow}: $<TweenMoney value={payableNow} currency={currency} />`,
+      `${t.configurator.totalProject}: ${formatMoney(projectTotal, currency)} ${currency}`,
+      `${t.configurator.payNow} (${paymentLabel}): ${formatMoney(payableNow, currency)} ${currency}`,
+      "",
+      quoteKey,
     ].join("\n")
   )}`;
   const remaining = Math.max(0, projectTotal - payableNow);
@@ -1352,7 +1343,7 @@ export function Configurator({
                   data-track-service={`configurador_${plan.id}`}
                 >
                   <FaWhatsapp aria-hidden className="h-4 w-4 text-lime" />
-                  {t.configurator.sendQuoteWhatsapp}
+                  <span className="min-w-0 whitespace-normal text-center leading-tight">{t.configurator.sendQuoteWhatsapp}</span>
                 </a>
               </Button>
 
@@ -1362,7 +1353,7 @@ export function Configurator({
                   variant="ghost"
                   onClick={() => {
                     setEmailOpen((v) => !v);
-                    if (emailState !== "sent") setEmailState("idle");
+                    if (emailState !== "sending") setEmailState("idle");
                   }}
                   aria-expanded={emailOpen}
                   aria-controls="quote-email-form"
@@ -1370,7 +1361,7 @@ export function Configurator({
                   className="w-full text-white/80 hover:bg-white/[0.06] hover:text-white"
                 >
                   <Mail className="h-4 w-4" />
-                  {t.configurator.emailQuote}
+                  <span className="min-w-0 whitespace-normal text-center leading-tight">{t.configurator.emailQuote}</span>
                 </Button>
                 {emailOpen && (
                   <form
@@ -1398,10 +1389,11 @@ export function Configurator({
                             type="email"
                             inputMode="email"
                             autoComplete="email"
+                            disabled={emailState === "sending"}
                             value={emailValue}
                             onChange={(e) => {
                               setEmailValue(e.target.value);
-                              if (emailState === "invalid") setEmailState("idle");
+                              if (emailState === "invalid" || emailState === "failed") setEmailState("idle");
                             }}
                             placeholder={t.configurator.emailPlaceholder}
                             aria-invalid={emailState === "invalid"}

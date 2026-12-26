@@ -456,7 +456,7 @@ const de: Dictionary = {
       },
       {
         title: "Wie sind eure Geschäftszeiten?",
-        content: "Montag bis Freitag, 9:00 bis 19:00 Uhr, Ortszeit Mexiko-Stadt (CDMX).",
+        content: "Montags bis freitags bin ich rund um die Uhr erreichbar, samstags von 8:00 bis 21:00 Uhr und sonntags von 8:00 bis 19:30 Uhr. Alle Zeiten gelten für Mexiko-Stadt. Wir können uns online treffen oder je nach Standort einen Besuch bei dir vor Ort vereinbaren.",
       },
       {
         title: "Was kostet es?",
@@ -886,7 +886,7 @@ const de: Dictionary = {
     contacto: {
       eyebrow: "Kontakt",
       title: "Lass uns über dein Projekt sprechen",
-      subtitle: "Schreib uns über den Kanal, der dir am liebsten ist. Unten findest du Antworten auf die häufigsten Fragen und die Orte, an denen wir gearbeitet haben.",
+      subtitle: "Melde dich auf dem Weg, der dir am liebsten ist. Wir können uns online treffen oder je nach Standort einen Besuch in deinem Betrieb vereinbaren.",
       whatsapp: "WhatsApp",
       email: "E-Mail",
       phone: "Telefon",

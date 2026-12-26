@@ -4,6 +4,9 @@ import type { CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowUpRight, Globe2 } from "lucide-react";
+import { StudioIntro } from "@/components/intro/studio-intro";
+import { Estudio } from "@/components/home/estudio";
+import "./estudio.css";
 import { DeviceIntro } from "@/components/intro/device-intro";
 import { HeroPop } from "@/components/sections/hero-pop";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
@@ -97,7 +100,24 @@ const faqJsonLd = {
 const INTRO_BOOTSTRAP = `(function(){try{var d=document.documentElement;var r=window.matchMedia("(prefers-reduced-motion: reduce)").matches||d.classList.contains("a11y-reduce-motion");var m=window.matchMedia("(max-width: 767px), (max-aspect-ratio: 3/4)").matches;var v=false;try{v=sessionStorage.getItem("bfd-intro-seen")==="1"}catch(e){}if(v)d.classList.add("intro-seen");var p=!(r||m||v);d.dataset.intro=p?"pending":"off";if(p){d.classList.add("intro-lock");setTimeout(function(){if(!d.classList.contains("intro-live")){d.classList.remove("intro-lock");d.classList.add("intro-seen");d.dataset.intro="off";try{sessionStorage.setItem("bfd-intro-seen","1")}catch(e){}}},12000)}}catch(e){}})();`;
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+
+  if (locale === "es") {
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+        <StudioIntro />
+        <Estudio>
+          <Configurator chapter={4} />
+          <EntryServices chapter={5} />
+          <LuminaDiagonal />
+        </Estudio>
+        <SiteFooter />
+        <LuminaChat />
+        <LegacyHashRedirect />
+      </>
+    );
+  }
 
   return (
     <>

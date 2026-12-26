@@ -456,7 +456,7 @@ const pt: Dictionary = {
       },
       {
         title: "Qual é o horário de atendimento?",
-        content: "Nosso horário é de segunda a sexta, das 9h às 19h, horário da Cidade do México (CDMX).",
+        content: "Atendo 24 horas por dia de segunda a sexta, aos sábados das 8h às 21h e aos domingos das 8h às 19h30, no horário da Cidade do México. Podemos conversar online ou combinar uma visita à sua empresa, dependendo da localização.",
       },
       {
         title: "Quais são os custos?",
@@ -886,7 +886,7 @@ const pt: Dictionary = {
     contacto: {
       eyebrow: "Contato",
       title: "Vamos falar do seu projeto",
-      subtitle: "Fale conosco pelo canal que preferir. Abaixo estão as respostas às perguntas mais comuns e os lugares onde já trabalhamos.",
+      subtitle: "Entre em contato pelo canal que preferir. Podemos conversar online ou combinar uma visita à sua empresa, dependendo da localização.",
       whatsapp: "WhatsApp",
       email: "E-mail",
       phone: "Telefone",

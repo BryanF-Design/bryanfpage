@@ -7,7 +7,7 @@ export const metadata = createPageMetadata({
   path: "/contacto",
   title: "Contacto y preguntas frecuentes | BryanF Design",
   description:
-    "Escríbeme por WhatsApp, correo o teléfono. Aquí también resuelvo las dudas más comunes sobre tiempos, costos y entregables de tu página web."
+    "Escríbeme por WhatsApp o correo. Consulta horarios, entregas y pagos. Podemos trabajar en línea o coordinar una visita a tu negocio."
 });
 
 // Todas las preguntas frecuentes viven aquí; el HTML del servidor sale en

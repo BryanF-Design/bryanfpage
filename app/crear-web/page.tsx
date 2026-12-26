@@ -5,7 +5,7 @@ import { CrearWebExperience } from "@/components/crear-web-experience";
 export const metadata: Metadata = {
   title: "Cotiza y paga tu web en línea | BryanF Design",
   description:
-    "Arma tu página web, suma los módulos que necesites y paga en línea con tarjeta, Mercado Pago o transferencia. Landing desde $2,000 MXN, lista en 3 días.",
+    "Elige una landing desde $2,000 MXN o un sitio completo desde $3,500 MXN. Agrega funciones, revisa el total y comparte tu cotización por WhatsApp.",
   alternates: { canonical: "/crear-web" },
   openGraph: {
     type: "website",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     siteName: "BryanF Design",
     title: "Cotiza y paga tu web en línea | BryanF Design",
     description:
-      "Arma tu página web, elige módulos y paga en línea. Precios transparentes, sin sorpresas.",
+      "Elige una landing desde $2,000 MXN o un sitio completo desde $3,500 MXN. Agrega funciones, revisa el total y comparte tu cotización por WhatsApp.",
     images: [
       {
         url: "/img/og-bryanf-apex.png",

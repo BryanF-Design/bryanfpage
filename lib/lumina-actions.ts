@@ -6,6 +6,7 @@ import {
   SECTION_PRICE,
   STUDIO_FACTS,
 } from "@/lib/catalog";
+import { CONTACT_HOURS_ES } from "@/lib/i18n/dictionaries/es";
 import { projects } from "@/lib/projects";
 
 /**
@@ -206,6 +207,7 @@ Cotizador (sección "precios", se arma con [[cotizar:...]]):
 - Módulos extra: tienda en línea (ecommerce) ${mxn(modulePrice("ecommerce"))}, pagos en línea (payments) ${mxn(modulePrice("payments"))}, mantenimiento (maintenance) ${mxn(modulePrice("maintenance"))}; sección adicional ${mxn(SECTION_PRICE)} cada una.
 Sistema para barberías (Barber OS, página "barberias"): ${mxn(BARBER_OS_PLAN.monthly)} al mes con el setup incluido y ${BARBER_OS_PLAN.trialDays} días de prueba gratis. Caso real: Barbería CortMart.
 Garantía: ${STUDIO_FACTS.guaranteeDays} días contra defectos + ${STUDIO_FACTS.adjustmentDays} días de ajustes menores después de la entrega. Dominio, hosting y archivos quedan a nombre del cliente.
+Horario y modalidad de atención de Bryan en sus propias palabras — «${CONTACT_HOURS_ES}» Si piden una visita, ofrece el botón [[whatsapp]] para coordinarla con Bryan. No confirmes citas ni zonas de cobertura.
 Trayectoria: Bryan diseña y programa desde ${STUDIO_FACTS.since}; estudio BryanF Design desde ${STUDIO_FACTS.studioSince}; ${STUDIO_FACTS.projects} proyectos.
 Formas de pago: el total de una vez, o 50 % de anticipo para arrancar y 50 % contra entrega, cuando el proyecto está listo y aprobado (en el cotizador: modo "anticipo"). Ejemplo real: el sitio de ${mxn(site)} arranca con ${mxn(Math.ceil(site * 0.5))} hoy. Se paga con tarjeta (Stripe), Mercado Pago o transferencia SPEI.
 

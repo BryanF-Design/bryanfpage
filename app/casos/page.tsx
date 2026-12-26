@@ -5,7 +5,7 @@ export const metadata = createPageMetadata({
   path: "/casos",
   title: "Casos de estudio de diseño web | BryanF Design",
   description:
-    "Cómo resolví proyectos reales de diseño y desarrollo web, como Koi Arquitectura y NKMOH Café: el problema, la decisión de diseño y el resultado."
+    "Explora el buscador de color de Efficient Plasticolors, el portafolio de Koi Arquitectura y otros trabajos. Conoce cómo se resolvió cada proyecto."
 });
 
 export default function Page() {
