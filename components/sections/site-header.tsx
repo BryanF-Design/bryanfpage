@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Globe2, Menu, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChevronDown, Globe2, Menu, X } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
 import { STUDIO_FACTS } from "@/lib/catalog";
@@ -43,9 +43,10 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const dropdown = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const quoteTarget = home || pathname === "/crear-web" ? "#configurador" : "/crear-web";
   const services = [
     [t.nav.precios, home ? "#precios" : "/#precios"],
-    [t.nav.armaTuWeb, "/crear-web"],
+    [t.nav.armaTuWeb, quoteTarget],
     [t.nav.serviciosEntrada, "/crear-web#servicios-entrada"],
     [t.footer.services.paginasNegocios, "/paginas-web-para-negocios"],
     [t.footer.services.disenoWeb, "/diseno-web-mexico"],
@@ -94,7 +95,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   );
   const serviceLinks = services.map(([label, url]) => (
     <NavLink key={url} href={url} onClick={() => setExpanded(false)}>
-      {label}<ArrowUpRight aria-hidden size={16} />
+      {label}{url.startsWith("#") ? <ArrowDown aria-hidden size={16} /> : <ArrowUpRight aria-hidden size={16} />}
     </NavLink>
   ));
   const links = (
@@ -175,7 +176,10 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             {links}
           </nav>
           <div className="studio-secondary">
-            <NavLink href="/crear-web">{t.nav.armaTuWeb} <ArrowUpRight aria-hidden size={16} /></NavLink>
+            <NavLink href={quoteTarget}>
+              {copy.quote}
+              {quoteTarget.startsWith("#") ? <ArrowDown aria-hidden size={16} /> : <ArrowUpRight aria-hidden size={16} />}
+            </NavLink>
             <NavLink href="/conoceme#presencia">{t.world.title}</NavLink>
             <NavLink href="/cv">CV · Bryan F.</NavLink>
             <NavLink href="/contacto#faq">{t.v2.faq.title}</NavLink>

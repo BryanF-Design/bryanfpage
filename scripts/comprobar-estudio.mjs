@@ -147,16 +147,29 @@ async function run() {
 
     const h1 = [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gis)];
     check(h1.length === 1 && plain(h1[0][1]), path, "se espera un H1 con texto en el HTML inicial");
-    const links = (html.match(/<a\b[^>]*>/gi) ?? []).map(a => attr(a, "href"));
+    const links = (html.match(/<a\b[^>]*>/gi) ?? []).map(a => attr(a, "href").replaceAll("&amp;", "&"));
     if (services.includes(path)) {
       check(links.includes("/crear-web#configurador"), path, "falta enlace directo al cotizador");
       check(links.some(href => href.startsWith("https://wa.me/525663012505?text=")), path, "falta contacto con mensaje");
     }
+    if (path === "/" || path === "/crear-web") {
+      for (const id of ["configurador", "pago", "cotizador-resumen"]) {
+        check(html.split('id="' + id + '"').length === 2, path, "se esperaba un único #" + id);
+      }
+      const inputs = html.match(/<input\b[^>]*>/gi) ?? [];
+      for (const [name, values] of [
+        ["configurator-plan", ["landing", "full", "update", "maintenance"]],
+        ["payment-mode", ["liquidacion", "anticipo"]],
+      ]) {
+        const options = inputs.filter(i => attr(i, "name") === name && attr(i, "type") === "radio");
+        for (const value of values) check(options.some(i => attr(i, "value") === value), path, "falta la opción " + value);
+      }
+    }
     if (path === "/") {
-      for (const id of ["configurador","proceso","faq","contacto","nosotros","servicios-entrada","lumina","pago","presencia"]) {
+      for (const id of ["proceso","faq","contacto","nosotros","servicios-entrada","lumina","presencia"]) {
         check(!html.includes('id="' + id + '"'),path,"sección duplicada #" + id);
       }
-      for (const url of ["/crear-web#configurador","/conoceme#bryan","/contacto","/casos"]) {
+      for (const url of ["/conoceme#bryan","/contacto","/casos"]) {
         check(links.includes(url),path,"falta destino " + url);
       }
       check(image === location(share) && meta("og:image:width") === "1200" && meta("og:image:height") === "630", path, "revisar tarjeta social");
@@ -164,11 +177,16 @@ async function run() {
         check(head.includes('href="' + url), path, "falta icono " + url);
         images.add(url);
       }
-      for (const id of ["home","precios","estudio"]) {
-        check(html.includes('id="' + id + '"'),path,"falta el destino #" + id);
+      let previous = -1;
+      for (const id of ["home", "precios", "configurador", "pago", "cotizador-resumen", "estudio"]) {
+        const index = html.indexOf('id="' + id + '"');
+        check(index > previous, path, "destino ausente o fuera de orden #" + id);
+        previous = index;
       }
+      const hero = html.match(/<section\b[^>]*id="home"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? "";
+      check(hero.includes('href="#configurador"'), path, "el botón de portada debe llevar al cotizador en la misma página");
       for (const plan of ["landing", "full"]) {
-        check(links.some(h=>h.includes("/crear-web?plan="+plan) && h.endsWith("#configurador")),path,"falta el plan "+plan);
+        check(links.includes("/?plan=" + plan + "&currency=MXN#configurador"), path, "falta el enlace local del plan " + plan);
       }
       check(html.includes('class="studio-entry"') && html.includes('class="studio-skip"'), path, "faltan la intro o el botón para saltarla");
       check(html.includes("/img/brand/orbita.webp"), path, "no se recibió el diseño de fase 1");
@@ -181,7 +199,7 @@ async function run() {
     }
     if(path==="/contacto") check(plain(html).includes("24 horas de lunes a viernes") && plain(html).includes("19:30"),path,"horario distinto al de Maps");
     if (path === "/crear-web" || path === "/conoceme") {
-      const ids = path === "/crear-web" ? ["configurador","servicios-entrada","pago"] : ["bryan","historia","proceso","stack","presencia"];
+      const ids = path === "/crear-web" ? ["servicios-entrada"] : ["bryan","historia","proceso","stack","presencia"];
       for (const id of ids) check(html.includes('id="' + id + '"'), path, "falta el destino #" + id);
     }
     if (path === "/casos") {

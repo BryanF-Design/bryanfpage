@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import {
   ArrowDown,
+  ArrowUpRight,
+  ChevronDown,
+  LayoutTemplate,
+  PanelsTopLeft,
+  Pencil,
+  RefreshCcw,
+  ReceiptText,
+  Wrench,
   Check,
   Copy,
   Loader2,
@@ -14,6 +22,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
+import { StoryArrow } from "@/components/ui/story-arrow";
+import { studioCopy } from "@/lib/i18n/studio";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
@@ -63,7 +73,7 @@ function StepHeader({ n, label }: { n: number; label: string }) {
  * Logos oficiales de cada forma de pago: el logotipo de Stripe (morado sobre
  * blanco), el de Mercado Pago (versión blanca sobre su azul) y el de BBVA
  * (azul sobre blanco). Cada uno va en una ficha del MISMO tamaño para que las
- * tres opciones se lean al mismo nivel sobre el panel oscuro, sin alterar el
+ * tres opciones se lean al mismo nivel en el resumen, sin alterar el
  * archivo de la marca.
  */
 type PayProvider = "stripe" | "mercadopago" | "transfer";
@@ -153,18 +163,18 @@ function PayOptionButton({
       disabled={disabled}
       {...aria}
       // El nombre se lee en orden: "Pagar con Stripe (con tarjeta…)".
-      aria-label={`${label} ${PAY_LOGOS[provider].alt}${srHint ? ` (${srHint})` : ""}`}
+      aria-label={label === PAY_LOGOS[provider].alt ? label : `${label} ${PAY_LOGOS[provider].alt}${srHint ? ` (${srHint})` : ""}`}
       data-pay-option={provider}
-      className={cn(
-        "group/pay flex w-full items-center justify-between gap-3 rounded-full bg-white/[0.07] text-left font-semibold text-white ring-1 ring-inset ring-white/15 transition-[background-color,box-shadow,transform] duration-200 hover:bg-white/[0.12] hover:ring-lime/70 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-white/[0.12] aria-expanded:ring-lime motion-reduce:transition-none motion-reduce:active:scale-100",
-        size === "md" ? "min-h-14 py-2 pl-5 pr-2 text-[0.9375rem]" : "min-h-11 py-1.5 pl-4 pr-1.5 text-sm"
-      )}
+      className={styles.payOption}
     >
       <span className="flex items-center gap-2">
-        {loading && <Loader2 aria-hidden className="h-4 w-4 animate-spin text-lime" />}
+        {loading && <Loader2 aria-hidden className="h-4 w-4 animate-spin text-forest" />}
         {label}
       </span>
-      <PayLogoChip provider={provider} size={size} />
+      <span className={styles.payMark}>
+        <PayLogoChip provider={provider} size={size} />
+        {provider === "transfer" ? <ChevronDown aria-hidden size={18} /> : <ArrowUpRight aria-hidden size={18} />}
+      </span>
     </button>
   );
 }
@@ -227,8 +237,25 @@ interface Checkout {
   phase: "open" | "closed" | "blocked" | "checking" | "paid" | "pending" | "not_found" | "failed" | "error";
 }
 
-export function Configurator({ hideHeading = false }: { hideHeading?: boolean } = {}) {
-  const { t } = useLanguage();
+const planIcons = { landing: LayoutTemplate, full: PanelsTopLeft, update: RefreshCcw, maintenance: Wrench };
+const OFFER_EVENT = "studio:offer";
+
+// Un enlace normal permite abrir la oferta en otra pestaña. Al seguirla en
+// Inicio se actualizan los controles existentes sin perder el resto de la página.
+export function selectOffer(event: MouseEvent<HTMLAnchorElement>) {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  const destination = document.getElementById("configurador");
+  if (!destination) return;
+  event.preventDefault();
+  const href = event.currentTarget.href;
+  if (location.href !== href) window.history.pushState(null, "", href);
+  window.dispatchEvent(new Event(OFFER_EVENT));
+  destination.focus({ preventScroll: true });
+  destination.scrollIntoView({ behavior: isReducedMotionRequested() ? "instant" : "smooth" });
+}
+
+export function Configurator({ home = false, nextLabel }: { home?: boolean; nextLabel?: string }) {
+  const { t, locale } = useLanguage();
   const PLANS = getPlans(t);
   const MODULES = getModules(t);
   const BANK = getBank(t);
@@ -272,8 +299,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
   }, []);
   const showTotalDock = configuratorInView && !summaryInView;
 
-  // Avisa a los flotantes (Lumina) que la barra del total ocupa la fila de
-  // abajo en teléfono: Lumina se acomoda a su lado en vez de apartarse.
+  // Los controles flotantes dejan libre la barra del total en teléfono.
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("cfg-total-dock", showTotalDock);
@@ -288,42 +314,34 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
     summaryTitleRef.current?.focus({ preventScroll: true });
   }
 
-  // Preselección por enlace: Lumina (o cualquier CTA) puede mandar a
-  // /crear-web?plan=full&modules=ecommerce,payments&sections=2 y el cotizador
-  // arranca con esa configuración. El deep-link gana sobre lo guardado.
-  // Retomar después: si no hay deep-link, restaura lo guardado en el dispositivo.
-  // Sólo cliente (localStorage/URL no existen en SSR).
+  // Un enlace con selección explícita tiene prioridad sobre la cotización
+  // guardada. Las flechas del historial pueden reabrir otras ofertas sin recargar.
   useEffect(() => {
-    try {
+    function readOffer() {
       const params = new URLSearchParams(window.location.search);
-      const hasDeepLink =
-        params.has("plan") || params.has("modules") || params.has("sections");
-      if (hasDeepLink) {
-        const p = params.get("plan");
-        if (p && PLAN_META.some((x) => x.id === p)) setPlanId(p);
-        const wanted = (params.get("modules") || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (wanted.length) {
-          setMods(
-            Object.fromEntries(
-              MODULE_META.filter((m) => wanted.includes(m.id)).map((m) => [m.id, true])
-            )
-          );
-        }
-        const sec = Number(params.get("sections"));
-        if (Number.isFinite(sec)) setSections(Math.max(0, Math.min(MAX_SECTIONS, Math.floor(sec))));
-        const dlMode = params.get("mode");
-        if (dlMode === "anticipo" || dlMode === "liquidacion") setMode(dlMode);
-        const dlCur = params.get("currency");
-        if (dlCur === "MXN" || dlCur === "USD") setCurrency(dlCur);
-        setRestored(true);
-        return;
-      }
-    } catch {
-      /* URL no disponible */
+      if (!params.has("plan") && !params.has("modules") && !params.has("sections")) return false;
+      const requested = params.get("plan");
+      setPlanId(requested && PLAN_META.some((p) => p.id === requested) ? requested : "full");
+      const wanted = (params.get("modules") || "").split(",").map(s => s.trim());
+      setMods(Object.fromEntries(MODULE_META.filter(m => wanted.includes(m.id)).map(m => [m.id, true])));
+      const count = Number(params.get("sections"));
+      setSections(Number.isFinite(count) ? Math.max(0, Math.min(MAX_SECTIONS, Math.floor(count))) : 0);
+      setMode(params.get("mode") === "anticipo" ? "anticipo" : "liquidacion");
+      setCurrency(params.get("currency") === "USD" ? "USD" : "MXN");
+      return true;
     }
+
+    window.addEventListener(OFFER_EVENT, readOffer);
+    window.addEventListener("popstate", readOffer);
+    if (!readOffer()) restoreSaved();
+    setRestored(true);
+    return () => {
+      window.removeEventListener(OFFER_EVENT, readOffer);
+      window.removeEventListener("popstate", readOffer);
+    };
+  }, []);
+
+  function restoreSaved() {
     try {
       const raw = window.localStorage.getItem(QUOTE_KEY);
       if (raw) {
@@ -348,8 +366,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
     } catch {
       /* storage bloqueado o corrupto */
     }
-    setRestored(true);
-  }, []);
+  }
 
   // Lumina arma el cotizador en vivo: cuando recomienda un paquete desde el
   // chat, dispara `lumina:quote` y aquí se aplica (ya validado por ella).
@@ -365,7 +382,8 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
       );
       setSections(Math.max(0, Math.min(MAX_SECTIONS, Math.floor(quote.sections || 0))));
       // Negociación: Lumina puede dejarlo en 50 % de anticipo para arrancar hoy.
-      if (quote.mode === "anticipo" || quote.mode === "liquidacion") setMode(quote.mode);
+      setMode(quote.mode === "anticipo" ? "anticipo" : "liquidacion");
+      setCurrency("MXN");
       trackEvent("lumina_quote", { plan: quote.plan, modules: quote.modules.join(",") });
     }
     window.addEventListener(LUMINA_QUOTE_EVENT, onLuminaQuote);
@@ -374,6 +392,19 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
 
   useEffect(() => {
     if (!restored) return;
+    // Mantén recargables los enlaces de cotización editados. Una visita normal
+    // guarda el borrador solo en este dispositivo y conserva la URL limpia.
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+    if (params.has("plan") || params.has("modules") || params.has("sections")) {
+      const write = (key: string, value: string) => value ? params.set(key, value) : params.delete(key);
+      write("plan", planId);
+      write("modules", MODULE_META.filter(m => mods[m.id]).map(m => m.id).join(","));
+      write("sections", sections ? String(sections) : "");
+      write("mode", mode === "anticipo" || params.has("mode") ? mode : "");
+      write("currency", currency === "USD" || params.has("currency") ? currency : "");
+      if (window.location.href !== url.href) window.history.replaceState(null, "", url.href);
+    }
     try {
       window.localStorage.setItem(
         QUOTE_KEY,
@@ -649,44 +680,59 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
   return (
     <section
       id="configurador"
-      aria-label={hideHeading ? t.configurator.eyebrow : t.configurator.title}
+      aria-labelledby="quote-title"
+      tabIndex={-1}
       className={styles.configurator}
     >
-      {!hideHeading && (
-        <div className={styles.heading} data-fx="up">
-          <div>
-            <p className={styles.kicker}>{t.configurator.eyebrow}</p>
-            <h2 className={styles.headline}>{t.configurator.title}</h2>
-          </div>
-          <p className={styles.subtitle}>{t.configurator.subtitle}</p>
+      <div className={styles.heading}>
+        <div>
+          {home && <p className="bf-over"><span>03</span>{locale === "es" ? "Cotizador" : t.configurator.eyebrow}</p>}
+          <h2 id="quote-title" className={styles.quoteTitle}>
+            {locale === "es" ? <>Cotiza <em>tu web.</em></> : studioCopy[locale].quote}
+          </h2>
         </div>
-      )}
+        <div className={styles.money}>
+          <span>{t.configurator.currencyLabel}</span>
+          <div role="group" aria-label={t.configurator.currencyLabel} className={cn(styles.segmented, styles.currency)}>
+            {(["MXN", "USD"] as Currency[]).map((c) => (
+              <button key={c} type="button" aria-pressed={currency === c} onClick={() => setCurrency(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {currency === "USD" && <p className={styles.rate}>{t.configurator.currencyNote(String(USD_MXN_RATE))}</p>}
 
       <div className={styles.layout}>
         <div className={styles.steps}>
-          <fieldset data-fx="up">
+          <fieldset>
             <legend><StepHeader n={1} label={t.configurator.step1} /></legend>
             <div className={styles.plans}>
-              {PLANS.map((p) => (
-                <label key={p.id} className={styles.plan}>
-                  <input
-                    type="radio"
-                    name="configurator-plan"
-                    value={p.id}
-                    checked={p.id === planId}
-                    onChange={() => setPlanId(p.id)}
-                    className="sr-only"
-                    aria-describedby={p.id === planId ? "selected-plan-details" : undefined}
-                  />
-                  <span className={styles.indicator} aria-hidden>
-                    <Check size={15} strokeWidth={3} />
-                  </span>
-                  <span>{p.name}</span>
-                  <span className={styles.price}>
-                    {display(p.price)} <small>{currency}</small>
-                  </span>
-                </label>
-              ))}
+              {PLANS.map((p) => {
+                const Icon = planIcons[p.id as keyof typeof planIcons];
+                return (
+                  <label key={p.id} className={styles.plan}>
+                    <input
+                      type="radio"
+                      name="configurator-plan"
+                      value={p.id}
+                      checked={p.id === planId}
+                      onChange={() => setPlanId(p.id)}
+                      className="sr-only"
+                      aria-describedby={p.id === planId ? "selected-plan-details" : undefined}
+                    />
+                    <span className={styles.indicator} aria-hidden>
+                      <Check size={15} strokeWidth={3} />
+                    </span>
+                    <Icon aria-hidden size={24} strokeWidth={1.7} className={styles.planIcon} />
+                    <span className={styles.planName}>{p.name}</span>
+                    <span className={styles.price}>
+                      {display(p.price)} <small>{currency}</small>
+                    </span>
+                  </label>
+                );
+              })}
             </div>
             <div className={styles.details} id="selected-plan-details" aria-live="polite">
               <p>{plan.desc}</p>
@@ -701,7 +747,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
             </div>
           </fieldset>
 
-          <fieldset data-fx="up">
+          <fieldset>
             <legend><StepHeader n={2} label={t.configurator.step2} /></legend>
             {MODULES.map((m) => (
               <label key={m.id} className={styles.extra}>
@@ -756,7 +802,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
             </div>
           </fieldset>
 
-          <fieldset id="pago" data-fx="up">
+          <fieldset id="pago" tabIndex={-1}>
             <legend><StepHeader n={3} label={t.configurator.step3} /></legend>
             <div className={styles.segmented}>
               {([
@@ -776,28 +822,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                 </label>
               ))}
             </div>
-            <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
-                  {t.configurator.currencyLabel}
-                </p>
-                <div
-                  role="group"
-                  aria-label={t.configurator.currencyLabel}
-                  className={cn(styles.segmented, styles.currency)}
-                >
-                  {(["MXN", "USD"] as Currency[]).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      aria-pressed={currency === c}
-                      onClick={() => setCurrency(c)}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <div className={styles.help}>
               <button
                 type="button"
                 className={styles.askLumina}
@@ -806,22 +831,16 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                 <Image src="/img/lumina/v2/avatar/normal.webp" width={36} height={36} alt="" />
                 {t.v2.lumina.cta}
               </button>
-              {currency === "USD" && (
-                <p className="flex items-start gap-2 px-1 text-[0.9375rem] leading-snug text-muted-foreground sm:text-sm">
-                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-lime-deep" />
-                  {t.configurator.currencyNote(String(USD_MXN_RATE))}
-                </p>
-              )}
             </div>
           </fieldset>
         </div>
 
-        <div className="min-w-0" data-fx="up">
-          <div ref={summaryRef} id="cotizador-resumen" className={cn("panel-ink", styles.summary)}>
+        <div className="min-w-0">
+          <div ref={summaryRef} id="cotizador-resumen" className={styles.summary}>
             <div className={styles.receipt}>
               <div className={styles.summaryHeading}>
                 <p ref={summaryTitleRef} tabIndex={-1}>
-                  {t.configurator.summary}
+                  <ReceiptText aria-hidden size={23} strokeWidth={1.8} />{t.configurator.summary}
                 </p>
                 <span>{currency}</span>
               </div>
@@ -832,24 +851,31 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                     <strong>{display(item.price)}</strong>
                   </li>
                 ))}
-                <li>
-                  <span>{t.configurator.totalProject}</span>
-                  <strong>{formatMoney(projectTotal, currency)}</strong>
-                </li>
+                {mode === "anticipo" && (
+                  <li className={styles.total}>
+                    <span>{t.configurator.totalProject}</span>
+                    <strong>{formatMoney(projectTotal, currency)}</strong>
+                  </li>
+                )}
               </ul>
               <div className={styles.payment} aria-live="polite" aria-atomic="true">
-                <p>{t.configurator.payNow} · {paymentLabel}</p>
+                <div className={styles.modeLine}>
+                  <span>{mode === "anticipo" ? t.configurator.payNow : t.configurator.totalProject}</span>
+                  <a href="#pago" aria-label={`${stepText(t.configurator.step3)} · ${paymentLabel}`}>
+                    {paymentLabel} <Pencil aria-hidden size={14} />
+                  </a>
+                </div>
                 <p key={`${payableNow}-${currency}`} className={styles.amount}>
                   {formatMoney(payableNow, currency)}
                 </p>
                 {currency === "USD" && (
-                  <p className="text-sm text-white/70">≈ {formatMXN(payableNowMxn)}</p>
+                  <p className="text-sm text-ink/70">≈ {formatMXN(payableNowMxn)}</p>
                 )}
-                <p>
-                  {mode === "anticipo"
-                    ? t.configurator.todayAdvance(formatMoney(payableNow, currency), formatMoney(remaining, currency))
-                    : t.configurator.todayFull(formatMoney(payableNow, currency))}
-                </p>
+                {mode === "anticipo" && (
+                  <p className={styles.balance}>
+                    {t.configurator.todayAdvance(formatMoney(payableNow, currency), formatMoney(remaining, currency))}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -857,7 +883,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
               <div className="relative flex flex-col gap-2.5" role="group" aria-label={t.configurator.payNow}>
                 <PayOptionButton
                   provider="stripe"
-                  label={t.configurator.payWith}
+                  label={locale === "es" ? "Pagar con tarjeta" : t.configurator.payWith}
                   onClick={() => pay("stripe")}
                   disabled={!!loading || projectTotal <= 0}
                   loading={loading === "Stripe"}
@@ -865,14 +891,14 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                 />
                 <PayOptionButton
                   provider="mercadopago"
-                  label={t.configurator.payWith}
+                  label={locale === "es" ? "Mercado Pago" : t.configurator.payWith}
                   onClick={() => pay("mercadopago")}
                   disabled={!!loading || projectTotal <= 0}
                   loading={loading === "Mercado Pago"}
                 />
                 <PayOptionButton
                   provider="transfer"
-                  label={t.configurator.payWith}
+                  label={locale === "es" ? "Transferencia" : t.configurator.payWith}
                   onClick={() => setTransfer((prev) => !prev)}
                   srHint={t.configurator.payAltTransfer}
                   aria-expanded={transfer}
@@ -882,10 +908,10 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
 
               {status && (
                 <p
-                  className="relative flex items-start gap-2.5 rounded-inner bg-white/[0.07] px-4 py-3 text-sm leading-snug text-white/85"
+                  className="relative flex items-start gap-2.5 rounded-inner bg-ink/[0.04] px-4 py-3 text-sm leading-snug text-ink/85"
                   role="status"
                 >
-                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-lime" />
+                  <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-forest" />
                   {status}
                 </p>
               )}
@@ -896,21 +922,21 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                 <div
                   role="status"
                   aria-live="polite"
-                  className="relative flex flex-col gap-3 rounded-inner bg-white/[0.07] p-4 pr-12 text-sm leading-snug text-white/85 ring-1 ring-inset ring-white/10"
+                  className="relative flex flex-col gap-3 rounded-inner bg-ink/[0.04] p-4 pr-12 text-sm leading-snug text-ink/85 ring-1 ring-inset ring-ink/10"
                 >
                   <button
                     type="button"
                     onClick={() => setCheckout(null)}
                     aria-label={t.configurator.dismissNotice}
-                    className="absolute right-1 top-1 grid size-11 place-items-center rounded-full text-white/60 transition-colors hover:text-white"
+                    className="absolute right-1 top-1 grid size-11 place-items-center rounded-full text-ink/70 transition-colors hover:text-ink"
                   >
                     <X aria-hidden className="h-4 w-4" />
                   </button>
                   <p className="flex items-start gap-2.5">
                     {checkout.phase === "checking" ? (
-                      <Loader2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-lime" />
+                      <Loader2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-forest" />
                     ) : (
-                      <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-lime" />
+                      <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-forest" />
                     )}
                     <span>
                       {checkout.phase === "open" && (
@@ -944,12 +970,12 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                         variant="outline"
                         onClick={() => pay(checkout.provider)}
                         disabled={!!loading}
-                        className="border-white/25 text-white hover:border-white/60"
+                        className="border-ink/25 text-ink hover:border-ink/60"
                       >
                         {t.configurator.retryPayment}
                       </Button>
                       {checkout.phase === "error" && (
-                        <Button asChild size="sm" variant="ghost" className="text-white/85 hover:text-white">
+                        <Button asChild size="sm" variant="ghost" className="text-ink/85 hover:text-ink">
                           <a href={`https://wa.me/${WA_PHONE}`} target="_blank" rel="noopener noreferrer">
                             <FaWhatsapp aria-hidden className="h-4 w-4" />
                             WhatsApp
@@ -965,30 +991,30 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
               {transfer && (
                 <div
                   id="bank-transfer-details"
-                  className="relative flex flex-col rounded-card bg-white/[0.05] p-4 ring-1 ring-inset ring-white/10 sm:p-5"
+                  className="relative flex flex-col rounded-card bg-ink/[0.04] p-4 ring-1 ring-inset ring-ink/10 sm:p-5"
                 >
-                  <p className="mb-2 text-[0.9375rem] leading-snug text-white/75 sm:text-sm">
+                  <p className="mb-2 text-[0.9375rem] leading-snug text-ink/75 sm:text-sm">
                     {t.configurator.transferInstructions(formatMXN(payableNowMxn))}
                   </p>
                   {BANK.map((b) => (
                     <div
                       key={b.label}
-                      className="flex items-center gap-3 border-b border-white/10 py-2 last:border-0"
+                      className="flex items-center gap-3 border-b border-ink/10 py-2 last:border-0"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-semibold text-white/55">{b.label}</span>
-                        <span className="block break-words text-[0.9375rem] font-bold tabular-nums tracking-[0.01em] text-white">
+                        <span className="block text-xs font-semibold text-ink/70">{b.label}</span>
+                        <span className="block break-words text-[0.9375rem] font-bold tabular-nums tracking-[0.01em] text-ink">
                           {b.value}
                         </span>
                       </span>
                       <button
                         type="button"
                         onClick={() => copy(b.value, b.label)}
-                        className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-lime hover:text-ink"
+                        className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/10 text-ink transition-colors hover:bg-lime hover:text-ink"
                         aria-label={t.configurator.copyLabel(b.label)}
                       >
                         {copied === b.label ? (
-                          <Check className="h-4 w-4 text-lime" />
+                          <Check className="h-4 w-4 text-forest" />
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
@@ -1024,8 +1050,8 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                     </Button>
                   </div>
                   {/* Quien ve una CLABE puede preferir arrancar hoy con tarjeta. */}
-                  <div className="mt-4 flex flex-col gap-2.5 border-t border-dashed border-white/15 pt-4">
-                    <p className="text-pretty text-sm leading-snug text-white/80">{t.configurator.transferAlt}</p>
+                  <div className="mt-4 flex flex-col gap-2.5 border-t border-dashed border-ink/15 pt-4">
+                    <p className="text-pretty text-sm leading-snug text-ink/80">{t.configurator.transferAlt}</p>
                     <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-1">
                       <PayOptionButton
                         provider="stripe"
@@ -1053,7 +1079,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
               <Button
                 asChild
                 variant="ghost"
-                className="h-auto min-h-12 w-full py-2 text-white hover:bg-white/[0.06] hover:text-white"
+                className="h-auto min-h-12 w-full py-2 text-ink hover:bg-ink/[0.04] hover:text-ink"
               >
                 <a
                   href={quoteWhatsapp}
@@ -1061,7 +1087,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                   rel="noopener noreferrer"
                   data-track-service={`configurador_${plan.id}`}
                 >
-                  <FaWhatsapp aria-hidden className="h-4 w-4 text-lime" />
+                  <FaWhatsapp aria-hidden className="h-4 w-4 text-forest" />
                   <span className="min-w-0 whitespace-normal text-center leading-tight">{t.configurator.sendQuoteWhatsapp}</span>
                 </a>
               </Button>
@@ -1077,7 +1103,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                   aria-expanded={emailOpen}
                   aria-controls="quote-email-form"
                   disabled={projectTotal <= 0}
-                  className="h-auto min-h-12 w-full py-2 text-white/80 hover:bg-white/[0.06] hover:text-white"
+                  className="h-auto min-h-12 w-full py-2 text-ink/80 hover:bg-ink/[0.04] hover:text-ink"
                 >
                   <Mail className="h-4 w-4" />
                   <span className="min-w-0 whitespace-normal text-center leading-tight">{t.configurator.emailQuote}</span>
@@ -1090,16 +1116,16 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                       e.preventDefault();
                       sendQuoteEmail();
                     }}
-                    className="flex flex-col gap-2 rounded-inner bg-white/[0.06] p-3 ring-1 ring-inset ring-white/10"
+                    className="flex flex-col gap-2 rounded-inner bg-ink/[0.04] p-3 ring-1 ring-inset ring-ink/10"
                   >
                     {emailState === "sent" ? (
-                      <p role="status" className="flex items-start gap-2.5 px-1 py-1 text-sm leading-snug text-white">
-                        <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-lime" />
+                      <p role="status" className="flex items-start gap-2.5 px-1 py-1 text-sm leading-snug text-ink">
+                        <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
                         {t.configurator.emailSent(emailSentTo)}
                       </p>
                     ) : (
                       <>
-                        <label htmlFor="quote-email" className="px-1 text-xs font-semibold text-white/65">
+                        <label htmlFor="quote-email" className="px-1 text-xs font-semibold text-ink/65">
                           {t.configurator.emailLabel}
                         </label>
                         <div className="flex items-center gap-1 rounded-full bg-white p-1 pl-4">
@@ -1131,12 +1157,12 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                           </Button>
                         </div>
                         {emailState === "invalid" && (
-                          <p id="quote-email-status" role="alert" className="px-1 text-sm text-white/85">
+                          <p id="quote-email-status" role="alert" className="px-1 text-sm text-ink/85">
                             {t.configurator.emailInvalid}
                           </p>
                         )}
                         {emailState === "failed" && (
-                          <div id="quote-email-status" role="alert" className="flex flex-col gap-2 px-1 text-sm text-white/85">
+                          <div id="quote-email-status" role="alert" className="flex flex-col gap-2 px-1 text-sm text-ink/85">
                             <p>{t.configurator.emailFailed}</p>
                             <Button asChild size="sm" className="self-start bg-lime text-ink">
                               <a href={quoteWhatsapp} target="_blank" rel="noopener noreferrer">
@@ -1152,19 +1178,19 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
                 )}
               </div>
 
-              <p className="relative px-2 text-center text-xs leading-relaxed text-white/60">
-                <ShieldCheck aria-hidden className="-mt-0.5 mr-1.5 inline h-4 w-4 text-lime" />
+              <p className="relative px-2 text-center text-xs leading-relaxed text-ink/70">
+                <ShieldCheck aria-hidden className="-mt-0.5 mr-1.5 inline h-4 w-4 text-forest" />
                 {t.configurator.securePaymentPrefix}{" "}
                 <a
                   href="/terminos"
-                  className="rounded-sm py-3 underline underline-offset-2 transition-colors hover:text-lime"
+                  className="rounded-sm py-3 underline underline-offset-2 transition-colors hover:text-forest"
                 >
                   {t.configurator.terms}
                 </a>{" "}
                 {t.configurator.and}{" "}
                 <a
                   href="/privacidad"
-                  className="rounded-sm py-3 underline underline-offset-2 transition-colors hover:text-lime"
+                  className="rounded-sm py-3 underline underline-offset-2 transition-colors hover:text-forest"
                 >
                   {t.configurator.privacyNotice}
                 </a>
@@ -1175,10 +1201,16 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
         </div>
       </div>
 
+      {nextLabel && (
+        <div className={styles.next}>
+          <a className="bf-step" href="#estudio">{nextLabel}<StoryArrow direction="down" progress={.75} /></a>
+        </div>
+      )}
+
       {/* Total móvil. Lumina está en la cabecera, fuera de los controles de compra. */}
       <div
         className={cn(
-          "fab-slot fixed bottom-[var(--fab-edge)] left-[calc(1.75rem+var(--fab-gap))] right-4 z-[118] motion-reduce:transition-none sm:hidden",
+          "fab-slot fixed bottom-[var(--fab-edge)] left-[calc(1.75rem+var(--fab-gap))] right-4 z-[118] motion-reduce:transition-none lg:hidden sm:left-auto sm:w-80 sm:right-6",
           showTotalDock
             ? "visible translate-y-0 opacity-100"
             : "pointer-events-none invisible translate-y-4 opacity-0"
@@ -1187,7 +1219,7 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
         <button
           type="button"
           onClick={goToSummary}
-          className="flex h-[var(--fab-size)] w-full items-center gap-3 rounded-full bg-ink pl-5 pr-1.5 text-left text-white shadow-float ring-1 ring-white/10 transition-transform active:scale-[0.98]"
+          className="flex h-[var(--fab-size)] w-full items-center gap-1.5 rounded-full bg-ink pl-4 pr-1.5 text-left text-white shadow-float ring-1 ring-white/10 transition-transform active:scale-[0.98]"
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-semibold leading-tight text-white/65">
@@ -1201,7 +1233,10 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
               <span className="text-xs font-semibold text-white/55"> {currency}</span>
             </span>
           </span>
-          <span className="sr-only">{t.configurator.viewSummary}</span>
+          <span className={styles.dockAction}>
+            <span aria-hidden>{locale === "es" ? "Ver resumen" : t.configurator.summary}</span>
+            <span className="sr-only">{t.configurator.viewSummary}</span>
+          </span>
           <span
             aria-hidden
             className="grid size-10 shrink-0 place-items-center rounded-full bg-lime text-ink"

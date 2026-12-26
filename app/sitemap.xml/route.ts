@@ -8,6 +8,8 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 // /gracias y /suscripcion tienen noindex. Las URLs antiguas redirigen.
 const STUDIO_PASS = new Date("2026-12-26T07:53:50Z");
 
+const QUOTE_UPDATE = new Date("2026-12-26T08:22:25Z");
+
 // Next 14 omite las etiquetas image:loc en el generador de MetadataRoute.
 export const dynamic = "force-static";
 
@@ -21,11 +23,11 @@ type Page = {
 
 function entries(): Page[] {
   return [
-    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: STUDIO_PASS, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: QUOTE_UPDATE, changeFrequency: "weekly", priority: 1 },
     // Cotizador con URL propia: arma y paga tu web.
     {
       url: `${SITE_URL}/crear-web`,
-      lastModified: STUDIO_PASS,
+      lastModified: QUOTE_UPDATE,
       changeFrequency: "monthly",
       priority: 0.8,
     },

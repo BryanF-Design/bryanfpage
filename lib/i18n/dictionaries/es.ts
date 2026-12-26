@@ -385,7 +385,7 @@ const es = {
     couponNoneActive:
       "Por ahora no hay cupones activos. Revisa mis redes o pregúntale a Lumina.",
     summary: "Tu resumen",
-    totalProject: "Total proyecto",
+    totalProject: "Total del proyecto",
     payNow: "A pagar ahora",
     payStripe: "Pagar con tarjeta (Stripe)",
     payMercadoPago: "Pagar con Mercado Pago",

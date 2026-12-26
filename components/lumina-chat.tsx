@@ -21,14 +21,13 @@ import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { trackEvent } from "@/lib/analytics";
 import { projectCoverMobile, projects } from "@/lib/projects";
 import {
-  LUMINA_PAGES,
   LUMINA_QUOTE_EVENT,
-  LUMINA_SECTIONS,
   actionsPrompt,
   catalogPrompt,
   currentSectionLabel,
   extractActions,
   isLuminaAction,
+  luminaActionHref,
   mentionedProjects,
   modulePrice,
   mxn,
@@ -146,7 +145,8 @@ const OWNER_INTENT =
   /(qui[eé]n|quien)\s+(es|est[aá])\s+(el\s+|la\s+)?(due[ñn]o|due[ñn]a|fundador|fundadora|bryan|detr[aá]s|a cargo)|\bqui[eé]n es bryan\b|who\s+(is bryan|owns|runs|founded)|owner|founder|fondateur|propri[ée]taire|gr[üu]nder|inhaber|dono|fundador/i;
 const BARBER_INTENT = /barber|peluquer|sal[oó]n de belleza|barbershop|barbier|理容|理发/i;
 const SHOP_INTENT = /tienda|e-?commerce|online shop|online store|boutique|loja|ショップ|网店/i;
-const PAY_INTENT = /mercado\s*pago|tarjetas?\b(?!\s+(de presentaci[oó]n|digital|imprimible))|spei|transferencia|c[oó]mo (se )?pag|formas? de pago|\bpagos?\b|pay with|payment|paiement|zahl|pagamento|支払|付款/i;
+const CONFIGURATOR_INTENT = /\b(?:cotizador|configurador|configurator)\b/i;
+const PAY_INTENT = /mercado\s*pago|tarjetas?\b(?!\s+(de presentaci[oó]n|digital|imprimible))|spei|transferencia|c[oó]mo (se )?pag|formas? de pago|\b(?:pagos?|pagar)\b|pay with|payment|paiement|zahl|pagamento|支払|付款/i;
 const PRICE_INTENT = /cu[aá]nto (cuesta|vale|cobras)|precio|cost|price|prix|preis|preço|料金|多少钱|landing|coûte|custa|いくら/i;
 const WANT_INTENT = /quiero (armar |crear )?(mi|una?) (p[aá]gina|web|sitio)|cotiza(r|ci[oó]n)?( (una?|mi) (web|sitio|p[aá]gina))?[.!?]*$|i want (to build )?(my|a) (website|site)|je veux (créer )?mon site|quero (montar )?meu site|ich möchte meine website|サイトを作りたい|我想定制网站/i;
 const EXAMPLES_INTENT = /ejemplos?|proyectos?|portafolio|portfolio|projects?|projets?|projetos?|実績|项目/i;
@@ -189,6 +189,12 @@ function ensureIntentActions(userText: string, actions: LuminaAction[]) {
   }
   if (BARBER_INTENT.test(userText) && !hasPage("barberias") && actions.length < 5) {
     actions.unshift({ kind: "page", page: "barberias" });
+  }
+  if (
+    CONFIGURATOR_INTENT.test(userText) && !hasGo("configurador") &&
+    !hasPage("cotizador") && !has("quote") && actions.length < 5
+  ) {
+    actions.push({ kind: "go", section: "configurador" });
   }
   // Preguntas de pago: siempre a la sección de pago (antes que cualquier otra).
   if (!SHOP_INTENT.test(userText) && PAY_INTENT.test(userText) && !hasGo("pago") && actions.length < 5) {
@@ -317,7 +323,7 @@ function guideReply(question: string, t: Dictionary, locale: Locale, destination
       ? "Puedo explicarte los precios, mostrarte proyectos o ayudarte a configurar tu web. ¿Qué necesitas?"
       : t.lumina.greeting;
     actions.push({ kind: "go", section: "faq" }, { kind: "go", section: "precios" }, { kind: "page", page: "contacto" });
-  } else if (section === "configurador") {
+  } else if (section === "configurador" || (CONFIGURATOR_INTENT.test(question) && intent !== "pago" && !estimate)) {
     content = t.configurator.subtitle;
     actions.push({ kind: "go", section: "configurador" });
   } else if (section === "servicios") {
@@ -1051,14 +1057,10 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
     });
   }
 
-  function goTo(section: LuminaSection) {
-    trackEvent("lumina_action", { action: "go", section });
-    navigate(LUMINA_SECTIONS[section]);
-  }
-
-  function goToPage(page: LuminaPage) {
-    trackEvent("lumina_action", { action: "page", page });
-    navigate(LUMINA_PAGES[page]);
+  function goTo(action: Extract<LuminaAction, { kind: "go" | "page" }>) {
+    if (action.kind === "go") trackEvent("lumina_action", { action: "go", section: action.section });
+    else trackEvent("lumina_action", { action: "page", page: action.page });
+    navigate(luminaActionHref(action, pathname));
   }
 
   function pageLabel(page: LuminaPage) {
@@ -1094,17 +1096,14 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
     const label = destination.kind === "go" ? sectionLabel(destination.section)
       : destination.kind === "page" ? pageLabel(destination.page)
       : projectBySlug.get(destination.slug)?.name;
-    const href = destination.kind === "go" ? LUMINA_SECTIONS[destination.section]
-      : destination.kind === "page" ? LUMINA_PAGES[destination.page]
-      : `/casos#proyecto-${destination.slug}`;
+    const href = luminaActionHref(destination, pathname);
     if (!label || pathname + window.location.hash === href) return;
     setPendingRoute(label);
     autoNavRef.current = window.setTimeout(() => {
       cancelAutoNav();
       if ((!openRef.current && !inlineHostRef.current) || inputRef.current?.value || document.hidden) return;
-      if (destination.kind === "go") goTo(destination.section);
-      else if (destination.kind === "page") goToPage(destination.page);
-      else openProject(destination.slug);
+      if (destination.kind === "project") openProject(destination.slug);
+      else goTo(destination);
     }, NAV_SECONDS * 1000);
   }
   useEffect(() => {
@@ -1125,14 +1124,19 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
 
   function applyQuote(quote: LuminaQuote) {
     trackEvent("lumina_action", { action: "quote", plan: quote.plan });
-    const href = quoteHref(quote);
+    const href = quoteHref(quote, pathname);
     afterClose(() => {
       const target = document.getElementById("configurador");
-      if (pathname !== "/crear-web" || !target) {
+      // En otra ruta el cotizador inicializa la propuesta desde los parámetros.
+      // Si ya está montado, su estado y su URL se actualizan sin recargar.
+      if (!target || (pathname !== "/" && pathname !== "/crear-web")) {
         router.push(href, { scroll: false });
         return;
       }
-      window.history.replaceState(null, "", href);
+      // Atrás permite comparar con una oferta anterior, sin duplicar la misma.
+      if (window.location.pathname + window.location.search + window.location.hash !== href) {
+        window.history.pushState(null, "", href);
+      }
       window.dispatchEvent(new CustomEvent(LUMINA_QUOTE_EVENT, { detail: quote }));
       scrollToSection(target, true, reducedMotion);
     });
@@ -1169,8 +1173,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
     const cards = actions.filter((a): a is Extract<LuminaAction, { kind: "project" }> => a.kind === "project");
     const seen = new Set<string>();
     const buttons = actions.filter((a) => a.kind !== "project").filter((a) => {
-      const key = a.kind === "go" ? LUMINA_SECTIONS[a.section]
-        : a.kind === "page" ? LUMINA_PAGES[a.page] : a.kind;
+      const key = a.kind === "go" || a.kind === "page" ? luminaActionHref(a, pathname) : a.kind;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
@@ -1215,7 +1218,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
         )}
         {buttons.map((action) => {
           if (action.kind === "page" || action.kind === "go") {
-            const href = action.kind === "page" ? LUMINA_PAGES[action.page] : LUMINA_SECTIONS[action.section];
+            const href = luminaActionHref(action, pathname);
             const label = action.kind === "page" ? pageLabel(action.page) : sectionLabel(action.section);
             return (
               <button
@@ -1223,8 +1226,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
                 type="button"
                 onClick={() => {
                   cancelAutoNav();
-                  if (action.kind === "page") goToPage(action.page);
-                  else goTo(action.section);
+                  goTo(action);
                 }}
                 className={cn(pill, "self-start bg-white text-ink ring-1 ring-ink/10 hover:bg-ink hover:text-white")}
               >

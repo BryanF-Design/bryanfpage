@@ -20,8 +20,6 @@ const moved: Record<string, string> = {
   casos: "/casos#indice",
   "casos-de-estudio": "/casos#casos-de-estudio",
   "servicios-entrada": "/crear-web#servicios-entrada",
-  configurador: "/crear-web#configurador",
-  pago: "/crear-web#pago",
 };
 
 export function LegacyHashRedirect() {

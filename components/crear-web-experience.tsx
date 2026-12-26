@@ -76,7 +76,7 @@ export function CrearWebExperience() {
           </div>
         </section>
         <div className={styles.inner}>
-          <Configurator hideHeading />
+          <Configurator />
           <EntryServices />
         </div>
       </main>

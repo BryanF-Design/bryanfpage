@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MessageCircle } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MessageCircle } from "lucide-react";
 
 import { ProjectRing, type RingControl } from "@/components/three/project-ring";
+import { Configurator, selectOffer } from "@/components/sections/configurator";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { openLuminaChat } from "@/components/sections/lumina-feature";
 import { projects, mobileShot as shot } from "@/lib/projects";
@@ -242,13 +243,13 @@ function Services() {
       plan: landing, name: locale === "es" ? "Landing page" : landing.name, price: priceFor("landing"),
       note: "Una página para presentar un servicio o lanzar una campaña.",
       image: "/img/portafolio/escritorio/epiko-vercel-app.png",
-      link: "/crear-web?plan=landing&currency=MXN#configurador",
+      link: "/?plan=landing&currency=MXN#configurador",
     },
     {
       plan: site, name: site.name, price: priceFor("full"),
       note: "Un sitio con espacio para tus servicios, tus proyectos y las personas que hay detrás.",
       image: "/img/portafolio/escritorio/element-experiences-com.png",
-      link: "/crear-web?plan=full&currency=MXN#configurador",
+      link: "/?plan=full&currency=MXN#configurador",
     },
     {
       plan: software, name: software.name, price: "$10,000",
@@ -263,12 +264,12 @@ function Services() {
           <p className="bf-over"><span>02</span>{t.nav.servicios} · MXN</p>
           <h2 id="services-title">{words[3]}</h2>
         </div>
-        <a href="#estudio" className="bf-step">{words[4]} <StoryArrow direction="down" progress={2 / 3} /></a>
+        <a href="#configurador" className="bf-step">{studioCopy[locale].quote} <StoryArrow direction="down" progress={.5} /></a>
       </div>
       <div className="bf-offers" data-fx="stagger">
         {offers.map(({ name, price, note, plan, image, link }, i) => (
           <div className="bf-plan" key={name}>
-            <a href={link} className="bf-offer">
+            <a href={link} onClick={i === 2 ? undefined : selectOffer} className="bf-offer">
               <div className="bf-preview" aria-hidden>
                 <Image src={image} width={1120} height={700} sizes="(max-width: 760px) 80vw, 42vw" alt="" />
               </div>
@@ -277,7 +278,7 @@ function Services() {
                 <p>{locale === "es" ? note : plan.bullets[0]}</p>
                 <strong><small>{t.v2.pricing.from}</small> {price}</strong>
                 <span className="bf-offer-link">
-                  {i === 2 ? words[6] : plan.cta} <StoryArrow />
+                  {i === 2 ? words[6] : plan.cta} <StoryArrow direction={i === 2 ? "out" : "down"} />
                 </span>
               </div>
             </a>
@@ -309,11 +310,11 @@ export function Estudio() {
             <h1 id="bf-title">{copy.title}<br /><em>{copy.accent}</em></h1>
             <p className="bf-intro">{copy.intro}</p>
             <div className="bf-ctas">
-              <Link className="bf-btn" href="/crear-web#configurador">{copy.quote}<ArrowUpRight size={21} /></Link>
+              <a className="bf-btn" href="#configurador">{copy.quote}<ArrowDown aria-hidden size={21} /></a>
               <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}</Link>
             </div>
             <a className="bf-step" href="#precios">
-              <StoryArrow direction="down" progress={1 / 3} />{words[2]}
+              <StoryArrow direction="down" progress={.25} />{words[2]}
             </a>
           </div>
           <Showcase />
@@ -326,8 +327,11 @@ export function Estudio() {
         </div>
         <div className="bf-paper">
           <Services />
+          <div className="bf-width">
+            <Configurator home nextLabel={words[7]} />
+          </div>
           <section className="bf-width bf-destinations" id="estudio" aria-labelledby="conversation-title">
-            <p className="bf-over"><span>03</span>{words[7]}</p>
+            <p className="bf-over"><span>04</span>{words[7]}</p>
             <div className="bf-paths" data-fx="stagger">
               <Link className="bf-meet" href="/conoceme#bryan">
                 <Image src="/img/brand/bryan-hero.webp" width={704} height={1184} sizes="(max-width: 760px) 50vw, 26vw" alt="" />

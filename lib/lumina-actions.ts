@@ -63,6 +63,21 @@ export type LuminaAction =
   | { kind: "quote"; quote: LuminaQuote }
   | { kind: "whatsapp" };
 
+/** El historial se comparte entre rutas. Resolvemos al mostrar cada acción
+ * para usar el cotizador de la portada solo cuando ya estamos en ella. */
+export function luminaActionHref(
+  action: Extract<LuminaAction, { kind: "go" | "page" | "project" }>,
+  pathname: string,
+) {
+  if (action.kind === "project") return `/casos#proyecto-${action.slug}`;
+  const href = action.kind === "go" ? LUMINA_SECTIONS[action.section] : LUMINA_PAGES[action.page];
+  if (pathname === "/") {
+    if (href === LUMINA_SECTIONS.configurador) return "/#configurador";
+    if (href === LUMINA_SECTIONS.pago) return "/#pago";
+  }
+  return href;
+}
+
 const PLAN_IDS = new Set(CONFIGURATOR_PLANS.map((p) => p.id));
 const MODULE_IDS = new Set(CONFIGURATOR_MODULES.map((m) => m.id));
 /** Fichas con captura o portada propia. */
@@ -225,13 +240,15 @@ export function isLuminaAction(value: unknown): value is LuminaAction {
   return false;
 }
 
-export function quoteHref(quote: LuminaQuote) {
+/** Las propuestas compartidas conservan su URL independiente en /crear-web.
+ * Solo una aplicación directa desde el chat de inicio usa la propia portada. */
+export function quoteHref(quote: LuminaQuote, pathname?: string) {
   const params = new URLSearchParams({ plan: quote.plan });
   if (quote.modules.length) params.set("modules", quote.modules.join(","));
   if (quote.sections) params.set("sections", String(quote.sections));
   if (quote.mode) params.set("mode", quote.mode);
-  // #configurador: se llega directo al cotizador ya armado, no a la portada.
-  return `/crear-web?${params.toString()}#configurador`;
+  const path = pathname === "/" ? "/" : "/crear-web";
+  return `${path}?${params.toString()}#configurador`;
 }
 
 /** Evento que escucha el cotizador de la página para armarse en vivo. */
@@ -296,7 +313,7 @@ export function actionsPrompt(section: string) {
   const list = SHOWCASE.map((p) => `${p.slug} — ${p.name} — ${p.desc || "sitio web"}`).join("\n");
   return `ACCIONES EN EL SITIO: al final de tu respuesta puedes añadir marcas; el sitio las convierte en botones (no las expliques ni las pongas a mitad del texto):
 - [[ver:SECCION]] lleva al usuario a una sección. SECCION: proyectos, casos, proceso, servicios (servicios de entrada con sus precios), precios (Landing, Sitio completo y Software con lo que incluyen), configurador (arma su web), pago (el paso de pago del configurador: tarjeta, Mercado Pago o SPEI), nosotros (la historia de Bryan en Conóceme), presencia (mapa de países con clientes), stack (herramientas) o faq (preguntas de Contacto).
-- [[pagina:PAGINA]] lleva a otra página del sitio. PAGINA: conoceme (quién es Bryan, el fundador y dueño), casos (casos de estudio completos), contacto (canales y todas las preguntas frecuentes), barberias (sistema para barberías) o cotizador (/crear-web).
+- [[pagina:PAGINA]] lleva a otra página del sitio. PAGINA: conoceme (quién es Bryan, el fundador y dueño), casos (casos de estudio completos), contacto (canales y todas las preguntas frecuentes), barberias (sistema para barberías) o cotizador (usa el configurador de la página si está disponible).
 - [[proyecto:SLUG]] muestra la ficha de un proyecto real con su portada (máx. 3, solo slugs de la lista).
 - [[cotizar:PLAN|MODULOS|SECCIONES|MODO]] arma el cotizador en vivo frente al usuario. PLAN: landing (landing de una página), full (sitio a medida), update (actualización) o maintenance (mantenimiento). MODULOS: ecommerce, payments, maintenance separados por coma, o vacío. SECCIONES extra: 0 a 10. MODO (opcional): anticipo (paga 50 % hoy) o liquidacion (paga todo). Ej.: [[cotizar:full|ecommerce,payments|0]] o [[cotizar:full||0|anticipo]].
 - [[whatsapp]] botón para mandarle a Bryan por WhatsApp el resumen de esta conversación.

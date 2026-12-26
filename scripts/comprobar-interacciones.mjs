@@ -90,6 +90,67 @@ async function checkAnchor(page, href) {
   }, href.split("#")[1]);
 }
 
+async function openHomeQuote(page, link, plan) {
+  const href = plan ? "/?plan=" + plan + "&currency=MXN#configurador" : "#configurador";
+  assert.equal(await link.getAttribute("href"), href);
+  const start = await page.evaluate(() => performance.timeOrigin);
+  await link.click();
+  if (plan) await page.waitForURL(origin + href);
+  await checkAnchor(page, "/#configurador");
+  assert.equal(await page.evaluate(() => performance.timeOrigin), start, "La cotización recargó la portada");
+  // Al seguir un enlace con el ratón, evita un marco de foco alrededor de
+  // toda la sección o de la opción preseleccionada. El teclado sí lo necesita.
+  const outlined = await page.locator("main:focus, #configurador:focus, #configurador :focus, #configurador label:focus-within")
+    .evaluateAll((nodes) => nodes.some((el) => {
+      const style = getComputedStyle(el);
+      return style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+    }));
+  assert(!outlined, "Contorno de foco al abrir el cotizador con el ratón desde " + href);
+}
+
+async function checkQuoteControls(page) {
+  const quote = page.locator("#configurador");
+  assert.equal(await quote.getByRole("radio", { name: /\S/ }).count(), 6, "Cuatro planes y dos formas de pago");
+  assert.equal(await quote.getByRole("switch", { name: /\S/ }).count(), 3, "Módulos con nombre accesible");
+  await quote.getByRole("button", { name: "Agregar sección" }).waitFor();
+  await quote.getByRole("button", { name: "Quitar sección" }).waitFor();
+  await quote.getByRole("button", { name: "MXN", pressed: true }).waitFor();
+  await quote.getByRole("button", { name: "USD", pressed: false }).waitFor();
+  const summary = quote.locator("#cotizador-resumen");
+  for (const name of [/Stripe/, /Mercado Pago/, /BBVA/]) {
+    // Verifica que se puede interactuar sin iniciar un cobro.
+    await summary.getByRole("button", { name }).click({ trial: true });
+  }
+}
+
+async function checkPlans(page) {
+  const quote = page.locator("#configurador");
+  const summary = quote.locator("#cotizador-resumen");
+  for (const [plan, price] of [["landing", /2,000/], ["full", /3,500/]]) {
+    await openHomeQuote(page, page.locator('.bf-plan a[href*="plan=' + plan + '"]'), plan);
+    await quote.locator('input[name="configurator-plan"][value="' + plan + '"]:checked').waitFor({ state: "attached" });
+    await summary.getByText(price).first().waitFor();
+  }
+  const full = quote.getByRole("radio", { name: /Desarrollo Web/ });
+  await full.press("ArrowLeft");
+  const landing = quote.getByRole("radio", { name: /Landing/, checked: true });
+  assert(await landing.evaluate((input) => {
+    const label = getComputedStyle(input.closest("label"));
+    return input.matches(":focus-visible") && label.outlineStyle !== "none" && parseFloat(label.outlineWidth) > 0;
+  }), "Sin foco visible de teclado al elegir Landing");
+  await quote.getByRole("button", { name: "Agregar sección" }).click();
+  await summary.getByText(/2,350/).first().waitFor();
+  await quote.getByRole("button", { name: "Quitar sección" }).click();
+  await summary.getByText(/2,000/).first().waitFor();
+  await quote.locator('label:has(input[value="anticipo"])').click();
+  assert(await quote.getByRole("radio", { name: /Anticipo/ }).isChecked());
+  await summary.getByText(/1,000/).first().waitFor();
+  const href = await summary.getByRole("link", { name: /WhatsApp/ }).getAttribute("href");
+  assert.equal(new URL(href).hostname, "wa.me");
+  assert.match(new URL(href).searchParams.get("text"), /1,000/);
+  await checkQuoteControls(page);
+}
+
 async function send(page, text) {
   const input = page.locator("#lumina-message");
   await input.fill(text);
@@ -190,9 +251,10 @@ async function checkPages(page, width) {
 async function checkNavigation(width) {
   const page = await visit(width, "reduce");
   assert.equal(await page.locator(".bf-pause").count(), 0);
-  // La portada conserva tres capítulos y enlaza a las páginas con el detalle.
+  // El cotizador completo es el tercer capítulo de la portada.
   const sections = await page.locator("main section[id]").evaluateAll((items) => items.map((el) => el.id));
-  assert.deepEqual(sections, ["home", "precios", "estudio"]);
+  assert.deepEqual(sections, ["home", "precios", "configurador", "estudio"]);
+  await openHomeQuote(page, page.locator('#home a[href="#configurador"]'));
   const drawer = page.locator("#bf-nav");
   const trigger = page.locator(".bf-actions .bf-menu");
   const services = page.locator(".studio-services button");
@@ -214,7 +276,8 @@ async function checkNavigation(width) {
     await page.locator('#studio-links a[href="#precios"]').click();
   }
   await checkAnchor(page, "/#precios");
-  await page.locator('#precios a[href="#estudio"]').click();
+  await openHomeQuote(page, page.locator('#precios a[href="#configurador"]'));
+  await page.locator('#configurador a[href="#estudio"]').click();
   await page.waitForURL((url) => url.hash === "#estudio");
   await page.locator(".bf-paths button").click();
   const chat = page.locator("#lumina-chat-panel");
@@ -224,15 +287,11 @@ async function checkNavigation(width) {
   await page.keyboard.press("Escape");
   await chat.waitFor({ state: "hidden" });
 
-  await page.locator('.bf-plan a[href*="plan=landing"]').click();
-  await checkAnchor(page, "/crear-web#configurador");
-  await page.locator('input[name="configurator-plan"][value="landing"]:checked').waitFor({ state: "attached" });
-  await page.locator('label:has(input[value="anticipo"])').click();
-  const summary = page.locator("#cotizador-resumen");
-  await summary.getByText(/1,000/).first().waitFor();
-  const href = await summary.locator('a[href^="https://wa.me/"]').first().getAttribute("href");
-  assert.match(new URL(href).searchParams.get("text"), /1,000/);
+  await checkPlans(page);
   await checkPages(page, width);
+  await page.goto(origin + "/crear-web#configurador", { waitUntil: "domcontentloaded" });
+  await checkAnchor(page, "/crear-web#configurador");
+  await checkQuoteControls(page);
   await page.close();
 }
 
