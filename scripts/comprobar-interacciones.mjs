@@ -251,6 +251,22 @@ async function checkPages(page, width) {
 async function checkNavigation(width) {
   const page = await visit(width, "reduce");
   assert.equal(await page.locator(".bf-pause").count(), 0);
+  if (width === 320) {
+    // Comprobar los dos enlaces antes de que el navegador desplace la página.
+    for (const [w, h] of [[320, 568], [360, 640], [375, 667], [414, 736]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(() => document.fonts.ready);
+      const visible = await page.locator(".bf-ctas a").evaluateAll((links) =>
+        links.length === 2 && links.every((link) => {
+          const box = link.getBoundingClientRect();
+          return box.bottom <= innerHeight && box.right <= innerWidth &&
+            link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        })
+      );
+      assert(visible, "Acciones de Inicio fuera de pantalla en " + w + " × " + h);
+    }
+    await page.setViewportSize({ width, height: 844 });
+  }
   // El cotizador completo es el tercer capítulo de la portada.
   const sections = await page.locator("main section[id]").evaluateAll((items) => items.map((el) => el.id));
   assert.deepEqual(sections, ["home", "precios", "configurador", "estudio"]);
