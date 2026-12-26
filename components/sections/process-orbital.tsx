@@ -11,7 +11,7 @@ export function ProcessOrbital() {
   return (
     <section className={styles.workflow} id="proceso" aria-labelledby="workflow-title">
       <div className={styles.method} data-fx="up">
-        <span className={styles.kicker}>{process.eyebrow}</span>
+        <span className={styles.kicker}>03 / {process.eyebrow}</span>
         <h2 id="workflow-title">{locale === "es" ? "Así trabajo contigo." : process.title}</h2>
         <p>{process.subtitle}</p>
         <a href="#stack" className={styles.continue}><StoryArrow direction="down" progress={.75} />{t.stack.title}</a>

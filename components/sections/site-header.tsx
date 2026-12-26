@@ -98,11 +98,11 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
       {label}{url.startsWith("#") ? <ArrowDown aria-hidden size={16} /> : <ArrowUpRight aria-hidden size={16} />}
     </NavLink>
   ));
-  const links = (
+  const links = (drawer = false) => (
     <>
-      <NavLink href="/conoceme">{t.nav.conoceme}</NavLink>
-      <NavLink href="/lumina">Lumina</NavLink>
-      <NavLink href="/contacto">{t.nav.contacto}</NavLink>
+      <NavLink href="/conoceme">{t.nav.conoceme}{drawer && <ArrowUpRight aria-hidden />}</NavLink>
+      <NavLink href="/lumina">Lumina{drawer && <ArrowUpRight aria-hidden />}</NavLink>
+      <NavLink href="/contacto">{t.nav.contacto}{drawer && <ArrowUpRight aria-hidden />}</NavLink>
     </>
   );
 
@@ -123,7 +123,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             </button>
             <div id="studio-links" hidden={!expanded}>{serviceLinks}</div>
           </div>
-          {links}
+          {links()}
         </nav>
         <div className="bf-actions">
           {!spanishOnly && (
@@ -142,6 +142,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
           {pathname !== "/lumina" && <span className="studio-lumina-space" aria-hidden />}
           <button className="bf-menu" aria-controls="bf-nav" aria-label={t.nav.menu} aria-expanded={open}
             onClick={() => {
+              setExpanded(false);
               dialog.current?.querySelector("details")?.removeAttribute("open");
               dialog.current?.showModal();
               dialog.current?.scrollTo(0, 0);
@@ -168,12 +169,12 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             </button>
           </div>
           <nav aria-label={t.footer.navLabel}>
-            <NavLink href="/casos">{t.nav.proyectos}</NavLink>
+            <NavLink href="/casos">{t.nav.proyectos}<ArrowUpRight aria-hidden /></NavLink>
             <details>
               <summary>{t.nav.servicios}<ChevronDown aria-hidden /></summary>
               <div>{serviceLinks}</div>
             </details>
-            {links}
+            {links(true)}
           </nav>
           <div className="studio-secondary">
             <NavLink href={quoteTarget}>

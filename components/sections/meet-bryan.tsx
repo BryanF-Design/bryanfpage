@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { useLanguage } from "@/lib/i18n/context";
 import { STUDIO_FACTS } from "@/lib/catalog";
@@ -25,23 +25,30 @@ export function MeetBryan() {
   return (
     <>
       <section id="bryan" aria-labelledby="bryan-title" className={styles.hero}>
-        <div className={styles.bio}>
+        <div className={styles.poster}>
           <nav aria-label={t.pages.breadcrumb} className="studio-trail">
             <Link href="/">{t.nav.inicio}</Link>
             <span aria-current="page">{t.pages.conoceme.eyebrow}</span>
           </nav>
-          <h1 id="bryan-title" className="hero-in hero-in-up">{lead} <em>Bryan.</em></h1>
-          <p className={styles.role}>{about.role} · CDMX</p>
-          <p>{paragraph}</p>
+          <h1 id="bryan-title" className="hero-in hero-in-up">
+            <span className="sr-only">{lead} </span>Bryan <span className={styles.surname}>López</span>
+          </h1>
+          <p className={styles.dateline}>{STUDIO_FACTS.since} — {new Date().getFullYear()}</p>
+          <Image src="/img/brand/bryan-hero.webp" priority width={704} height={1184}
+            sizes="(max-width: 760px) 49vw, 30vw" alt="Bryan Fernando López" />
+        </div>
+        <div className={styles.bio}>
+          <span className={styles.location}>
+            <MapPin size={16} aria-hidden /> CDMX · {t.world.locations.mexico}
+          </span>
+          <div>
+            <p className={styles.role}>{about.role}</p>
+            <p>{paragraph}</p>
+          </div>
           <a href="#historia" className={styles.continue}>
-            <StoryArrow direction="down" progress={.25} />{story}
+            {story} <StoryArrow direction="down" progress={.25} />
           </a>
         </div>
-        <figure className={styles.portrait}>
-          <Image src="/img/brand/bryan-cutout.webp" priority width={1122} height={1114}
-            sizes="(max-width: 760px) 86vw, 40vw" alt="Bryan Fernando López" />
-          <figcaption>Bryan F. <span>2018 — {new Date().getFullYear()}</span></figcaption>
-        </figure>
       </section>
       <section id="historia" className={styles.desk} aria-labelledby="story-title">
         <figure data-fx="up" className={styles.photo}>
@@ -49,7 +56,7 @@ export function MeetBryan() {
           <figcaption>{about.quote}</figcaption>
         </figure>
         <div data-fx="up" className={styles.article}>
-          <span className={styles.kicker}>{about.eyebrow}</span>
+          <span className={styles.kicker}>01 / {about.eyebrow}</span>
           <h2 id="story-title">{locale === "es" ? "Del boceto al código." : about.title}</h2>
           <p>{locale === "es" ? "Me gustan los autos bien hechos y las redes bien armadas. En ambos, lo que más me interesa es cómo encaja una pieza con la siguiente. Con una web me pasa igual." : about.subtitle}</p>
           <p>{locale === "es" ? "En Efficient Plasticolors, por ejemplo, un cliente necesitaba encontrar un tono entre cientos. Convertí el catálogo en un buscador Pantone®. Ahora puede subir una foto, comparar tres tonos y pedir una cotización por WhatsApp." : about.inspiration}</p>

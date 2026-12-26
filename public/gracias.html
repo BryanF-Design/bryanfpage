@@ -28,8 +28,9 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" sizes="192x192" type="image/png" href="/img/brand/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
-  <link rel="stylesheet" href="/rebrand-shell.css?v=2" />
-  <script src="/rebrand-shell.js" defer></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=3" />
+  <script src="/rebrand-shell.js?v=3" defer></script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573"></script>
   <script>
@@ -89,13 +90,13 @@
       </div>
     </div>
     <dialog id="bf-nav" aria-label="Navegación">
-      <div class="bf-width">
+      <div class="bf-width studio-drawer">
         <div class="studio-header-inner">
           <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
           <form method="dialog"><button class="bf-menu" aria-label="Cerrar menú" autofocus>×</button></form>
         </div>
         <div class="studio-secondary">
-          <a href="/crear-web">Arma tu web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/crear-web">Cotizar mi web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
           <a href="/conoceme#presencia">Dónde he trabajado</a>
           <a href="/cv">CV · Bryan F.</a>
           <a href="/contacto#faq">Preguntas frecuentes</a>
@@ -105,12 +106,18 @@
   </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="studio-intro">
+    <section class="studio-intro studio-gracias">
       <div class="bf-width">
         <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Briefing</span></nav>
-        <h1>¡Gracias por tu <em>confianza!</em></h1>
-        <p class="gracias-hero__sub">Tu pago quedó registrado. Ahora cuéntame de tu proyecto en este briefing para arrancar cuanto antes.</p>
-        <img class="studio-orbit" src="/img/brand/orbita.webp" width="1000" height="800" alt="" />
+        <div class="studio-copy">
+          <h1>¡Gracias por tu <em>confianza!</em></h1>
+          <p class="gracias-hero__sub">Tu pago quedó registrado. Ahora cuéntame de tu proyecto en este briefing para arrancar cuanto antes.</p>
+          <a class="gracias-start" href="#briefing">Ir al briefing <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="gracias-cover">
+          <img src="/img/brand/bryan-cutout.webp" alt="Bryan F." width="1122" height="1114" />
+          <a href="/contacto">¿Tienes dudas? <span aria-hidden="true">→</span></a>
+        </div>
       </div>
     </section>
   <!-- Progress steps -->
@@ -134,11 +141,12 @@
   </div>
 
   <!-- Form -->
-  <div class="gracias-card">
+  <div class="gracias-card" id="briefing" tabindex="-1">
     <div class="gracias-form-wrap">
-      <h2>Cuéntame de tu proyecto</h2>
-      <p>Con esto armo tu sitio a tu medida y te entrego justo lo que necesitas. Te toma menos de 3 minutos.</p>
-
+      <header>
+        <h2>Cuéntame de tu proyecto</h2>
+        <p>Con esto armo tu sitio a tu medida y te entrego justo lo que necesitas. Te toma menos de 3 minutos.</p>
+      </header>
       <form id="graciasBriefForm" novalidate>
         <div class="gf-grid">
           <!-- Nombre -->
@@ -320,7 +328,7 @@
       </div>
       <div class="studio-signature" aria-hidden="true">
         <span>BryanF <em>Design</em></span>
-        <img src="/img/brand/orbita.webp" width="1000" height="800" loading="lazy" alt="" />
+        <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="" />
       </div>
       <div class="studio-bottom"><span>© BryanF Design</span><a href="#inicio">Volver arriba ↑</a></div>
     </div>

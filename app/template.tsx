@@ -14,7 +14,7 @@ let restoredPath: string | null = null;
 
 /**
  * Next.js vuelve a montar este template en cada cambio de página: aquí vive la
- * transición. Un telón de tinta con la marca B oficial sube y descubre la
+ * transición. Un telón de tinta con la marca B oficial se desliza y descubre la
  * página nueva (CSS en globals.css, .page-curtain). Es fijo y sin clics, así
  * que no mueve el contenido ni el header, y con movimiento reducido no sale.
  */

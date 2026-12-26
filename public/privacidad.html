@@ -55,8 +55,9 @@
     })(window, document, "clarity", "script", "yub7b5691z");
   </script>
 
-  <link rel="stylesheet" href="/rebrand-shell.css?v=2" />
-  <script src="/rebrand-shell.js" defer></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=3" />
+  <script src="/rebrand-shell.js?v=3" defer></script>
 </head>
 
 <body class="studio-document">
@@ -102,13 +103,13 @@
       </div>
     </div>
     <dialog id="bf-nav" aria-label="Navegación">
-      <div class="bf-width">
+      <div class="bf-width studio-drawer">
         <div class="studio-header-inner">
           <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
           <form method="dialog"><button class="bf-menu" aria-label="Cerrar menú" autofocus>×</button></form>
         </div>
         <div class="studio-secondary">
-          <a href="/crear-web">Arma tu web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/crear-web">Cotizar mi web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
           <a href="/conoceme#presencia">Dónde he trabajado</a>
           <a href="/cv">CV · Bryan F.</a>
           <a href="/contacto#faq">Preguntas frecuentes</a>
@@ -118,17 +119,26 @@
   </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="studio-intro">
+    <section class="studio-intro studio-privacidad">
       <div class="bf-width">
         <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Privacidad</span></nav>
-        <h1>Aviso de <em>Privacidad</em></h1>
-        <p>En <strong>BryanF Design</strong> nos tomamos muy en serio la seguridad y privacidad de tus datos. Este Aviso de Privacidad explica cómo recopilamos, utilizamos y protegemos la información personal de nuestros clientes y usuarios que interactúan con nuestros servicios de <strong>desarrollo web, creación de plataformas digitales y sistemas online</strong>.</p>
-        <img class="studio-orbit" src="/img/brand/orbita.webp" width="1000" height="800" alt="" />
+        <div class="studio-copy">
+          <h1>Aviso de <em>Privacidad</em></h1>
+          <p>En <strong>BryanF Design</strong> nos tomamos muy en serio la seguridad y privacidad de tus datos. Este Aviso de Privacidad explica cómo recopilamos, utilizamos y protegemos la información personal de nuestros clientes y usuarios que interactúan con nuestros servicios de <strong>desarrollo web, creación de plataformas digitales y sistemas online</strong>.</p>
+        </div>
+        <nav class="legal-index" aria-label="Índice de secciones">
+          <p>Índice</p>
+          <a href="#datos"><span>01</span>Información que recolectamos</a>
+          <a href="#uso"><span>02</span>Uso de la información</a>
+          <a href="#proteccion"><span>03</span>Protección de datos y terceros</a>
+          <a href="#cookies"><span>04</span>Uso de cookies</a>
+          <a href="#contacto"><span>05</span>Contacto sobre privacidad</a>
+        </nav>
       </div>
     </section>
     <div class="bf-width legal-section">
-      <section>
-        <h2>1. Información que Recolectamos</h2>
+      <section id="datos" tabindex="-1">
+        <h2><span>1.</span> Información que Recolectamos</h2>
         <div>
           <p>Para brindarte el mejor servicio en el diseño y desarrollo de tu proyecto digital, recolectamos los siguientes datos personales y de negocio:</p>
           <ul>
@@ -139,26 +149,26 @@
           </ul>
         </div>
       </section>
-      <section>
-        <h2>2. Uso de la Información</h2>
+      <section id="uso" tabindex="-1">
+        <h2><span>2.</span> Uso de la Información</h2>
         <div>
           <p>Tus datos son utilizados exclusivamente para: proporcionarte cotizaciones personalizadas de software a medida, mantener comunicación sobre los avances de tu página web, automatización de procesos digitales, notificaciones sobre servicios SaaS y soporte técnico.</p>
         </div>
       </section>
-      <section>
-        <h2>3. Protección de Datos y Terceros</h2>
+      <section id="proteccion" tabindex="-1">
+        <h2><span>3.</span> Protección de Datos y Terceros</h2>
         <div>
           <p>No vendemos, alquilamos ni compartimos tus datos con terceros no autorizados. Sin embargo, utilizamos proveedores externos certificados y seguros como <strong>Stripe</strong> y <strong>Mercado Pago</strong> estrictamente para el procesamiento de transacciones financieras.</p>
         </div>
       </section>
-      <section>
-        <h2>4. Uso de Cookies</h2>
+      <section id="cookies" tabindex="-1">
+        <h2><span>4.</span> Uso de Cookies</h2>
         <div>
           <p>Nuestra plataforma digital utiliza cookies esenciales para analizar el tráfico del sitio, recordar las preferencias de los usuarios (como el idioma o cotizaciones en curso) y ofrecer una experiencia de usuario (UX) impecable.</p>
         </div>
       </section>
-      <section>
-        <h2>5. Contacto sobre Privacidad</h2>
+      <section id="contacto" tabindex="-1">
+        <h2><span>5.</span> Contacto sobre Privacidad</h2>
         <div>
           <p>Si deseas rectificar, cancelar u oponerte al uso de tus datos (Derechos ARCO), por favor escríbenos directamente a: <a href="mailto:bryanf@bryanfdesign.com">bryanf@bryanfdesign.com</a>.</p>
         </div>
@@ -203,7 +213,7 @@
       </div>
       <div class="studio-signature" aria-hidden="true">
         <span>BryanF <em>Design</em></span>
-        <img src="/img/brand/orbita.webp" width="1000" height="800" loading="lazy" alt="" />
+        <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="" />
       </div>
       <div class="studio-bottom"><span>© BryanF Design</span><a href="#inicio">Volver arriba ↑</a></div>
     </div>

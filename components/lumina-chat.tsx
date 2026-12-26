@@ -552,11 +552,11 @@ function usePayZoneVisible() {
   return visible;
 }
 
-/** true cuando el héroe (#home) ya quedó arriba; sin héroe, siempre true. */
+/** La sugerencia espera hasta que la portada haya salido de la pantalla. */
 function usePastHero() {
   const [past, setPast] = useState(false);
   useEffect(() => {
-    const hero = document.querySelector("#home, .studio-intro-panel, [data-quote-hero]");
+    const hero = document.querySelector('#home, #bryan, [aria-labelledby="page-title"], [data-quote-hero]');
     if (!hero) {
       setPast(true);
       return;
@@ -1292,7 +1292,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const panelBody = (inline: boolean) => (
     <>
             {inline ? (
-              <div className="flex shrink-0 items-center gap-2 px-5 py-3 text-sm font-medium text-cream">
+              <div className="flex shrink-0 items-center gap-2 px-5 py-3 font-mono text-xs font-medium uppercase tracking-wide text-cream sm:py-4">
                 <span id="lumina-chat-title" className="sr-only">{t.lumina.name}</span>
                 <span aria-hidden className={cn("size-2 rounded-full", mood === "Offline" ? "bg-white/40" : "bg-lime")} />
                 {statusText}
@@ -1323,7 +1323,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
                   />
                 </span>
                 <div className="min-w-0 flex-1 leading-tight">
-                  <p id="lumina-chat-title" className="display-title text-2xl text-cream">
+                  <p id="lumina-chat-title" className="text-2xl uppercase text-cream [font-family:var(--font-poster)]">
                     {t.lumina.name}
                   </p>
                   <p className="mt-1 flex items-center gap-1.5 truncate text-[0.8125rem] font-medium text-cream/75">
@@ -1431,7 +1431,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
               )}
               {messages.length <= 1 && (
                 <div className="mt-auto flex shrink-0 flex-col items-end gap-2 pt-2">
-                  <p className="pr-2 text-xs font-semibold tracking-wide text-ink/65">{t.luminaSection.quickLabel}</p>
+                  <p className="pr-2 font-mono text-xs font-medium uppercase tracking-wide text-ink/65">{t.luminaSection.quickLabel}</p>
                   {[t.v2.lumina.chips[0], ...t.lumina.quick].map((q) => (
                     <button
                       key={q}
@@ -1498,10 +1498,13 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
           <motion.div
             ref={panelRef}
             id="lumina-chat-panel"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
-            transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+            initial={reducedMotion ? false : { x: dockLeft ? "-110%" : "110%" }}
+            animate={{ x: 0 }}
+            exit={{
+              x: reducedMotion ? 0 : dockLeft ? "-110%" : "110%",
+              transition: { duration: reducedMotion ? 0 : .22, ease: [.55, 0, .85, .4] },
+            }}
+            transition={{ duration: reducedMotion ? 0 : .34, ease: [.2, .78, .2, 1] }}
             style={
               viewportBox
                 ? { top: viewportBox.top, height: viewportBox.height, bottom: "auto" }

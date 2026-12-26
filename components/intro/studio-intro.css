@@ -38,11 +38,11 @@
 }
 .studio-top, .studio-bottom { justify-content: space-between; }
 .studio-name {
-  font: 750 clamp(22px, 2vw, 36px)/1 BFArchivo, sans-serif;
-  font-variation-settings: "wdth" 105;
-  letter-spacing: -.045em;
+  font: 400 clamp(20px, 2.2vw, 36px)/1 var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -.015em;
 }
-.studio-name span:last-child { font-weight: 420; margin-left: .21em; }
+.studio-name span:last-child { color: var(--accent); margin-left: .18em; }
 .studio-star {
   margin-right: .42em;
   width: 1.1em;
@@ -138,10 +138,9 @@
 }
 .studio-status i { width: 9px; height: 9px; background: var(--accent); }
 .studio-number {
-  font: 600 clamp(54px, 7vw, 125px)/.76 BFArchivo, sans-serif;
+  font: 400 clamp(54px, 7vw, 125px)/.96 var(--font-poster);
   font-variant-numeric: tabular-nums;
-  font-variation-settings: "wdth" 103;
-  letter-spacing: -.065em;
+  letter-spacing: -.025em;
 }
 .studio-number sup {
   font-size: .4em;
@@ -164,7 +163,7 @@
 .studio-entry[data-exit] .studio-sculpture { transition: scale .46s ease-in; scale: 1.14; transform-origin: top left; }
 @keyframes studio-turn { to { transform: rotate(360deg); } }
 @keyframes studio-arrive { from { transform: scale(.79) rotate(-14deg); opacity: 0; } }
-@keyframes studio-reveal { from { clip-path: inset(0); } to { clip-path: inset(0 0 100%); } }
+@keyframes studio-reveal { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
 @media (max-width: 700px) {
   .studio-sculpture { width: min(97vw, 72svh); }
   .studio-skip { padding: 0 15px; gap: 6px; font-size: 14px; }

@@ -55,8 +55,9 @@
     })(window, document, "clarity", "script", "yub7b5691z");
   </script>
 
-  <link rel="stylesheet" href="/rebrand-shell.css?v=2" />
-  <script src="/rebrand-shell.js" defer></script>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=3" />
+  <script src="/rebrand-shell.js?v=3" defer></script>
 </head>
 
 <body class="studio-document">
@@ -102,13 +103,13 @@
       </div>
     </div>
     <dialog id="bf-nav" aria-label="Navegación">
-      <div class="bf-width">
+      <div class="bf-width studio-drawer">
         <div class="studio-header-inner">
           <a href="/" aria-label="BryanF Design · Inicio"><img class="bf-logo" src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" /></a>
           <form method="dialog"><button class="bf-menu" aria-label="Cerrar menú" autofocus>×</button></form>
         </div>
         <div class="studio-secondary">
-          <a href="/crear-web">Arma tu web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
+          <a href="/crear-web">Cotizar mi web <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m4 16 12-12M5 4h11v11"/></svg></a>
           <a href="/conoceme#presencia">Dónde he trabajado</a>
           <a href="/cv">CV · Bryan F.</a>
           <a href="/contacto#faq">Preguntas frecuentes</a>
@@ -118,41 +119,50 @@
   </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="studio-intro">
+    <section class="studio-intro studio-terminos">
       <div class="bf-width">
         <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Condiciones</span></nav>
-        <h1>Términos y <em>Condiciones</em></h1>
-        <p>Bienvenido a <strong>BryanF Design</strong>. Al contratar nuestros servicios, soluciones SaaS o cualquier proyecto de desarrollo de software, aceptas los siguientes términos de servicio.</p>
-        <img class="studio-orbit" src="/img/brand/orbita.webp" width="1000" height="800" alt="" />
+        <div class="studio-copy">
+          <h1>Términos y <em>Condiciones</em></h1>
+          <p>Bienvenido a <strong>BryanF Design</strong>. Al contratar nuestros servicios, soluciones SaaS o cualquier proyecto de desarrollo de software, aceptas los siguientes términos de servicio.</p>
+        </div>
+        <nav class="legal-index" aria-label="Índice de secciones">
+          <p>Índice</p>
+          <a href="#servicios"><span>01</span>Descripción de servicios</a>
+          <a href="#pagos"><span>02</span>Pagos y transacciones</a>
+          <a href="#reembolsos"><span>03</span>Reembolsos y devoluciones</a>
+          <a href="#responsabilidades"><span>04</span>Responsabilidades del cliente</a>
+          <a href="#limites"><span>05</span>Limitación de responsabilidad</a>
+        </nav>
       </div>
     </section>
     <div class="bf-width legal-section">
-      <section>
-        <h2>1. Descripción de Servicios</h2>
+      <section id="servicios" tabindex="-1">
+        <h2><span>1.</span> Descripción de Servicios</h2>
         <div>
           <p>Ofrecemos soluciones tecnológicas premium que abarcan el <strong>desarrollo de páginas web, diseño UX/UI, programación de plataformas digitales, sistemas online, software a medida y automatizaciones</strong> para empresas.</p>
         </div>
       </section>
-      <section>
-        <h2>2. Pagos y Transacciones Securizadas</h2>
+      <section id="pagos" tabindex="-1">
+        <h2><span>2.</span> Pagos y Transacciones Securizadas</h2>
         <div>
           <p>Todos los pagos se procesan de forma cifrada mediante pasarelas internacionales de alta seguridad, específicamente <strong>Stripe</strong> y <strong>Mercado Pago</strong>. Nosotros no almacenamos información directa de tarjetas bancarias. Al adquirir nuestros servicios, estás sujeto adicionalmente a los términos de uso de dichas plataformas financieras.</p>
         </div>
       </section>
-      <section>
-        <h2>3. Política de Reembolsos y Devoluciones</h2>
+      <section id="reembolsos" tabindex="-1">
+        <h2><span>3.</span> Política de Reembolsos y Devoluciones</h2>
         <div>
           <p>Debido a la naturaleza de los bienes digitales y del trabajo manual involucrado en el diseño y desarrollo de software, <strong>no existen reembolsos una vez iniciado el proyecto</strong> o una vez entregada formalmente la infraestructura digital (hospedaje, dominios o código fuente).</p>
         </div>
       </section>
-      <section>
-        <h2>4. Responsabilidades del Cliente</h2>
+      <section id="responsabilidades" tabindex="-1">
+        <h2><span>4.</span> Responsabilidades del Cliente</h2>
         <div>
           <p>Para asegurar tiempos óptimos de desarrollo y automatización de procesos, el cliente se compromete a entregar los materiales informativos (logotipos, copys, inventario) en el tiempo estipulado. Los retrasos imputables al cliente extenderán las fechas de entrega final del sistema web.</p>
         </div>
       </section>
-      <section>
-        <h2>5. Limitación de Responsabilidad</h2>
+      <section id="limites" tabindex="-1">
+        <h2><span>5.</span> Limitación de Responsabilidad</h2>
         <div>
           <p>BryanF Design garantiza la optimización estructural y entrega del ecosistema digital, pero no nos hacemos responsables por fallas críticas provocadas por modificaciones de terceros al código fuente, caídas de servidores ajenos o mal manejo del panel de administración por parte del cliente una vez capacitado.</p>
         </div>
@@ -197,7 +207,7 @@
       </div>
       <div class="studio-signature" aria-hidden="true">
         <span>BryanF <em>Design</em></span>
-        <img src="/img/brand/orbita.webp" width="1000" height="800" loading="lazy" alt="" />
+        <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="" />
       </div>
       <div class="studio-bottom"><span>© BryanF Design</span><a href="#inicio">Volver arriba ↑</a></div>
     </div>

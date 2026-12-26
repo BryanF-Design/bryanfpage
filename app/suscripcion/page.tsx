@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { PageIntro } from "@/components/pages/page-intro";
-import { SubPageShell } from "@/components/pages/sub-page-shell";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { Cover, Quote, ServiceEdition } from "@/components/seo/service-edition";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { WHATSAPP_URL } from "@/lib/seo/service-pages";
 
@@ -18,26 +20,30 @@ export default function Suscripcion() {
   const message =
     "Hola, Bryan. Vi la publicación de Todo Digital. ¿Me confirmas si está disponible y qué incluye actualmente?";
   return (
-    <SubPageShell>
-      <PageIntro
-        title="¿Buscas Todo Digital?"
-        accent="Todo Digital?"
-        eyebrow="Servicio mensual"
-        subtitle="Cuéntame qué necesitas cada mes. Te confirmo la disponibilidad, el alcance y el precio actual antes de que tomes una decisión."
-        aside={
-          <div className="flex flex-col items-start gap-6">
-            <a
-              href={WHATSAPP_URL + "?text=" + encodeURIComponent(message)}
-              className="rounded-full bg-lime px-6 py-4 font-semibold text-ink"
-            >
-              Consultar por WhatsApp
-            </a>
-            <a href="/crear-web#configurador" className="font-semibold underline underline-offset-4">
-              Cotizar un proyecto web
-            </a>
-          </div>
+    <ServiceEdition>
+      <Cover
+        id="suscripcion"
+        trail="Servicio mensual"
+        title={["¿Buscas", "Todo Digital?"]}
+        scale={19}
+        visual={
+          <Link href="/conoceme" className="ed-portrait ed-bryan">
+            <Image src="/img/brand/bryan-cutout.webp" alt="Bryan F." priority
+              width={1122} height={1114} sizes="(min-width: 900px) 38vw, 72vw" />
+            <span>Conoce a Bryan <ArrowUpRight aria-hidden size={22} /></span>
+          </Link>
         }
-      />
-    </SubPageShell>
+      >
+        <p>Cuéntame qué necesitas cada mes. Te confirmo la disponibilidad, el alcance y el precio actual antes de que tomes una decisión.</p>
+        <div className="ed-actions">
+          <Quote href={WHATSAPP_URL + "?text=" + encodeURIComponent(message)} service="suscripcion">
+            Consultar por WhatsApp
+          </Quote>
+          <Link className="ed-link" href="/crear-web#configurador">
+            Cotizar un proyecto web <ArrowUpRight aria-hidden size={18} />
+          </Link>
+        </div>
+      </Cover>
+    </ServiceEdition>
   );
 }

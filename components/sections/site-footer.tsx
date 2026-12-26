@@ -302,9 +302,8 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </div>
         </div>
 
-        <div className="studio-signature" aria-hidden>
+        <div className="studio-signature" aria-hidden data-fx="left">
           <span>BryanF <em>Design</em></span>
-          <span className="studio-signature-line" />
           <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="BryanF Design" />
         </div>
 

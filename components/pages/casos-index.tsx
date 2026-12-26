@@ -11,18 +11,19 @@ import { SHOWREEL_SLUGS, ShowreelToggle, ShowreelVideo } from "./showreel";
 import { useLanguage } from "@/lib/i18n/context";
 import { LIVE_CASE } from "@/lib/barber-os";
 import { cardLoader, heroLoader } from "@/lib/image-loaders";
-import { projects, type Project } from "@/lib/projects";
+import { mobileShot, projects, type Project } from "@/lib/projects";
+import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { cn } from "@/lib/utils";
 import styles from "./portfolio.module.css";
 
 const copy = {
-  es: ["Proyectos", "y casos.", "Galería", "Videos", "Casos", "Anterior", "Siguiente"],
-  en: ["Projects", "& stories.", "Gallery", "Videos", "Stories", "Previous", "Next"],
-  fr: ["Projets", "et études.", "Galerie", "Vidéos", "Études", "Précédent", "Suivant"],
-  de: ["Projekte", "& Einblicke.", "Galerie", "Videos", "Einblicke", "Zurück", "Weiter"],
-  pt: ["Projetos", "e cases.", "Galeria", "Vídeos", "Cases", "Anterior", "Próximo"],
-  ja: ["制作実績", "と事例", "一覧", "動画", "事例", "前へ", "次へ"],
-  zh: ["作品", "与案例", "作品集", "视频", "案例", "上一页", "下一页"],
+  es: ["Porta", "folio", "Trabajos", "Videos", "Casos", "Anterior", "Siguiente"],
+  en: ["Port", "folio", "Work", "Videos", "Stories", "Previous", "Next"],
+  fr: ["Port", "folio", "Projets", "Vidéos", "Études", "Précédent", "Suivant"],
+  de: ["Port", "folio", "Projekte", "Videos", "Einblicke", "Zurück", "Weiter"],
+  pt: ["Port", "fólio", "Projetos", "Vídeos", "Cases", "Anterior", "Próximo"],
+  ja: ["制作", "実績", "一覧", "動画", "事例", "前へ", "次へ"],
+  zh: ["设计", "作品", "作品集", "视频", "案例", "上一页", "下一页"],
 } as const;
 
 const views = [
@@ -115,7 +116,8 @@ export function CasosIndex() {
   const total = showingStories ? stories.length : collection.length;
   const first = showingStories ? story + 1 : start + 1;
   const last = showingStories ? first : Math.min(start + size, total);
-  const open = collection.find((item) => item.id === openId);
+  const current = collection.findIndex((item) => item.id === openId);
+  const open = collection[current];
 
   // Los enlaces compartidos seleccionan también la página que contiene la obra.
   // Los enlaces anteriores ?tipo=motion conducen a la colección de videos.
@@ -177,6 +179,12 @@ export function CasosIndex() {
     writeUrl(PROJECT_HASH + item.id, filter);
   }
 
+  function browse(direction: number) {
+    const index = (current + direction + collection.length) % collection.length;
+    setPage(Math.floor(index / size));
+    preview(collection[index]);
+  }
+
   const close = useCallback(() => {
     setOpenId(null);
     writeUrl(view, filter);
@@ -195,13 +203,22 @@ export function CasosIndex() {
 
   return (
     <div className={styles.portfolio}>
-      <div className={styles.head}>
-        <div>
-          <nav className={styles.trail} aria-label={t.pages.breadcrumb}>
-            <a href="/">{t.nav.inicio}</a>
-            <span aria-current="page">{t.projects.eyebrow}</span>
-          </nav>
-          <h1 id="page-title">{title} <em>{accent}</em></h1>
+      <header className={styles.head}>
+        <nav className={styles.trail} aria-label={t.pages.breadcrumb}>
+          <a href="/"><ArrowLeft size={16} aria-hidden />{t.nav.inicio}</a>
+          <span aria-current="page">{t.pages.casos.title}</span>
+        </nav>
+        <div className={styles.cover}>
+          <h1 id="page-title" aria-label={title + accent}>
+            <span>{title}</span><span>{accent}</span>
+          </h1>
+          <div className={styles.devices} aria-hidden>
+            {["nkmohcafe-com", "element-experiences-com"].map((slug) => (
+              <span key={slug}>
+                <Image src={mobileShot(slug)} alt="" width={390} height={845} unoptimized priority />
+              </span>
+            ))}
+          </div>
         </div>
         <nav className={cn("studio-dial-links", styles.views)} aria-label={t.projects.eyebrow}>
           {views.map(({ id, icon: Icon }, index) => (
@@ -209,18 +226,20 @@ export function CasosIndex() {
               key={id}
               href={"#" + id}
               aria-current={view === id ? "page" : undefined}
+              aria-controls={id}
               onClick={(event) => {
                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                 event.preventDefault();
                 changeView(id);
               }}
             >
-              <Icon size={17} aria-hidden />
+              <Icon size={18} aria-hidden />
               {viewLabels[index]}
+              <sup>{pad([items.length, clips.length, stories.length][index])}</sup>
             </a>
           ))}
         </nav>
-      </div>
+      </header>
 
       <div className={styles.toolbar} ref={toolbar}>
         {view === "indice" && (
@@ -339,7 +358,7 @@ export function CasosIndex() {
               const visible = i >= start && i < start + size;
               return (
                 <li key={item.id} hidden={!visible}>
-                  <button type="button" className={styles.card} aria-haspopup="dialog" onClick={() => preview(item)}>
+                  <button id={"video-" + item.id} type="button" className={styles.card} aria-haspopup="dialog" onClick={() => preview(item)}>
                     <span className={styles.media}>
                       <ShowreelVideo slug={item.id} active={visible && !open} />
                     </span>
@@ -357,54 +376,102 @@ export function CasosIndex() {
       <section id="casos-de-estudio" aria-label={t.projects.casesTitle} hidden={!showingStories}>
         <CasosStories current={story} />
       </section>
-      {open && <CasoModal item={open} close={close} onStory={readStory} />}
+      {open && (
+        <CasoModal
+          item={open} close={close} onStory={readStory}
+          index={current} total={total} browse={browse}
+          source={showingVideos ? "video-" : "proyecto-"}
+        />
+      )}
     </div>
   );
 }
 
-function CasoModal({ item, close, onStory }: {
+function CasoModal({ item, close, onStory, index, total, browse, source }: {
+  index: number;
+  total: number;
+  browse: (direction: number) => void;
+  source: string;
   item: Item;
   close: () => void;
   onStory: (slug: CaseSlug) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const [, , gallery, video, , previous, next] = copy[locale];
   const c = t.v2.casesIndex;
   const dialog = useRef<HTMLDialogElement>(null);
   const withVideo = SHOWREEL_SLUGS.has(item.id);
   const story = item.story;
+  // El panel no se desmonta al pasar de una obra a otra. Al cerrar vuelve
+  // a la tarjeta actual, incluso si el recorrido cambió de página.
+  const origin = useRef("");
+  useEffect(() => {
+    origin.current = source + item.id;
+    if (dialog.current) dialog.current.scrollTop = 0;
+  }, [item.id, source]);
+
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    const trigger = document.activeElement instanceof HTMLButtonElement
-      ? document.activeElement
-      : document.getElementById("proyecto-" + item.id);
-    const previous = document.body.style.overflow;
+    const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     element.showModal();
     return () => {
       element.close();
-      document.body.style.overflow = previous;
-      trigger?.focus({ preventScroll: true });
+      document.body.style.overflow = overflow;
+      document.getElementById(origin.current)?.focus({ preventScroll: true });
     };
-  }, [item.id]);
+  }, []);
+
+  function dismiss() {
+    const panel = dialog.current;
+    if (!panel || !panel.animate || isReducedMotionRequested()) return close();
+    if (panel.dataset.closing) return;
+    panel.dataset.closing = "true";
+    panel.animate([{ transform: "translateX(100%)" }], {
+      duration: 210, easing: "cubic-bezier(.5,0,.7,.5)", fill: "forwards",
+    }).onfinish = () => {
+      if (panel.open && panel.isConnected) close();
+    };
+  }
 
   return (
     <dialog
       ref={dialog}
       aria-labelledby="caso-modal-title"
       className={styles.dialog}
-      onCancel={(e) => { e.preventDefault(); close(); }}
-      onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+      onCancel={(e) => { e.preventDefault(); dismiss(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}
+      onKeyDown={(e) => {
+        if (total < 2 || e.altKey || e.metaKey || e.ctrlKey) return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          browse(e.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
     >
-      <button type="button" aria-label={t.lumina.close} onClick={close} className={styles.close}>
-        <X aria-hidden size={20} />
-      </button>
-      <div className={cn(styles.detail, withVideo && styles.withVideo)}>
+      <div className={styles.drawerHead}>
+        <button type="button" aria-label={t.lumina.close} onClick={dismiss} className={styles.close}>
+          <X aria-hidden size={22} />
+        </button>
+        <span>{source === "video-" ? video : gallery} · {pad(index + 1)} / {pad(total)}</span>
+        {total > 1 && (
+          <>
+            <button type="button" aria-label={previous} onClick={() => browse(-1)}>
+              <ArrowLeft size={20} aria-hidden />
+            </button>
+            <button type="button" aria-label={next} onClick={() => browse(1)}>
+              <ArrowRight size={20} aria-hidden />
+            </button>
+          </>
+        )}
+      </div>
+      <div className={cn(styles.detail, withVideo && styles.withVideo)} data-video={source === "video-"}>
+        <h2 id="caso-modal-title" aria-live="polite">{item.name}</h2>
         <div className={styles.modalMedia}>
           <Image src={item.image} alt="" fill loader={heroLoader} sizes="(min-width: 980px) 760px, 96vw" className={styles.art} />
         </div>
         <div className={styles.detailBody}>
-          <h2 id="caso-modal-title">{item.name}</h2>
           <p>{item.desc}</p>
           {item.id === "cortmart" && (
             <dl className={styles.facts}>

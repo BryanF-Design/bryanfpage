@@ -157,7 +157,7 @@ export function DigitalCard({
       <div className={styles.layout}>
         <div className={styles.identity}>
           <FlipCard qrContactSvg={qrContactSvg} qrLinkSvg={qrLinkSvg} />
-          <nav aria-label="Accesos rápidos" className={styles.quick}>
+          <nav aria-label="Accesos rápidos" className={styles.quick} data-fx="stagger">
             {quickActions.map(({ label, href, Icon, external }) => (
               <a
                 key={label}

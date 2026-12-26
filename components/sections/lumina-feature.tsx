@@ -37,15 +37,18 @@ function Portrait() {
             alt=""
             width={1058}
             height={1100}
-            sizes="(min-width: 880px) 39vw, (min-width: 580px) 260px, 42vw"
+            sizes="(min-width: 880px) 41vw, (min-width: 580px) 280px, 46vw"
             data-active={index === shown}
             onLoad={() => { if (index === wanted) setShown(index); }}
           />
         ) : null
       ))}
+      <span className={styles.index} aria-hidden>0{shown + 1} / 0{moods.length}</span>
       <span className={styles.mood}>
-        <RefreshCw size={17} aria-hidden />
-        <span aria-live="polite">{label}</span>
+        <span>
+          <RefreshCw size={17} aria-hidden />
+          <span aria-live="polite">{label}</span>
+        </span>
       </span>
     </button>
   );
@@ -58,7 +61,7 @@ export function LuminaFeature() {
       <header className={styles.cover}>
         <h1 id="lumina-title">
           <span>{t.luminaSection.titlePrefix}</span>
-          {t.lumina.name}<b>.</b>
+          {t.lumina.name}
         </h1>
         <Portrait />
       </header>

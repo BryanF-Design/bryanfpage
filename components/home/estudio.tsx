@@ -300,22 +300,33 @@ function Services() {
 export function Estudio() {
   const { t, locale } = useLanguage();
   const copy = studioCopy[locale];
+  const [lead, end] = locale === "de" ? ["Web", "design"] :
+    locale === "ja" || locale === "zh" ? [copy.title, ""] : copy.title.split(" ");
   const words = story[locale];
   return (
     <div className="bf" id="inicio">
       <main id="main-content" tabIndex={-1}>
-        <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title">
-          <div className="bf-copy">
+        <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title" data-reverse={lead === "Web"}>
+          <div className="bf-index">
             <p className="bf-over"><span>01</span>{copy.overline}</p>
-            <h1 id="bf-title">{copy.title}<br /><em>{copy.accent}</em></h1>
+            <a className="bf-step" href="#precios">
+              <span className="bf-step-title">{words[2]}</span>
+              <span className="bf-step-short">{t.nav.servicios}</span>
+              <StoryArrow direction="down" progress={.25} />
+            </a>
+          </div>
+          <h1 id="bf-title" aria-label={copy.title + " " + copy.accent}>
+            <span className="bf-billboard" aria-hidden>
+              <span>{lead}</span>{" "}<span>{end}</span>
+            </span>
+            <em>{copy.accent}</em>
+          </h1>
+          <div className="bf-copy">
             <p className="bf-intro">{copy.intro}</p>
             <div className="bf-ctas">
-              <a className="bf-btn" href="#configurador">{copy.quote}<ArrowDown aria-hidden size={21} /></a>
-              <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}</Link>
+              <a className="bf-btn" href="#configurador">{copy.quote}<ArrowDown aria-hidden size={20} /></a>
+              <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}<ArrowUpRight aria-hidden size={17} /></Link>
             </div>
-            <a className="bf-step" href="#precios">
-              <StoryArrow direction="down" progress={.25} />{words[2]}
-            </a>
           </div>
           <Showcase />
         </section>
@@ -334,12 +345,13 @@ export function Estudio() {
             <p className="bf-over"><span>04</span>{words[7]}</p>
             <div className="bf-paths" data-fx="stagger">
               <Link className="bf-meet" href="/conoceme#bryan">
+                <span className="bf-print-name" aria-hidden>Bryan</span>
                 <Image src="/img/brand/bryan-hero.webp" width={704} height={1184} sizes="(max-width: 760px) 50vw, 26vw" alt="" />
                 <span>{t.nav.conoceme}</span>
                 <StoryArrow />
               </Link>
               <button type="button" onClick={() => openLuminaChat()}>
-                <Image src="/img/lumina/v2/avatar/normal.webp" width={116} height={116} alt="" />
+                <Image src="/img/lumina/v2/cutout/normal.webp" width={1058} height={1100} sizes="(max-width: 760px) 28vw, 16vw" alt="" />
                 <span>{t.v2.lumina.cta}</span><MessageCircle aria-hidden />
               </button>
               <Link href="/contacto" className="bf-talk">

@@ -55,13 +55,15 @@
 
 .copy { padding-block: clamp(3rem, 5vw, 5rem); }
 .copy h1 {
-  font: 740 clamp(4rem, 8vw, 8.75rem)/0.96 var(--font-display);
+  font: 400 clamp(4rem, 8vw, 8.75rem)/1.1 var(--font-poster);
+  text-transform: uppercase;
   letter-spacing: -0.03em;
 }
 
 .copy h1 em {
   display: block;
-  font: italic 400 1.08em/1 var(--font-serif);
+  font: italic 400 .98em/1 var(--font-serif);
+  text-transform: none;
   letter-spacing: -0.055em;
   color: hsl(var(--lime));
 }
@@ -135,10 +137,27 @@
   text-align: center;
 }
 
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 29% 0 0;
+  border-radius: 7cqi 7cqi 0 0;
+  background: hsl(var(--lime));
+}
 .scene span {
-  font: 800 65cqi/1 var(--font-display);
-  letter-spacing: -0.05em;
-  color: hsl(var(--lime));
+  display: block;
+  position: relative;
+  font: 400 66cqi/1 var(--font-poster);
+  letter-spacing: -.035em;
+  background: linear-gradient(to bottom, hsl(var(--canvas)) 44%, hsl(var(--ink)) 44%);
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not(.a11y-reduce-motion)) .scene span { animation: number-in .7s var(--ease-expo) both; }
+}
+@keyframes number-in {
+  from { transform: translateX(102%); }
 }
 
 .scene img {

@@ -34,15 +34,16 @@
 }
 .section .intro h2 {
   margin: 24px 0 16px;
-  font: 740 clamp(44px, 5vw, 82px)/.98 var(--font-display);
+  font: 400 clamp(40px, 5vw, 78px)/1.05 var(--font-poster);
+  text-transform: uppercase;
   letter-spacing: -.028em;
   text-wrap: balance;
 }
 .section .intro em {
   display: block;
-  font: italic 400 1.04em/1 var(--font-serif);
+  font-style: normal;
   color: var(--lime);
-  letter-spacing: -.055em;
+  letter-spacing: -.018em;
 }
 .intro p { color: #cdceca; font: 450 clamp(16px, 1.25vw, 20px)/1.5 var(--font-sans); text-wrap: pretty; }
 .resume {

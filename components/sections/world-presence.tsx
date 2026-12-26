@@ -59,7 +59,7 @@ export function WorldPresence() {
   return (
     <section id="presencia" aria-labelledby="presence-title" className={styles.section}>
       <header className={styles.intro} data-fx="up">
-        <span className={styles.kicker}>{t.world.eyebrow}</span>
+        <span className={styles.kicker}>02 / {t.world.eyebrow}</span>
         <h2 id="presence-title">{heading.join(" ")}{accent && <> <em>{accent}</em></>}</h2>
         <p>{t.world.subtitle}</p>
         <Link href="/cv#misiones" className={styles.resume}>

@@ -60,7 +60,7 @@ export function StackOrbit() {
   return (
     <section id="stack" aria-label={t.stack.title} className={styles.kit}>
       <div>
-        <span className={styles.kicker}>{t.stack.eyebrow}</span>
+        <span className={styles.kicker}>04 / {t.stack.eyebrow}</span>
         <h2>{t.stack.title}</h2>
         <p>{t.stack.subtitle}</p>
       </div>

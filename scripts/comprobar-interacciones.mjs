@@ -258,12 +258,18 @@ async function checkNavigation(width) {
   const drawer = page.locator("#bf-nav");
   const trigger = page.locator(".bf-actions .bf-menu");
   const services = page.locator(".studio-services button");
+  // El panel lateral se abre y devuelve el foco también en escritorio.
+  await trigger.click();
+  await drawer.waitFor();
+  assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+  await page.keyboard.press("Escape");
+  await drawer.waitFor({ state: "hidden" });
+  assert(await trigger.evaluate((el) => el === document.activeElement));
+  await trigger.click();
+  await drawer.locator('.studio-secondary a[href="#configurador"]').click();
+  await drawer.waitFor({ state: "hidden" });
+  await checkAnchor(page, "/#configurador");
   if (width < 1024) {
-    await trigger.click();
-    await drawer.waitFor();
-    await page.keyboard.press("Escape");
-    await drawer.waitFor({ state: "hidden" });
-    assert(await trigger.evaluate((el) => el === document.activeElement));
     await trigger.click();
     await drawer.locator("summary").click();
     await drawer.locator('a[href="#precios"]').click();

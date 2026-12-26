@@ -1,76 +1,80 @@
 "use client";
 
-import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
-import { ArrowUpRight, Mail, Phone } from "lucide-react";
-import { FaWhatsapp } from "@/components/ui/wa-icon";
+import Image from "next/image";
+import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
 
-import { PageIntro } from "@/components/pages/page-intro";
+import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { SubPageShell } from "@/components/pages/sub-page-shell";
 import { StudioFaq } from "@/components/sections/studio-faq";
+import { StoryArrow } from "@/components/ui/story-arrow";
+import { FaWhatsapp } from "@/components/ui/wa-icon";
 import { useLanguage } from "@/lib/i18n/context";
+import styles from "./contacto-page.module.css";
+
+const breaks = { es: [1, 3], en: [2, 4], pt: [2, 4], fr: [1, 3], de: [2, 4] };
 
 export function ContactoPage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const copy = t.pages.contacto;
+  const words = copy.title.split(" ");
+  const latin = locale !== "ja" && locale !== "zh";
+  const [a, b] = latin ? breaks[locale] : [];
   const channels = [
     {
-      Icon: FaWhatsapp,
-      label: t.pages.contacto.whatsapp,
-      value: t.closingCta.ctaSecondary,
-      href: "https://wa.me/525663012505",
-      external: true,
-    },
-    {
       Icon: Mail,
-      label: t.pages.contacto.email,
+      label: copy.email,
       value: "bryanf@bryanfdesign.com",
       href: "mailto:bryanf@bryanfdesign.com",
-      external: false,
     },
     {
       Icon: Phone,
-      label: t.pages.contacto.phone,
+      label: copy.phone,
       value: "+52 56 6301 2505",
       href: "tel:+525663012505",
-      external: false,
     },
   ];
 
   return (
     <SubPageShell>
-      <PageIntro
-        accent="tu proyecto"
-        eyebrow={t.pages.contacto.eyebrow}
-        title={t.pages.contacto.title}
-        subtitle={t.pages.contacto.subtitle}
-        aside={
-          <ul suppressHydrationWarning data-fx="stagger" className="flex flex-col gap-2">
-            {channels.map(({ Icon, label, value, href, external }, i) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className={
-                    i === 0
-                      ? "group flex min-h-16 items-center gap-2 sm:gap-4 rounded-card bg-lime p-3 pr-3.5 text-ink transition-transform duration-200 hover:-translate-y-0.5"
-                      : "group flex min-h-16 items-center gap-2 sm:gap-4 rounded-card bg-mint p-3 pr-3.5 text-ink ring-1 ring-ink/[0.05] transition-transform duration-200 hover:-translate-y-0.5"
-                  }
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-lime">
-                    <Icon aria-hidden className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block text-xs font-bold uppercase tracking-[0.08em] text-ink/60">{label}</span>
-                    <span className="block break-words text-[0.925rem] sm:text-base font-semibold">{value}</span>
-                  </span>
-                  <span className="hidden sm:grid size-9 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-colors group-hover:bg-ink group-hover:text-lime">
-                    <ArrowUpRight aria-hidden className="h-4 w-4" />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        }
-      />
+      <section aria-labelledby="page-title" className={styles.hero}>
+        <div className={styles.intro}>
+          <nav className="studio-trail" aria-label={t.pages.breadcrumb}>
+            <Link href="/">{t.nav.inicio}</Link>
+            <span aria-current="page">{copy.eyebrow}</span>
+          </nav>
+          <h1 id="page-title" lang={locale} className="hero-in hero-in-up">
+            {latin ? (
+              <>
+                {words.slice(0, a).join(" ")} <span>{words.slice(a, b).join(" ")}</span>{" "}
+                <strong>{words.slice(b).join(" ")}</strong>
+              </>
+            ) : copy.title}
+          </h1>
+          <p>{copy.subtitle}</p>
+        </div>
+        <ul className={styles.channels}>
+          <li>
+            <a href="https://wa.me/525663012505" aria-label={t.closingCta.ctaSecondary}
+              target="_blank" rel="noopener noreferrer" className={styles.whatsapp}>
+              <Image priority src="/img/brand/bryan-cutout.webp" width={1122} height={1114}
+                sizes="(max-width: 760px) 50vw, 24vw" alt="" />
+              <FaWhatsapp />
+              <span>{copy.whatsapp}</span>
+              <StoryArrow />
+            </a>
+          </li>
+          {channels.map(({ Icon, label, value, href }) => (
+            <li key={href}>
+              <a href={href} className={styles.direct}>
+                <Icon aria-hidden />
+                <span><small>{label}</small>{value}</span>
+                <StoryArrow />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <StudioFaq />
       <LegacyHashRedirect />
     </SubPageShell>

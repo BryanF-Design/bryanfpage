@@ -1,5 +1,5 @@
 // Las rutas HTML conservan el menú y los enlaces en el HTML inicial.
-// El diálogo móvil reutiliza exactamente la misma navegación.
+// El panel lateral reutiliza los mismos enlaces en escritorio y teléfono.
 (() => {
   const header = document.querySelector(".bf-head");
   const dialog = document.querySelector("#bf-nav");
@@ -13,6 +13,7 @@
   document.documentElement.classList.add("studio-ready");
 
   toggle.addEventListener("click", () => {
+    services.open = false;
     mobile.querySelector("details").open = false;
     dialog.showModal();
     dialog.scrollTop = 0;
@@ -22,6 +23,7 @@
   dialog.addEventListener("close", () => {
     toggle.setAttribute("aria-expanded", "false");
     document.documentElement.classList.remove("menu-open");
+    if (document.activeElement === document.body) toggle.focus({ preventScroll: true });
   });
   dialog.addEventListener("click", event => {
     if (event.target === dialog || event.target.closest("a")) dialog.close();

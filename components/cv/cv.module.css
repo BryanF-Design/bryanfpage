@@ -144,8 +144,6 @@
   overscroll-behavior: contain;
   color: var(--cv-paper);
   background:
-    url("/img/brand/trayectoria.svg") center 33% / min(115vw, 960px) auto no-repeat,
-    radial-gradient(ellipse 50% 64% at 50% 40%, #303b22, transparent),
     radial-gradient(#e8f2ce17 .75px, transparent 1px) center / 19px 19px,
     var(--cv-bg);
   transition:
@@ -156,14 +154,45 @@
 }
 
 .startLeaving {
-  transform: translateY(-6%) scale(0.96);
+  transform: translateX(-18%);
   opacity: 0;
-  clip-path: inset(0 0 100% 0 round 0 0 48px 48px);
+  clip-path: inset(0 100% 0 0 round 0 48px 48px 0);
   pointer-events: none;
 }
 
 .stickers {
   mask-image: radial-gradient(ellipse 38% 60%, #0001 50%, #000a);
+}
+.startCover { container-type: inline-size; }
+.startByline {
+  position: absolute;
+  inset: 8% 0 auto;
+  font: 400 min(34.2cqi,30svh)/1 var(--font-poster);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+  color: var(--cv-paper);
+  animation: cv-print .85s var(--cv-ease) both;
+}
+.startByline span {
+  color: transparent;
+  -webkit-text-stroke: max(1px,.2cqi) var(--cv-lime);
+}
+@keyframes cv-print {
+  from { opacity: 0; transform: translateX(-14%); }
+}
+.startTitle {
+  display: block;
+  font: 400 clamp(4.7rem,min(15svh,26cqi),8.75rem)/1.12 var(--font-poster);
+  letter-spacing: -.02em;
+  color: var(--cv-ink);
+}
+.levelTitle {
+  margin-top: .375rem;
+  font: 400 clamp(1.75rem,3vw,2.6rem)/1.12 var(--font-poster);
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  text-wrap: balance;
 }
 .startBand {
   border-block: 1px solid #ffffff30;

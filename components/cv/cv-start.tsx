@@ -80,7 +80,8 @@ export function CvStart({
           </p>
 
           {/* Título: Bryan se asoma por detrás del bloque. */}
-          <div className="relative z-10 mt-1 flex w-full max-w-3xl flex-col items-center">
+          <div className={cn(s.startCover, "relative z-10 mt-1 flex w-full max-w-3xl flex-col items-center")}>
+            <span aria-hidden className={s.startByline}>Bryan<span>F.</span></span>
             <div className="relative h-[clamp(125px,21svh,178px)] aspect-[1.12] overflow-hidden sm:h-[clamp(135px,25svh,250px)]">
               <span
                 aria-hidden
@@ -112,7 +113,7 @@ export function CvStart({
                 className={cn(s.selected, s.rise, "relative z-10 bg-[var(--cv-lime)] px-5 py-1 sm:px-9")}
                 style={{ animationDelay: "0.3s" }}
               >
-                <span className="block font-display text-[4.2rem] font-black leading-[0.95] tracking-[-0.045em] text-[#0c1512] [font-stretch:125%] sm:text-[clamp(5.5rem,12svh,8rem)]">
+                <span className={s.startTitle}>
                   {t.start.block}
                 </span>
                 <span aria-hidden className={s.handleBl} />
