@@ -168,6 +168,8 @@ const pt: Dictionary = {
       "mixteca-web-vercel-app": "Hortaliças e ervas de Puebla",
       "urban-flip-com": "Compra e venda de imóveis",
       "bioslaboratorios-com": "Laboratório de análises clínicas",
+      "gemevi-vercel-app": "Site de Gemevi",
+      "duraza-vercel-app": "Site de Duraza",
       "haften-lyart-vercel-app": "Especialistas em HVAC/R e BMS",
       "sermaqro-com": "Aluguel e venda de máquinas leves",
     },
@@ -223,8 +225,8 @@ const pt: Dictionary = {
   world: {
     eyebrow: "Presença",
     title: "Onde já trabalhamos",
-    subtitle:
-      "Projetos para clientes no México, Espanha e França: projetos reais, com clientes reais, em três fusos horários.",
+    subtitle: "Trabalhei na Partum Design, Indusecc, Teleperformance e Herman Miller, e com clientes no México, na Espanha e na França.",
+    experience: "Ver experiência no meu currículo",
     dragHint: "Arraste o globo para girá-lo",
     locations: {
       mexico: "México",

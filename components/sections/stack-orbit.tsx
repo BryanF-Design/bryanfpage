@@ -24,7 +24,6 @@ import {
 import { Sparkle } from "lucide-react";
 
 import { SectionHeading } from "@/components/sections/section-heading";
-import { useHomeHref } from "@/lib/use-home-href";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
@@ -73,7 +72,6 @@ const GROUP_TONES: Record<Category, string> = {
  */
 export function StackOrbit({ chapter = 5 }: { chapter?: number } = {}) {
   const { t } = useLanguage();
-  const projectsHref = useHomeHref("projects");
   const [filter, setFilter] = useState<Filter>("all");
 
   const countFor = (f: Filter) =>
@@ -134,7 +132,7 @@ export function StackOrbit({ chapter = 5 }: { chapter?: number } = {}) {
 
             <div className="flex flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
               <Button asChild size="lg" variant="ink" className="pr-2.5">
-                <Link href={projectsHref}>
+                <Link href="/casos">
                   {t.stack.ctaPrimary}
                   <ButtonArrow tone="lime" className="ml-auto -mr-0.5 sm:ml-2" />
                 </Link>

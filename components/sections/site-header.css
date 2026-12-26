@@ -134,3 +134,49 @@ html.menu-open { overflow: hidden; }
   .studio-desktop { display: flex; flex-wrap: wrap; gap: 12px; }
   .studio-header-inner { height: auto; padding-block: 12px; flex-wrap: wrap; }
 }
+
+/* En móvil la asesora viaja con la navegación y deja el borde inferior al total. */
+.studio-lumina-space { display: none; }
+@media (max-width: 1023px) {
+  .studio-lumina-space { display: block; width: 44px; }
+  .bf-actions { gap: 12px; }
+  html:has(.bf-head) .fab-slot-lumina {
+    position: fixed;
+    top: calc((var(--header-h) - 44px) / 2);
+    bottom: auto;
+    right: calc(6% + 47px);
+    width: 44px;
+    height: 44px;
+  }
+  html:has(.bf-head) .fab-slot-lumina > button {
+    --fab-size: 44px;
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    box-shadow: none;
+    border: 0;
+  }
+  html:has(.bf-head) .fab-slot-lumina > button > :first-child {
+    transform: scale(.83);
+  }
+  html:has(.bf-head) .fab-slot-dock { bottom: var(--fab-edge); }
+}
+@media (max-width: 760px) {
+  .bf-actions { gap: 8px; }
+  html:has(.bf-head) .fab-slot-lumina { right: calc(5.5% + 43px); }
+}
+@media (max-width: 480px) {
+  .studio-contact { height: 42px; width: 42px; padding: 0; justify-content: center; }
+  .studio-contact svg { display: block; height: 21px; width: 21px; }
+  .studio-contact > span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .bf-lang { min-width: 32px; justify-content: center; }
+}
+@media (scripting: none) {
+  .studio-lumina-space { display: none; }
+}

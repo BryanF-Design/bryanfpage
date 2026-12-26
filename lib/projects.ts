@@ -9,6 +9,10 @@ export interface Project {
   /** False until `node scripts/capture-portfolio.mjs <slug>` has saved the
    *  desktop and mobile captures; the card then shows a branded preview. */
   shots?: boolean;
+  /** Cubierta editorial cuando aún no hay capturas del sitio. */
+  cover?: boolean;
+  /** Prioridad en el índice de proyectos de /casos. */
+  featured?: boolean;
 }
 
 /**
@@ -18,13 +22,14 @@ export interface Project {
  * Se generan con `node scripts/capture-portfolio.mjs <slug>`.
  */
 export const projects: Project[] = [
-  // Lanzamientos recientes: van primero en el portafolio.
+  { slug: "gemevi-vercel-app", name: "Gemevi", url: "https://gemevi.vercel.app/", desc: "Sitio web de Gemevi", featured: true, shots: false, cover: true },
+  { slug: "duraza-vercel-app", name: "Duraza", url: "https://duraza.vercel.app/", desc: "Sitio web de Duraza", featured: true, shots: false, cover: true },
+  { slug: "haften-lyart-vercel-app", name: "Haften", url: "https://haften-lyart.vercel.app/", desc: "Expertos en HVAC/R y BMS", featured: true },
   { slug: "mixteca-web-vercel-app", name: "Mixteca", url: "https://mixteca-web.vercel.app/", desc: "Hortalizas y aromáticas de Puebla" },
   { slug: "urban-flip-com", name: "Urban Flip", url: "https://urban-flip.com/", desc: "Compra y venta de propiedades" },
   { slug: "gecomex-web-vercel-app", name: "Gecomex", url: "https://www.geco-mex.com/", desc: "Logística y aduanas internacionales" },
   { slug: "ceahestructural-com-mx", name: "CEAH Estructural", url: "https://www.ceahestructural.com.mx/", desc: "Soluciones estructurales FRP y PVC" },
   { slug: "bioslaboratorios-com", name: "Bios Laboratorios", url: "https://www.bioslaboratorios.com/", desc: "Laboratorio de análisis clínicos" },
-  { slug: "haften-lyart-vercel-app", name: "Haften", url: "https://haften-lyart.vercel.app/", desc: "Expertos en HVAC/R y BMS" },
   { slug: "sermaqro-com", name: "Sermaqro", url: "https://www.sermaqro.com/", desc: "Renta y venta de maquinaria ligera" },
   { slug: "goldenrepublic-com-mx", name: "Golden Republic", url: "https://goldenrepublic.com.mx/", desc: "Bienes raíces" },
   { slug: "serviciosecem-com-mx", name: "Servicios ECEM", url: "https://serviciosecem.com.mx/", desc: "Asesoría contable y fiscal" },
@@ -57,3 +62,10 @@ export const desktopShot = (slug: string) =>
 export const mobileShot = (slug: string) => `/img/portafolio/movil-top/${slug}.webp`;
 export const mobileShotFull = (slug: string) => `/img/portafolio/movil/${slug}.png`;
 export const tabletShot = (slug: string) => `/img/portafolio/tablet/${slug}.png`;
+
+/** Las portadas editoriales no son capturas ni tienen recorrido en video. */
+export const projectCover = (project: Project) =>
+  project.cover ? `/img/portafolio/portadas/${project.slug}.webp` : desktopShot(project.slug);
+
+export const projectCoverMobile = (project: Project) =>
+  project.cover ? `/img/portafolio/portadas/${project.slug}-movil.webp` : mobileShot(project.slug);

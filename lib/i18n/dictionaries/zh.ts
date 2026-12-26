@@ -154,6 +154,8 @@ const zh: Dictionary = {
       "mixteca-web-vercel-app": "来自普埃布拉的蔬菜与香草",
       "urban-flip-com": "房产买卖",
       "bioslaboratorios-com": "临床检验实验室",
+      "gemevi-vercel-app": "Gemevi 网站",
+      "duraza-vercel-app": "Duraza 网站",
       "haften-lyart-vercel-app": "暖通空调与楼宇自控专家",
       "sermaqro-com": "轻型机械租赁与销售",
     },
@@ -209,8 +211,8 @@ const zh: Dictionary = {
   world: {
     eyebrow: "服务足迹",
     title: "我们曾服务的地区",
-    subtitle:
-      "客户项目覆盖墨西哥、西班牙和法国：跨三个时区，与真实客户合作的真实项目。",
+    subtitle: "我曾在 Partum Design、Indusecc、Teleperformance 和 Herman Miller 工作，也与墨西哥、西班牙和法国的客户合作过。",
+    experience: "查看简历中的工作经历",
     dragHint: "拖动地球仪旋转",
     locations: {
       mexico: "墨西哥",

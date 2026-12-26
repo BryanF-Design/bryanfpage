@@ -19,10 +19,12 @@ interface GlobeSceneProps {
   /** Pares de índices en `locations` unidos por un arco. */
   arcs: [number, number][];
   className?: string;
+  selected?: number | null;
+  onDrag?: () => void;
 }
 
 const R = 1;
-const LIME = 0xb4e332;
+const LIME = 0xbafb36;
 
 /**
  * Globo de puntos: los continentes son ~3,600 puntos precalculados
@@ -30,11 +32,12 @@ const LIME = 0xb4e332;
  * animados entre países. Se arrastra con click/touch (horizontal), rota solo
  * cuando nadie lo toca y las etiquetas HTML siguen a sus marcadores.
  */
-export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
+export function GlobeScene({ locations, arcs, className, selected, onDrag }: GlobeSceneProps) {
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [ready, setReady] = useState(false);
   const rotation = useRef({ yaw: 0, pitch: 0.32, velYaw: 0 });
   const dragging = useRef(false);
+  const target = useRef(selected);
 
   const { containerRef } = useThreeStage({
     fov: 34,
@@ -165,6 +168,9 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
       let lastX = 0;
       let lastY = 0;
       const onDown = (e: PointerEvent) => {
+        if (e.button !== 0 || !e.isPrimary) return;
+        target.current = null;
+        onDrag?.();
         dragging.current = true;
         lastX = e.clientX;
         lastY = e.clientY;
@@ -203,14 +209,22 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
       const projected = new THREE.Vector3();
       const camDir = new THREE.Vector3(0, 0, 1);
 
-      return (dt, elapsed) => {
+      function tick(dt: number, elapsed: number) {
         const reduced = isReducedMotionRequested();
         const idle = reduced ? 0 : elapsed;
         const rot = rotation.current;
-        if (!dragging.current) {
-          // Inercia + rotación de reposo.
-          rot.velYaw *= 1 - Math.min(1, dt * 2.2);
-          rot.yaw += rot.velYaw + (reduced ? 0 : dt * 0.07);
+        const focus = target.current;
+        const place = focus == null ? null : locations[focus];
+        if (place && !dragging.current) {
+          // Toma la ruta más corta aunque el globo ya haya dado varias vueltas.
+          const delta = -(90 + place.lng) * Math.PI / 180 - rot.yaw;
+          const amount = reduced ? 1 : 1 - Math.exp(-dt * 6.5);
+          rot.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * amount;
+          rot.pitch += (place.lat * Math.PI / 180 - rot.pitch) * amount;
+          rot.velYaw = 0;
+        } else if (!dragging.current && !reduced) {
+          rot.velYaw *= Math.exp(-dt * 3);
+          rot.yaw += rot.velYaw * dt * 55;
           rot.pitch += (0.32 - rot.pitch) * Math.min(1, dt * 0.5);
         }
         globe.rotation.set(rot.pitch, rot.yaw, 0);
@@ -232,13 +246,25 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
           const label = labelRefs.current[i];
           if (!label) return;
           projected.copy(v).applyEuler(globe.rotation);
-          const facing = projected.clone().normalize().dot(camDir);
+          const facing = projected.dot(camDir) / projected.length();
           projected.project(camera);
           const x = (projected.x * 0.5 + 0.5) * rect.width;
           const y = (-projected.y * 0.5 + 0.5) * rect.height;
-          label.style.transform = `translate(-50%, -140%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-          label.style.opacity = facing > 0.18 ? "1" : "0";
+          // Madrid y París se encuentran muy próximas en esta escala.
+          const below = i === 1 && focus == null;
+          const bounded = Math.max(label.offsetWidth / 2, Math.min(x, rect.width - label.offsetWidth / 2));
+          label.style.transform = `translate(-50%, ${below ? "48%" : "-148%"}) translate(${bounded.toFixed(1)}px, ${y.toFixed(1)}px)`;
+          label.style.opacity = facing > 0.18 && (focus == null || i === focus) ? "1" : "0";
         });
+      }
+      return {
+        tick,
+        dispose() {
+          el.removeEventListener("pointerdown", onDown);
+          el.removeEventListener("pointermove", onMove);
+          el.removeEventListener("pointerup", onUp);
+          el.removeEventListener("pointercancel", onUp);
+        },
       };
     },
   });
@@ -248,8 +274,9 @@ export function GlobeScene({ locations, arcs, className }: GlobeSceneProps) {
   // Con movimiento reducido no hay bucle: el primer cuadro fijo se pinta antes
   // de que existan las etiquetas, así que se pide otro para colocarlas.
   useEffect(() => {
+    target.current = selected;
     if (ready) requestStageFrame(containerRef.current);
-  }, [ready, containerRef]);
+  }, [ready, selected, locations, containerRef]);
 
   return (
     <div className={className}>

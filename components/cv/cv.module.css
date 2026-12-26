@@ -5,15 +5,15 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 .root {
-  --cv-bg: #050a08;
+  --cv-bg: #101111;
   --cv-ink: #0c1512;
-  --cv-panel: #101c18;
-  --cv-panel-2: #15241f;
+  --cv-panel: #1a1b1b;
+  --cv-panel-2: #242625;
   --cv-line: rgb(255 255 255 / 0.09);
-  --cv-lime: #b4e332;
+  --cv-lime: #bafb36;
   --cv-lime-deep: #8fbd17;
   --cv-white: #ffffff;
-  --cv-paper: #f6f7f2;
+  --cv-paper: #f5f5ee;
   --cv-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cv-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -135,21 +135,19 @@
   }
 }
 
-/* ── Pantalla de título (papel cuadriculado) ───────────────────────────── */
+/* ── Pantalla de título (tinta y órbita) ───────────────────────────── */
 .start {
   position: fixed;
   inset: 0;
   z-index: 140;
   overflow-y: auto;
   overscroll-behavior: contain;
-  color: #0c1512;
-  background-color: var(--cv-paper);
-  background-image:
-    linear-gradient(rgb(12 21 18 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(12 21 18 / 0.07) 1px, transparent 1px),
-    radial-gradient(120% 80% at 30% 20%, rgb(255 255 255 / 0.9), transparent 60%),
-    radial-gradient(90% 70% at 80% 90%, rgb(12 21 18 / 0.06), transparent 70%);
-  background-size: 22px 22px, 22px 22px, 100% 100%, 100% 100%;
+  color: var(--cv-paper);
+  background:
+    url("/img/brand/trayectoria.svg") center 33% / min(115vw, 960px) auto no-repeat,
+    radial-gradient(ellipse 50% 64% at 50% 40%, #303b22, transparent),
+    radial-gradient(#e8f2ce17 .75px, transparent 1px) center / 19px 19px,
+    var(--cv-bg);
   transition:
     transform 0.75s var(--cv-ease),
     opacity 0.6s ease 0.1s,
@@ -164,11 +162,12 @@
   pointer-events: none;
 }
 
+.stickers {
+  mask-image: radial-gradient(ellipse 38% 60%, #0001 50%, #000a);
+}
 .startBand {
-  background:
-    linear-gradient(90deg, rgb(180 227 50 / 0.16) 1px, transparent 1px) 0 0 / 28px 100%,
-    linear-gradient(rgb(180 227 50 / 0.16) 1px, transparent 1px) 0 0 / 100% 28px,
-    linear-gradient(120deg, #0c1512 0%, #15241f 55%, #0c1512 100%);
+  border-block: 1px solid #ffffff30;
+  background: #101111bf;
 }
 
 .peek {
@@ -195,7 +194,7 @@
 /* Bloque con "asas" de selección, como un objeto elegido en Figma. */
 .selected {
   position: relative;
-  outline: 1.5px solid rgb(12 21 18 / 0.85);
+  outline: 1.5px solid #bafb3699;
   outline-offset: 6px;
 }
 
@@ -294,25 +293,11 @@
 }
 
 .startButton {
-  box-shadow:
-    0 0 0 2px #0c1512,
-    6px 7px 0 #0c1512;
-  transition:
-    transform 0.18s var(--cv-ease),
-    box-shadow 0.18s var(--cv-ease);
+  transition: transform .18s var(--cv-ease), background-color .18s;
 }
-.startButton:hover {
-  transform: translate(-2px, -2px);
-  box-shadow:
-    0 0 0 2px #0c1512,
-    9px 10px 0 #0c1512;
-}
-.startButton:active {
-  transform: translate(4px, 5px);
-  box-shadow:
-    0 0 0 2px #0c1512,
-    1px 1px 0 #0c1512;
-}
+.startButton:hover { transform: translateY(-2px); background: var(--cv-paper); }
+.startButton:active { transform: scale(.97); }
+.startButton:focus-visible { outline: 2px solid white; outline-offset: 5px; }
 
 .rise {
   animation: rise 0.8s var(--cv-ease) both;
@@ -610,7 +595,7 @@
   align-items: center;
   gap: 14px;
   padding: 0 0 10px;
-  border-bottom: 3px solid #b4e332;
+  border-bottom: 3px solid #bafb36;
 }
 .psPhoto {
   width: 68px;
@@ -916,7 +901,7 @@
   place-items: center;
   background:
     radial-gradient(60% 50% at 50% 45%, rgb(180 227 50 / 0.14), transparent 70%),
-    #050a08;
+    #101111;
   color: #fff;
   /* Se va solo aunque JavaScript no llegue a correr. */
   animation: preloader-out 0.5s var(--cv-ease) 1.55s forwards;

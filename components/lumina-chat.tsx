@@ -12,13 +12,13 @@ import { cn } from "@/lib/utils";
 import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useFooterInView } from "@/lib/use-footer-in-view";
 import { useLanguage } from "@/lib/i18n/context";
-import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { DICTIONARIES, type Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import { STUDIO_FACTS, BARBER_OS_PLAN, ENTRY_SERVICE_PRICES } from "@/lib/catalog";
 import { useConfiguratorInView } from "@/lib/use-configurator-in-view";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { trackEvent } from "@/lib/analytics";
-import { mobileShot, projects } from "@/lib/projects";
+import { projectCoverMobile, projects } from "@/lib/projects";
 import {
   LUMINA_PAGES,
   LUMINA_QUOTE_EVENT,
@@ -28,14 +28,17 @@ import {
   currentSectionLabel,
   extractActions,
   isLuminaAction,
+  mentionedProjects,
   modulePrice,
   mxn,
   planPrice,
   quoteHref,
+  requestedDestination,
   type LuminaAction,
   type LuminaPage,
   type LuminaQuote,
   type LuminaSection,
+  type RequestedDestination,
 } from "@/lib/lumina-actions";
 
 type Mood = "Normal" | "Enfocada" | "Duda" | "Offline";
@@ -83,7 +86,9 @@ Hablas en primera persona, con el tono de Bryan: cálido, cercano y directo, com
 Tu trabajo: guiar al visitante a la parte del sitio que responde lo que pregunta y ayudarle a cerrar su proyecto aunque Bryan no esté conectado.
 
 Lo que hacemos: diseño UX/UI, desarrollo web, landing pages, tiendas en línea, SEO técnico, mantenimiento, automatización y sistemas a medida (como el sistema para barberías).
-Quién está detrás: Bryan, fundador y dueño de BryanF Design; su historia y experiencia están en la página Conóceme.
+Quién está detrás: Bryan Fernando López, diseñador UX/UI, desarrollador y fundador de BryanF Design. Él diseña y desarrolla cada proyecto. Su perfil está en [[ver:nosotros]].
+Ha trabajado en Partum Design, Indusecc, Teleperformance y Herman Miller, y con clientes en México, España y Francia. Su mapa está en [[ver:presencia]]. Para hablar con él, ofrece [[pagina:contacto]].
+Los proyectos se consultan en [[pagina:casos]]. Para un cliente concreto, muestra su ficha. Si el catálogo solo indica el nombre del proyecto, no inventes su giro ni sus resultados.
 Tiempos: desde ${STUDIO_FACTS.deliveryDays} días hábiles cuando la información está completa.
 
 ${catalogPrompt()}
@@ -106,18 +111,22 @@ Reglas:
  * Muta `actions` (máx. 5, como extractActions).
  */
 const OWNER_INTENT =
-  /(qui[eé]n|quien)\s+(es|est[aá])\s+(el\s+|la\s+)?(due[ñn]o|due[ñn]a|fundador|fundadora|bryan|detr[aá]s|a cargo)|\bqui[eé]n es bryan\b|who\s+(is|owns|runs|founded)|owner|founder|fondateur|propri[ée]taire|gr[üu]nder|inhaber|dono|fundador/i;
+  /(qui[eé]n|quien)\s+(es|est[aá])\s+(el\s+|la\s+)?(due[ñn]o|due[ñn]a|fundador|fundadora|bryan|detr[aá]s|a cargo)|\bqui[eé]n es bryan\b|who\s+(is bryan|owns|runs|founded)|owner|founder|fondateur|propri[ée]taire|gr[üu]nder|inhaber|dono|fundador/i;
 const BARBER_INTENT = /barber|peluquer|sal[oó]n de belleza|barbershop|barbier|理容|理发/i;
-const PAY_INTENT = /mercado\s*pago|tarjetas?\b(?!\s+(de presentaci[oó]n|digital|imprimible))|spei|transferencia|c[oó]mo (se )?pag|formas? de pago|pay with|payment|paiement|zahl|pagamento|支払|付款/i;
+const PAY_INTENT = /mercado\s*pago|tarjetas?\b(?!\s+(de presentaci[oó]n|digital|imprimible))|spei|transferencia|c[oó]mo (se )?pag|formas? de pago|\bpagos?\b|pay with|payment|paiement|zahl|pagamento|支払|付款/i;
 const PRICE_INTENT = /cu[aá]nto (cuesta|vale|cobras)|precio|cost|price|prix|preis|preço|料金|多少钱|landing|coûte|custa|いくら/i;
 const WANT_INTENT = /quiero (armar |crear )?(mi|una?) (p[aá]gina|web|sitio)|cotiza(r|ci[oó]n)?( (una?|mi) (web|sitio|p[aá]gina))?[.!?]*$|i want (to build )?(my|a) (website|site)|je veux (créer )?mon site|quero (montar )?meu site|ich möchte meine website|サイトを作りたい|我想定制网站/i;
 const EXAMPLES_INTENT = /ejemplos?|proyectos?|portafolio|portfolio|projects?|projets?|projetos?|実績|项目/i;
+const MAP_INTENT = /(?:d[oó]nde|pa[ií]ses|ciudades|lugares|empresas).*(?:trabaj|cliente|proyecto)|mapa|where.*work|which countries|pays.*travaill|pa[ií]ses.*trabalh/i;
+const CONTACT_INTENT = /contact|hablar con bryan|escribirle a bryan|whats ?app|correo de bryan|tel[eé]fono|e-?mail|talk to bryan|kontakt|連絡|联系/i;
+const HELP_INTENT = /ay[uú]da|qu[eé] (?:haces|puedes hacer)|preguntas frecuentes|dudas|faq|help|aide|ajuda|hilfe|ヘルプ|帮助/i;
 const TIME_INTENT = /tarda|tiempos?|plazos?|cu[aá]ndo|how long|wie lange|combien de temps|quanto tempo|何日|多久/i;
 const BUDGET_INTENT =
   /(\$\s?\d|\d[\d,.]*\s*(mxn|pesos|mil)\b|presupuesto|budget|caro|car[ií]simo|no me alcanza|muy justo|se me hace justo|expensive|cher|teuer|caro demais)/i;
 
 /** Intención de la pregunta (para medir qué preguntas llevan a qué sección). */
 function intentOf(userText: string) {
+  if (MAP_INTENT.test(userText)) return "presencia";
   if (OWNER_INTENT.test(userText)) return "bryan";
   if (BARBER_INTENT.test(userText)) return "barberias";
   if (PAY_INTENT.test(userText)) return "pago";
@@ -125,6 +134,8 @@ function intentOf(userText: string) {
   if (WANT_INTENT.test(userText)) return "quiero_pagina";
   if (PRICE_INTENT.test(userText) || BUDGET_INTENT.test(userText)) return "precio";
   if (EXAMPLES_INTENT.test(userText)) return "proyectos";
+  if (CONTACT_INTENT.test(userText)) return "contacto";
+  if (HELP_INTENT.test(userText)) return "ayuda";
   return "otra";
 }
 
@@ -132,6 +143,14 @@ function ensureIntentActions(userText: string, actions: LuminaAction[]) {
   const has = (kind: LuminaAction["kind"]) => actions.some((a) => a.kind === kind);
   const hasGo = (section: LuminaSection) => actions.some((a) => a.kind === "go" && a.section === section);
   const hasPage = (page: LuminaPage) => actions.some((a) => a.kind === "page" && a.page === page);
+  if (MAP_INTENT.test(userText) && !hasGo("presencia") && actions.length < 5) actions.unshift({ kind: "go", section: "presencia" });
+  if (CONTACT_INTENT.test(userText) && !hasPage("contacto") && actions.length < 5) actions.push({ kind: "page", page: "contacto" });
+  for (const project of mentionedProjects(userText)) {
+    if (actions.length >= 5 || actions.filter((a) => a.kind === "project").length >= 3) break;
+    if (!actions.some((a) => a.kind === "project" && a.slug === project.slug)) {
+      actions.push({ kind: "project", slug: project.slug });
+    }
+  }
   if (OWNER_INTENT.test(userText)) {
     if (!hasGo("nosotros") && actions.length < 5) actions.unshift({ kind: "go", section: "nosotros" });
     if (!hasPage("conoceme") && actions.length < 5) actions.push({ kind: "page", page: "conoceme" });
@@ -177,11 +196,14 @@ interface Msg {
 
 // Sin clave o con un fallo de red, la guía ofrece las mismas respuestas
 // verificadas y los mismos destinos que el sitio, en el idioma seleccionado.
-function guideReply(question: string, t: Dictionary, locale: Locale): Msg {
+function guideReply(question: string, t: Dictionary, locale: Locale, destination: RequestedDestination | null): Msg {
   const { pricing, faq, lumina, hero } = t.v2;
   const { quick } = t.lumina;
   const actions: LuminaAction[] = [];
   const intent = intentOf(question);
+  const section = destination?.kind === "go" ? destination.section : null;
+  const page = destination?.kind === "page" ? destination.page : null;
+  const namedProjects = mentionedProjects(question);
   const service = t.entryServices.items.find((item) =>
     item.question === question || question.toLowerCase().includes(item.name.toLowerCase())
   );
@@ -196,9 +218,36 @@ function guideReply(question: string, t: Dictionary, locale: Locale): Msg {
     if (service.id === "landingEsencial") {
       actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
     }
-  } else if (question === lumina.chips[0] || intent === "bryan") {
-    content = `<strong>Bryan F.</strong> · ${t.about.role}<br>${hero.micro.slice(0, 2).join(" · ")}`;
+  } else if (section === "presencia" || intent === "presencia") {
+    content = locale === "es"
+      ? "Bryan ha trabajado en Partum Design, Indusecc, Teleperformance y Herman Miller, y con clientes en <strong>México, España y Francia</strong>."
+      : `<strong>${t.world.title}</strong><br>${Object.values(t.world.locations).join(" · ")}`;
+    actions.push({ kind: "go", section: "presencia" }, { kind: "page", page: "casos" });
+  } else if (section === "nosotros" || question === lumina.chips[0] || intent === "bryan") {
+    content = locale === "es"
+      ? `<strong>Bryan Fernando López</strong> es diseñador UX/UI, desarrollador y fundador de BryanF Design. Desde ${STUDIO_FACTS.since} ha trabajado en ${STUDIO_FACTS.projects} proyectos.`
+      : `<strong>Bryan Fernando López</strong> · ${t.about.role}<br>${hero.micro.slice(0, 2).join(" · ")}`;
     actions.push({ kind: "go", section: "nosotros" }, { kind: "page", page: "conoceme" });
+  } else if (namedProjects.length || page === "casos" || question === quick[1] || intent === "proyectos") {
+    const list = namedProjects.length ? namedProjects : projects.filter(p => p.featured);
+    const examples = list.slice(0, 3);
+    content = `<strong>${t.nav.proyectos}</strong><br>${examples.map(p => p.name).join(" · ")}`;
+    for (const project of examples) actions.push({ kind: "project", slug: project.slug });
+    actions.push({ kind: "page", page: "casos" });
+  } else if (page === "contacto" || intent === "contacto") {
+    content = `<strong>${t.pages.contacto.title}</strong><br>${t.pages.contacto.whatsapp} +${STUDIO_FACTS.whatsapp}<br>bryanf@bryanfdesign.com`;
+    actions.push({ kind: "page", page: "contacto" });
+  } else if (section === "faq" || intent === "ayuda") {
+    content = locale === "es"
+      ? "Puedo explicarte los precios, mostrarte proyectos o ayudarte a configurar tu web. ¿Qué necesitas?"
+      : t.lumina.greeting;
+    actions.push({ kind: "go", section: "faq" }, { kind: "go", section: "precios" }, { kind: "page", page: "contacto" });
+  } else if (section === "configurador") {
+    content = t.configurator.subtitle;
+    actions.push({ kind: "go", section: "configurador" });
+  } else if (section === "servicios") {
+    content = t.entryServices.subtitle;
+    actions.push({ kind: "go", section: "servicios" });
   } else if (intent === "barberias") {
     const { monthly, trialDays } = BARBER_OS_PLAN;
     const trial = {
@@ -221,12 +270,6 @@ function guideReply(question: string, t: Dictionary, locale: Locale): Msg {
   } else if (intent === "tiempos") {
     content = faq.items[0].a;
     actions.push({ kind: "go", section: "proceso" });
-  } else if (question === quick[1] || intent === "proyectos") {
-    content = t.v2.cases.marqueeLabel;
-    for (const project of projects.filter((p) => p.shots !== false).slice(0, 3)) {
-      actions.push({ kind: "project", slug: project.slug });
-    }
-    actions.push({ kind: "page", page: "casos" });
   } else if (/tienda|e-?commerce|online shop|online store|boutique|loja|ショップ|网店/i.test(question)) {
     content = `${pricing.plans.site.name} + ${t.configurator.modules.ecommerce}<br><strong>${mxn(planPrice("full") + modulePrice("ecommerce"))}</strong>`;
     actions.push({ kind: "quote", quote: { plan: "full", modules: ["ecommerce"], sections: 0 } });
@@ -236,15 +279,22 @@ function guideReply(question: string, t: Dictionary, locale: Locale): Msg {
   } else if (question === quick[2] || intent === "quiero_pagina") {
     content = `<strong>${pricing.plans.landing.name} · ${price("landing")}</strong><br>${faq.items[2].a}`;
     actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
-  } else if (question === quick[0] || question === lumina.chips[1] || intent === "precio") {
+  } else if (/servicio|service|leistung|serviço|サービス|服务/i.test(question)) {
+    content = locale === "es"
+      ? "Bryan diseña y desarrolla páginas web, tiendas en línea y software a medida. También ofrece tarjetas digitales, firmas de correo y mantenimiento."
+      : Object.values(pricing.plans).map(p => p.name).join(" · ");
+    actions.push({ kind: "go", section: "precios" }, { kind: "go", section: "servicios" });
+  } else if (section === "precios" || question === quick[0] || question === lumina.chips[1] || intent === "precio") {
     content = `${pricing.plans.landing.name} · <strong>${price("landing")}</strong><br>${pricing.plans.site.name} · <strong>${price("full")}</strong><br>${pricing.micro[1]}`;
     actions.push({ kind: "go", section: "precios" }, { kind: "go", section: "configurador" });
-  } else if (/hola|buen[oa]s|hello|^hi\b|bonjour|hallo|olá|こんにちは|你好|servicio|service|leistung|serviço|サービス|服务/i.test(question)) {
+  } else if (/hola|buen[oa]s|hello|^hi\b|bonjour|hallo|olá|こんにちは|你好/i.test(question)) {
     content = t.configurator.subtitle;
     actions.push({ kind: "go", section: "precios" }, { kind: "go", section: "servicios" });
   } else {
-    content = t.lumina.errorFallback;
-    actions.push({ kind: "go", section: "faq" });
+    content = locale === "es"
+      ? "No tengo ese dato. ¿Quieres revisar las preguntas frecuentes o consultarlo directamente con Bryan?"
+      : t.lumina.errorFallback;
+    actions.push({ kind: "go", section: "faq" }, { kind: "page", page: "contacto" });
   }
   actions.push({ kind: "whatsapp" });
   return { role: "assistant", content: sanitizeHtml(content), actions };
@@ -442,8 +492,26 @@ function usePastHero() {
   return past;
 }
 
-export function LuminaChat() {
-  const { t, locale } = useLanguage();
+function scrollToSection(target: HTMLElement, focus: boolean, reduced: boolean) {
+  target.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+  if (focus) {
+    if (!target.hasAttribute("tabindex")) {
+      target.tabIndex = -1;
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus({ preventScroll: true });
+  }
+  if (reduced) return;
+  target.classList.remove("lumina-spot");
+  void target.offsetWidth;
+  target.classList.add("lumina-spot");
+  window.setTimeout(() => target.classList.remove("lumina-spot"), 2000);
+}
+
+export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
+  const language = useLanguage();
+  const locale = spanishOnly ? "es" : language.locale;
+  const t = DICTIONARIES[locale];
   const reducedMotion = useReducedMotionPreference();
   const [open, setOpen] = useState(false);
   const configuratorInView = useConfiguratorInView();
@@ -480,6 +548,7 @@ export function LuminaChat() {
   const [messagesRestored, setMessagesRestored] = useState(false);
   const [retryText, setRetryText] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const afterCloseRef = useRef<(() => void) | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
@@ -487,8 +556,6 @@ export function LuminaChat() {
   const openRef = useRef(open);
   openRef.current = open;
   const footerInView = useFooterInView();
-  const footerInViewRef = useRef(footerInView);
-  footerInViewRef.current = footerInView;
 
   const restoreChatFocus = useCallback(() => {
     window.setTimeout(() => {
@@ -498,10 +565,7 @@ export function LuminaChat() {
         opener.focus({ preventScroll: true });
         if (document.activeElement === opener) return;
       }
-      const target = footerInViewRef.current
-        ? document.querySelector<HTMLElement>('footer a[href], footer button:not([disabled])')
-        : fabRef.current;
-      target?.focus({ preventScroll: true });
+      fabRef.current?.focus({ preventScroll: true });
     });
   }, []);
 
@@ -764,13 +828,9 @@ export function LuminaChat() {
     setTeaser(true);
   }, [teaserDue, open, configuratorInView, isPhone, pastHero, quietTeaser]);
 
-  // En pantallas compactas se libera la portada y el resumen de pago.
-  // En teléfono, el total fijo reserva un espacio exacto para Lumina. Si
-  // falta ese espacio, html.fab-config:not(.cfg-total-dock) la oculta.
-  const hideFab =
-    payZoneVisible ||
-    (!!inlineHost && inlineVisible) ||
-    (!open && (footerInView || (compact && (!pastHero || (configuratorInView && !isPhone)))));
+  // El acceso se conserva al desplazarse, también al consultar el total.
+  // En el chat a pantalla completa o incrustado ya está la conversación.
+  const hideFab = (open && isPhone) || (!!inlineHost && inlineVisible);
 
   // Si el botón de Lumina se oculta (footer, chat incrustado de /lumina), el
   // dock de WhatsApp baja a su lugar en vez de quedarse flotando con un hueco.
@@ -782,7 +842,7 @@ export function LuminaChat() {
 
   // El recordatorio de cotización no se superpone a la barra del total.
   const teaserShown =
-    teaser && !open && !hideFab && !configuratorInView && (teaserText !== null || (!compact && pastHero));
+    teaser && !open && !hideFab && !footerInView && !configuratorInView && (teaserText !== null || (!compact && pastHero));
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("lumina:teaser", { detail: { open: teaserShown } }));
   }, [teaserShown]);
@@ -811,6 +871,7 @@ export function LuminaChat() {
   function openChat() {
     markTeased();
     if (!openRef.current) trackEvent("lumina_open", { source: teaser ? "teaser" : "fab" });
+    else cancelAutoNav();
     setTeaser(false);
     if (inlineHostRef.current) {
       focusInline();
@@ -818,7 +879,10 @@ export function LuminaChat() {
     }
     // Abrirlo con el resumen de pago a la vista: directo a la izquierda.
     if (!openRef.current && !isPhone && payZoneVisible && window.innerWidth >= 768) setDockLeft(true);
-    if (!openRef.current) openerRef.current = fabRef.current;
+    if (!openRef.current) {
+      afterCloseRef.current = null;
+      openerRef.current = fabRef.current;
+    }
     setOpen((o) => !o);
     // Al abrir, de vuelta a su cara sonriente (salvo si sigue trabajando).
     setMood((m) => (m === "Enfocada" ? m : "Normal"));
@@ -832,6 +896,7 @@ export function LuminaChat() {
     function onOpenEvent(e: Event) {
       markTeased();
       if (!openRef.current) {
+        afterCloseRef.current = null;
         const opener = document.activeElement;
         openerRef.current = opener instanceof HTMLElement && opener !== document.body ? opener : fabRef.current;
         trackEvent("lumina_open", { source: "page" });
@@ -863,8 +928,13 @@ export function LuminaChat() {
     setMessages(next);
     if (!retry) setInput("");
     setRetryText(null);
-    if (guideMode) {
-      setMessages([...next, guideReply(content, t, locale)]);
+    // Un destino inequívoco se responde desde el sitio sin depender de la
+    // latencia, disponibilidad o decisiones del modelo.
+    const destination = requestedDestination(content);
+    if (destination || guideMode) {
+      setMessages([...next, guideReply(content, t, locale, destination)]);
+      setMood("Normal");
+      if (destination) scheduleAutoNav(destination);
       return;
     }
     setLoading(true);
@@ -883,7 +953,7 @@ export function LuminaChat() {
       const data = await res.json();
       if (data?.mode === "guide") {
         setGuideMode(true);
-        setMessages([...next, guideReply(content, t, locale)]);
+        setMessages([...next, guideReply(content, t, locale, null)]);
         setMood("Normal");
         return;
       }
@@ -893,9 +963,8 @@ export function LuminaChat() {
       ensureIntentActions(content, actions);
       setMessages([...next, { role: "assistant", content: sanitizeHtml(text), actions }]);
       setMood("Normal");
-      scheduleAutoNav(actions, intentOf(content));
     } catch {
-      setMessages([...next, guideReply(content, t, locale)]);
+      setMessages([...next, guideReply(content, t, locale, null)]);
       setMood(navigator.onLine ? "Duda" : "Offline");
       setRetryText(content);
     } finally {
@@ -906,57 +975,69 @@ export function LuminaChat() {
   }
   sendRef.current = send;
 
-  // ——— Acciones de Lumina sobre el sitio ———
-  // En teléfono el chat tapa la pantalla: se cierra para que se vea a dónde
-  // llevó. En escritorio sigue abierto en su esquina.
-  function revealSection(id: string) {
-    const target = document.getElementById(id);
-    if (!target) {
-      window.location.href = `/#${id}`;
+  // La navegación espera al cierre real del diálogo, incluido el desbloqueo
+  // del fondo y el teclado móvil. Así no compiten dos diálogos por el foco.
+  function afterClose(action: () => void) {
+    if (!openRef.current || inlineHostRef.current) {
+      action();
       return;
     }
-    // En teléfono la hoja tapa todo: se cierra para que se vea a dónde llevó.
-    // En escritorio, al ir al cotizador, el panel se muda a la izquierda para
-    // no tapar el resumen ni los botones de pago (si no cabe, se recoge).
-    if (isPhone) setOpen(false);
-    else if (id === "configurador" || id === "pago") {
-      if (window.innerWidth >= 768) setDockLeft(true);
-      else setOpen(false);
+    afterCloseRef.current = action;
+    setOpen(false);
+  }
+
+  function finishClosing() {
+    const action = afterCloseRef.current;
+    afterCloseRef.current = null;
+    if (!openRef.current) action?.();
+  }
+
+  function revealSection(id: string, minimize = false) {
+    const config = id === "configurador" || id === "pago";
+    const onHome = pathname === "/" || (pathname === "/crear-web" && config);
+    if ((minimize && !onHome) || !document.getElementById(id)) {
+      // app/template.tsx alinea el ancla cuando la página de destino está montada.
+      afterClose(() => router.push(`/#${id}`, { scroll: false }));
+      return;
     }
-    window.setTimeout(
-      () => {
-        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-        if (isPhone) {
-          if (!target.hasAttribute("tabindex")) {
-            target.tabIndex = -1;
-            target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
-          }
-          target.focus({ preventScroll: true });
-        }
-        if (reducedMotion) return;
-        target.classList.remove("lumina-spot");
-        void target.offsetWidth;
-        target.classList.add("lumina-spot");
-        window.setTimeout(() => target.classList.remove("lumina-spot"), 2000);
-      },
-      isPhone ? 260 : 0
-    );
+    const close = isPhone || minimize || (config && window.innerWidth < 768);
+    const reveal = () => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+      scrollToSection(target, close, reducedMotion);
+    };
+    if (close) afterClose(reveal);
+    else {
+      if (config) setDockLeft(true);
+      reveal();
+    }
   }
 
   function goTo(section: LuminaSection) {
     trackEvent("lumina_action", { action: "go", section });
+    if (section === "casos" || section === "proyectos") {
+      goToPage("casos");
+      return;
+    }
     revealSection(LUMINA_SECTIONS[section]);
   }
 
   /** Lleva a otra página del sitio. En escritorio el chat la acompaña: se
    *  vuelve a abrir al llegar, con su historial. En teléfono se queda como
    *  burbuja para que se vea la página. */
-  function goToPage(page: LuminaPage) {
+  function goToPage(page: LuminaPage, minimize = false) {
     trackEvent("lumina_action", { action: "page", page });
     const href = LUMINA_PAGES[page];
     if (window.location.pathname === href) {
-      if (isPhone) setOpen(false);
-      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      afterClose(() => {
+        if (window.location.hash) window.history.replaceState(null, "", href);
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+      });
+      return;
+    }
+    if (minimize || isPhone) {
+      afterClose(() => router.push(href));
       return;
     }
     try {
@@ -964,13 +1045,12 @@ export function LuminaChat() {
     } catch {
       /* sessionStorage bloqueado */
     }
-    if (isPhone) setOpen(false);
     router.push(href);
   }
 
   function pageLabel(page: LuminaPage) {
     const labels: Record<LuminaPage, string> = {
-      conoceme: t.nav.conoceme,
+      conoceme: locale === "es" ? "Ver perfil completo" : t.nav.conoceme,
       casos: t.nav.casos,
       contacto: t.nav.contacto,
       barberias: t.footer.services.barberias,
@@ -979,34 +1059,53 @@ export function LuminaChat() {
     return labels[page];
   }
 
-  // Si la respuesta trae UNA sola acción de navegación, en escritorio Lumina
-  // la ejecuta sola tras un momento (para que se alcance a leer). En
-  // teléfono no: la hoja taparía la página, ahí queda el botón.
-  const autoNavRef = useRef<number | null>(null);
-  function cancelAutoNav() {
-    if (autoNavRef.current) window.clearTimeout(autoNavRef.current);
-    autoNavRef.current = null;
+  function openProject(slug: string) {
+    trackEvent("lumina_action", { action: "project", slug });
+    afterClose(() => {
+      const hash = `#proyecto-${slug}`;
+      if (pathname !== "/casos") router.push(`/casos${hash}`);
+      else window.location.hash = hash;
+    });
   }
-  function scheduleAutoNav(actions: LuminaAction[], intent: string) {
-    cancelAutoNav();
-    const nav = actions.filter((a) => a.kind === "page" || a.kind === "go" || a.kind === "quote");
-    const action = nav[0];
-    // Sólo se destaca una sección que ya existe en esta página. Cambiar de página
-    // o reemplazar el presupuesto requiere un clic explícito.
-    if (nav.length !== 1 || action.kind !== "go" || reducedMotion || !openRef.current) return;
-    const id = LUMINA_SECTIONS[action.section];
-    if (!document.getElementById(id)) return;
+
+  // Aviso cancelable para destinos solicitados. Una nueva consulta, escribir,
+  // cerrar, volver atrás o cambiar de pestaña cancelan el desplazamiento.
+  const autoNavRef = useRef<number | null>(null);
+  const [pendingRoute, setPendingRoute] = useState<string | null>(null);
+  const cancelAutoNav = useCallback(() => {
+    if (autoNavRef.current !== null) window.clearTimeout(autoNavRef.current);
+    autoNavRef.current = null;
+    setPendingRoute(null);
+  }, []);
+  function scheduleAutoNav(destination: RequestedDestination) {
+    const label = destination.kind === "go" ? sectionLabel(destination.section)
+      : destination.kind === "page" ? pageLabel(destination.page)
+      : projectBySlug.get(destination.slug)?.name;
+    if (!label) return;
+    setPendingRoute(label);
     autoNavRef.current = window.setTimeout(() => {
-      autoNavRef.current = null;
-      if (!openRef.current || window.innerWidth < 768 || inputRef.current?.value) return;
-      trackEvent("lumina_route", { intent, target: action.section });
-      revealSection(id);
-    }, 1600);
+      cancelAutoNav();
+      if ((!openRef.current && !inlineHostRef.current) || inputRef.current?.value || document.hidden) return;
+      if (destination.kind === "go") revealSection(LUMINA_SECTIONS[destination.section], true);
+      else if (destination.kind === "page") goToPage(destination.page, true);
+      else openProject(destination.slug);
+    }, 1800);
   }
   useEffect(() => {
-    if (!open || isPhone || reducedMotion) cancelAutoNav();
-    return cancelAutoNav;
-  }, [open, isPhone, reducedMotion, pathname]);
+    if (!open && !inlineHost) cancelAutoNav();
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") cancelAutoNav();
+    };
+    window.addEventListener("keydown", escape);
+    window.addEventListener("popstate", cancelAutoNav);
+    document.addEventListener("visibilitychange", cancelAutoNav);
+    return () => {
+      cancelAutoNav();
+      window.removeEventListener("keydown", escape);
+      window.removeEventListener("popstate", cancelAutoNav);
+      document.removeEventListener("visibilitychange", cancelAutoNav);
+    };
+  }, [open, inlineHost, pathname, cancelAutoNav]);
 
   function applyQuote(quote: LuminaQuote) {
     trackEvent("lumina_action", { action: "quote", plan: quote.plan });
@@ -1046,6 +1145,7 @@ export function LuminaChat() {
       pago: t.configurator.step3.replace(/^\d+\.\s*/, ""),
       lumina: t.lumina.name,
       nosotros: t.v2.about.cta,
+      presencia: t.world.eyebrow,
       faq: t.nav.faq,
     };
     return labels[section];
@@ -1067,25 +1167,25 @@ export function LuminaChat() {
               return (
                 <li key={slug} className="w-[11.5rem] shrink-0 snap-start">
                   <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => {
+                    href={`/casos#proyecto-${slug}`}
+                    onClick={(event) => {
                       cancelAutoNav();
-                      trackEvent("lumina_action", { action: "project", slug });
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      openProject(slug);
                     }}
                     className="group flex h-full items-center gap-2.5 rounded-[1.1rem] bg-white p-1.5 pr-2.5 ring-1 ring-ink/[0.08] transition-shadow hover:shadow-soft"
                   >
                     {/* La miniatura sobresale de la ficha, como las capturas del portafolio. */}
                     <span className="relative -my-3 h-[4.5rem] w-11 shrink-0 overflow-hidden rounded-[0.6rem] bg-ink shadow-[0_10px_18px_-10px_hsl(var(--ink)/0.6)] ring-2 ring-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:-rotate-3">
-                      <Image src={mobileShot(slug)} alt="" fill sizes="44px" className="object-cover object-top" />
+                      <Image src={projectCoverMobile(project)} alt="" fill sizes="44px" className="object-cover object-top" />
                     </span>
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-[0.875rem] font-bold text-ink">{project.name}</span>
                       <span className="mt-0.5 line-clamp-2 text-xs text-ink/60">{desc}</span>
                     </span>
                     <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-forest transition-transform group-hover:rotate-45" />
-                    <span className="sr-only">: {t.lumina.actions.visit}</span>
+                    <span className="sr-only">: {t.v2.casesIndex.open}</span>
                   </a>
                 </li>
               );
@@ -1338,6 +1438,20 @@ export function LuminaChat() {
               )}
             </div>
 
+            {pendingRoute && (
+              <div role="status" className="mx-3 mt-2 flex shrink-0 items-center gap-2 rounded-xl bg-cream/10 pl-3 text-sm text-cream">
+                <ArrowRight className="size-4 shrink-0 text-lime" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{pendingRoute}</span>
+                <button
+                  type="button"
+                  className="min-h-11 shrink-0 rounded-xl px-3 font-semibold text-lime hover:underline"
+                  onClick={cancelAutoNav}
+                >
+                  {t.notFound.stay}
+                </button>
+              </div>
+            )}
+
             {/* Caja de texto en píldora + botón redondo lima. */}
             <form
               onSubmit={(e) => {
@@ -1378,7 +1492,7 @@ export function LuminaChat() {
   return (
     <>
       {/* Hoja de pantalla completa en móvil; hoja flotante redondeada desde sm. */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={finishClosing}>
         {open && !inlineHost && (
           <motion.div
             ref={panelRef}
@@ -1386,7 +1500,7 @@ export function LuminaChat() {
             initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reducedMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             style={
               viewportBox
                 ? { top: viewportBox.top, height: viewportBox.height, bottom: "auto" }

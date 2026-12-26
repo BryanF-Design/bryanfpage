@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import {
+  ArrowLeft,
   ArrowUpRight,
   Check,
   Copy,
@@ -9,7 +12,6 @@ import {
   Mail,
   MapPin,
   Phone,
-  QrCode,
   Share2,
   Star,
   UserPlus,
@@ -21,6 +23,7 @@ import { FlipCard } from "@/components/digital-card-flip";
 import { SpanishPageLanguage } from "@/components/seo/spanish-page-language";
 import { trackEvent } from "@/lib/analytics";
 import { CARD } from "@/lib/contact-card";
+import styles from "./digital-card.module.css";
 
 const VCARD_URL = "/tarjeta/contacto.vcf";
 
@@ -97,12 +100,12 @@ export function DigitalCard({
     return () => window.clearTimeout(copyTimer.current);
   }, []);
 
-  // La barra fija solo aparece cuando el botón grande de "Guardar contacto"
-  // ya no está en pantalla, para no repetirlo dos veces a la vista.
+  // La barra fija aparece al dejar atrás el botón de guardar. Mantiene
+  // libres los accesos rápidos en los teléfonos de menor altura.
   useEffect(() => {
     const el = saveRef.current;
     if (!el || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => setSaveInView(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => setSaveInView(entry.boundingClientRect.bottom > 0));
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -125,7 +128,7 @@ export function DigitalCard({
     try {
       await navigator.share({
         title: `${CARD.fullName} · ${CARD.company}`,
-        text: `${CARD.fullName}, ${CARD.role}. Guarda mi contacto:`,
+        text: `${CARD.fullName}, ${CARD.role}. Guarda mi contacto en tu agenda.`,
         url: CARD.cardUrl,
       });
     } catch {
@@ -138,223 +141,212 @@ export function DigitalCard({
       id="main-content"
       tabIndex={-1}
       data-language="es-only"
-      className="relative min-h-[100svh] overflow-hidden bg-canvas px-4 pb-32 pt-5 outline-none sm:pt-10"
+      className={styles.page}
     >
       <SpanishPageLanguage />
+      <header className={styles.header}>
+        <Link href="/" aria-label="BryanF Design, inicio">
+          <Image src="/img/brand/logo-light.png" alt="" width={720} height={253} priority />
+        </Link>
+        <Link href="/" className={styles.back}>
+          <ArrowLeft aria-hidden size={16} />
+          Inicio
+        </Link>
+      </header>
 
-      {/* Halo lima detrás de la tarjeta. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[-12rem] h-[32rem] w-[32rem] -translate-x-1/2 rounded-full bg-lime/40 blur-[110px]"
-      />
-
-      <div className="relative mx-auto flex w-full max-w-[26rem] flex-col gap-3">
-        {/* ── Tarjeta 3D: frente con la foto, reverso con el QR ───── */}
-        <FlipCard qrContactSvg={qrContactSvg} qrLinkSvg={qrLinkSvg} />
-
-        {/* Accesos rápidos. */}
-        <div className="grid grid-cols-4 gap-2">
-          {quickActions.map(({ label, href, Icon, external }) => (
-            <a
-              key={label}
-              href={href}
-              {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="group flex flex-col items-center gap-1.5 rounded-2xl bg-ink py-3 text-xs font-semibold text-white/85 shadow-[0_12px_26px_-18px_hsl(var(--ink)/0.8)] transition-colors hover:bg-ink-soft active:scale-[0.97]"
-            >
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-ink transition-transform group-hover:-translate-y-0.5">
-                <Icon aria-hidden className="h-[1.1rem] w-[1.1rem]" />
-              </span>
-              {label}
-            </a>
-          ))}
-        </div>
-
-        {/* ── Guardar contacto ───────────────────────────────────── */}
-        <a
-          ref={saveRef}
-          href={VCARD_URL}
-          download="Bryan-F-BryanF-Design.vcf"
-          onClick={() => trackEvent("card_save_contact")}
-          className="group flex h-16 items-center justify-between rounded-[1.5rem] bg-lime pl-6 pr-2 text-ink shadow-[0_16px_30px_-16px_hsl(var(--lime-deep)/0.9)] transition-transform active:scale-[0.98]"
-        >
-          <span className="flex flex-col leading-tight">
-            <span className="text-base font-bold">Guardar contacto</span>
-            <span className="text-xs font-medium text-ink/70">Se agrega a tu agenda con foto</span>
-          </span>
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-lime transition-transform group-hover:rotate-[-8deg]">
-            <UserPlus aria-hidden className="h-5 w-5" />
-          </span>
-        </a>
-
-        {walletEnabled && (
-          <a
-            href="/tarjeta/google-wallet"
-            rel="nofollow"
-            onClick={() => trackEvent("card_google_wallet")}
-            className="flex h-14 items-center justify-center gap-2.5 rounded-full bg-black text-[0.9375rem] font-semibold text-white shadow-[0_14px_30px_-16px_rgb(0_0_0/0.8)] transition-transform active:scale-[0.98]"
-          >
-            <Wallet aria-hidden className="h-5 w-5" />
-            Agregar a Google Wallet
-          </a>
-        )}
-        {walletError && (
-          <p role="status" className="rounded-2xl bg-white px-4 py-3 text-center text-sm text-ink/75">
-            Google Wallet no respondió. Intenta de nuevo o usa{" "}
-            <strong className="font-semibold text-ink">Guardar contacto</strong>.
-          </p>
-        )}
-
-        {/* ── Datos ──────────────────────────────────────────────── */}
-        <section aria-label="Datos de contacto" className="rounded-[2rem] bg-white p-2 shadow-[0_18px_40px_-28px_hsl(var(--ink)/0.45)]">
-          <ul className="divide-y divide-ink/[0.07]">
-            {details.map(({ label, value, href, Icon }) => {
-              const body = (
-                <>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-lime-soft text-forest-deep">
-                    <Icon aria-hidden className="h-[1.1rem] w-[1.1rem]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink/50">
-                      {label}
-                    </span>
-                    <span className="block break-words text-[0.9375rem] font-semibold text-ink">
-                      {value}
-                    </span>
-                  </span>
-                  {href && (
-                    <ArrowUpRight
-                      aria-hidden
-                      className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
-                    />
-                  )}
-                </>
-              );
-              return (
-                <li key={label}>
-                  {href ? (
-                    <a
-                      href={href}
-                      {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="group flex items-center gap-3 rounded-[1.25rem] px-3 py-3 transition-colors hover:bg-canvas"
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <div className="flex items-center gap-3 px-3 py-3">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {/* ── Redes ──────────────────────────────────────────────── */}
-        <nav aria-label="Redes sociales" className="grid grid-cols-4 gap-2">
-          {social.map(({ label, href, Icon }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="flex h-14 items-center justify-center rounded-2xl bg-white text-ink shadow-[0_12px_26px_-22px_hsl(var(--ink)/0.6)] transition-[transform,background-color,color] hover:-translate-y-0.5 hover:bg-ink hover:text-lime"
-            >
-              <Icon aria-hidden className="h-5 w-5" />
-            </a>
-          ))}
-        </nav>
-
-        {/* ── Compartir ──────────────────────────────────────────── */}
-        <section
-          aria-labelledby="card-qr"
-          className="rounded-[2rem] bg-white p-5 shadow-[0_18px_40px_-28px_hsl(var(--ink)/0.45)]"
-        >
-          <div className="flex items-center gap-2">
-            <QrCode aria-hidden className="h-4 w-4 text-forest" />
-            <h2
-              id="card-qr"
-              className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-ink/60"
-            >
-              Comparte mi tarjeta
-            </h2>
-          </div>
-          <p className="mt-1 text-sm text-ink/70">
-            Voltea la tarjeta para mostrar el QR, mándala directo o guárdala en tu Wallet.
-          </p>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {canShare ? (
-              <button
-                type="button"
-                onClick={share}
-                className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-white transition-transform active:scale-[0.97]"
-              >
-                <Share2 aria-hidden className="h-4 w-4 text-lime" />
-                Compartir
-              </button>
-            ) : (
+      <div className={styles.layout}>
+        <div className={styles.identity}>
+          <FlipCard qrContactSvg={qrContactSvg} qrLinkSvg={qrLinkSvg} />
+          <nav aria-label="Accesos rápidos" className={styles.quick}>
+            {quickActions.map(({ label, href, Icon, external }) => (
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(
-                  `${CARD.fullName}, ${CARD.role}. Guarda su contacto: ${CARD.cardUrl}`
-                )}`}
+                key={label}
+                href={href}
+                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="group flex flex-col items-center gap-1.5 py-2 text-xs font-semibold text-ink"
+              >
+                <span className="grid size-11 place-items-center rounded-full bg-ink text-lime transition-transform group-hover:-translate-y-1">
+                  <Icon aria-hidden className="h-[1.1rem] w-[1.1rem]" />
+                </span>
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <a
+            ref={saveRef}
+            href={VCARD_URL}
+            download="Bryan-F-BryanF-Design.vcf"
+            onClick={() => trackEvent("card_save_contact")}
+            className="group flex min-h-16 items-center justify-between gap-2 rounded-full bg-lime py-2 pl-6 pr-2 text-ink transition-transform active:scale-[0.98]"
+          >
+            <span className="flex flex-col leading-tight">
+              <span className="text-base font-bold">Guardar contacto</span>
+              <span className="text-xs font-medium text-ink/70">Se agrega a tu agenda con foto</span>
+            </span>
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-lime transition-transform group-hover:rotate-[-8deg]">
+              <UserPlus aria-hidden className="h-5 w-5" />
+            </span>
+          </a>
+
+          {walletEnabled && (
+            <a
+              href="/tarjeta/google-wallet"
+              rel="nofollow"
+              onClick={() => trackEvent("card_google_wallet")}
+              className="flex h-14 items-center justify-center gap-2.5 rounded-full bg-black text-[0.9375rem] font-semibold text-white shadow-[0_14px_30px_-16px_rgb(0_0_0/0.8)] transition-transform active:scale-[0.98]"
+            >
+              <Wallet aria-hidden className="h-5 w-5" />
+              Agregar a Google Wallet
+            </a>
+          )}
+          {walletError && (
+            <p role="status" className="rounded-2xl bg-white px-4 py-3 text-center text-sm text-ink/75">
+              Google Wallet no respondió. Intenta de nuevo o usa{" "}
+              <strong className="font-semibold text-ink">Guardar contacto</strong>.
+            </p>
+          )}
+
+        </div>
+        <div className={styles.contact}>
+          <p className={styles.eyebrow}>Tarjeta digital</p>
+          <h2>Hablemos.</h2>
+          <p className={styles.intro}>{CARD.bio}</p>
+          <section aria-label="Datos de contacto">
+            <ul className={styles.details}>
+              {details.map(({ label, value, href, Icon }) => {
+                const body = (
+                  <>
+                    <span className="grid size-9 shrink-0 place-items-center text-ink">
+                      <Icon aria-hidden className="h-[1.1rem] w-[1.1rem]" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-ink/65">
+                        {label}
+                      </span>
+                      <span className="block break-words text-base font-semibold text-ink sm:text-lg">
+                        {value}
+                      </span>
+                    </span>
+                    {href && (
+                      <ArrowUpRight
+                        aria-hidden
+                        className="h-4 w-4 shrink-0 text-ink/35 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                      />
+                    )}
+                  </>
+                );
+                return (
+                  <li key={label}>
+                    {href ? (
+                      <a
+                        href={href}
+                        {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                        className="group flex items-center gap-3 py-3 transition-colors hover:bg-ink/[.03]"
+                      >
+                        {body}
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-3 py-3">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          {/* ── Redes ──────────────────────────────────────────────── */}
+          <nav aria-label="Redes sociales" className="my-6 flex gap-3">
+            {social.map(({ label, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent("card_share_whatsapp")}
-                className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-white transition-transform active:scale-[0.97]"
+                aria-label={label}
+                className="grid size-12 place-items-center rounded-full border border-ink/25 text-ink transition-colors hover:bg-ink hover:text-lime"
               >
-                <FaWhatsapp aria-hidden className="h-4 w-4 text-lime" />
-                Enviar
+                <Icon aria-hidden className="h-5 w-5" />
               </a>
-            )}
-            <button
-              type="button"
-              onClick={copyLink}
-              aria-live="polite"
-              className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink/15 text-sm font-semibold text-ink transition-[transform,border-color] hover:border-ink/50 active:scale-[0.97]"
-            >
-              {copied ? (
-                <>
-                  <Check aria-hidden className="h-4 w-4 text-lime-deep" />
-                  ¡Copiado!
-                </>
+            ))}
+          </nav>
+
+          {/* ── Compartir ──────────────────────────────────────────── */}
+          <section aria-labelledby="card-qr" className={styles.share}>
+            <h2 id="card-qr">Comparte mi tarjeta</h2>
+            <p>Gira la tarjeta para mostrar el código QR o comparte el enlace.</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {canShare ? (
+                <button
+                  type="button"
+                  onClick={share}
+                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-white transition-transform active:scale-[0.97]"
+                >
+                  <Share2 aria-hidden className="h-4 w-4 text-lime" />
+                  Compartir
+                </button>
               ) : (
-                <>
-                  <Copy aria-hidden className="h-4 w-4" />
-                  Copiar enlace
-                </>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    `${CARD.fullName}, ${CARD.role}. Guarda su contacto: ${CARD.cardUrl}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("card_share_whatsapp")}
+                  className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-sm font-semibold text-white transition-transform active:scale-[0.97]"
+                >
+                  <FaWhatsapp aria-hidden className="h-4 w-4 text-lime" />
+                  Enviar
+                </a>
               )}
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={copyLink}
+                aria-live="polite"
+                className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink/15 text-sm font-semibold text-ink transition-[transform,border-color] hover:border-ink/50 active:scale-[0.97]"
+              >
+                {copied ? (
+                  <>
+                    <Check aria-hidden className="h-4 w-4 text-lime-deep" />
+                    ¡Copiado!
+                  </>
+                ) : (
+                  <>
+                    <Copy aria-hidden className="h-4 w-4" />
+                    Copiar enlace
+                  </>
+                )}
+              </button>
+            </div>
 
-          {/* Google Wallet guarda cualquier QR desde una foto o captura. */}
+            {/* Google Wallet guarda cualquier QR desde una foto o captura. */}
+            <a
+              href="/tarjeta/qr-contacto.png"
+              download="QR-contacto-Bryan-F.png"
+              onClick={() => trackEvent("card_wallet_qr")}
+              className="mt-3 flex min-h-12 items-center justify-center gap-2 rounded-full border border-ink/20 px-3 py-2 text-center text-sm font-semibold text-ink transition-transform active:scale-[0.97]"
+            >
+              <Wallet aria-hidden className="h-4 w-4 text-forest" />
+              Descargar QR para Google Wallet
+            </a>
+            <p className="mt-3 text-sm leading-relaxed text-ink/75">
+              En Google Wallet elige <strong>Agregar a Wallet → Foto</strong> y selecciona la imagen que descargaste.
+            </p>
+          </section>
+
           <a
-            href="/tarjeta/qr-contacto.png"
-            download="QR-contacto-Bryan-F.png"
-            onClick={() => trackEvent("card_wallet_qr")}
-            className="mt-2 flex h-12 items-center justify-center gap-2 rounded-full bg-lime-soft text-sm font-semibold text-ink transition-transform active:scale-[0.97]"
+            href={CARD.reviewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 flex items-center justify-center gap-2 py-3 text-center text-sm font-semibold text-ink/80 underline underline-offset-4 hover:text-ink"
           >
-            <Wallet aria-hidden className="h-4 w-4 text-forest" />
-            Descargar QR para Google Wallet
+            <Star aria-hidden className="h-4 w-4 fill-lime text-lime-deep" />
+            ¿Trabajamos juntos? Déjame una reseña en Google
           </a>
-          <p className="mt-3 text-xs leading-relaxed text-ink/55">
-            {walletEnabled && "¿Prefieres la foto? "}En Google Wallet toca <strong className="font-semibold text-ink/75">Agregar a Wallet → Foto</strong>{" "}
-            y elige la imagen: el pase guarda el QR con mi nombre, teléfono, correo y sitio. Quien lo
-            escanee me agrega a sus contactos al instante.
+          <p className="mt-2 text-center text-xs text-ink/65">
+            © {new Date().getFullYear()} {CARD.company} · Haz que pase.
           </p>
-        </section>
-
-        <a
-          href={CARD.reviewUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-ink/70 transition-colors hover:text-ink"
-        >
-          <Star aria-hidden className="h-4 w-4 fill-lime text-lime-deep" />
-          ¿Trabajamos juntos? Déjame una reseña en Google
-        </a>
-        <p className="text-center text-xs text-ink/40">
-          © {new Date().getFullYear()} {CARD.company} · Haz que pase.
-        </p>
+        </div>
       </div>
 
       {/* Barra fija en teléfono: guardar el contacto siempre a un toque. */}

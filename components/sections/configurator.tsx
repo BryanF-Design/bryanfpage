@@ -1175,14 +1175,10 @@ export function Configurator({ hideHeading = false }: { hideHeading?: boolean } 
         </div>
       </div>
 
-      {/* Teléfono: el total en vivo, flotando en la fila de los botones
-          flotantes: entre la pestaña de accesibilidad (izquierda) y el botón
-          de Lumina (derecha), que se queda para resolver dudas de compra.
-          WhatsApp se aparta dentro del cotizador. Se va cuando el resumen
-          ya se ve. */}
+      {/* Total móvil. Lumina está en la cabecera, fuera de los controles de compra. */}
       <div
         className={cn(
-          "fab-slot fixed bottom-[var(--fab-edge)] left-[calc(1.75rem+var(--fab-gap))] right-[calc(0.75rem+var(--fab-size)+var(--fab-gap))] z-[118] motion-reduce:transition-none sm:hidden",
+          "fab-slot fixed bottom-[var(--fab-edge)] left-[calc(1.75rem+var(--fab-gap))] right-4 z-[118] motion-reduce:transition-none sm:hidden",
           showTotalDock
             ? "visible translate-y-0 opacity-100"
             : "pointer-events-none invisible translate-y-4 opacity-0"

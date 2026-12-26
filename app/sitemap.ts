@@ -5,7 +5,7 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 // El rediseño cambió los datos estructurados y los metadatos de todas las
 // páginas públicas. Usar la fecha de ese cambio, no la de cada petición.
 // /gracias y /suscripcion tienen noindex. Las URLs antiguas redirigen.
-const STUDIO_PASS = new Date("2026-12-26T00:00:00.000Z");
+const STUDIO_PASS = new Date("2026-12-26T07:30:05Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

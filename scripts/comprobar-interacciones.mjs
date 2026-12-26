@@ -47,14 +47,73 @@ async function checkCarousel() {
     first
   );
   await page.locator(".bf-pause").click();
-  await page.locator(".bf-tabs button").last().click();
+  await page.getByRole("button", { name: "Mostrar Koi Arquitectura" }).click();
   const selected = await active.getAttribute("src");
   assert.match(selected, /koi-arquitectura/);
   await page.waitForTimeout(5300);
   assert.equal(await active.getAttribute("src"), selected);
+  const stage = page.locator(".bf-stage");
+  await stage.tap();
+  assert.match(await active.getAttribute("src"), /haften/);
+  await stage.press("ArrowLeft");
+  assert.equal(await active.getAttribute("src"), selected);
   await page.locator(".bf-pause").click();
   await page.locator(".bf-stage:not(.bf-still)").waitFor();
   await page.close();
+}
+
+async function checkPages(page, width) {
+  const drawer = page.locator("#bf-nav");
+  const mobile = width < 1024;
+  const menu = mobile ? drawer : page.locator(".studio-desktop");
+  const faq = await page.locator("#faq summary").allTextContents();
+  const openPage = async (href) => {
+    if (mobile) await page.locator(".bf-actions .bf-menu").click();
+    await menu.locator('a[href="' + href + '"]').click();
+    await page.waitForURL(origin + href);
+    await page.locator("#page-title").waitFor();
+    await page.waitForFunction(() => window.scrollY < 2);
+    await page.waitForTimeout(350);
+    assert((await page.evaluate(() => window.scrollY)) < 2, href + " debe abrir arriba");
+  };
+
+  await page.locator("#site-footer").scrollIntoViewIfNeeded();
+  const fab = page.locator('.fab-slot-lumina button[aria-hidden="false"]');
+  await fab.click({ trial: true });
+  if (mobile) assert((await fab.boundingBox()).y < 60);
+  await openPage("/contacto");
+  assert.deepEqual(await page.locator("#faq summary").allTextContents(), faq);
+  await page.locator("#faq summary").first().click();
+  await page.locator("#faq details[open] p").waitFor();
+  if (mobile) {
+    await fab.click();
+    const input = page.locator("#lumina-message");
+    await input.fill("Oye, ¿quién es Bryan?");
+    await input.press("Enter");
+    await page.waitForURL("**/#nosotros");
+    await page.locator("#lumina-chat-panel").waitFor({ state: "hidden" });
+    await page.waitForFunction(() => {
+      const top = document.querySelector("#nosotros")?.getBoundingClientRect().y;
+      return top > 0 && top < 160;
+    });
+    assert.match(await page.locator("#nosotros").innerText(), /Bryan Fernando López/);
+    await openPage("/contacto");
+    await page.locator("#faq summary").first().click();
+  }
+  await openPage("/casos");
+  await page.locator('.studio-dial-links a[href="#showreel"]').click();
+  await page.waitForURL("**/casos#showreel");
+  await page.locator('#site-footer a[href="/#presencia"]').click();
+  await page.waitForURL("**/#presencia");
+  await page.waitForFunction(() => {
+    const top = document.querySelector("#presencia")?.getBoundingClientRect().y;
+    return top > 0 && top < 160;
+  });
+  const france = page.locator("#presencia button").last();
+  await france.click();
+  assert.equal(await france.getAttribute("aria-pressed"), "true");
+  await page.locator("#presence-planet").getByText("Francia", { exact: true }).waitFor();
+  assert.equal(await page.locator('#casos a[href^="/casos#proyecto-"]').count(), 31);
 }
 
 async function checkNavigation(width) {
@@ -84,6 +143,7 @@ async function checkNavigation(width) {
   const prices = await page.locator("#precios").boundingBox();
   const header = await page.locator(".bf-head").boundingBox();
   assert(prices.y >= header.height && prices.y < 160);
+  await checkPages(page, width);
   await page.locator(".studio-prompts button").nth(1).click();
   const chat = page.locator("#lumina-chat-panel");
   await chat.getByRole("log").getByText(/2,000/).first().waitFor();
@@ -102,7 +162,7 @@ async function checkNavigation(width) {
 try {
   await Promise.all([checkCarousel(), checkNavigation(320), checkNavigation(1440)]);
   assert.deepEqual(errors, []);
-  console.log("Teléfono, menú, teclado, guía de Lumina y cotización verificados.");
+  console.log("Teléfono, menú, teclado, contacto, proyectos, mapa, guía de Lumina y cotización verificados.");
 } finally {
   await browser.close();
 }

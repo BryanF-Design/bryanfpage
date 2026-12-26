@@ -167,6 +167,8 @@ const ja: Dictionary = {
       "mixteca-web-vercel-app": "プエブラ産の野菜とハーブ",
       "urban-flip-com": "不動産の売買",
       "bioslaboratorios-com": "臨床検査ラボ",
+      "gemevi-vercel-app": "Gemeviのウェブサイト",
+      "duraza-vercel-app": "Durazaのウェブサイト",
       "haften-lyart-vercel-app": "HVAC/R・BMSの専門家",
       "sermaqro-com": "小型建設機械のレンタル・販売",
     },
@@ -222,8 +224,8 @@ const ja: Dictionary = {
   world: {
     eyebrow: "拠点",
     title: "これまでの実績エリア",
-    subtitle:
-      "メキシコ、スペイン、フランスでクライアントワークを行ってきました。3つのタイムゾーンで、実在のクライアントとの実際のプロジェクトです。",
+    subtitle: "Partum Design、Indusecc、Teleperformance、Herman Miller で勤務し、メキシコ、スペイン、フランスのお客様と仕事をしてきました。",
+    experience: "履歴書で職歴を見る",
     dragHint: "ドラッグして地球儀を回す",
     locations: {
       mexico: "メキシコ",

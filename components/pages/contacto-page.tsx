@@ -6,12 +6,12 @@ import { FaWhatsapp } from "@/components/ui/wa-icon";
 
 import { PageIntro } from "@/components/pages/page-intro";
 import { SubPageShell } from "@/components/pages/sub-page-shell";
+import { StudioFaq } from "@/components/sections/studio-faq";
 import { useLanguage } from "@/lib/i18n/context";
 
 const WorldPresence = dynamic(() =>
   import("@/components/sections/world-presence").then((m) => m.WorldPresence)
 );
-const Faq = dynamic(() => import("@/components/sections/faq").then((m) => m.Faq));
 const ClosingCta = dynamic(() =>
   import("@/components/sections/closing-cta").then((m) => m.ClosingCta)
 );
@@ -20,7 +20,7 @@ const ClosingCta = dynamic(() =>
  * /contacto — canales de contacto, todas las preguntas frecuentes y los
  * lugares donde hemos trabajado (los dos últimos, antes en el inicio).
  */
-export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown> }) {
+export function ContactoPage() {
   const { t } = useLanguage();
   const channels = [
     {
@@ -47,14 +47,14 @@ export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown>
   ];
 
   return (
-    <SubPageShell jsonLd={[faqJsonLd]}>
+    <SubPageShell>
       <PageIntro
         accent="tu proyecto"
         eyebrow={t.pages.contacto.eyebrow}
         title={t.pages.contacto.title}
         subtitle={t.pages.contacto.subtitle}
         aside={
-          <ul data-fx="stagger" className="flex flex-col gap-2">
+          <ul suppressHydrationWarning data-fx="stagger" className="flex flex-col gap-2">
             {channels.map(({ Icon, label, value, href, external }, i) => (
               <li key={href}>
                 <a
@@ -82,8 +82,8 @@ export function ContactoPage({ faqJsonLd }: { faqJsonLd: Record<string, unknown>
           </ul>
         }
       />
-      <Faq chapter={1} />
-      <WorldPresence chapter={2} />
+      <StudioFaq contact />
+      <WorldPresence />
       <ClosingCta />
     </SubPageShell>
   );

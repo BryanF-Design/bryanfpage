@@ -99,7 +99,8 @@ function detectWebgl() {
   if (webglSupport !== null) return webglSupport;
   try {
     const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    // Three.js r185 requiere WebGL 2. En WebGL 1 usamos el mapa SVG.
+    const gl = canvas.getContext("webgl2");
     webglSupport = !!gl;
     // Libera el contexto de prueba: los navegadores móviles limitan cuántos
     // contextos WebGL viven a la vez.

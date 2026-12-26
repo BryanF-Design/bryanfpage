@@ -12,10 +12,8 @@ const MOVED: Record<string, string> = {
   stack: "/conoceme",
   lumina: "/lumina",
   "lumina-journey": "/lumina",
-  presencia: "/contacto#presencia",
-  // La tira de proyectos y las tarjetas de casos pasaron a ser los 3 casos.
-  projects: "/#casos",
-  "casos-de-estudio": "/#casos",
+  projects: "/casos",
+  "casos-de-estudio": "/casos#casos-de-estudio",
 };
 
 export function LegacyHashRedirect() {

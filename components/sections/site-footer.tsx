@@ -69,13 +69,14 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const reducedMotion = useReducedMotionPreference();
   const nav = [
     { label: t.nav.inicio, href: "/" },
-    { label: t.nav.proceso, href: "/#proceso" },
-    { label: t.nav.proyectos, href: "/#casos" },
-    { label: t.nav.casos, href: "/casos" },
+    { label: t.nav.proceso, href: "/conoceme#proceso" },
+    { label: t.nav.proyectos, href: "/casos" },
+    { label: t.nav.casos, href: "/casos#casos-de-estudio" },
     { label: t.nav.serviciosEntrada, href: "/#servicios-entrada" },
     { label: t.nav.precios, href: "/#precios" },
     { label: t.nav.faq, href: "/#faq" },
-    // Secciones que se mudaron del inicio a su propia página.
+    { label: t.world.title, href: "/#presencia" },
+    { label: "CV · Bryan F.", href: "/cv" },
     { label: t.nav.conoceme, href: "/conoceme" },
     { label: t.nav.lumina, href: "/lumina" },
     { label: t.nav.contacto, href: "/contacto" },
@@ -320,18 +321,10 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </div>
         </div>
 
-        {/* El nombre a todo lo ancho; el tamaño sale del ancho del panel. */}
-        <div className="relative mt-auto pt-7 [container-type:inline-size] sm:pt-12 lg:pt-16">
-          {/* Una sola línea en todos los anchos. El tamaño en `cqw`
-              sobrescribe al de `vw` donde el navegador lo soporta. */}
-          <p
-            aria-hidden
-            className="display-xl select-none whitespace-nowrap text-[14vw] leading-[0.8]"
-            style={{ fontSize: "16cqw" }}
-          >
-            <span className="text-white">BryanF </span>
-            <span className="text-lime">Design</span>
-          </p>
+        <div className="studio-signature" aria-hidden>
+          <span>BryanF <em>Design</em></span>
+          <span className="studio-signature-line" />
+          <img src="/img/brand/orbita.webp" width="1000" height="800" loading="lazy" alt="" />
         </div>
 
         {/* Barra legal. Teléfono: la frase arriba y, debajo, derechos +

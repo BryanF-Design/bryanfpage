@@ -7,6 +7,7 @@ import { useLanguage } from "@/lib/i18n/context";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { mobileShot, projects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+import styles from "./portfolio.module.css";
 
 /**
  * P2 · Showreel de /casos: cada proyecto con un video corto, silenciado y en
@@ -125,25 +126,27 @@ export function Showreel() {
   const list = projects.filter((p) => SHOWREEL_SLUGS.has(p.slug));
 
   return (
-    <section id="showreel" aria-labelledby="showreel-title" className="panel overflow-hidden py-6 shadow-soft sm:py-8">
-      <div className="flex flex-col gap-3 px-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
+    <section id="showreel" aria-labelledby="showreel-title" className={styles.reel}>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="showreel-title" className="display-xl text-[clamp(2rem,4vw,3.25rem)] leading-none text-ink">
+          <h2 id="showreel-title" className={styles.reelTitle}>
             {s.title}
           </h2>
-          <p className="mt-2 text-[0.975rem] text-ink/65">{s.subtitle}</p>
+          <p className="mt-3 text-[1.0625rem] text-white/80">{s.subtitle}</p>
         </div>
-        <ShowreelToggle className="self-start sm:self-auto" />
+        <ShowreelToggle className="self-start ring-1 ring-inset ring-white/30 hover:ring-lime sm:self-auto" />
       </div>
-      <ul className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 [scrollbar-width:thin] sm:scroll-px-8 sm:px-8">
+      <ul className="mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto py-2 [scrollbar-width:thin]">
         {list.map((p) => (
           <li key={p.slug} className="w-[10.5rem] shrink-0 snap-start sm:w-[12rem]">
-            <div className="rounded-[1.9rem] bg-ink p-[0.4rem] shadow-float">
-              <div className="relative aspect-[270/585] overflow-hidden rounded-[1.55rem] bg-white">
-                <ShowreelVideo slug={p.slug} />
-              </div>
-            </div>
-            <p className="mt-2.5 truncate px-1 text-sm font-semibold text-ink">{p.name}</p>
+            <a href={`#proyecto-${p.slug}`} className={styles.reelLink}>
+              <span className="block rounded-[1.9rem] bg-ink p-[0.4rem] ring-1 ring-inset ring-white/30">
+                <span className="relative block aspect-[270/585] overflow-hidden rounded-[1.55rem] bg-white">
+                  <ShowreelVideo slug={p.slug} />
+                </span>
+              </span>
+              <span className="mt-3 block truncate px-1 text-base font-semibold">{p.name}</span>
+            </a>
           </li>
         ))}
       </ul>

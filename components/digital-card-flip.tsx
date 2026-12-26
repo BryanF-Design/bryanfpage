@@ -6,6 +6,7 @@ import { RotateCw } from "lucide-react";
 
 import { trackEvent } from "@/lib/analytics";
 import { CARD } from "@/lib/contact-card";
+import styles from "./digital-card.module.css";
 
 /** Grados por píxel arrastrado. */
 const DRAG_RATIO = 0.55;
@@ -61,6 +62,12 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
     else flip();
   }
 
+  function cancelDrag() {
+    if (drag.current) setAngle(drag.current.base);
+    drag.current = null;
+    setDragging(false);
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -71,7 +78,7 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
   return (
     <div className="flex flex-col items-center">
       <div className="w-full [perspective:1400px]">
-        <div className="dc-float [transform-style:preserve-3d]">
+        <div className="dc-float [transform-style:preserve-3d]" style={{ animation: showingBack ? "none" : undefined, animationPlayState: dragging ? "paused" : "running" }}>
           <div
             role="button"
             tabIndex={0}
@@ -80,76 +87,55 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
+            onPointerCancel={cancelDrag}
             onKeyDown={onKeyDown}
             style={{ transform: `rotateY(${angle}deg)` }}
-            className={`relative grid cursor-grab touch-pan-y select-none rounded-[2rem] outline-none [transform-style:preserve-3d] focus-visible:ring-4 focus-visible:ring-lime/60 active:cursor-grabbing ${
+            className={`relative grid cursor-grab touch-pan-y select-none rounded-[1.25rem] outline-none [transform-style:preserve-3d] focus-visible:ring-4 focus-visible:ring-lime/60 active:cursor-grabbing ${
               dragging ? "" : "transition-transform [transition-duration:900ms] [transition-timing-function:cubic-bezier(.2,.9,.25,1.15)]"
             }`}
           >
             {/* ── Frente ─────────────────────────────────────────── */}
             <div
               aria-hidden={showingBack}
-              className="relative col-start-1 row-start-1 overflow-hidden rounded-[2rem] bg-ink px-5 pb-6 pt-5 text-white shadow-[0_34px_60px_-30px_hsl(var(--ink)/0.75)] [backface-visibility:hidden]"
+              className={styles.front}
             >
-              <CardDecor />
-
-              <div className="relative flex items-center justify-between">
-                <Image
-                  src="/img/brand/logo-light.png"
-                  alt="BryanF Design"
-                  width={720}
-                  height={253}
-                  className="pointer-events-none h-7 w-auto"
-                  draggable={false}
-                  priority
-                />
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-lime">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />
-                  Disponible
-                </span>
+              <div className={styles.availability}>
+                <span>Disponible</span>
+                <span>{CARD.city}</span>
               </div>
-
-              <div className="relative mt-7 flex flex-col items-center text-center">
-                <div className="relative">
-                  {/* Aro con degradado que gira sin parar. */}
-                  <div className="dc-ring absolute -inset-1.5 rounded-full" />
-                  <Image
-                    src={CARD.photo.src}
-                    alt={`Foto de ${CARD.fullName}`}
-                    width={CARD.photo.width}
-                    height={CARD.photo.height}
-                    priority
-                    draggable={false}
-                    className="pointer-events-none relative h-32 w-32 rounded-full border-4 border-ink object-cover object-[50%_30%]"
-                  />
-                </div>
-
-                <h1
-                  id="card-name"
-                  className="mt-5 font-display text-[2.5rem] font-extrabold italic leading-none tracking-[-0.03em]"
-                >
-                  {CARD.fullName}
-                </h1>
-                <p className="mt-2 text-[0.9375rem] font-semibold text-lime">{CARD.role}</p>
-                <p className="mt-1 text-sm text-white/60">
-                  {CARD.company} · {CARD.city}
-                </p>
-                <p className="mt-4 max-w-[19rem] text-[0.9375rem] leading-relaxed text-white/80">
-                  {CARD.bio}
-                </p>
-                <p className="mt-3 font-serif text-2xl italic text-white">{CARD.tagline}</p>
+              <Image
+                className={styles.orbit}
+                src="/img/brand/orbita.webp"
+                alt=""
+                width={1000}
+                height={800}
+                sizes="440px"
+                priority
+                draggable={false}
+              />
+              <Image
+                className={styles.portrait}
+                src="/img/brand/bryan-hero.webp"
+                alt=""
+                width={704}
+                height={1184}
+                priority
+                draggable={false}
+                sizes="280px"
+              />
+              <div className={styles.name}>
+                <h1 id="card-name">{CARD.fullName}</h1>
+                <p>{CARD.role}</p>
+                <em>{CARD.tagline}</em>
               </div>
             </div>
 
             {/* ── Reverso ────────────────────────────────────────── */}
             <div
               aria-hidden={!showingBack}
-              className="relative col-start-1 row-start-1 flex flex-col items-center justify-between overflow-hidden rounded-[2rem] bg-lime px-5 pb-6 pt-5 text-ink shadow-[0_34px_60px_-30px_hsl(var(--lime-deep)/0.9)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+              className="relative col-start-1 row-start-1 flex flex-col items-center justify-between overflow-hidden rounded-[1.25rem] bg-lime px-5 pb-6 pt-5 text-ink shadow-[0_34px_60px_-30px_hsl(var(--lime-deep)/0.9)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
             >
-              <CardDecor light />
-
-              <div className="relative flex w-full items-center justify-between">
+              <div className="relative flex w-full flex-wrap items-center justify-between gap-2">
                 <Image
                   src="/img/brand/logo-dark.png"
                   alt=""
@@ -208,7 +194,7 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
               </div>
 
               <div className="relative text-center">
-                <p className="font-display text-2xl font-extrabold italic leading-tight tracking-[-0.02em]">
+                <p className="font-display text-2xl font-bold leading-tight tracking-[-0.02em]">
                   {qrMode === "contacto" ? "Escanéame y guárdame" : "Abre mi tarjeta"}
                 </p>
                 <p className="mt-1 text-xs text-ink/60">
@@ -225,34 +211,11 @@ export function FlipCard({ qrContactSvg, qrLinkSvg }: { qrContactSvg: string; qr
       <button
         type="button"
         onClick={flip}
-        className="mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-ink/70 transition-colors hover:text-ink"
+        className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-ink/80 transition-colors hover:text-ink"
       >
         <RotateCw aria-hidden className="dc-spin-hint h-4 w-4 text-lime-deep" />
         {showingBack ? "Toca o desliza para ver el frente" : "Toca o desliza para ver mi QR"}
       </button>
     </div>
-  );
-}
-
-/** Brillo que barre la tarjeta, halo y retícula de puntos. */
-function CardDecor({ light = false }: { light?: boolean }) {
-  return (
-    <>
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl ${
-          light ? "bg-white/40" : "bg-lime/25"
-        }`}
-      />
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 [background-size:14px_14px] ${
-          light
-            ? "opacity-[0.12] [background-image:radial-gradient(hsl(var(--ink))_1px,transparent_1px)]"
-            : "opacity-[0.07] [background-image:radial-gradient(hsl(0_0%_100%)_1px,transparent_1px)]"
-        }`}
-      />
-      <div aria-hidden className="dc-sheen pointer-events-none absolute inset-0" />
-    </>
   );
 }

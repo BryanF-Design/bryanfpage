@@ -4,6 +4,11 @@ import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 
 import Link from "next/link";
 import { Pause, Play, Plus, Calculator, MoveHorizontal } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
+import { ProjectRing, type RingControl } from "@/components/three/project-ring";
+import { StudioFaq } from "@/components/sections/studio-faq";
+import { WorldPresence } from "@/components/sections/world-presence";
+import { ProjectStrip } from "./project-strip";
+import { projects } from "@/lib/projects";
 import { studioCopy } from "@/lib/i18n/studio";
 import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
@@ -73,6 +78,10 @@ const offers = [
   ],
 ];
 
+const previews = [
+  ...work,
+  ...projects.filter((p) => ["haften-lyart-vercel-app", "mixteca-web-vercel-app"].includes(p.slug)),
+];
 const PROJECT_MS = 5000;
 
 function Showcase() {
@@ -81,10 +90,11 @@ function Showcase() {
   const [dragging, setDragging] = useState(false);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const ring = useRef<RingControl>(null);
   const reduced = useReducedMotionPreference();
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
-  const current = work[active];
+  const current = previews[active];
   const still = paused || reduced;
   const autoplay = visible && !still && !dragging;
 
@@ -115,11 +125,19 @@ function Showcase() {
 
   useEffect(() => {
     if (!autoplay) return;
-    const timer = window.setTimeout(() => setActive((active + 1) % work.length), PROJECT_MS);
+    const timer = window.setTimeout(() => {
+      setActive((active + 1) % previews.length);
+      ring.current?.advance(1);
+    }, PROJECT_MS);
     return () => window.clearTimeout(timer);
   }, [autoplay, active]);
 
+  const change = (delta: number) => {
+    if (!still) ring.current?.advance(Math.sign(delta));
+    setActive((i) => (i + delta + previews.length) % previews.length);
+  };
   const tilt = (x = 0, y = 0) => {
+    ring.current?.tilt(x / 28, y / 22);
     stage.current?.style.setProperty("--yaw", x + "deg");
     stage.current?.style.setProperty("--pitch", y + "deg");
   };
@@ -133,9 +151,20 @@ function Showcase() {
       <div
         className={"bf-stage" + (still ? " bf-still" : "")}
         ref={stage}
-        aria-hidden="true"
+        role="button"
+        tabIndex={0}
+        aria-label={t.nav.proyectos + " · " + current.name}
+        aria-describedby="phone-instructions"
+        onKeyDown={(e) => {
+          if (![" ", "Enter", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+          e.preventDefault();
+          change(e.key === "ArrowLeft" ? -1 : 1);
+        }}
+        onClick={(e) => {
+          if (e.detail === 0) change(1);
+        }}
         onPointerDown={(e) => {
-          if (still || !e.isPrimary || e.button !== 0) return;
+          if (!e.isPrimary || e.button !== 0) return;
           setDragging(true);
           drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -156,26 +185,30 @@ function Showcase() {
         }}
         onPointerCancel={reset}
         onLostPointerCapture={reset}
-        onPointerUp={reset}
+        onPointerUp={(e) => {
+          const start = drag.current;
+          if (start && start.id === e.pointerId) {
+            const dx = e.clientX - start.x;
+            const dy = e.clientY - start.y;
+            if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) change(dx < 0 ? 1 : -1);
+            else if (Math.hypot(dx, dy) < 9) change(1);
+          }
+          reset();
+        }}
         onPointerLeave={() => {
           if (!drag.current) reset();
         }}
       >
-        <img
-          className="bf-orbit"
-          src="/img/brand/orbita.webp"
-          width="1000"
-          height="800"
-          alt=""
-          draggable={false}
-        />
+        <div className="bf-orbit">
+          <ProjectRing enabled={visible && !reduced} ref={ring} />
+        </div>
         <div className="bf-lift">
           <div className="bf-phone">
             {Array.from({ length: 15 }, (_, i) => (
               <i key={i} style={{ transform: "translateZ(" + (i - 15) + "px)" }} />
             ))}
             <div className="bf-glass">
-              {work.map((project, i) => (
+              {previews.map((project, i) => (
                 <img
                   key={project.slug}
                   src={shot(project.slug)}
@@ -193,12 +226,12 @@ function Showcase() {
       </div>
       <div className="bf-control">
         <div className="bf-tabs">
-          {work.map((project, i) => (
+          {previews.map((project, i) => (
             <button
               key={project.slug}
               aria-label={(locale === "es" ? "Mostrar " : "") + project.name}
               aria-pressed={active === i}
-              onClick={() => setActive(i)}
+              onClick={() => change(i - active)}
             >
               <img src={shot(project.slug)} alt="" width="39" height="84" />
               {autoplay && active === i && (
@@ -223,11 +256,9 @@ function Showcase() {
           </button>
         )}
       </div>
-      {!still && (
-        <span aria-hidden="true" className="bf-hint">
-          <MoveHorizontal size={17} /> {studioCopy[locale].drag}
-        </span>
-      )}
+      <span id="phone-instructions" className="bf-hint">
+        <MoveHorizontal size={17} aria-hidden /> {studioCopy[locale].drag}
+      </span>
     </div>
   );
 }
@@ -262,9 +293,9 @@ export function Estudio({ children }: { children: ReactNode }) {
                 <Calculator size={18} />
                 {copy.quote}
               </a>
-              <a className="bf-text" href="#casos">
+              <Link prefetch={false} className="bf-text" href="/casos">
                 {t.nav.verProyectos}
-              </a>
+              </Link>
             </div>
           </div>
           <Showcase />
@@ -286,6 +317,8 @@ export function Estudio({ children }: { children: ReactNode }) {
                 {es ? "Ver portafolio completo" : t.v2.cases.allCases}
               </Link>
             </div>
+            <ProjectStrip />
+            <p className="bf-over bf-subheading">{t.nav.casos}</p>
             <div data-fx="up" className="bf-split">
               <div className="bf-example" style={{ "--tone": current.color } as CSSProperties}>
                 <img className="bf-blur" src={shot(current.slug)} alt="" loading="lazy" />
@@ -381,6 +414,8 @@ export function Estudio({ children }: { children: ReactNode }) {
             <Link href="/conoceme" className="bf-text">
               {es ? "Conoce mi trabajo" : t.v2.about.cta}
             </Link>
+            <a href="#presencia" className="bf-text">{t.world.title}</a>
+            <Link href="/cv" className="bf-text">CV</Link>
           </div>
           <img
             src="/img/brand/bryan-hero.webp"
@@ -390,27 +425,10 @@ export function Estudio({ children }: { children: ReactNode }) {
             alt="Bryan Fernando López"
           />
         </section>
-        <div className="bf-paper">
-          <section data-fx="up" className="bf-faq bf-width bf-pad" id="faq">
-            <div>
-              <h2>{t.v2.faq.title}</h2>
-              <a className="bf-text" href="/contacto#faq">
-                {t.v2.faq.more}
-              </a>
-            </div>
-            <div>
-              {t.v2.faq.items.map((f) => (
-                <details key={f.q}>
-                  <summary>
-                    {f.q}
-                    <Plus size={21} aria-hidden="true" />
-                  </summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
+        <div className="bf-width bf-presence">
+          <WorldPresence />
         </div>
+        <StudioFaq />
         <section data-fx="up" className="bf-end bf-width bf-pad" id="contacto">
           <div>
             <p className="bf-over">

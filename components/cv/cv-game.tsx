@@ -133,7 +133,10 @@ export function CvGame() {
       /* storage bloqueado */
     }
     const fromHash = window.location.hash.replace("#", "") as LevelId;
-    if ((LEVELS as readonly string[]).includes(fromHash)) setLevel(fromHash);
+    if ((LEVELS as readonly string[]).includes(fromHash)) {
+      setLevel(fromHash);
+      setStarted(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -198,7 +201,7 @@ export function CvGame() {
       if (isTypingTarget(e.target)) return;
       if (!started) {
         if (e.key === "Enter" || e.key === " ") {
-          if ((e.target as HTMLElement)?.tagName === "BUTTON") return;
+          if ((e.target as HTMLElement)?.closest("a, button")) return;
           e.preventDefault();
           start();
         }

@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionOrbit } from "./section-orbit";
 import type { ReactNode } from "react";
 import { useLanguage } from "@/lib/i18n/context";
 
@@ -34,9 +35,7 @@ export function PageIntro({
         {aside ? (
           <div className="hero-in hero-in-up min-w-0">{aside}</div>
         ) : (
-          <div className="studio-intro-orbit" aria-hidden>
-            <img alt="" src="/img/brand/orbita.webp" width="1000" height="800" />
-          </div>
+          <SectionOrbit />
         )}
       </div>
     </section>

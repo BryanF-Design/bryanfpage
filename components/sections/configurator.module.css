@@ -21,7 +21,10 @@
 }
 
 .hero {
-  background: var(--black);
+  background:
+    url("/img/brand/trayectoria.svg") 100% center / min(60%, 860px) auto no-repeat,
+    radial-gradient(ellipse 42% 76% at 71% 70%, #303b22, transparent),
+    var(--black);
   color: var(--paper);
   overflow: clip;
   margin-bottom: clamp(2.75rem, 6vw, 6rem);

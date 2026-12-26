@@ -1,32 +1,48 @@
 import { CasosPage } from "@/components/pages/casos-page";
 import es from "@/lib/i18n/dictionaries/es";
-import { projects } from "@/lib/projects";
+import { projectCover, projects } from "@/lib/projects";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { SITE_URL } from "@/lib/seo/service-pages";
 
+const socialImage = {
+  url: `${SITE_URL}/img/brand/casos-social.jpg`,
+  width: 1200,
+  height: 630,
+  alt: "Portafolio de BryanF Design con los proyectos de Gemevi, Haften y Duraza",
+};
+
 export const metadata = createPageMetadata({
   path: "/casos",
-  title: "Casos de estudio de diseño web | BryanF Design",
+  title: "Portafolio web y casos de estudio | BryanF Design",
   description:
-    "Explora el buscador de color de Efficient Plasticolors, el portafolio de Koi Arquitectura y otros trabajos. Conoce cómo se resolvió cada proyecto.",
+    "Explora los proyectos de Gemevi, Duraza y Haften. Conoce las decisiones de diseño web detrás de Koi Arquitectura y Efficient Plasticolors.",
+  image: socialImage,
 });
 
-// Sólo los proyectos con un caso de estudio y un ancla propia en el HTML.
+// Las fichas abren el proyecto en el índice. Los casos completos tienen
+// anclas distintas donde se lee el problema, la decisión y el resultado.
+const highlights = projects.filter((project) => project.featured);
+const stories = Object.keys(es.projects.cases).flatMap((slug) =>
+  projects.filter((project) => project.slug === slug && !project.featured)
+);
+
 const caseStudies = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   url: `${SITE_URL}/casos`,
   name: es.projects.casesTitle,
+  image: socialImage.url,
   inLanguage: "es-MX",
   isPartOf: { "@id": `${SITE_URL}/#website` },
   publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntity: {
     "@type": "ItemList",
-    itemListElement: Object.keys(es.projects.cases).map((slug, index) => ({
+    itemListElement: [...highlights, ...stories].map((project, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: projects.find((project) => project.slug === slug)?.name,
-      url: `${SITE_URL}/casos#${slug}`,
+      name: project.name,
+      image: `${SITE_URL}${projectCover(project)}`,
+      url: `${SITE_URL}/casos#${project.featured ? "proyecto-" : ""}${project.slug}`,
     })),
   },
 };

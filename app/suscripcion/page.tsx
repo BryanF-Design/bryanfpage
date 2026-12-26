@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageIntro } from "@/components/pages/page-intro";
 import { SubPageShell } from "@/components/pages/sub-page-shell";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { WHATSAPP_URL } from "@/lib/seo/service-pages";
@@ -18,25 +19,25 @@ export default function Suscripcion() {
     "Hola, Bryan. Vi la publicación de Todo Digital. ¿Me confirmas si está disponible y qué incluye actualmente?";
   return (
     <SubPageShell>
-      <section className="studio-intro-panel panel-ink">
-        <p className="text-sm font-semibold uppercase tracking-widest text-lime">Servicio mensual</p>
-        <h1 className="mt-6 display-title text-5xl sm:text-7xl">¿Buscas Todo Digital?</h1>
-        <p className="mt-6 max-w-xl text-xl">
-          Cuéntame qué necesitas cada mes. Te confirmo la disponibilidad, el alcance y el precio actual
-          antes de que tomes una decisión.
-        </p>
-        <div className="mt-9 flex flex-wrap items-center gap-6">
-          <a
-            href={WHATSAPP_URL + "?text=" + encodeURIComponent(message)}
-            className="rounded-full bg-lime px-6 py-4 font-semibold text-ink"
-          >
-            Consultar por WhatsApp
-          </a>
-          <a href="/crear-web#configurador" className="font-semibold underline underline-offset-4">
-            Cotizar un proyecto web
-          </a>
-        </div>
-      </section>
+      <PageIntro
+        title="¿Buscas Todo Digital?"
+        accent="Todo Digital?"
+        eyebrow="Servicio mensual"
+        subtitle="Cuéntame qué necesitas cada mes. Te confirmo la disponibilidad, el alcance y el precio actual antes de que tomes una decisión."
+        aside={
+          <div className="flex flex-col items-start gap-6">
+            <a
+              href={WHATSAPP_URL + "?text=" + encodeURIComponent(message)}
+              className="rounded-full bg-lime px-6 py-4 font-semibold text-ink"
+            >
+              Consultar por WhatsApp
+            </a>
+            <a href="/crear-web#configurador" className="font-semibold underline underline-offset-4">
+              Cotizar un proyecto web
+            </a>
+          </div>
+        }
+      />
     </SubPageShell>
   );
 }

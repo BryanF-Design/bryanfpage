@@ -26,6 +26,7 @@ import { StatCounter } from "@/components/ui/stat-counter";
 import { MarqueeBand } from "@/components/sections/marquee-band";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { SiteHeader } from "@/components/sections/site-header";
+import { LuminaWidget } from "@/components/lumina-widget";
 import { LandingHeading, Orbit } from "@/components/seo/service-landing-page";
 import { SpanishPageLanguage } from "@/components/seo/spanish-page-language";
 import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
@@ -868,6 +869,7 @@ export function BarberOsPage() {
       </main>
 
       <SiteFooter spanishOnly />
+      <LuminaWidget spanishOnly />
     </>
   );
 }

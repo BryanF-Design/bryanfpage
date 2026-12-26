@@ -179,6 +179,8 @@ const es = {
       "mixteca-web-vercel-app": "Hortalizas y aromáticas de Puebla",
       "urban-flip-com": "Compra y venta de propiedades",
       "bioslaboratorios-com": "Laboratorio de análisis clínicos",
+      "gemevi-vercel-app": "Sitio web de Gemevi",
+      "duraza-vercel-app": "Sitio web de Duraza",
       "haften-lyart-vercel-app": "Expertos en HVAC/R y BMS",
       "sermaqro-com": "Renta y venta de maquinaria ligera",
     } as Record<string, string>,
@@ -234,8 +236,8 @@ const es = {
   world: {
     eyebrow: "Presencia",
     title: "Dónde he trabajado",
-    subtitle:
-      "He trabajado con clientes de México, España y Francia, en tres husos horarios distintos.",
+    subtitle: "He trabajado en Partum Design, Indusecc, Teleperformance y Herman Miller. Mis clientes están en México, España y Francia.",
+    experience: "Ver experiencia en mi CV",
     dragHint: "Arrastra el globo para girarlo",
     locations: {
       mexico: "México",
@@ -923,8 +925,8 @@ const es = {
     },
     casos: {
       eyebrow: "Casos de estudio",
-      title: "Casos de estudio completos",
-      subtitle: "El problema, la decisión de diseño y el resultado de cada proyecto, contado en detalle.",
+      title: "Proyectos y casos de estudio",
+      subtitle: "Explora los sitios, míralos en movimiento y descubre cómo resolví cada proyecto, desde el primer boceto hasta la entrega.",
     },
   },
 } as const;

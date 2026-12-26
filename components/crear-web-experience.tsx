@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { ArrowDown, ArrowLeft } from "lucide-react";
 
 import { SiteHeader } from "@/components/sections/site-header";
+import { LuminaWidget } from "@/components/lumina-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { Configurator } from "@/components/sections/configurator";
 import { useLanguage } from "@/lib/i18n/context";
@@ -14,10 +15,6 @@ import styles from "@/components/sections/configurator.module.css";
 
 const SiteFooter = dynamic(() =>
   import("@/components/sections/site-footer").then((m) => m.SiteFooter)
-);
-const LuminaChat = dynamic(
-  () => import("@/components/lumina-chat").then((m) => m.LuminaChat),
-  { ssr: false }
 );
 
 export function CrearWebExperience() {
@@ -35,7 +32,7 @@ export function CrearWebExperience() {
       <main id="main-content" tabIndex={-1} className={styles.page}>
         <section data-quote-hero aria-labelledby="crear-web-title" className={styles.hero}>
           <div className={styles.inner}>
-            <div className={styles.copy} data-fx="stagger">
+            <div className={styles.copy} suppressHydrationWarning data-fx="stagger">
               <p className={styles.kicker}>{eyebrow}</p>
               <h1 id="crear-web-title" className={styles.headline}>
                 {split > 0 ? (
@@ -83,7 +80,7 @@ export function CrearWebExperience() {
       </main>
 
       <SiteFooter />
-      <LuminaChat />
+      <LuminaWidget />
     </>
   );
 }

@@ -813,7 +813,7 @@
   }
   /* Al bajar en una pantalla táctil, deja libres los controles de la página. */
   @media (max-width: 1279px), (pointer: coarse) {
-    html.fab-tucked .fab-slot:not(:has([aria-expanded="true"])) {
+    html.fab-tucked .fab-slot:not(.fab-slot-lumina):not(:has([aria-expanded="true"])) {
       transform: translateY(16px) scale(0.92);
       opacity: 0;
       visibility: hidden;
@@ -824,36 +824,6 @@
         visibility 0s linear 240ms;
     }
   }
-  /* Teléfono, dentro del cotizador: Lumina comparte la fila de abajo con la
-     barra del total (`cfg-total-dock`, la pone el configurador) y se aparta
-     solo mientras se ven el resumen y los botones de pago. En tableta (una
-     columna con controles hasta el borde y sin barra del total) se aparta en
-     todo el cotizador; en escritorio se queda, compacto, sin tapar nada. */
-  @media (min-width: 640px) and (max-width: 1023px) {
-    html.fab-config .fab-slot-lumina:not(:has([aria-expanded="true"])) {
-      transform: translateY(16px) scale(0.92);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        transform 240ms var(--ease-out),
-        opacity 180ms linear,
-        visibility 0s linear 240ms;
-    }
-  }
-  @media (max-width: 639px) {
-    html.fab-config:not(.cfg-total-dock) .fab-slot-lumina {
-      transform: translateY(16px) scale(0.92);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition:
-        transform 240ms var(--ease-out),
-        opacity 180ms linear,
-        visibility 0s linear 240ms;
-    }
-  }
-
   /* Heredados del sistema anterior: sin efecto. */
   .px-shape,
   .px-free,
@@ -2274,6 +2244,21 @@ html.intro-seen .device-intro {
   box-shadow: 0 0 0 100vmax hsl(var(--ink));
   clip-path: inset(0 -100vmax);
 }
+.studio-intro-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -10% -14% -10% 30%;
+  background:
+    url("/img/brand/trayectoria.svg") center / cover no-repeat,
+    radial-gradient(ellipse 46% 55%, #39452777, transparent),
+    radial-gradient(#e8f2ce21 .7px, transparent .9px) 0 0/19px 19px;
+  mask-image: radial-gradient(ellipse 52% 62%, #000 30%, transparent 99%);
+}
+@media (max-width: 760px) {
+  .studio-intro-panel::before { inset: 34% -38% -20% -23%; opacity: .74; }
+}
 .studio-intro-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
@@ -2319,19 +2304,6 @@ html.intro-seen .device-intro {
   max-width: 32em;
   text-wrap: pretty;
 }
-.studio-intro-orbit { position: relative; height: 100%; }
-.studio-intro-orbit img {
-  position: absolute;
-  width: 100%;
-  height: 122%;
-  top: -11%;
-  object-fit: contain;
-  animation: studio-drift 8s ease-in-out alternate infinite;
-}
-@keyframes studio-drift {
-  from { transform: rotate(-6deg) translateY(2%); }
-  to { transform: rotate(9deg) translateY(-2%); }
-}
 .sheet-main .shadow-soft, .sheet-main .shadow-pop { box-shadow: none; }
 .sheet-main .panel { border-radius: var(--r-panel); }
 .sheet-main .display-title { word-spacing: .055em; }
@@ -2343,7 +2315,6 @@ html.intro-seen .device-intro {
 }
 @media (max-width: 1023px) {
   .studio-intro-grid { grid-template-columns: minmax(0,1fr); gap: 34px; }
-  .studio-intro-orbit { display: none; }
 }
 @media (max-width: 760px) {
   .studio-footer { width: 89%; }
@@ -2362,4 +2333,74 @@ html.intro-seen .device-intro {
 @media (max-width: 380px) {
   .sheet-main .studio-intro-panel .btn { padding-inline: 14px; }
   .studio-intro-grid h1 { font-size: 12vw; }
+}
+
+.studio-signature {
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  margin-top: clamp(25px, 4vw, 70px);
+  font: 740 clamp(39px, 6.8vw, 105px)/1 var(--font-display);
+  letter-spacing: -.03em;
+  color: #f5f5ee;
+}
+.studio-signature em {
+  color: hsl(var(--lime));
+  font: italic 400 1.05em/1 var(--font-serif);
+  letter-spacing: -.06em;
+}
+.studio-signature-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg,#f5f5ee40, #bafb3675);
+}
+.studio-signature img { width: clamp(68px, 12vw, 152px); }
+#site-footer {
+  background-image: radial-gradient(ellipse 55% 50% at 90% 100%, #bafb360c, transparent 100%);
+}
+@media (max-width: 480px) {
+  .studio-signature { font-size: 10.5vw; }
+}
+
+.project-ring { position: relative; display: block; width: 100%; aspect-ratio: 5 / 4; pointer-events: none; }
+.project-ring canvas, .project-ring img { width: 100%; height: 100%; position: absolute; inset: 0; }
+.project-ring canvas { opacity: 0; }
+.project-ring canvas[data-ready] { opacity: 1; }
+.project-ring canvas[data-ready] + img { visibility: hidden; }
+.studio-dial-links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(142px, 40%);
+  align-items: center;
+  gap: 3%;
+}
+.studio-dial-action { display: grid; place-items: center; position: relative; }
+.studio-dial-action .project-ring { width: 114%; }
+.studio-dial-action > span:last-child {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .2em;
+  font: 500 clamp(15px, 1.6vw, 28px)/1 var(--font-mono);
+}
+.studio-dial-action:hover { color: hsl(var(--lime)); }
+.studio-dial-links > div a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding-block: 12px;
+  border-bottom: 1px solid #ffffff30;
+  font-size: clamp(16px,1.2vw,20px);
+  font-weight: 550;
+  transition: color .22s, transform .22s;
+}
+.studio-dial-links > div a:first-child { border-top: 1px solid #ffffff30; }
+.studio-dial-links > div a[data-active=true] { color: hsl(var(--lime)); transform: translateX(-5px); }
+.studio-dial-links > div span { font: 500 11px/1 var(--font-mono); opacity: .75; }
+@media (max-width: 1023px) {
+  .studio-dial-links { grid-template-columns: minmax(0, 43%) minmax(0, 1fr); gap: 8%; max-width: 530px; }
+}
+@media (max-width: 480px) {
+  .studio-dial-links > div a { font-size: 15px; gap: 8px; }
+  .studio-dial-action > span:last-child svg { display: none; }
 }

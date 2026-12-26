@@ -137,3 +137,69 @@ export function createOrbit(canvas: HTMLCanvasElement) {
     },
   };
 }
+
+// La misma superficie acanalada de la entrada, esta vez ligada al avance
+// y al gesto de la persona. Solo se dibuja cuando cambia la pose o el tamaño.
+export function createSelectorRing(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
+  if (!gl) return;
+  const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true });
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(29, 1.25, .1, 30);
+  camera.position.z = 10;
+  const turn = { value: 0 };
+  const ring = new Mesh(new TorusGeometry(2.44, .50, 42, 256), new ShaderMaterial({
+    vertexShader: vertex, fragmentShader: ribbed, uniforms: { turn },
+  }));
+  scene.add(ring);
+  let frame = 0;
+  let x = 0, y = 0, step = 0;
+  let aimX = 0, aimY = 0, destination = 0;
+  let last = 0;
+  function draw(time: number) {
+    frame = 0;
+    const dt = Math.min(60, time - last);
+    last = time;
+    const ease = 1 - Math.exp(-dt / 97);
+    x += (aimX - x) * ease;
+    y += (aimY - y) * ease;
+    step += (destination - step) * ease;
+    const sweep = Math.max(-1, Math.min(1, (destination - step) * 2));
+    ring.rotation.set(-1.08 + y * .2 + sweep * .09, .09 + x * .27, .52 + x * .09 + sweep * .21, "ZXY");
+    turn.value = step * 8 + x * 2;
+    renderer.render(scene, camera);
+    canvas.dataset.ready = "";
+    if (Math.abs(x - aimX) + Math.abs(y - aimY) + Math.abs(destination - step) > .002) queue();
+  }
+  function queue() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  function resize() {
+    const width = Math.min(1000, Math.round(canvas.clientWidth * Math.min(1.7, devicePixelRatio)));
+    if (!width) return;
+    renderer.setSize(width, Math.round(width * .8), false);
+    queue();
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+  return {
+    tilt(dx: number, dy: number) {
+      aimX = Math.max(-1, Math.min(dx, 1));
+      aimY = Math.max(-1, Math.min(dy, 1));
+      queue();
+    },
+    advance(direction: number) {
+      destination += direction;
+      queue();
+    },
+    dispose() {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      delete canvas.dataset.ready;
+      ring.geometry.dispose();
+      ring.material.dispose();
+      renderer.dispose();
+    },
+  };
+}

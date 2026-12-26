@@ -67,8 +67,11 @@ async function run() {
   const map = await read("/sitemap.xml");
   const urls = Array.from(map.text.matchAll(/<loc>\s*(.*?)\s*<\/loc>/gi), m => m[1]);
   check(map.status === 200 && urls.length, "/sitemap.xml", "falta listado de URLs");
+  const modified = Array.from(map.text.matchAll(/<lastmod>(.*?)<\/lastmod>/g), m => Date.parse(m[1]));
+  check(modified.length === urls.length && modified.every(t => t <= Date.now()), "/sitemap.xml", "revisar fechas ausentes, inválidas o futuras");
   const listed = new Set();
   const images = new Set();
+  let homeQuestions;
   for (const loc of urls) {
     let parsed;
     try { parsed = new URL(loc); } catch { check(false, "/sitemap.xml", "URL mal formada"); continue; }
@@ -86,6 +89,12 @@ async function run() {
     const metas = head.match(/<meta\b[^>]*>/gi) ?? [];
     const directives = metas.filter((m) => /^(robots|googlebot)$/i.test(attr(m, "name"))).map((m) => attr(m, "content"));
     const blocked = /\b(noindex|none)\b/i.test([...directives, headers["x-robots-tag"]].join(","));
+    if (["/privacidad", "/terminos", "/gracias"].includes(path)) {
+      check(html.includes('id="bf-nav"') && html.includes('id="site-footer"'), path, "falta la navegación del estudio");
+      for (const href of ["/casos", "/contacto", "/conoceme", "/lumina", "/crear-web"]) {
+        check(html.includes('href="' + href + '"'), path, "falta el enlace a " + href);
+      }
+    }
     if (path === "/suscripcion") {
       check(blocked && !listed.has(location(path)),path,"la consulta temporal debe quedar fuera del índice");
       check(html.includes("https://wa.me/525663012505?text=") && html.includes("/crear-web#configurador"),path,"faltan contactos para Todo Digital");
@@ -169,6 +178,12 @@ async function run() {
     if (path === "/") check(types.has("WebSite") && types.has("Organization"), path, "falta WebSite u Organization");
     if (path === "/casos") {
       const entries = nodes.find(n => n?.["@type"] === "CollectionPage")?.mainEntity?.itemListElement ?? [];
+      for (const brand of ["Gemevi", "Duraza", "Haften"]) {
+        const entry = entries.find(e => e.name === brand);
+        check(entry?.url.startsWith(location("/casos#proyecto-")) && html.includes('id="' + entry.url.split("#")[1] + '"'), path, "falta la ficha de " + brand);
+        check(ds[0]?.includes(norm(brand)), path, "revisar descripción de " + brand);
+        if (entry?.image?.startsWith(site + "/img/")) images.add(new URL(entry.image).pathname);
+      }
       for (const slug of cases) {
         check(entries.some(e => e.name && e.url === location(path + "#" + slug)), path, "falta caso en JSON-LD " + slug);
       }
@@ -179,13 +194,19 @@ async function run() {
     }
     if (services.includes(path)) check(types.has("BreadcrumbList") && types.has("Service"), path, "faltan datos del servicio o migas de pan");
     if (path === "/" || path === "/contacto") {
-      check(types.has("FAQPage"), path, "falta el marcado FAQPage previsto en este diseño");
-      const faq = nodes.find(n => n?.["@type"] === "FAQPage");
-      const visible = plain(html);
-      for (const item of faq?.mainEntity ?? []) {
-        check(item.name && visible.includes(plain(item.name)), path, "pregunta del JSON-LD ausente del HTML");
+      const faqs = nodes.filter(n => n?.["@type"] === "FAQPage");
+      check(faqs.length === 1 && faqs[0].url === location(path), path, "revisar FAQPage y su URL");
+      const questions = faqs[0]?.mainEntity ?? [];
+      const section = html.match(/<section\b[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/i)?.[1] ?? "";
+      const rows = [...section.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/gi)];
+      check(rows.length >= 7 && rows.length === questions.length, path, "revisar número de preguntas disponibles sin JavaScript");
+      check(new Set(questions.map(q => norm(q.name))).size === questions.length, path, "preguntas repetidas");
+      for (const [i, question] of questions.entries()) {
+        const row = plain(rows[i]?.[1] ?? "");
+        check(row === plain(question.name + " " + question.acceptedAnswer?.text), path, "HTML y JSON-LD difieren en la pregunta " + (i + 1));
       }
-      check((html.match(/<summary\b/gi) ?? []).length >= 4, path, "revisar preguntas disponibles sin JavaScript");
+      if (path === "/") homeQuestions = JSON.stringify(questions);
+      else check(JSON.stringify(questions) === homeQuestions, path, "las preguntas no coinciden con las del inicio");
     }
   }
   const missing = await read("/prueba-estudio-ruta-inexistente");

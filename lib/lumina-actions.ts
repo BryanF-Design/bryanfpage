@@ -30,6 +30,7 @@ export const LUMINA_SECTIONS = {
   pago: "pago",
   lumina: "lumina",
   nosotros: "nosotros",
+  presencia: "presencia",
   faq: "faq",
 } as const;
 export type LuminaSection = keyof typeof LUMINA_SECTIONS;
@@ -63,9 +64,71 @@ export type LuminaAction =
 
 const PLAN_IDS = new Set(CONFIGURATOR_PLANS.map((p) => p.id));
 const MODULE_IDS = new Set(CONFIGURATOR_MODULES.map((m) => m.id));
-/** Solo los proyectos con captura: la ficha del chat la muestra. */
-const SHOWCASE = projects.filter((p) => p.shots !== false);
+/** Fichas con captura o portada propia. */
+const SHOWCASE = projects.filter((p) => p.shots !== false || p.cover);
 const SHOWCASE_SLUGS = new Set(SHOWCASE.map((p) => p.slug));
+
+/**
+ * Solo el texto escrito por el visitante puede iniciar un recorrido. La
+ * respuesta del modelo nunca se interpreta como una orden de navegación.
+ * Pagos, presupuestos y URLs externas no son destinos válidos aquí.
+ */
+export type RequestedDestination =
+  | { kind: "go"; section: "nosotros" | "presencia" | "servicios" | "precios" | "configurador" | "faq" }
+  | { kind: "page"; page: "casos" | "contacto" }
+  | { kind: "project"; slug: string };
+
+function normalized(text: string) {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!.,:;。？、]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+export function mentionedProjects(question: string) {
+  const words = ` ${normalized(question)} `;
+  return SHOWCASE.filter((project) => words.includes(` ${normalized(project.name)} `));
+}
+
+export function requestedDestination(question: string): RequestedDestination | null {
+  // Frases completas, no palabras sueltas. Una duda de precio, una negación
+  // o dos destinos en una misma frase deben dejar al visitante en el chat.
+  const words = normalized(question)
+    .replace(/^(?:(?:oye|hola|lumina|disculpa|por favor|porfa|hey|please) )+/, "")
+    .replace(/ (?:por favor|porfa|gracias|please)$/, "");
+  const subject = words.replace(/^(?:quisiera saber|quiero saber|me puedes decir|podrias decirme|dime|sabes) /, "");
+  if (/^(?:quien es (?:bryan(?: f| fernando(?: lopez)?)?|bryanf(?: design)?|el (?:dueno|fundador|disenador)(?: de bryanf(?: design)?)?)|quien esta detras de (?:bryanf(?: design)?|este sitio)|(?:cuentame|hablame) (?:mas )?(?:de|sobre) bryan|mas (?:de|sobre) bryan|who is bryan|qui est bryan|wer ist bryan|quem e (?:o )?bryan|bryanとは|bryan 是谁)$/.test(subject)) {
+    return { kind: "go", section: "nosotros" };
+  }
+  if (/^(?:donde|en que (?:paises|lugares|ciudades|empresas)) (?:ha|has|han|he) trabajado(?: bryan)?$|^where (?:has bryan|have you) worked$/.test(subject)) {
+    return { kind: "go", section: "presencia" };
+  }
+  if (/^(?:como (?:puedo )?(?:contactar|localizar|hablar con|comunicarme con)(?: a)? bryan|como (?:te |los )?contacto|quiero (?:hablar con|contactar a) bryan|how (?:can|do) i contact bryan)$/.test(subject)) {
+    return { kind: "page", page: "contacto" };
+  }
+  if (/^(?:que servicios (?:ofrecen?|ofreces|tienen?|tienes|dan|das)|cuales son (?:sus|tus|los) servicios|what services do you offer)$/.test(subject)) {
+    return { kind: "go", section: "precios" };
+  }
+  const projectQuestion = subject.match(/^que (?:es|(?:hiciste|hicieron) para) (.+)$/);
+  if (projectQuestion) {
+    const project = SHOWCASE.find((p) => normalized(p.name) === projectQuestion[1]);
+    if (project) return { kind: "project", slug: project.slug };
+  }
+  const request = words.match(/^(?:me puedes mostrar|podrias mostrarme|llevame al?|mandame al?|dirigeme al?|ir al?|quiero ir al?|quiero ver|ensename|muestrame|abre|ver|donde (?:esta|estan|puedo ver)|show me|take me to|open) (.+)$/);
+  if (!request) return null;
+  const target = request[1]
+    .replace(/^(?:la seccion de |el apartado de |apartado de )/, "")
+    .replace(/^(?:el|la|los|las|sus|tus|tu|su|the|your) /, "");
+  if (/^(?:bryan|sobre bryan|nosotros|quien es bryan|biografia de bryan|perfil de bryan)$/.test(target)) return { kind: "go", section: "nosotros" };
+  if (/^(?:presencia|mapa|mapa de clientes|donde (?:ha|has|han|he) trabajado(?: bryan)?|map)$/.test(target)) return { kind: "go", section: "presencia" };
+  if (/^(?:precios|planes|paquetes|servicios|pricing|prices|services)$/.test(target)) return { kind: "go", section: "precios" };
+  if (/^(?:servicios de entrada|tarjetas y firmas)$/.test(target)) return { kind: "go", section: "servicios" };
+  if (/^(?:cotizador|configurador|arma tu web|configurator)$/.test(target)) return { kind: "go", section: "configurador" };
+  if (/^(?:faq|preguntas frecuentes|ayuda|help)$/.test(target)) return { kind: "go", section: "faq" };
+  if (/^(?:contacto|contact|datos de contacto|contacto de bryan)$/.test(target)) return { kind: "page", page: "contacto" };
+  if (/^(?:casos(?: de estudio)?|portafolio|proyectos(?: de bryan| como el mio)?|trabajos|projects(?: like mine)?|portfolio)$/.test(target)) return { kind: "page", page: "casos" };
+  const projectName = target.replace(/^(?:proyecto|caso|sitio|pagina|web|ficha) (?:de )?/, "");
+  const project = SHOWCASE.find((p) => normalized(p.name) === projectName);
+  return project ? { kind: "project", slug: project.slug } : null;
+}
 
 const MARK = /\[\[\s*(ver|pagina|página|proyecto|cotizar|whatsapp)\s*(?::\s*([^\]]*?))?\s*\]\]/gi;
 
@@ -223,9 +286,9 @@ PRESUPUESTO Y NEGOCIACIÓN (eres vendedora: ayudas a cerrar, pero con honestidad
 export function actionsPrompt(section: string) {
   const list = SHOWCASE.map((p) => `${p.slug} — ${p.name} — ${p.desc || "sitio web"}`).join("\n");
   return `ACCIONES EN EL SITIO: al final de tu respuesta puedes añadir marcas; el sitio las convierte en botones (no las expliques ni las pongas a mitad del texto):
-- [[ver:SECCION]] lleva al usuario a una sección. SECCION: proyectos, casos, proceso, servicios (servicios de entrada con sus precios), precios (Landing, Sitio completo y Software con lo que incluyen), configurador (arma su web), pago (el paso de pago del configurador: tarjeta, Mercado Pago o SPEI), nosotros (quién es Bryan, en el inicio) o faq.
+- [[ver:SECCION]] lleva al usuario a una sección. SECCION: proyectos, casos, proceso, servicios (servicios de entrada con sus precios), precios (Landing, Sitio completo y Software con lo que incluyen), configurador (arma su web), pago (el paso de pago del configurador: tarjeta, Mercado Pago o SPEI), nosotros (quién es Bryan, en el inicio), presencia (mapa de países con clientes) o faq.
 - [[pagina:PAGINA]] lleva a otra página del sitio. PAGINA: conoceme (quién es Bryan, el fundador y dueño), casos (casos de estudio completos), contacto (canales y todas las preguntas frecuentes), barberias (sistema para barberías) o cotizador (/crear-web).
-- [[proyecto:SLUG]] muestra la ficha de un proyecto real con su captura (máx. 3, solo slugs de la lista).
+- [[proyecto:SLUG]] muestra la ficha de un proyecto real con su portada (máx. 3, solo slugs de la lista).
 - [[cotizar:PLAN|MODULOS|SECCIONES|MODO]] arma el cotizador en vivo frente al usuario. PLAN: landing (landing de una página), full (sitio a medida), update (actualización) o maintenance (mantenimiento). MODULOS: ecommerce, payments, maintenance separados por coma, o vacío. SECCIONES extra: 0 a 10. MODO (opcional): anticipo (paga 50 % hoy) o liquidacion (paga todo). Ej.: [[cotizar:full|ecommerce,payments|0]] o [[cotizar:full||0|anticipo]].
 - [[whatsapp]] botón para mandarle a Bryan por WhatsApp el resumen de esta conversación.
 Cuándo usarlas: si pregunta quién es Bryan, quién es el dueño o quién está detrás, contesta en una línea y usa [[ver:nosotros]] (y [[pagina:conoceme]] para su historia completa); si pregunta cuánto cuesta una landing, [[ver:precios]]; si pregunta cómo pagar o por Mercado Pago, [[ver:pago]]; si pide ejemplos de barberías, [[pagina:barberias]]; si dice "quiero mi página", [[cotizar:landing||0]] y [[whatsapp]]; si dice su giro o pide ejemplos, 1 a 3 [[proyecto:...]] parecidos (si no sabes su giro, pregúntalo); si da un presupuesto, quiere precio o armar su web, [[cotizar:...]] o [[ver:servicios]] con lo que cabe; si quiere hablar con alguien o ya está decidido, [[whatsapp]]; si busca algo del sitio, [[ver:...]] o [[pagina:...]].

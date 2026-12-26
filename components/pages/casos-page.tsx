@@ -19,7 +19,7 @@ export function CasosPage() {
   return (
     <SubPageShell>
       <PageIntro
-        accent="completos"
+        accent="casos de estudio"
         eyebrow={t.pages.casos.eyebrow}
         title={t.pages.casos.title}
         subtitle={t.pages.casos.subtitle}

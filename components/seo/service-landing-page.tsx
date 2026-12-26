@@ -16,6 +16,7 @@ import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { MarqueeBand } from "@/components/sections/marquee-band";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { SiteHeader } from "@/components/sections/site-header";
+import { LuminaWidget } from "@/components/lumina-widget";
 import { SpanishPageLanguage } from "@/components/seo/spanish-page-language";
 import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
 import { desktopShot, mobileShot, projects, tabletShot, type Project } from "@/lib/projects";
@@ -283,7 +284,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
                   </TrackedWhatsAppLink>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <Link href="/#casos">
+                  <Link href="/casos">
                     Ver proyectos
                     <ArrowRight aria-hidden className="h-4 w-4" />
                   </Link>
@@ -911,6 +912,7 @@ export function ServiceLandingPage({ page }: ServiceLandingPageProps) {
       </main>
 
       <SiteFooter spanishOnly />
+      <LuminaWidget spanishOnly />
     </>
   );
 }

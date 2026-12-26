@@ -16,6 +16,17 @@ import "./site-header.css";
 // Los anclajes conservan el desplazamiento nativo y los enlaces entre
 // páginas usan la transición compartida sin recargar el documento.
 function NavLink({ href, ...props }: React.ComponentProps<"a"> & { href: string }) {
+  const pathname = usePathname();
+  if (href === pathname) {
+    return <a href={href} {...props} onClick={(e) => {
+      props.onClick?.(e);
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (window.location.hash || window.location.search) history.replaceState(history.state, "", href);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+    }} />;
+  }
   if (href.startsWith("#")) return <a href={href} {...props} />;
   return <Link href={href} prefetch={false} {...props} />;
 }
@@ -87,9 +98,9 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   ));
   const links = (
     <>
-      <NavLink href={home ? "#nosotros" : "/conoceme"}>{home ? copy.studio : t.v2.nav.conoceme}</NavLink>
+      <NavLink href="/conoceme">{copy.studio}</NavLink>
       <NavLink href="/lumina">Lumina</NavLink>
-      <NavLink href={home ? "#contacto" : "/contacto"}>{t.nav.contacto}</NavLink>
+      <NavLink href="/contacto">{t.nav.contacto}</NavLink>
     </>
   );
 
@@ -98,7 +109,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
       <div className="studio-header-inner">
         {logo}
         <nav aria-label={t.footer.navLabel} className="studio-desktop">
-          <NavLink href={home ? "#casos" : "/casos"}>{t.nav.proyectos}</NavLink>
+          <NavLink href="/casos">{t.nav.proyectos}</NavLink>
           <div className="studio-services" ref={dropdown} onKeyDown={(e) => {
             if (e.key === "Escape") {
               setExpanded(false);
@@ -124,8 +135,9 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             </label>
           )}
           <TrackedWhatsAppLink href={contact} className="studio-contact" service="estudio_header">
-            <FaWhatsapp width={18} height={18} /> {copy.talk}
+            <FaWhatsapp width={18} height={18} /> <span>{copy.talk}</span>
           </TrackedWhatsAppLink>
+          <span className="studio-lumina-space" aria-hidden />
           <button className="bf-menu" aria-controls="bf-nav" aria-label={t.nav.menu} aria-expanded={open}
             onClick={() => {
               dialog.current?.querySelector("details")?.removeAttribute("open");
@@ -154,7 +166,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
             </button>
           </div>
           <nav aria-label={t.footer.navLabel}>
-            <NavLink href={home ? "#casos" : "/casos"}>{t.nav.proyectos}</NavLink>
+            <NavLink href="/casos">{t.nav.proyectos}</NavLink>
             <details>
               <summary>{t.nav.servicios}<ChevronDown aria-hidden /></summary>
               <div>{serviceLinks}</div>
@@ -163,9 +175,9 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </nav>
           <div className="studio-secondary">
             <NavLink href="/crear-web">{t.nav.armaTuWeb} <ArrowUpRight aria-hidden size={16} /></NavLink>
-            <NavLink href="/casos">{t.nav.casos}</NavLink>
-            <NavLink href="/conoceme">{t.nav.conoceme}</NavLink>
-            <NavLink href="/contacto">{t.nav.contacto} · {t.nav.faq}</NavLink>
+            <NavLink href={home ? "#presencia" : "/#presencia"}>{t.world.title}</NavLink>
+            <NavLink href="/cv">CV · Bryan F.</NavLink>
+            <NavLink href={home ? "#faq" : "/#faq"}>{t.v2.faq.title}</NavLink>
           </div>
         </div>
       </dialog>

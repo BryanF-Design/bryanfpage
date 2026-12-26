@@ -9,7 +9,6 @@ import { FaWhatsapp } from "@/components/ui/wa-icon";
 import { ChapterMark } from "@/components/sections/chapter-mark";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/context";
-import { useHomeHref } from "@/lib/use-home-href";
 import { cn } from "@/lib/utils";
 
 const WHATSAPP = "https://wa.me/525663012505";
@@ -81,7 +80,6 @@ function withAccent(text: string, accent: string, className: string): ReactNode 
  */
 export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
   const { t, locale } = useLanguage();
-  const processHref = useHomeHref("proceso");
   const { lead, rest } = splitTitle(t.about.title);
   // Instrument Serif no trae glifos CJK: en japonés y chino la cita va recta.
   const cjk = locale === "ja" || locale === "zh";
@@ -109,7 +107,7 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
         {/* Retrato: el panel arranca a la altura del cuello y la cabeza lo rebasa.
             En teléfono es una cabecera de perfil baja: Bryan más chico a la
             derecha y la ubicación en el recorte de la esquina izquierda. */}
-        <div data-fx="up" className="min-w-0 md:col-span-5 md:row-start-1">
+        <div suppressHydrationWarning data-fx="up" className="min-w-0 md:col-span-5 md:row-start-1">
           {/* La base se recorta al canto del panel: al subir con el scroll, el
               corte recto del recorte nunca asoma por debajo. */}
           <figure className="relative mx-auto max-w-[36rem] pt-5 [clip-path:inset(-50%_-50%_0_-50%)] md:max-w-none xl:pt-2">
@@ -173,7 +171,7 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
 
         {/* Relato */}
         <div
-          data-fx="up"
+          suppressHydrationWarning data-fx="up"
           style={fx(80)}
           className="min-w-0 md:col-span-12 md:row-start-2 xl:col-span-7 xl:col-start-6 xl:row-span-2 xl:row-start-1"
         >
@@ -255,7 +253,7 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 sm:h-14">
-                <Link href={processHref}>{t.about.ctaSecondary}</Link>
+                <Link href="#proceso">{t.about.ctaSecondary}</Link>
               </Button>
             </div>
           </div>
@@ -265,7 +263,7 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
             teléfono manda la proporción; desde tableta llena su celda, que
             nunca baja de 16rem y siempre es más ancha que alta. */}
         <div
-          data-fx="up"
+          suppressHydrationWarning data-fx="up"
           style={fx(140)}
           className="min-w-0 md:col-span-7 md:col-start-6 md:row-start-1 xl:col-span-5 xl:col-start-1 xl:row-start-2"
         >
@@ -299,7 +297,7 @@ export function MeetBryan({ chapter = 3 }: { chapter?: number } = {}) {
           teléfono son tarjetas menta en carrusel (la siguiente asoma por la
           orilla del panel): icono y título en una fila, el resto debajo y las
           etiquetas al pie, alineadas entre tarjetas. */}
-      <div data-fx="up" className="min-w-0">
+      <div suppressHydrationWarning data-fx="up" className="min-w-0">
         <div className="panel p-5 shadow-soft sm:p-8 lg:p-10">
           <h3
             id="bryan-principles-title"
