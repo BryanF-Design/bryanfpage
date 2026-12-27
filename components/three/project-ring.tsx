@@ -7,6 +7,12 @@ export type RingControl = {
   advance(direction: number): void;
 };
 
+// Mismo srcset y sizes en el preloader y en el escenario. Una sola descarga.
+export const OrbitImage = forwardRef<HTMLImageElement>(function OrbitImage(_, ref) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={ref} src="/img/brand/orbita.webp" srcSet="/img/brand/orbita-m.webp 820w, /img/brand/orbita.webp 1380w" sizes="(max-width: 820px) 100vw, (max-width: 1540px) 54vw, 780px" width="1380" height="1159" alt="" fetchPriority="high" draggable={false} />;
+});
+
 // La escultura se renderiza en Cycles al preparar el sitio. En el teléfono
 // sólo movemos dos capas con el compositor, sin cargar un motor WebGL.
 export const ProjectRing = forwardRef<RingControl, { enabled: boolean }>(
@@ -39,7 +45,7 @@ export const ProjectRing = forwardRef<RingControl, { enabled: boolean }>(
     }, [enabled]);
     return (
       <span ref={plate} className="project-ring" aria-hidden>
-        <img ref={arc} src="/img/brand/orbita.webp" srcSet="/img/brand/orbita-m.webp 820w, /img/brand/orbita.webp 1380w" sizes="(max-width: 820px) 100vw, (max-width: 1540px) 54vw, 780px" width="1380" height="1159" alt="" fetchPriority="high" draggable={false} />
+        <OrbitImage ref={arc} />
       </span>
     );
   }

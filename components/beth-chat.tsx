@@ -250,7 +250,12 @@ function guideReply(question: string, t: Dictionary, locale: Locale, destination
     .find(({ q }) => q.toLowerCase() === question.toLowerCase());
   const price = (plan: string) => mxn(planPrice(plan));
   let content: string;
-  if (service) {
+  if (page === "tarjeta") {
+    content = locale === "es"
+      ? "En la tarjeta digital de Bryan puedes guardar su contacto, compartir el código QR o escribirle por WhatsApp."
+      : t.entryServices.items.find(item => item.id === "tarjetaDigital")?.desc ?? t.nav.contacto;
+    actions.push({ kind: "page", page: "tarjeta" });
+  } else if (service) {
     const entry = ENTRY_SERVICE_PRICES.find(({ id }) => id === service.id);
     const amount = entry ? mxn(entry.price) : service.price;
     content = `<strong>${service.name}</strong><br>${service.desc}<br>${entry?.from ? t.entryServices.fromPrice(amount) : amount}`;

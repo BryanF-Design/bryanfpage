@@ -1,3 +1,4 @@
+import { CARD } from "@/lib/contact-card";
 import { projectCover, projects } from "@/lib/projects";
 
 import { STUDIO_IMAGE, STUDIO_THUMBNAIL } from "@/lib/seo/page-metadata";
@@ -7,6 +8,7 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 // Solo páginas canónicas e indexables. /gracias y /suscripcion tienen noindex.
 // Actualización de los datos estructurados del sitio y de las páginas legales.
 const SCHEMA_UPDATE = new Date("2026-12-27T20:35:00Z");
+const STUDIO_RELEASE = new Date("2026-12-27T21:07:00Z");
 
 // XML explícito para conservar las imágenes de cada caso de estudio.
 export const dynamic = "force-static";
@@ -21,7 +23,7 @@ type Page = {
 
 function entries(): Page[] {
   return [
-    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: SCHEMA_UPDATE, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url, SITE_URL + "/img/brand/monograma.webp", SITE_URL + "/img/brand/orbita.webp"], lastModified: STUDIO_RELEASE, changeFrequency: "weekly", priority: 1 },
     // Cotizador con URL propia: arma y paga tu web.
     {
       url: `${SITE_URL}/crear-web`,
@@ -54,11 +56,11 @@ function entries(): Page[] {
       lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/beth`,
       images: [SITE_URL + "/img/beth/v2/cutout/normal.webp"],
-      lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: STUDIO_RELEASE, changeFrequency: "monthly", priority: 0.7 },
     // La vista previa se comparte también por mensajería.
     {
       url: `${SITE_URL}/tarjeta`,
-      images: [SITE_URL + "/img/brand/bryan-tarjeta.jpg"],
+      images: [SITE_URL + "/img/brand/bryan-tarjeta.jpg", SITE_URL + CARD.photo.src],
       lastModified: SCHEMA_UPDATE,
       changeFrequency: "yearly",
       priority: 0.4,
@@ -79,7 +81,7 @@ export function GET() {
     <loc>${loc(url)}</loc>
     <lastmod>${lastModified.toISOString()}</lastmod>
     <changefreq>${changeFrequency}</changefreq>
-    <priority>${priority}</priority>${images.map(image => `
+    <priority>${priority}</priority>${Array.from(new Set(images)).map(image => `
     <image:image><image:loc>${loc(image)}</image:loc></image:image>`).join("")}
   </url>`);
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

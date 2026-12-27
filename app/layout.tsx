@@ -228,25 +228,47 @@ const fxBootstrap = `
   })();
 `;
 
-// La película 3D se puede reproducir desde el pie, sin retrasar la compra.
+// La primera entrada es breve. La firma del pie reproduce la versión larga.
+// El sitio sigue accesible si JS se bloquea o tarda en hidratar.
 const preloaderBootstrap = `
-  try {
-    var d = document.documentElement;
-    if (location.pathname === "/" && !location.hash && !d.classList.contains("a11y-reduce-motion") &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-        new URLSearchParams(location.search).get("intro") === "1") {
-      d.classList.add("studio-show");
-      var closeStudio = function() {
-        d.classList.remove("studio-show");
-        document.removeEventListener("click", skipStudio);
+  (function () {
+    try {
+      var root = document.documentElement;
+      var params = new URLSearchParams(location.search);
+      var replay = params.get("intro") === "1";
+      if (location.pathname !== "/" || location.hash || params.has("plan") ||
+          params.get("intro") === "0" || root.classList.contains("a11y-reduce-motion") ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!replay) {
+        if (navigator.connection && navigator.connection.saveData) return;
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type === "back_forward") return;
+        try { if (sessionStorage.getItem("bfd-intro-seen")) return; } catch (_) {}
+      }
+      var controller = new AbortController();
+      var options = { passive: true, signal: controller.signal };
+      var finish = function () {
+        root.classList.remove("studio-show", "studio-replay");
+        controller.abort();
+        clearTimeout(timeout);
       };
-      var skipStudio = function(e) {
-        if (e.target.closest && e.target.closest(".studio-skip")) closeStudio();
-      };
-      document.addEventListener("click", skipStudio);
-      setTimeout(closeStudio, 5200);
-    }
-  } catch (_) {}
+      window.addEventListener("studio:finish", finish, options);
+      window.addEventListener("pagehide", finish, options);
+      window.addEventListener("hashchange", finish, options);
+      window.addEventListener("wheel", finish, options);
+      window.addEventListener("touchmove", finish, options);
+      window.addEventListener("keydown", function (e) {
+        if (["Escape", "Enter", " ", "ArrowDown", "PageDown", "Tab"].includes(e.key)) finish();
+      }, options);
+      document.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest(".studio-entry")) finish();
+      }, options);
+      var timeout = setTimeout(finish, replay ? 4500 : 2700);
+      if (replay) root.classList.add("studio-replay");
+      root.classList.add("studio-show");
+      try { sessionStorage.setItem("bfd-intro-seen", "1"); } catch (_) {}
+    } catch (_) {}
+  })();
 `;
 
 export default function RootLayout({

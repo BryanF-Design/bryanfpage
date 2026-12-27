@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { advise, previousQuote, proposalTotal, readBudget } from "../lib/beth-advisor";
-import { isBethAction, quoteHref, type BethQuote } from "../lib/beth-actions";
+import { isBethAction, requestedDestination, quoteHref, type BethQuote } from "../lib/beth-actions";
 import { parseChat, requestHistory, redactContacts } from "../lib/beth-protocol";
 import { checkout } from "../lib/checkout";
 import { studioSeason } from "../lib/season";
@@ -130,4 +130,13 @@ test("Diferencia negocios, sitios, tarjetas y software sin prometer un precio fi
     { role: "assistant", actions: custom.actions },
   ]), undefined);
   assert.match(advise("Quiero software a medida, tengo $3000")!.content, /debajo/);
+});
+
+test("Beth abre la tarjeta por petición expresa y nunca inicia el pago", () => {
+  for (const request of ["Beth, muéstrame tu tarjeta digital", "Llévame a la tarjeta de Bryan", "Open the business card"]) {
+    assert.deepEqual(requestedDestination(request), { kind: "page", page: "tarjeta" });
+  }
+  for (const text of ["Quiero pagar con tarjeta", "Abre la tarjeta de crédito", "No quiero ver la tarjeta", "Abre tarjeta y precios", "Llévame al pago", "Abre https://example.com"]) {
+    assert.equal(requestedDestination(text), null);
+  }
 });

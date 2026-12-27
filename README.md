@@ -22,11 +22,12 @@ En otra terminal, ejecuta las pruebas de integración. Playwright necesita Chrom
 node scripts/comprobar-estudio.mjs 3200
 node scripts/comprobar-interacciones.mjs 3200
 node scripts/comprobar-beth.mjs 3200
+node scripts/comprobar-entrada.mjs 3200
 ```
 
 ## Experiencia
 
-- `/` presenta proyectos navegables y cotización. `/?intro=1` reproduce la secuencia WebGL. La nieve aparece en diciembre hasta el 6 de enero. El año entrante se aproxima desde el 26 de diciembre con horario de Ciudad de México.
+- `/` presenta proyectos navegables y cotización. El monograma se integra con el teléfono al abrir la portada por primera vez en la pestaña. `/?intro=1` reproduce la secuencia completa con WebGL y `/?intro=0` la omite. La tarjeta, los enlaces a secciones, el ahorro de datos y el movimiento reducido evitan la entrada automática. La nieve aparece en diciembre hasta el 6 de enero. El año entrante se aproxima desde el 26 de diciembre con horario de Ciudad de México.
 - `/tarjeta` usa los datos de `lib/contact-card.ts` para el contacto, los QR y la descarga de vCard. Google Wallet solo se ofrece si está configurado.
 - `/beth` conserva el chat en la pestaña. Las respuestas frecuentes y la negociación de alcance en español funcionan con el catálogo local. El cliente elige si abre el cotizador o comparte su resumen.
 - `lib/catalog.ts` y `lib/quote.ts` determinan precios y anticipos. `lib/checkout.ts` vuelve a calcular los importes en el servidor. Las llamadas al modelo nunca inician pagos.

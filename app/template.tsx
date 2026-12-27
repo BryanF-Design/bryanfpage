@@ -84,7 +84,8 @@ export default function Template({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event("studio:ready"));
     // Precarga la marca para que la primera transición ya la tenga lista.
     const mark = new window.Image();
-    mark.src = "/img/LOGOTIPO.png";
+    mark.fetchPriority = "low";
+    mark.src = "/img/brand/monograma.webp";
   }, []);
 
   return (
@@ -92,7 +93,7 @@ export default function Template({ children }: { children: ReactNode }) {
       {showCurtain && (
         <div aria-hidden className="page-curtain">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/img/LOGOTIPO.png" alt="" width={849} height={1016} className="page-curtain__mark" />
+          <img src="/img/brand/monograma.webp" alt="" width={640} height={640} className="page-curtain__mark" />
         </div>
       )}
       {children}

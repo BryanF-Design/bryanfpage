@@ -1503,7 +1503,7 @@ html.beth-fab-hidden .fab-slot-dock {
   z-index: 290;
   display: grid;
   place-items: center;
-  background: hsl(var(--lime));
+  background: linear-gradient(90deg, #bafb36 35%, var(--violet) 95%);
   pointer-events: none;
   animation: curtain-slide .51s cubic-bezier(.65,0,.22,1) .05s forwards;
 }
@@ -1511,19 +1511,19 @@ html.beth-fab-hidden .fab-slot-dock {
   content: "";
   position: absolute;
   inset: 0;
-  background: hsl(var(--ink));
+  background: radial-gradient(ellipse at 50% 62%, #231b39, var(--night) 69%);
   animation: curtain-lead .52s var(--ease-out) both;
 }
 .page-curtain__mark {
   position: relative;
-  width: clamp(46px, 5vw, 86px);
+  width: clamp(65px, 7vw, 112px);
   height: auto;
   animation: curtain-mark .36s var(--ease-out) forwards;
 }
 @keyframes curtain-slide {
   to { transform: translate3d(100%, 0, 0); visibility: hidden; }
 }
-@keyframes curtain-lead { to { transform: translateX(9%); } }
+@keyframes curtain-lead { to { transform: translateX(-9%); } }
 @keyframes curtain-mark { to { opacity: 0; transform: translateX(-30%); } }
 @media (prefers-reduced-motion: reduce) {
   .page-curtain {

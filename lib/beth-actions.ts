@@ -88,7 +88,7 @@ const SHOWCASE_SLUGS = new Set(SHOWCASE.map((p) => p.slug));
  */
 export type RequestedDestination =
   | { kind: "go"; section: Exclude<BethSection, "pago" | "proyectos" | "casos" | "beth"> }
-  | { kind: "page"; page: "casos" | "contacto" }
+  | { kind: "page"; page: "casos" | "contacto" | "tarjeta" }
   | { kind: "project"; slug: string };
 
 function normalized(text: string) {
@@ -131,7 +131,7 @@ export function requestedDestination(question: string): RequestedDestination | n
     const project = SHOWCASE.find((p) => normalized(p.name) === projectQuestion[1]);
     if (project) return { kind: "project", slug: project.slug };
   }
-  const request = words.match(/^(?:me puedes mostrar|podrias mostrarme|llevame al?|mandame al?|dirigeme al?|ir al?|quiero ir al?|quiero ver|ensename|muestrame|abre|ver|donde (?:esta|estan|puedo ver)|show me|take me to|open) (.+)$/);
+  const request = words.match(/^(?:me puedes mostrar|podrias mostrarme|puedes mostrarme|puedes llevarme al?|llevame al?|mandame al?|dirigeme al?|ir al?|quiero ir al?|quiero ver|ensename|muestrame|abre|ver|donde (?:esta|estan|puedo ver)|show me|take me to|open) (.+)$/);
   if (!request) return null;
   const target = request[1]
     .replace(/^(?:la seccion de |el apartado de |apartado de )/, "")
@@ -144,6 +144,9 @@ export function requestedDestination(question: string): RequestedDestination | n
   if (/^(?:servicios de entrada|tarjetas y firmas)$/.test(target)) return { kind: "go", section: "servicios" };
   if (/^(?:cotizador|configurador|arma tu web|configurator)$/.test(target)) return { kind: "go", section: "configurador" };
   if (/^(?:faq|preguntas frecuentes|ayuda|help)$/.test(target)) return { kind: "go", section: "faq" };
+  if (/^(?:tarjeta(?: digital| de presentacion)?(?: de bryan(?: f)?)?|business card|bryan['’]s (?:digital |business )?card)$/.test(target)) {
+    return { kind: "page", page: "tarjeta" };
+  }
   if (/^(?:contacto|contact|datos de contacto|contacto de bryan)$/.test(target)) return { kind: "page", page: "contacto" };
   if (/^(?:casos(?: de estudio)?|portafolio|proyectos(?: de bryan| como el mio)?|trabajos|projects(?: like mine)?|portfolio)$/.test(target)) return { kind: "page", page: "casos" };
   const projectName = target.replace(/^(?:proyecto|caso|sitio|pagina|web|ficha) (?:de )?/, "");
