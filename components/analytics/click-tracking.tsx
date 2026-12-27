@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { trackEvent } from "@/lib/analytics";
+import { CARD } from "@/lib/contact-card";
 
 /** Sección donde ocurrió el clic: el id más cercano o el landmark. */
 function locationOf(el: Element) {
@@ -16,8 +17,16 @@ function labelOf(el: HTMLElement) {
   return (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
 }
 
-/** Enlaces internos que cuentan como CTA: cotizador, contacto y pago. */
-const CTA_HREF = /#precios|#configurador|\/crear-web|\/contacto(?:$|[#?])/;
+/** Compartir la tarjeta, ejercer derechos ARCO y enviar un comprobante no son prospectos. */
+function contactMethod(link: HTMLAnchorElement) {
+  if (link.closest("#bank-transfer-details")) return;
+  if (link.protocol === "tel:" && link.pathname === CARD.phone) return "phone";
+  if (link.protocol === "mailto:" && link.pathname.toLowerCase() === CARD.email) {
+    const subject = new URLSearchParams(link.search).get("subject");
+    if (subject !== "Derechos ARCO") return "email";
+  }
+  if (link.origin + link.pathname.replace(/\/$/, "") === CARD.whatsapp) return "whatsapp";
+}
 
 /**
  * Un solo listener delegado mide las conversiones de todo el sitio, sin
@@ -47,18 +56,23 @@ export function ClickTracking() {
       const link = target?.closest<HTMLAnchorElement>("a[href]");
       if (!link) return;
 
-      const href = link.getAttribute("href") || "";
       const location = locationOf(link);
-      const service = link.dataset.trackService;
+      const method = contactMethod(link);
+      if (method) {
+        trackEvent("generate_lead", { method, location, service: link.dataset.trackService });
+        return;
+      }
 
-      if (/wa\.me|whatsapp\.com/i.test(href)) {
-        trackEvent("generate_lead", { method: "whatsapp", location, service });
-      } else if (href.startsWith("mailto:")) {
-        trackEvent("generate_lead", { method: "email", location });
-      } else if (href.startsWith("tel:")) {
-        trackEvent("generate_lead", { method: "phone", location });
-      } else if (CTA_HREF.test(href) || link.hasAttribute("data-track-cta")) {
-        trackEvent("cta_click", { cta_text: labelOf(link), cta_href: href, location });
+      // Solo se envían rutas internas y anclas conocidas, sin los datos de la cotización.
+      const internal = link.origin === window.location.origin;
+      const section = link.hash === "#precios" || link.hash === "#configurador" ? link.hash : "";
+      const isCta = internal && (section !== "" || /^\/(crear-web|contacto)\/?$/.test(link.pathname));
+      if (isCta || link.hasAttribute("data-track-cta")) {
+        trackEvent("cta_click", {
+          cta_text: labelOf(link),
+          cta_href: internal ? link.pathname + section : undefined,
+          location,
+        });
       }
     }
 

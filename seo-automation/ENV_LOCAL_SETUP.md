@@ -6,16 +6,16 @@ Este archivo explica que variables necesita la automatizacion SEO, para que sirv
 
 El acceso real a Google quedo configurado con OAuth local porque Google Cloud bloqueo la creacion de llaves JSON de service account mediante la politica de organizacion `iam.disableServiceAccountKeyCreation`.
 
-El archivo `.env.local` de esta maquina ya contiene los secretos OAuth necesarios y esta ignorado por Git. No pegues su contenido en prompts, issues, commits, screenshots ni reportes.
+Los secretos OAuth dependen de cada entorno y van en `.env.local`, ignorado por Git. No pegues su contenido en prompts, issues, commits, screenshots ni reportes.
 
 ## Variables minimas para correr auditoria local
 
 ```env
-SITE_URL=https://www.bryanfdesign.com.mx
-NEXT_PUBLIC_SITE_URL=https://www.bryanfdesign.com.mx
+SITE_URL=https://www.bryanfdesign.com
+NEXT_PUBLIC_SITE_URL=https://www.bryanfdesign.com
 NEXT_PUBLIC_GA_ID=G-4GLGP6X573
 WHATSAPP_NUMBER=525663012505
-GSC_SITE_URL=sc-domain:bryanfdesign.com.mx
+GSC_SITE_URL=sc-domain:bryanfdesign.com
 GA4_PROPERTY_ID=504755650
 SEO_REPORT_EMAIL=bryanf@bryanfdesign.com.mx
 
@@ -37,11 +37,11 @@ ANTHROPIC_API_KEY=
 
 | Variable | Obligatoria | De donde sale | Uso |
 | --- | --- | --- | --- |
-| `SITE_URL` | Si | Dominio canonico elegido para produccion. Ahora el repo usa `https://www.bryanfdesign.com.mx`. | Canonicals, sitemap, robots y reportes. |
+| `SITE_URL` | Si | Dominio canonico elegido para produccion. Ahora el repo usa `https://www.bryanfdesign.com`. | Canonicals, sitemap, robots y reportes. |
 | `NEXT_PUBLIC_SITE_URL` | Recomendada | Mismo dominio canonico que `SITE_URL`. | Codigo frontend que necesite URL publica. |
-| `NEXT_PUBLIC_GA_ID` | Recomendada | GA4 > Admin > Data streams > Web stream > Measurement ID. Para BryanF: `G-4GLGP6X573`. | Carga la etiqueta Google Analytics en el sitio. |
+| `NEXT_PUBLIC_GA_ID` | Recomendada | GA4 > Admin > Data streams > Web stream > Measurement ID. Para BryanF: `G-4GLGP6X573`. | Referencia para comprobar el ID definido en `lib/analytics.ts` y en el HTML estático. |
 | `WHATSAPP_NUMBER` | Recomendada | Numero comercial en formato internacional sin `+`. Para BryanF: `525663012505`. | CTAs medibles y mensajes de contacto. |
-| `GSC_SITE_URL` | Para datos GSC | Google Search Console > propiedad del dominio. Para BryanF: `sc-domain:bryanfdesign.com.mx`. | Consultar queries, paginas, clicks, impresiones, CTR y posicion. |
+| `GSC_SITE_URL` | Para datos GSC | Google Search Console > propiedad del dominio. Para BryanF: `sc-domain:bryanfdesign.com`. | Consultar queries, paginas, clicks, impresiones, CTR y posicion. |
 | `GA4_PROPERTY_ID` | Para datos GA4 | Google Analytics > Admin > Property details. Para BryanF: `504755650`. | Consultar landing pages, sesiones, engagement y conversiones/key events. |
 | `SEO_REPORT_EMAIL` | Opcional | Correo destino de reportes. Para BryanF: `bryanf@bryanfdesign.com.mx`. | Envio de reportes si luego se conecta email. |
 | `GOOGLE_AUTH_MODE` | Para datos Google | Valor local: `oauth`. | Indica que se usa OAuth local y no service account. |

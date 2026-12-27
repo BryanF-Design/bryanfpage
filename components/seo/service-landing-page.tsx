@@ -27,13 +27,7 @@ function buildServiceSchema(page: ServicePage) {
       "@type": "Country",
       name: "México",
     },
-    provider: {
-      "@type": "ProfessionalService",
-      "@id": `${SITE_URL}/#organization`,
-      name: BRAND_NAME,
-      url: SITE_URL,
-      image: `${SITE_URL}/img/logotipo-blanco.png`,
-    },
+    provider: { "@id": `${SITE_URL}/#organization` },
     url,
   };
 }

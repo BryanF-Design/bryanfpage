@@ -26,14 +26,18 @@ Resumen sin secretos de la configuracion usada por la automatizacion SEO.
 
 The OAuth client secret and refresh token are stored only in `.env.local`.
 
-## Search Console
+## Sitio actual
+
+La propiedad de Search Console es `sc-domain:bryanfdesign.com`. El sitio canónico y el sitemap utilizan `https://www.bryanfdesign.com/`. La etiqueta pública es `G-4GLGP6X573`. Para comprobar la medición del sitio principal hay que filtrar por el host exacto. La verificación de julio que sigue es histórica y corresponde al dominio anterior.
+
+## Search Console (julio de 2026)
 
 - Property: `sc-domain:bryanfdesign.com.mx`
 - Validation date: `2026-07-07`
 - API status: `200`
 - Permission detected: `siteOwner`
 
-## GA4
+## GA4 (julio de 2026)
 
 - Account/property label seen in Analytics: BryanF Design / `bryanfdesign.com.mx`
 - GA4 property ID: `504755650`

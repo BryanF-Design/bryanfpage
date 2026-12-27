@@ -30,7 +30,8 @@ const personJsonLd = {
   name: CARD.fullName,
   jobTitle: CARD.role,
   image: `${CARD.website}${CARD.photo.src}`,
-  url: CARD.cardUrl,
+  url: `${CARD.website}/conoceme`,
+  mainEntityOfPage: CARD.cardUrl,
   email: `mailto:${CARD.email}`,
   telephone: CARD.phone,
   worksFor: { "@id": `${CARD.website}/#organization` },
@@ -40,7 +41,7 @@ const personJsonLd = {
     addressRegion: CARD.region,
     addressCountry: "MX",
   },
-  sameAs: Object.values(CARD.social),
+  sameAs: [CARD.social.linkedin],
 };
 
 export default async function TarjetaPage() {

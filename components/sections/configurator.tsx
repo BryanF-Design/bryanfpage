@@ -494,10 +494,13 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       }
       const url = data.checkoutUrl || data.initPoint;
       if (url) {
+        // Mercado Pago puede convertir una cotización en USD a MXN.
+        const amount = Number(data.amount) || payableNow;
+        const chargedCurrency = (data.currency as Currency) || currency;
         trackEvent("begin_checkout", {
           payment_provider: label,
-          value: payableNowMxn,
-          currency,
+          value: amount,
+          currency: chargedCurrency,
         });
         // Se conserva la referencia a la pestaña (sin `noopener`, que la
         // devolvía nula) para saber cuándo se cierra; `opener` se corta a mano.
@@ -516,8 +519,8 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
           label,
           url,
           ref: String(data.sessionId || data.externalReference || ""),
-          amount: Number(data.amount) || payableNow,
-          currency: (data.currency as Currency) || currency,
+          amount,
+          currency: chargedCurrency,
           phase: win ? "open" : "blocked",
         });
       } else {
@@ -955,10 +958,13 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                     </span>
                   </p>
                   {checkout.phase === "blocked" ? (
-                    <Button asChild size="sm" className="self-start">
-                      <a href={checkout.url} target="_blank" rel="noopener noreferrer">
-                        {t.configurator.openPayment}
-                      </a>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="self-start"
+                      onClick={() => window.open(checkout.url, "_blank", "noopener,noreferrer")}
+                    >
+                      {t.configurator.openPayment}
                     </Button>
                   ) : checkout.phase !== "paid" && checkout.phase !== "checking" ? (
                     <div className="flex flex-wrap gap-2">
@@ -1031,7 +1037,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                           trackEvent("begin_checkout", {
                             payment_provider: "bank_transfer",
                             value: payableNowMxn,
-                            currency,
+                            currency: "MXN",
                           })
                         }
                       >
@@ -1111,6 +1117,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                 {emailOpen && (
                   <form
                     id="quote-email-form"
+                    data-clarity-mask="true"
                     noValidate
                     onSubmit={(e) => {
                       e.preventDefault();

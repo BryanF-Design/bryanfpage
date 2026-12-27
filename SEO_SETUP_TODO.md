@@ -9,19 +9,19 @@
 - Completado: canonicalización del host apex hacia `www` con redirect permanente 308 en middleware.
 - Completado: schema de organización con `@id` estable y schema de servicio enlazado a esa entidad.
 - Completado: eventos GA4 para leads de WhatsApp y comienzo de checkout, sin exponer datos personales.
-- Pendiente externo: desplegar estos cambios y enviar el sitemap desde Search Console; solicitar indexación de las seis landings después del despliegue.
+- Al publicar, revisar en Search Console la fecha de descarga de `https://www.bryanfdesign.com/sitemap.xml` y la URL canónica elegida por Google para cada landing.
 - Pendiente editorial: sustituir referencias de portafolio por casos enlazables únicamente cuando exista evidencia y autorización.
 
-## Estado de credenciales
+## Configuración de referencia
 
-- Completado: `SITE_URL=https://www.bryanfdesign.com.mx`.
-- Completado: `NEXT_PUBLIC_SITE_URL=https://www.bryanfdesign.com.mx`.
+- Completado: `SITE_URL=https://www.bryanfdesign.com`.
+- Completado: `NEXT_PUBLIC_SITE_URL=https://www.bryanfdesign.com`.
 - Completado: `NEXT_PUBLIC_GA_ID=G-4GLGP6X573`.
 - Completado: `WHATSAPP_NUMBER=525663012505`.
 - Completado: `SEO_REPORT_EMAIL=bryanf@bryanfdesign.com.mx`.
-- Completado: `GSC_SITE_URL=sc-domain:bryanfdesign.com.mx`.
+- Completado: `GSC_SITE_URL=sc-domain:bryanfdesign.com`.
 - Completado: `GA4_PROPERTY_ID=504755650`.
-- Completado local: OAuth de Google para GSC/GA4 en `.env.local`.
+- El acceso por OAuth a GSC y GA4 depende del archivo local `.env.local` de cada entorno.
 - No usar por ahora: `GOOGLE_CLIENT_EMAIL` + `GOOGLE_PRIVATE_KEY`. La organizacion de Google Cloud bloqueo la creacion de llaves JSON con la politica `iam.disableServiceAccountKeyCreation`.
 - Opcional pendiente: `ANTHROPIC_API_KEY`, solo si luego se decide usar una API externa para briefs.
 
@@ -34,9 +34,9 @@ Guia detallada: `seo-automation/ENV_LOCAL_SETUP.md`.
 - GA4 Data API: `properties/504755650:runReport` respondio `200` con dimensiones y metricas solicitadas.
 - No se documentan valores de clicks, sesiones, posiciones ni conversiones aqui para evitar mezclar diagnostico tecnico con metricas de negocio.
 
-## Decisiones pendientes
+## Dominio y decisiones pendientes
 
-- Confirmar dominio canonico final: `www.bryanfdesign.com.mx` queda como default tecnico actual.
+- La URL canónica es `https://www.bryanfdesign.com/`. El dominio sin www redirige con HTTP 308.
 - Confirmar si las nuevas paginas comerciales se publican tal cual o pasan por revision editorial.
 - Definir si la automatizacion semanal debe crear cambios directos en el repo local o solo reportes cuando el sitio ya este estable.
 - Confirmar si se crean paginas verticales por industria en una siguiente iteracion.
@@ -44,8 +44,7 @@ Guia detallada: `seo-automation/ENV_LOCAL_SETUP.md`.
 ## Tareas tecnicas siguientes
 
 - Completado: agregar script real de validacion OAuth GSC/GA4 (`npm run seo:google-smoke`).
-- Agregar script real para validar metadata de rutas comerciales.
-- Agregar script de revision de links internos y sitemap.
+- Ejecutar `node scripts/comprobar-estudio.mjs 3000` con la web local activa para validar metadatos, enlaces, etiquetas de Google y sitemap.
 - Agregar script de salida markdown segura usando datos GSC/GA4 validados.
 - Crear templates editables para casos de estudio sin inventar metricas.
 - Completado: ignorar `*.tsbuildinfo` para evitar artefactos locales de TypeScript.

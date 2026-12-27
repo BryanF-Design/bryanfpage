@@ -1258,12 +1258,16 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
           return (
             <a
               key="whatsapp"
-              href={whatsappHref()}
+              href={`https://wa.me/${STUDIO_FACTS.whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
+              onClick={(event) => {
+                // La medición automática de enlaces salientes puede leer el href.
+                // Adjuntar la conversación solo al abrir WhatsApp.
+                event.preventDefault();
                 cancelAutoNav();
                 trackEvent("lumina_action", { action: "whatsapp" });
+                window.open(whatsappHref(), "_blank", "noopener,noreferrer");
               }}
               className={cn(pill, "self-start bg-lime text-ink hover:bg-white hover:ring-1 hover:ring-ink/10")}
             >
@@ -1351,6 +1355,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
             <div
               ref={scrollRef}
               role="log"
+              data-clarity-mask="true"
               aria-label={t.lumina.name}
               aria-live="polite"
               aria-relevant="additions"
@@ -1455,6 +1460,7 @@ export function LuminaChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
 
             {/* Caja de texto en píldora + botón redondo lima. */}
             <form
+              data-clarity-mask="true"
               onSubmit={(e) => {
                 e.preventDefault();
                 send(input);

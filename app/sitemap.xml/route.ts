@@ -5,9 +5,8 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 
 // Fechas de cambios de contenido, independientes de la fecha de la petición.
 // Solo páginas canónicas e indexables. /gracias y /suscripcion tienen noindex.
-const STUDIO_PASS = new Date("2026-12-26T08:53:23Z");
-const HOME_UPDATE = new Date("2026-12-27T05:51:05Z");
-const PROFILE_UPDATE = new Date("2026-12-27T06:07:49Z");
+// Actualización de los datos estructurados del sitio y de las páginas legales.
+const SCHEMA_UPDATE = new Date("2026-12-27T06:21:00Z");
 
 // Next 14 omite las etiquetas image:loc en el generador de MetadataRoute.
 export const dynamic = "force-static";
@@ -22,50 +21,50 @@ type Page = {
 
 function entries(): Page[] {
   return [
-    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: HOME_UPDATE, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: SCHEMA_UPDATE, changeFrequency: "weekly", priority: 1 },
     // Cotizador con URL propia: arma y paga tu web.
     {
       url: `${SITE_URL}/crear-web`,
-      lastModified: STUDIO_PASS,
+      lastModified: SCHEMA_UPDATE,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     // Landings de servicio (lib/seo/service-pages.ts).
     ...servicePages.map((page) => ({
       url: `${SITE_URL}/${page.slug}`,
-      lastModified: STUDIO_PASS,
+      lastModified: SCHEMA_UPDATE,
       changeFrequency: "monthly" as const,
       priority: page.priority,
     })),
     // Barber OS: sistema de reservas y lealtad para barberías.
     {
       url: `${SITE_URL}/sistema-para-barberias`,
-      lastModified: STUDIO_PASS,
+      lastModified: SCHEMA_UPDATE,
       changeFrequency: "monthly",
       priority: 0.85,
     },
     // Páginas que salieron del inicio: contacto (con todas las preguntas
     // frecuentes), casos completos, Bryan y Lumina.
-    { url: `${SITE_URL}/contacto`, lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/contacto`, lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/casos`,
       images: [...projects.map((project) => SITE_URL + projectCover(project)), SITE_URL + "/img/cv/shots/cortmart.webp"],
-      lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/conoceme`,
       images: ["/img/brand/bryan-cutout.webp", "/img/me/about-photo.png", "/img/brand/globe.webp"].map(path => SITE_URL + path),
-      lastModified: PROFILE_UPDATE, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/lumina`,
       images: [SITE_URL + "/img/lumina/v2/cutout/normal.webp"],
-      lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     // Tarjeta digital: fuera de la navegación, se comparte por QR o enlace.
     {
       url: `${SITE_URL}/tarjeta`,
-      lastModified: STUDIO_PASS,
+      lastModified: SCHEMA_UPDATE,
       changeFrequency: "yearly",
       priority: 0.4,
     },
     // Legales (HTML estático servido en /privacidad y /terminos).
-    { url: `${SITE_URL}/privacidad`, lastModified: STUDIO_PASS, changeFrequency: "yearly", priority: 0.3 },
-    { url: `${SITE_URL}/terminos`, lastModified: STUDIO_PASS, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/privacidad`, lastModified: SCHEMA_UPDATE, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${SITE_URL}/terminos`, lastModified: SCHEMA_UPDATE, changeFrequency: "yearly", priority: 0.3 },
   ];
 }
 

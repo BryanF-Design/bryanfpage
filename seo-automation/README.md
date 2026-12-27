@@ -1,6 +1,6 @@
 # BryanF SEO Automation
 
-Sistema operativo para continuar SEO organico de bryanfdesign.com.mx sin inventar metricas ni crear contenido masivo.
+Auditorías de Google para [BryanF Design](https://www.bryanfdesign.com).
 
 ## Que contiene
 
@@ -24,8 +24,8 @@ Sistema operativo para continuar SEO organico de bryanfdesign.com.mx sin inventa
 
 ## Estado Google
 
-- Search Console: conectado por OAuth local.
-- GA4: conectado por OAuth local.
+- Search Console usa la propiedad de dominio `sc-domain:bryanfdesign.com`. Los informes solo incluyen las páginas de `https://www.bryanfdesign.com/`.
+- GA4 usa la etiqueta `G-4GLGP6X573`. El diagnóstico cuenta eventos `page_view` del host exacto durante los siete días completos anteriores.
 - Service account: creada, pero las llaves JSON estan bloqueadas por politica de organizacion.
 - Tarea Codex: activa y configurada para correr localmente los lunes a las 9:00 AM.
 
@@ -35,7 +35,7 @@ Sistema operativo para continuar SEO organico de bryanfdesign.com.mx sin inventa
 npm run seo:google-smoke
 ```
 
-El comando lee `.env.local`, renueva el token OAuth y hace consultas pequenas de solo lectura a Search Console y GA4. La salida no imprime secretos.
+El comando requiere OAuth local y solo consulta datos. Comprueba el acceso, la propiedad, el sitemap enviado y las métricas del sitio. Un error de acceso, un sitemap ausente o con errores producen un código de salida distinto de cero. `ok` describe las consultas. Comprueba también `sitemap.pending`, la última descarga y `trafficObserved`. Cero visitas no implica un error de acceso. La inspección individual de URLs en Search Console confirma la indexación.
 
 ## Reglas
 

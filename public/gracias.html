@@ -32,17 +32,34 @@
   <link rel="stylesheet" href="/rebrand-shell.css?v=3" />
   <script src="/rebrand-shell.js?v=3" defer></script>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573"></script>
   <script>
     /* Solo se mide en producción y fuera de navegadores marcados como
        internos (?interno=1). Igual que TRACKING_GUARD en lib/analytics.ts. */
     (function(){try{var h=location.hostname;var prod=["www.bryanfdesign.com","bryanfdesign.com"].indexOf(h)>-1;var off=false;try{var q=new URLSearchParams(location.search).get("interno");if(q==="1")localStorage.setItem("bfd-interno","1");if(q==="0")localStorage.removeItem("bfd-interno");off=localStorage.getItem("bfd-interno")==="1";}catch(e){}window.__bfdNoTrack=!prod||off;if(window.__bfdNoTrack){window["ga-disable-G-4GLGP6X573"]=true;}}catch(e){}})();
+    // Guardar solo los datos del retorno que necesita el briefing al recargar.
+    // Quitar las referencias de la URL antes de iniciar GA4 y Clarity.
+    const paymentReturn = new URLSearchParams(location.search || history.state?.paymentReturn);
+    if (location.search) {
+      const fields = ['session_id', 'payment_intent', 'payment_id', 'preference_id', 'collection_id',
+        'external_reference', 'provider', 'source', 'status', 'collection_status'];
+      const saved = new URLSearchParams();
+      for (const key of fields) if (paymentReturn.has(key)) saved.set(key, paymentReturn.get(key));
+      try {
+        history.replaceState({ paymentReturn: saved.toString() }, '', location.pathname + location.hash);
+      } catch (_) {
+        window.__bfdNoTrack = window['ga-disable-G-4GLGP6X573'] = true;
+      }
+    }
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-4GLGP6X573');
+    gtag('config', 'G-4GLGP6X573', {
+      page_location: location.origin + location.pathname,
+      page_referrer: document.referrer ? new URL(document.referrer).origin : ''
+    });
   </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573"></script>
   <script type="text/javascript">
     if (!window.__bfdNoTrack) (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -146,7 +163,7 @@
         <h2>Cuéntame de tu proyecto</h2>
         <p>Con esto armo tu sitio a tu medida y te entrego justo lo que necesitas. Te toma menos de 3 minutos.</p>
       </header>
-      <form id="graciasBriefForm" novalidate>
+      <form id="graciasBriefForm" data-clarity-mask="true" novalidate>
         <div class="gf-grid">
           <!-- Nombre -->
           <div class="gf-field">
@@ -341,10 +358,11 @@
       var submitBtn = document.getElementById('graciasSubmitBtn');
 
       // Pre-fill from URL params (Stripe/MP redirect)
-      var params = new URLSearchParams(window.location.search);
-      var paymentRef = params.get('session_id') || params.get('payment_intent') || params.get('payment_id') || params.get('preference_id') || params.get('collection_id') || '';
-      var paymentMethod = params.get('provider') || params.get('source') || (params.get('payment_intent') ? 'stripe' : (params.get('collection_id') ? 'mercadopago' : ''));
+      var params = paymentReturn;
+      var paymentRef = params.get('session_id') || params.get('payment_intent') || params.get('payment_id') || params.get('preference_id') || params.get('collection_id') || params.get('external_reference') || '';
+      var paymentMethod = params.get('provider') || params.get('source') || (params.has('session_id') || params.has('payment_intent') ? 'stripe' : (params.has('collection_id') || params.has('external_reference') ? 'mercadopago' : ''));
       var payStatus = params.get('status') || '';
+      var provider = ['stripe', 'mercadopago'].includes(paymentMethod) ? paymentMethod : 'sin_dato';
 
       // Eventos clave de GA4 (marcarlos como "evento clave" en GA4 >
       // Administrar > Eventos): visita a /gracias y compra con su monto.
@@ -352,27 +370,42 @@
         try { if (typeof gtag === 'function') gtag('event', name, data || {}); } catch (_) {}
         try { if (!window.__bfdNoTrack && typeof window.clarity === 'function') window.clarity('event', name); } catch (_) {}
       }
-      track('thank_you_view', { payment_status: payStatus || 'sin_estado', payment_provider: paymentMethod || 'sin_dato' });
-      var payValue = parseFloat(params.get('value') || '');
-      var payCurrency = (params.get('currency') || 'MXN').toUpperCase();
-      if (payStatus === 'success' || params.get('collection_status') === 'approved') {
-        // Una sola vez por transacción: recargar la página no duplica la compra.
-        var txId = paymentRef || params.get('external_reference') || ('bf-' + Date.now());
-        var seenKey = 'bfd-purchase-' + txId;
-        var already = false;
-        try { already = localStorage.getItem(seenKey) === '1'; } catch (_) {}
-        if (!already) {
-          var purchase = {
-            transaction_id: txId,
-            currency: payCurrency,
-            payment_type: paymentMethod || 'sin_dato',
-            items: [{ item_id: 'proyecto-web', item_name: 'Proyecto web BryanF Design', quantity: 1 }]
-          };
-          if (isFinite(payValue) && payValue > 0) { purchase.value = payValue; purchase.items[0].price = payValue; }
-          track('purchase', purchase);
-          try { localStorage.setItem(seenKey, '1'); } catch (_) {}
-        }
+      track('thank_you_view', {
+        payment_status: ['success', 'approved', 'pending', 'cancel', 'failure'].includes(payStatus) ? payStatus : 'sin_estado',
+        payment_provider: provider
+      });
+
+      async function trackConfirmedPurchase() {
+        if (window.__bfdNoTrack || provider === 'sin_dato') return;
+        if (payStatus !== 'success' && payStatus !== 'approved' && params.get('collection_status') !== 'approved') return;
+        const ref = params.get(provider === 'stripe' ? 'session_id' : 'external_reference');
+        if (!ref || !/^[A-Za-z0-9_-]{1,200}$/.test(ref)) return;
+
+        // GA4 deduplica también entre pestañas. Nunca enviar la sesión de pago.
+        const bytes = new TextEncoder().encode(provider + ':' + ref);
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        const txId = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+        const seenKey = 'bfd-purchase-' + txId;
+        try { if (localStorage.getItem(seenKey) === '1') return; } catch (_) {}
+
+        // El estado, el monto y la moneda de la URL no prueban una compra.
+        const response = await fetch('/api/payment-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, ref })
+        });
+        if (!response.ok) return;
+        const { state, amount, currency } = await response.json();
+        if (state !== 'paid' || !Number.isFinite(amount) || amount <= 0 || !['MXN', 'USD'].includes(currency)) return;
+        try { if (localStorage.getItem(seenKey) === '1') return; } catch (_) {}
+        track('purchase', {
+          transaction_id: txId, currency, value: amount, payment_type: provider,
+          items: [{ item_id: 'proyecto-web', item_name: 'Proyecto web BryanF Design', quantity: 1, price: amount }]
+        });
+        try { localStorage.setItem(seenKey, '1'); } catch (_) {}
       }
+      // Si falla la consulta, el briefing y WhatsApp siguen disponibles.
+      trackConfirmedPurchase().catch(function() {});
 
       // El texto del encabezado según cómo terminó el pago (antes siempre
       // decía que se había registrado, aunque se hubiera cancelado).
@@ -422,6 +455,14 @@
         ].filter(function(l) { return l !== undefined; }).join('\n');
       }
 
+      // El mensaje privado no debe aparecer en el DOM ni en link_url de GA4.
+      var waURL;
+      form.querySelector('.gracias-wa-btn').addEventListener('click', function(e) {
+        if (!waURL) return;
+        e.preventDefault();
+        window.open(waURL, '_blank', 'noopener,noreferrer');
+      });
+
       form.addEventListener('submit', async function(e) {
         e.preventDefault();
         var data = Object.fromEntries(new FormData(form));
@@ -435,8 +476,7 @@
 
         submitBtn.disabled = true;
         setStatus('Enviando tu briefing…', 'sending');
-        var waLink = form.querySelector('.gracias-wa-btn');
-        waLink.href = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(buildWAText(data));
+        waURL = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(buildWAText(data));
 
         try {
           var response = await fetch('/api/onboarding-submit', {
@@ -470,15 +510,12 @@
         setStatus('¡Listo, recibí tu briefing! Te abro WhatsApp para confirmar.', 'success');
         track('brief_submit', {
           project_type: data.projectType || 'sin_dato',
-          payment_provider: paymentMethod || 'sin_dato',
+          payment_provider: provider,
           method: 'gracias_form'
         });
 
         setTimeout(function() {
-          window.open(
-            waLink.href,
-            '_blank', 'noopener,noreferrer'
-          );
+          window.open(waURL, '_blank', 'noopener,noreferrer');
           submitBtn.disabled = false;
         }, 800);
       });

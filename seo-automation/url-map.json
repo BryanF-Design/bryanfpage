@@ -10,7 +10,8 @@
   { "url": "/sistema-para-barberias", "type": "service", "priority": 0.85, "status": "implemented" },
   { "url": "/conoceme", "type": "page", "priority": 0.7, "status": "implemented" },
   { "url": "/lumina", "type": "page", "priority": 0.7, "status": "implemented" },
-  { "url": "/contacto", "type": "page", "priority": 0.7, "status": "implemented" },
+  { "url": "/tarjeta", "type": "page", "priority": 0.4, "status": "implemented" },
+  { "url": "/contacto", "type": "page", "priority": 0.8, "status": "implemented" },
   { "url": "/casos", "type": "page", "priority": 0.7, "status": "implemented" },
   { "url": "/privacidad", "type": "legal", "priority": 0.3, "status": "existing" },
   { "url": "/terminos", "type": "legal", "priority": 0.3, "status": "existing" }

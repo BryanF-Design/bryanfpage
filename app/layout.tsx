@@ -72,13 +72,12 @@ const serviceHours = [
   { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "08:00", closes: "19:30" },
 ];
 
-// Un solo grafo: el estudio (negocio local de servicios), el sitio y el
-// catálogo con los precios reales de lib/catalog.ts.
+// Las páginas de servicio apuntan al mismo estudio y al catálogo de lib/catalog.ts.
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["ProfessionalService", "Organization"],
+      "@type": "Organization",
       "@id": ORG_ID,
       name: BRAND_NAME,
       alternateName: "BryanF Design Studio",
@@ -93,9 +92,6 @@ const jsonLd = {
       image: [STUDIO_THUMBNAIL, STUDIO_IMAGE.url],
       email: CARD.email,
       telephone: CARD.phone,
-      priceRange: `Desde ${landingPrice} MXN`,
-      currenciesAccepted: "MXN, USD",
-      paymentAccepted: "Tarjeta de crédito, Tarjeta de débito, Mercado Pago, Transferencia bancaria",
       foundingDate: String(STUDIO_FACTS.studioSince),
       founder: {
         "@type": "Person",
@@ -103,16 +99,14 @@ const jsonLd = {
         name: CARD.fullName,
         url: `${SITE_URL}/conoceme`,
       },
-      // Servicio en línea y en el domicilio del cliente. No marcar el
-      // centro de la CDMX como una oficina con atención al público.
-      hasMap: CARD.reviewUrl,
+      // El estudio atiende en línea y a domicilio, sin oficina abierta al público.
       areaServed: [
-        { "@type": "Country", name: "México" },
+        { "@type": "City", name: CARD.city },
+        { "@type": "Country", name: CARD.country },
         { "@type": "Country", name: "España" },
         { "@type": "Country", name: "Francia" },
       ],
       knowsLanguage: ["es", "en"],
-      openingHoursSpecification: serviceHours,
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "sales",
@@ -122,7 +116,7 @@ const jsonLd = {
         availableLanguage: ["Spanish", "English"],
         areaServed: "MX",
       },
-      sameAs: Object.values(CARD.social),
+      sameAs: [CARD.social.instagram, CARD.social.github],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Servicios de diseño y desarrollo web",

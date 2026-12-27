@@ -21,7 +21,7 @@ const nextConfig = {
       ...["/img/og-bryanf-apex.png", "/img/og-bryanf-apex.svg", "/img/brand/estudio-social.jpg"].map(source => ({
         source, destination: "/img/brand/bryanf-design-web.jpg", permanent: true,
       })),
-      { source: "/fundador", destination: "/conoceme", permanent: false },
+      { source: "/fundador", destination: "/conoceme", permanent: true },
       { source: "/conoce-a-bryan", destination: "/conoceme", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/crear-web.html", destination: "/crear-web", permanent: true },

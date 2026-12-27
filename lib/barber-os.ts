@@ -1,5 +1,5 @@
 import { createPageMetadata } from "@/lib/seo/page-metadata";
-import { BRAND_NAME, SITE_URL, WHATSAPP_URL } from "@/lib/seo/service-pages";
+import { SITE_URL, WHATSAPP_URL } from "@/lib/seo/service-pages";
 import { BARBER_OS_PLAN, STUDIO_FACTS } from "@/lib/catalog";
 
 /**
@@ -203,8 +203,8 @@ export const RELATED = [
   { label: "Mantenimiento web", href: "/mantenimiento-web-mexico" },
 ];
 
-const META_TITLE = `Sistema para barberías con reservas y lealtad: $${MONTHLY_PRICE}/mes, ${TRIAL_DAYS} días gratis`;
-const META_DESCRIPTION = `Barber OS: reservas en línea, tarjeta de lealtad con QR y Google Wallet, caja y panel para tu barbería. ${MONTHLY_PRICE_LABEL} con setup incluido. Pruébalo ${TRIAL_DAYS} días gratis.`;
+const META_TITLE = `Sistema para barberías con reservas | $${MONTHLY_PRICE}/mes`;
+const META_DESCRIPTION = `Gestiona citas, caja y tarjetas de lealtad con QR y Google Wallet en Barber OS. ${MONTHLY_PRICE_LABEL} con configuración incluida. Pruébalo ${TRIAL_DAYS} días gratis.`;
 
 export const barberOsMetadata = createPageMetadata({
   path: BARBER_OS_PATH,
@@ -224,12 +224,7 @@ export function barberOsJsonLd() {
       description: META_DESCRIPTION,
       areaServed: { "@type": "Country", name: "México" },
       audience: { "@type": "BusinessAudience", audienceType: "Barberías y salones de belleza" },
-      provider: {
-        "@type": "ProfessionalService",
-        "@id": `${SITE_URL}/#organization`,
-        name: BRAND_NAME,
-        url: SITE_URL,
-      },
+      provider: { "@id": `${SITE_URL}/#organization` },
       offers: [
         {
           "@type": "Offer",

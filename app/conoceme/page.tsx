@@ -21,10 +21,12 @@ const profile = {
     "@type": "Person",
     "@id": `${SITE_URL}/conoceme#bryan`,
     name: CARD.fullName,
+    alternateName: "Bryan López",
+    url: `${SITE_URL}/conoceme`,
     jobTitle: CARD.role,
     image: `${SITE_URL}${CARD.photo.src}`,
     worksFor: { "@id": `${SITE_URL}/#organization` },
-    sameAs: [CARD.social.linkedin, CARD.social.github],
+    sameAs: [CARD.social.linkedin],
   },
 };
 

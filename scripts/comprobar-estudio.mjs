@@ -2,6 +2,7 @@
 // node scripts/comprobar-estudio.mjs 3000
 // Solo GET a 127.0.0.1. No sigue redirecciones, no ejecuta JS ni envía formularios.
 import { get } from "node:http";
+import { readFileSync } from "node:fs";
 
 const port = Number(process.argv[2] ?? 3000);
 if (process.argv.length > 3 || !Number.isInteger(port) || port < 1 || port > 65535) {
@@ -10,6 +11,7 @@ if (process.argv.length > 3 || !Number.isInteger(port) || port < 1 || port > 655
 }
 
 const site = "https://www.bryanfdesign.com";
+const auditPages = JSON.parse(readFileSync(new URL("../seo-automation/url-map.json", import.meta.url), "utf8"));
 const services = [
   "/desarrollo-web-mexico", "/diseno-web-mexico", "/diseno-ux-ui-mexico",
   "/paginas-web-para-negocios", "/software-a-medida-mexico", "/mantenimiento-web-mexico",
@@ -92,6 +94,8 @@ async function run() {
     listed.add(parsed.href);
   }
 
+  check(auditPages.length === listed.size && auditPages.every(page => listed.has(location(page.url))),
+    "/sitemap.xml", "las rutas de la auditoría de Google no coinciden con las del sitemap");
   for (const path of [...pages, "/gracias", "/suscripcion"]) {
     const { status, headers, text } = await read(path);
     check(status === 200 && headers["content-type"]?.includes("text/html"), path, "se esperaba HTML 200 y se recibió " + status);
@@ -101,6 +105,13 @@ async function run() {
     const metas = head.match(/<meta\b[^>]*>/gi) ?? [];
     const directives = metas.filter((m) => /^(robots|googlebot)$/i.test(attr(m, "name"))).map((m) => attr(m, "content"));
     const blocked = /\b(noindex|none)\b/i.test([...directives, headers["x-robots-tag"]].join(","));
+    const rawHead = text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+    const tags = (rawHead.match(/<script\b[^>]*>/gi) ?? []).map(tag => attr(tag, "src")).filter(src => src.includes("googletagmanager.com"));
+    check(tags.length === 1 && tags[0] === "https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573",
+      path, "se esperaba una sola etiqueta de Google con el ID de producción");
+    check(rawHead.includes("ga-disable-G-4GLGP6X573") && rawHead.includes("bfd-interno") &&
+      (rawHead.match(/gtag\(['"]config['"],\s*['"]G-4GLGP6X573['"]/g) ?? []).length === 1,
+      path, "revisar inicialización de GA4 o exclusión de visitas internas");
     if (["/privacidad", "/terminos", "/gracias"].includes(path)) {
       check(html.includes('id="bf-nav"') && html.includes('id="site-footer"'), path, "falta la navegación del estudio");
       for (const href of ["/casos", "/contacto", "/conoceme", "/lumina", "/crear-web"]) {
@@ -196,7 +207,6 @@ async function run() {
         check(html.includes('src="' + src + '"'), path, "falta marca " + logo);
         images.add(src);
       }
-      check(text.includes("openingHoursSpecification") && text.includes("19:30"),path,"falta el horario de Maps");
     }
     if(path==="/contacto") check(plain(html).includes("24 horas de lunes a viernes") && plain(html).includes("19:30"),path,"horario distinto al de Maps");
     if (path === "/crear-web" || path === "/conoceme") {
@@ -219,7 +229,18 @@ async function run() {
         }
       }
     }
-    if (path === "/") check(types.has("WebSite") && types.has("Organization"), path, "falta WebSite u Organization");
+    if (path === "/") {
+      const org = nodes.find(n => n["@id"] === site + "/#organization");
+      check(types.has("WebSite") && org?.["@type"] === "Organization" && org.url === site &&
+        org.areaServed?.some(area => area["@type"] === "City" && area.name === "Ciudad de México"),
+        path, "revisar el estudio y el área de servicio en los datos estructurados");
+      const hours = org?.contactPoint?.hoursAvailable;
+      check(hours?.length === 3 && hours.some(row => row.dayOfWeek.includes("Sunday") && row.closes === "19:30"),
+        path, "faltan los horarios de contacto o difieren de los publicados");
+    }
+    if (["/privacidad", "/terminos"].includes(path)) {
+      check(nodes.some(n => n["@type"] === "WebPage" && n.url === location(path)), path, "revisar la URL de WebPage");
+    }
     if (path === "/casos") {
       const entries = nodes.find(n => n?.["@type"] === "CollectionPage")?.mainEntity?.itemListElement ?? [];
       for (const brand of ["Gemevi", "Duraza", "Haften"]) {
@@ -269,7 +290,7 @@ async function run() {
   for (const [from, to] of Object.entries(redirects)) {
     const { status, headers } = await read(from);
     const dest = new URL(headers.location ?? "/sin-destino", "http://127.0.0.1:" + port);
-    const allowed = from === "/fundador" ? [301, 302, 307, 308] : [301, 308];
+    const allowed = [301, 308];
     check(allowed.includes(status) && dest.pathname === to && (dest.origin === site || dest.origin === "http://127.0.0.1:" + port), from, "revisar redirección a " + to);
   }
   console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, imágenes, robots, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
