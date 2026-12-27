@@ -11,6 +11,7 @@ import { useLanguage } from "@/lib/i18n/context";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { LOCALES, LOCALE_META, isLocale } from "@/lib/i18n/locales";
 import { studioCopy } from "@/lib/i18n/studio";
+import { HeaderSnow } from "./header-snow";
 import "./site-header.css";
 
 // Los anclajes conservan el desplazamiento nativo y los enlaces entre
@@ -108,6 +109,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
 
   return (
     <header className="bf-head" lang={locale}>
+      <HeaderSnow locale={locale} />
       <div className="studio-header-inner">
         {logo}
         <nav aria-label={t.footer.navLabel} className="studio-desktop">

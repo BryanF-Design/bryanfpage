@@ -15,6 +15,7 @@ import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
+import { StudioBrands } from "./studio-brands";
 
 const story = {
   es: ["Proyecto anterior", "Siguiente proyecto", "Servicios y precios", "¿Qué necesitas?", "¿Por dónde empiezo?", "Hablemos de tu proyecto", "Cotizar por WhatsApp", "El estudio", "Ver proyecto"],
@@ -26,15 +27,6 @@ const story = {
   zh: ["上一个项目", "下一个项目", "服务与报价", "你需要什么？", "从哪里开始？", "聊聊你的项目", "通过 WhatsApp 询价", "工作室", "查看项目"],
 };
 
-const logos = [
-  ["koi", "Koi Arquitectura"],
-  ["gecomex", "Gecomex"],
-  ["mcspine", "MC Spine"],
-  ["cortmart", "CortMart"],
-  ["efficient-plastic-colors", "Efficient Plasticolors"],
-  ["partum", "Partum Design"],
-  ["indusecc", "Indusecc"],
-];
 const whatsapp = (text: string) => `https://wa.me/${STUDIO_FACTS.whatsapp}?text=` + encodeURIComponent(text);
 const priceFor = (plan: string) => {
   const option = CONFIGURATOR_PLANS.find((p) => p.id === plan);
@@ -330,12 +322,7 @@ export function Estudio() {
           </div>
           <Showcase />
         </section>
-        <div className="bf-clients bf-width">
-          <span className="bf-over">{copy.brands}</span>
-          {logos.map(([slug, name]) => (
-            <img key={slug} data-brand={slug} alt={name} src={"/img/cv/logos/" + slug + ".webp"} loading="lazy" />
-          ))}
-        </div>
+        <StudioBrands label={copy.brands} controls={t.marquee} />
         <div className="bf-paper">
           <Services />
           <div className="bf-width">

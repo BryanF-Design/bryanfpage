@@ -296,30 +296,99 @@
 @keyframes bf-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes bf-rise { from { transform: translateY(.5%) rotateZ(-1deg); } to { transform: translateY(-1%) rotateZ(1deg); } }
 .bf-clients {
+  display: grid;
+  grid-template-columns: minmax(115px, 13%) minmax(0, 1fr) 44px;
   align-items: center;
   border-top: 1px solid #ffffff27;
-  display: grid;
-  grid-template-columns: 1.55fr repeat(7, minmax(0, 1fr));
-  border-top-width: 1px;
   min-height: clamp(117px, 9vw, 155px);
-  gap: 3%;
+  gap: clamp(10px, 1.8vw, 30px);
 }
 .bf-clients .bf-over {
   color: #bfc1bd;
-  font-size: clamp(10px, 0.8vw, 13px);
+  font-size: clamp(10px, .8vw, 13px);
   max-width: 18ch;
 }
-.bf-clients img {
-  justify-self: center;
-  width: 100%;
-  height: clamp(38px, 3.6vw, 58px);
-  object-fit: contain;
-  filter: brightness(0) invert(1);
-  opacity: .8;
-  transition: opacity .3s, transform .3s;
+.bf-brands-window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff35 transparent;
 }
-.bf-clients img:hover { opacity: 1; transform: translateY(-3px); }
-.bf-clients img[data-brand="cortmart"] { width: 62%; }
+.bf-brands-track, .bf-brands-list {
+  display: flex;
+  width: max-content;
+  align-items: center;
+}
+.bf-brands-list { padding-block: 8px; }
+.bf-brands-list[aria-hidden] { display: none; }
+.bf-brands-list button {
+  margin-inline: clamp(6px,.6vw,10px);
+  padding: 10px;
+  width: clamp(110px, 9.5vw, 150px);
+  border-radius: 13px;
+  transition: background-color .24s;
+}
+.bf-brands-list img {
+  display: block;
+  width: 100%;
+  height: clamp(38px,3.6vw,58px);
+  object-fit: contain;
+  filter: var(--brand-filter, brightness(0) invert(1));
+  opacity: var(--brand-opacity, .8);
+  transition: opacity .25s, filter .25s;
+}
+.bf-brands-list [data-light] { background: var(--brand-bg, transparent); }
+.bf-brands-list button:is([aria-pressed=true], :focus-visible) {
+  --brand-filter: none;
+  --brand-opacity: 1;
+  --brand-bg: var(--milk);
+}
+.bf-brands-pause {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  place-items: center;
+  border: 1px solid #ffffff40;
+}
+.bf-brands-pause:is(:hover, [aria-pressed=true]) { color: var(--acid); border-color: currentColor; }
+@media (hover: hover) {
+  .bf-brands-list button:hover {
+    --brand-filter: none;
+    --brand-opacity: 1;
+    --brand-bg: var(--milk);
+  }
+}
+@media (max-width: 760px) {
+  .bf-clients { grid-template-columns: 1fr 44px; gap: 4px; padding: 14px 0 20px; }
+  .bf-clients .bf-over { max-width: none; }
+  .bf-brands-window { grid-row: 2; grid-column: 1/-1; }
+  .bf-brands-pause { grid-column: 2; grid-row: 1; }
+}
+/* Al navegar con teclado se accede a una sola lista desplazable, igual
+   que con movimiento reducido. Las dos mitades animadas miden lo mismo. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) .bf-brands-pause { display: grid; }
+  html:not(.a11y-reduce-motion) .bf-brands-window:not(:has(:focus-visible)) {
+    overflow: clip;
+    mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  }
+  html:not(.a11y-reduce-motion) .bf-brands-window:not(:has(:focus-visible)) .bf-brands-list[aria-hidden] { display: flex; }
+  html:not(.a11y-reduce-motion) .bf-brands-window:not(:has(:focus-visible)) .bf-brands-track {
+    animation-name: bf-brands-loop;
+    animation-duration: 95s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+@media (scripting: none) {
+  html:not(.a11y-reduce-motion) .bf-brands-pause { display: none; }
+  html:not(.a11y-reduce-motion) .bf-brands-window:not(:has(:focus-visible)) { overflow-x: auto; }
+  html:not(.a11y-reduce-motion) .bf-brands-window:not(:has(:focus-visible)) .bf-brands-track { animation: none; }
+  html:not(.a11y-reduce-motion) .bf-brands-window:not(:has(:focus-visible)) .bf-brands-list[aria-hidden] { display: none; }
+}
+.bf-clients:has(.bf-brands-pause[aria-pressed=true]) .bf-brands-track { animation-play-state: paused; }
+@keyframes bf-brands-loop { to { transform: translateX(-50%); } }
 .bf-paper { background: var(--milk); color: var(--ink-home); }
 .bf-paper .bf-over span, .bf-paper .bf-step:hover, .bf-more a:hover { color: #46660c; }
 .bf-cost, .bf-destinations { padding-block: clamp(55px,6.5vw,104px); }
@@ -467,7 +536,6 @@
   .bf-switch { gap: 6px; }
   .bf-current > span { display: none; }
   .bf-current a { font-size: 15px; }
-  .bf-clients { gap: 1.5%; }
   .bf-plan:nth-child(2) .bf-preview { min-height: 190px; }
   .bf-offer { grid-template-columns: 72% 28%; }
   .bf-paths { grid-template-columns: 46% minmax(0,1fr); }
@@ -479,10 +547,6 @@
   .bf-over span::after { width: 26px; }
   .bf-btn { padding-inline: 18px; }
   .bf-current a { gap: 4px; }
-  .bf-clients { grid-template-columns: repeat(8,minmax(0,1fr)); gap: 20px 3.5%; padding: 28px 0 34px; }
-  .bf-clients img { grid-column: span 2; height: clamp(31px,8.5vw,45px); }
-  .bf-clients img:nth-of-type(5) { grid-column: 2 / span 2; }
-  .bf-clients .bf-over { grid-column: 1/-1; max-width: none; justify-content: center; text-align: center; }
   .bf-cost-head { align-items: start; flex-direction: column; gap: 14px; }
   .bf-cost-head h2 { font-size: clamp(40px,10vw,60px); }
   .bf-offers, .bf-paths { grid-template-columns: minmax(0,1fr); }

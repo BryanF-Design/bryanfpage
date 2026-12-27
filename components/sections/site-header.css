@@ -6,6 +6,30 @@
   color: #f5f5ee;
   font: 500 1rem/1.3 var(--font-sans);
 }
+.bf-snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bf-head button.bf-snow-play {
+  position: absolute;
+  bottom: 1px;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.bf-head button.bf-snow-play[hidden] { display: none; }
+/* Al ocultarlo, ResizeObserver detiene el dibujo hasta que se vea la barra. */
+:is(.studio-show, .a11y-reduce-motion, .a11y-contrast) .bf-head :is(.bf-snow, button.bf-snow-play) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .bf-head :is(.bf-snow, button.bf-snow-play) { display: none; }
+}
 .studio-header-inner, .studio-drawer {
   width: min(88%, 1360px);
   margin-inline: auto;
@@ -237,7 +261,8 @@ html.menu-open { overflow: hidden; }
   .bf-actions { gap: 12px; }
   html:has(.bf-head) .fab-slot-lumina {
     position: fixed;
-    top: calc((var(--header-h) - 44px) / 2);
+    /* El borde inferior de la barra ocupa 1px fuera del área útil. */
+    top: calc((var(--header-h) - 1px - 44px) / 2);
     bottom: auto;
     right: calc(6% + 47px);
     width: 44px;
@@ -251,8 +276,17 @@ html.menu-open { overflow: hidden; }
     box-shadow: none;
     border: 0;
   }
-  html:has(.bf-head) .fab-slot-lumina > button > :first-child {
-    transform: scale(.83);
+  /* El aro de 2px completa los 42px del botón contiguo sin escalar la foto. */
+  html:has(.bf-head) .fab-slot-lumina > button > :first-child,
+  html:has(.bf-head) .fab-slot-lumina span:has(> img) {
+    width: 38px;
+    height: 38px;
+  }
+  html:has(.bf-head) .fab-slot-lumina span:has(> img) + span {
+    width: 18px;
+    height: 18px;
+    right: -3px;
+    bottom: -3px;
   }
   html:has(.bf-head) .fab-slot-dock { bottom: var(--fab-edge); }
 }

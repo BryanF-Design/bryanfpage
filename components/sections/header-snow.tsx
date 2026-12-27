@@ -1,0 +1,429 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { Locale } from "@/lib/i18n/locales";
+import { drawCharacter, drawPine } from "./snow-characters";
+
+function mountSnow(canvas: HTMLCanvasElement) {
+  const bar = canvas.parentElement;
+  const ctx = canvas.getContext("2d");
+  if (!bar || !ctx) return;
+
+  const logo = bar.querySelector(".bf-logo");
+  const actions = bar.querySelector(".bf-actions");
+  const players = Array.from(bar.querySelectorAll<HTMLButtonElement>(".bf-snow-play"), (button, index) =>
+    ({ button, index, x: 0, wave: 0, look: 0, throwAt: -10, hitAt: -10 }));
+  const shots: { start: number; from: number; to: number; target: typeof players[number] | null }[] = [];
+  const step = 5;
+  const clamp = (v: number) => Math.max(0, Math.min(1, v));
+  let width = 0, height = 0, maxDepth = 0;
+  let depth: Float32Array;
+  let peaks: Float32Array;
+  let shade: CanvasPattern | CanvasGradient;
+  let flakes: { x: number; y: number; lane: number; size: number; phase: number; speed: number }[];
+  const spray: { x: number; y: number; vx: number; vy: number; size: number }[] = [];
+  let brush = 0, lastMove = 0;
+  let pointer: number | null = null;
+  let lastScroll = 0, wind = 0, ceiling = 0;
+  let frame = 0, lastTime = 0, elapsed = 0;
+  let left = 0, right = 0, size = 0;
+  let alternate = false, airborne = false;
+  let reaction = 0, changeAt = -1;
+
+  // Textura de nieve en polvo. Se genera una vez por tamaño de barra.
+  const makeSnow = () => {
+    const tile = document.createElement("canvas");
+    tile.width = 256;
+    tile.height = height;
+    const paint = tile.getContext("2d")!;
+    const gradient = paint.createLinearGradient(0, height - maxDepth, 0, height);
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.5, "#e6ebf8");
+    gradient.addColorStop(1, "#b6bfd4");
+    paint.fillStyle = gradient;
+    paint.fillRect(0, 0, tile.width, height);
+    for (let i = 0; i < tile.width * maxDepth; i++) {
+      paint.fillStyle = Math.random() < 0.65 ? "#ffffff70" : "#62709630";
+      paint.fillRect(Math.random() * tile.width, height - Math.random() * maxDepth, 1, 1);
+    }
+    return ctx.createPattern(tile, "repeat-x") ?? gradient;
+  };
+
+  // El dibujo ocupa sólo los márgenes libres. En teléfono se usa el hueco
+  // entre la marca y las acciones, sin desplazar ningún botón.
+  function measureFigures() {
+    if (!logo || !actions) return;
+    const logoBox = logo.getBoundingClientRect();
+    const gap = actions.getBoundingClientRect().left - logoBox.right;
+    if (width >= 1024) {
+      size = Math.min(height * 0.88, logoBox.left * 0.8);
+      left = logoBox.left - size / 2 - 3;
+      right = width - logoBox.left + size / 2 + 3;
+    } else {
+      size = Math.min(height * 0.76, gap - 6);
+      left = logoBox.right + gap / 2;
+      right = 0;
+    }
+    for (const p of players) {
+      p.x = p.index ? right : left;
+      p.button.hidden = size < 30 || !p.x;
+      const zone = Math.min(Math.max(44, size), right ? size : gap - 2);
+      p.button.style.left = (p.x - zone / 2) + "px";
+      p.button.style.width = zone + "px";
+      p.button.style.height = size + "px";
+    }
+  }
+
+  function release() {
+    pointer = null;
+  }
+
+  // Barrer todo el trayecto evita huecos entre eventos rápidos del puntero.
+  function brushSnow(event: PointerEvent) {
+    if (!width || event.clientY > height || event.clientY < 0) return release();
+    if (event.target instanceof Element && event.target.closest("dialog")) return;
+    const x = event.clientX;
+    const from = pointer ?? x;
+    const start = Math.min(from, x);
+    const end = Math.max(from, x);
+    for (let i = 0; i < depth.length; i++) {
+      const distance = Math.max(start - i * step, i * step - end, 0);
+      const next = (distance / brush) ** 2;
+      if (next >= depth[i]) continue;
+      if (depth[i] - next > Math.random() * 0.3 && spray.length < 120) {
+        const direction = Math.sign(x - from) || Math.sign(i * step - x);
+        spray.push({
+          x: i * step, y: height - peaks[i] * depth[i],
+          vx: direction * (25 + Math.random() * 130), vy: -30 - Math.random() * 95,
+          size: Math.random() < 0.08 ? 3.5 : 0.5 + Math.random() * 1.2,
+        });
+      }
+      depth[i] = next;
+    }
+    pointer = x;
+    lastMove = performance.now();
+  }
+
+  // Cada impacto rellena el surco justo donde aterriza el copo.
+  function settle(index: number) {
+    const start = Math.max(0, index - 6);
+    const end = Math.min(depth.length - 1, index + 6);
+    for (let i = start; i <= end; i++) {
+      if (pointer !== null && Math.abs(i * step - pointer) < brush * 0.65) continue;
+      const amount = 0.075 * (1 + Math.cos(((i - index) * Math.PI) / 7));
+      depth[i] = Math.min(1, depth[i] + amount);
+    }
+  }
+
+  // La misma cantidad de nieve se reparte entre los dos bordes al bajar.
+  const surface = (i: number, share: number) => height + 1 - depth[i] * peaks[i] * share;
+  const drawBank = (share: number) => {
+    if (share < 0.01) return;
+    ctx.beginPath();
+    ctx.moveTo(-1, surface(0, share));
+    for (let i = 0; i < depth.length - 1; i++) {
+      const y = surface(i, share);
+      ctx.quadraticCurveTo(i * step, y, (i + 0.5) * step, (y + surface(i + 1, share)) / 2);
+    }
+    ctx.lineTo(width + 1, surface(depth.length - 1, share));
+    ctx.lineTo(width + 1, height + 2);
+    ctx.lineTo(-1, height + 2);
+    ctx.fillStyle = shade;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+  };
+
+  function launch(event: Event) {
+    const player = players.find(p => p.button === event.currentTarget);
+    if (!player || player.button.hidden || elapsed - player.throwAt < 0.5) return;
+    player.throwAt = elapsed;
+    const target = players[1 - player.index];
+    const dir = player.index ? -1 : 1;
+    shots.push({
+      start: elapsed + 0.21,
+      from: player.x + dir * size * 0.4,
+      to: right ? target.x : width - 24,
+      target: right ? target : null,
+    });
+  }
+
+  const drawPlayers = (dt: number) => {
+    if (size < 30) return;
+    if (right && size >= 56) {
+      ctx.save();
+      ctx.translate(Math.max(size * 0.22, left - size * 0.58), height - size * 0.49);
+      ctx.scale(size * 0.0048, size * 0.0048);
+      drawPine(ctx);
+      ctx.restore();
+    }
+    for (const p of players) {
+      if (p.button.hidden) continue;
+      const dir = p.index ? -1 : 1;
+      const since = elapsed - p.throwAt;
+      const swing = Math.sin(Math.PI * clamp(since / 0.46));
+      const hit = Math.sin(Math.PI * clamp((elapsed - p.hitAt) / 0.42));
+      const near = pointer !== null && Math.abs(pointer - p.x) < size * 1.2;
+      const hello = near || p.button.matches(":focus-visible") || since < 1.25;
+      const wave = hello || (elapsed + p.index * 3) % 9 < 1.7;
+      p.wave += (Number(wave) - p.wave) * (1 - Math.exp(-10 * dt));
+      const look = pointer === null ? 0.35 : Math.tanh(dir * (pointer - p.x) / size);
+      p.look += (look - p.look) * (1 - Math.exp(-12 * dt));
+
+      const rise = clamp(1 - elapsed * 2 + p.index * 0.25);
+      const swap = right ? 0 : clamp(1 - Math.abs(elapsed - changeAt) * 4);
+      const lift = Math.max(wind, hit * 0.8);
+      const jump = Math.max(swing, p.wave * 0.42, reaction * 0.36);
+      const y = height - size - 1 + size * (rise ** 2 + swap ** 2 - jump * 0.07);
+
+      ctx.save();
+      ctx.translate(p.x, y);
+      ctx.scale(dir * size / 100, size / 100);
+      drawCharacter(ctx, right ? !!p.index : alternate, {
+        time: elapsed + 1.7 * p.index, look: p.look, wave: p.wave,
+        swing, hit, lift, limeHat: alternate,
+      });
+      const surprise = Math.max(hello ? p.wave : 0, hit, wind);
+      if (surprise > 0.05) {
+        ctx.globalAlpha = surprise;
+        ctx.translate(32, 28);
+        ctx.rotate(0.5);
+        ctx.fillStyle = "#ceff20";
+        for (const angle of [-0.6, 0, 0.6]) {
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.fillRect(-1.6, -15, 3.2, 8);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  };
+
+  // La bola sale de la mano al final del gesto y sigue un arco de altura fija.
+  const drawShots = () => {
+    for (let i = shots.length - 1; i >= 0; i--) {
+      const shot = shots[i];
+      const t = (elapsed - shot.start) / (right ? 0.94 : 0.66);
+      if (t < 0) continue;
+      const y0 = height - size * 0.52;
+      const y1 = shot.target ? height - size * 0.6 : height - 8;
+      if (t >= 1) {
+        if (shot.target) shot.target.hitAt = elapsed;
+        else changeAt = elapsed + 0.25;
+        for (let j = 0; j < 22; j++) {
+          spray.push({ x: shot.to, y: y1, vx: 240 * (Math.random() - 0.5),
+            vy: 70 - Math.random() * 230, size: 1 + Math.random() * 2.5 });
+        }
+        shots.splice(i, 1);
+        continue;
+      }
+      for (let tail = 8; tail >= 0; tail--) {
+        const u = Math.max(0, t - tail * 0.004);
+        const x = shot.from + (shot.to - shot.from) * u;
+        const y = y0 + (y1 - y0) * u - 4 * (Math.min(y0, y1) - 10) * u * (1 - u);
+        const r = right ? 7 : 5.5;
+        ctx.globalAlpha = tail ? 0.39 * (1 - tail / 9) : 1;
+        if (!tail) {
+          const ice = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, r);
+          ice.addColorStop(0, "#fff");
+          ice.addColorStop(0.65, "#f3f7ff");
+          ice.addColorStop(1, "#9aaccf");
+          ctx.fillStyle = ice;
+        } else {
+          ctx.fillStyle = "#d8e8ff";
+        }
+        ctx.beginPath();
+        ctx.arc(x, y, r - tail * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  };
+
+  const draw = (now: number) => {
+    const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+    lastTime = now;
+    elapsed += dt;
+    if (now - lastMove > 350) release();
+    reaction += ((pointer === null ? 0 : 1) - reaction) * (1 - Math.exp(-12 * dt));
+
+    const scroll = window.scrollY;
+    wind = clamp(wind * Math.exp(-3 * dt) + Math.max(0, scroll - lastScroll) / 135);
+    lastScroll = scroll;
+    ceiling += (clamp(wind * 3) - ceiling) * (1 - Math.exp(-12 * dt));
+    if (ceiling > 0.7 && !airborne) {
+      airborne = true;
+      for (let x = 42; x < width; x += 130 + Math.random() * 100) {
+        spray.push({ x, y: height, vx: 40 + Math.random() * 65, vy: -245 - Math.random() * 130, size: 3 + Math.random() * 3 });
+      }
+    }
+    if (airborne && ceiling < 0.5) {
+      airborne = false;
+      changeAt = elapsed + 0.25;
+    }
+    if (changeAt > 0 && elapsed - dt < changeAt && elapsed >= changeAt) {
+      alternate = !alternate;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    for (const flake of flakes) {
+      const { size, phase, speed } = flake;
+      const turn = phase + now * 0.001;
+      flake.x += Math.sin(turn * 1.7) * 9 * dt;
+      flake.y += (speed - wind * (140 + 3 * speed)) * dt;
+      if (pointer !== null) {
+        const dx = flake.x - pointer;
+        const push = clamp(1 - Math.abs(dx) / brush);
+        flake.x += Math.sign(dx || 1) * push * 240 * dt;
+        flake.y -= push * 70 * dt;
+      }
+      flake.x = (flake.x + width) % width;
+      const index = Math.round(flake.x / step);
+      const ground = surface(index, 1 - ceiling);
+      if (flake.y >= ground) {
+        settle(index);
+        flake.x = ((flake.lane + Math.random()) * width) / flakes.length;
+        flake.y = -size;
+      } else if (flake.y < -size) {
+        flake.y = ground - 1;
+      }
+
+      // El contraste baja detrás de las etiquetas de navegación.
+      ctx.globalAlpha = clamp(0.11 + Math.abs(flake.y / height - 0.5) * 2.6);
+      ctx.fillStyle = size > 1.2 ? "#ffffffeb" : "#e0efffb0";
+      ctx.beginPath();
+      ctx.arc(flake.x, flake.y, size, 0, 2 * Math.PI);
+      ctx.fill();
+      if (size > 1.8) {
+        ctx.fillStyle = "#ffffff3a";
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, size * 1.8, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+
+    ctx.globalAlpha = 1;
+    drawPlayers(dt);
+    drawShots();
+    for (let i = spray.length - 1; i >= 0; i--) {
+      const ball = spray[i];
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.vy += 330 * dt;
+      if (ball.y > height || ball.y < 0) {
+        spray.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = clamp(0.15 + Math.abs(ball.y / height - 0.5) * 2.6);
+      if (ball.size >= 3) {
+        const light = ctx.createRadialGradient(ball.x - 1, ball.y - 2, 0, ball.x, ball.y, ball.size);
+        light.addColorStop(0, "#fff");
+        light.addColorStop(1, "#bdc6dc");
+        ctx.fillStyle = light;
+      } else {
+        ctx.fillStyle = "#f4faffb0";
+      }
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    drawBank(1 - ceiling);
+    if (ceiling > 0.01) {
+      ctx.save();
+      ctx.translate(0, height);
+      ctx.scale(1, -1);
+      drawBank(ceiling);
+      ctx.restore();
+    }
+    frame = requestAnimationFrame(draw);
+  };
+
+  const observer = new ResizeObserver(() => {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (width === w && height === h) return measureFigures();
+    cancelAnimationFrame(frame);
+    width = w;
+    height = h;
+    if (!width || !height) {
+      for (const p of players) p.button.hidden = true;
+      return;
+    }
+    measureFigures();
+    shots.length = 0;
+    for (const p of players) p.throwAt = p.hitAt = -10;
+    maxDepth = height * (height < 80 ? 0.16 : 0.2);
+    const scale = Math.min(2, window.devicePixelRatio);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    shade = makeSnow();
+    brush = Math.min(80, width * 0.14);
+    pointer = null;
+    depth = new Float32Array(Math.ceil(width / step) + 1).fill(0.04);
+    peaks = depth.map((_, i) => maxDepth * (
+      0.65 + 0.12 * Math.sin(i / 4.5) + 0.08 * Math.sin(i / 1.7) + Math.random() * 0.15
+    ));
+    const count = Math.ceil(width / 10);
+    flakes = Array.from({ length: count }, (_, i) => ({
+      lane: i,
+      x: ((i + Math.random()) * width) / count,
+      y: Math.random() * (height - 4),
+      size: i % 12 === 3 ? 1.9 : 0.5 + Math.random() * 1.05,
+      phase: Math.random() * Math.PI * 2,
+      speed: 14 + Math.random() * 18,
+    }));
+    spray.length = 0;
+    lastScroll = window.scrollY;
+    wind = ceiling = elapsed = reaction = 0;
+    changeAt = -1;
+    airborne = false;
+    lastTime = performance.now();
+    frame = requestAnimationFrame(draw);
+  });
+  observer.observe(canvas);
+  for (const p of players) p.button.addEventListener("click", launch);
+  if (actions) observer.observe(actions);
+  // En pantallas táctiles el navegador puede dirigir el toque al enlace más
+  // cercano. Usamos sus coordenadas sin interceptar la navegación ni el scroll.
+  window.addEventListener("pointermove", brushSnow, { passive: true });
+  window.addEventListener("pointerdown", brushSnow, { passive: true });
+  bar.addEventListener("pointerleave", release);
+  bar.addEventListener("pointercancel", release);
+  return () => {
+    observer.disconnect();
+    for (const p of players) p.button.removeEventListener("click", launch);
+    cancelAnimationFrame(frame);
+    window.removeEventListener("pointermove", brushSnow);
+    window.removeEventListener("pointerdown", brushSnow);
+    bar.removeEventListener("pointerleave", release);
+    bar.removeEventListener("pointercancel", release);
+  };
+}
+
+const playLabels: Record<Locale, [string, string]> = {
+  es: ["Lanzar una bola de nieve desde la izquierda", "Lanzar una bola de nieve desde la derecha"],
+  en: ["Throw a snowball from the left", "Throw a snowball from the right"],
+  pt: ["Lançar uma bola de neve da esquerda", "Lançar uma bola de neve da direita"],
+  fr: ["Lancer une boule de neige depuis la gauche", "Lancer une boule de neige depuis la droite"],
+  de: ["Schneeball von links werfen", "Schneeball von rechts werfen"],
+  ja: ["左から雪玉を投げる", "右から雪玉を投げる"],
+  zh: ["从左边扔雪球", "从右边扔雪球"],
+};
+
+export function HeaderSnow({ locale }: { locale: Locale }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (ref.current) return mountSnow(ref.current);
+  }, []);
+
+  return (
+    <>
+      <canvas ref={ref} className="bf-snow" aria-hidden />
+      {playLabels[locale].map((label, i) => (
+        <button key={i} type="button" className="bf-snow-play" hidden aria-label={label} />
+      ))}
+    </>
+  );
+}
