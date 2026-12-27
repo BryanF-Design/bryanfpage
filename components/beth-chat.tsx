@@ -576,7 +576,7 @@ export function BethChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
   useEffect(() => { inlineHostRef.current = inlineHost; }, [inlineHost]);
   const viewportBox = useVisualViewportBox(open && isPhone);
   const greeting = locale === "es"
-    ? "Hola, soy <strong>Beth</strong>. ¿Qué quieres lograr con tu web? Puedo recomendarte una opción y ajustarla a tu presupuesto."
+    ? "Hola, soy <strong>Beth</strong>. Cuéntame qué vendes o cuánto quieres invertir. Te preparo una propuesta que puedas ajustar."
     : t.beth.greeting;
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", content: greeting },

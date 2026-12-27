@@ -682,7 +682,10 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       mode: mode === "anticipo" ? t.configurator.modeAdvanceLabel : t.configurator.modeFullLabel,
       total: formatMXN(projectTotalMxn),
       payNow: formatMXN(payableNowMxn),
-    }) : [t.configurator.transferRequest, plan.name, moduleList, formatMXN(payableNowMxn), quoteKey].filter(Boolean).join("\n")
+    }) : [
+      locale === "es" ? "Hola, Bryan. ¿Me compartes los datos para pagar por transferencia?" : t.configurator.transferRequest,
+      plan.name, moduleList, paymentLabel, formatMXN(payableNowMxn) + " MXN", quoteKey,
+    ].filter(Boolean).join("\n")
   );
 
   return (

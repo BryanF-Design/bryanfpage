@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
     ) {
       const session = event.data.object as Stripe.Checkout.Session;
       // Sólo confirmamos pagos realmente cobrados.
-      if (session.payment_status === "paid") {
+      if (session.payment_status === "paid" && session.metadata?.flow === "fast-track" &&
+          Number(session.amount_total) > 0 && ["mxn", "usd"].includes(session.currency ?? "")) {
         await sendOrderConfirmation({
           provider: "stripe",
           amount: (session.amount_total ?? 0) / 100,

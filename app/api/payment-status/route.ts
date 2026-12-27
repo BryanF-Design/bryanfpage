@@ -35,6 +35,7 @@ export async function POST(req: NextRequest) {
       if (!process.env.STRIPE_SECRET) return NextResponse.json({ error: "not_configured" }, { status: 503 });
       const stripe = new Stripe(process.env.STRIPE_SECRET);
       const session = await stripe.checkout.sessions.retrieve(ref);
+      if (session.metadata?.flow !== "fast-track") return NextResponse.json({ state: "not_found" });
       const state: PaymentState =
         session.payment_status === "paid"
           ? "paid"
@@ -54,9 +55,9 @@ export async function POST(req: NextRequest) {
       const res = await fetch(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(9000), headers: { Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}` } });
       if (!res.ok) return NextResponse.json({ error: "provider_error" }, { status: 502 });
       const data = (await res.json()) as {
-        results?: { status?: string; transaction_amount?: number; currency_id?: string; id?: number }[];
+        results?: { external_reference?: string; status?: string; transaction_amount?: number; currency_id?: string; id?: number }[];
       };
-      const payments = data.results || [];
+      const payments = (data.results || []).filter(p => p.external_reference === ref);
       const approved = payments.find((p) => p.status === "approved");
       const latest = approved || payments[0];
       let state: PaymentState = "not_found";

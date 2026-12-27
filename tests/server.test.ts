@@ -139,3 +139,51 @@ test("Los avisos de correo usan el remitente configurado con un proveedor simula
   assert.equal((await brief(post({ form }))).status, 200);
   assert.equal(sent, 3);
 });
+
+test("Stripe solo confirma pedidos pagados del cotizador y evita el reenvío duplicado", async (t) => {
+  const { default: Stripe } = await import("stripe");
+  const { POST: webhook } = await import("../app/api/stripe-webhook/route");
+  const secret = "test-fixture-signing-key";
+  setting("VERCEL_ENV", "production");
+  setting("STRIPE_SECRET", "test-fixture");
+  setting("STRIPE_WEBHOOK_SECRET", secret);
+  setting("GOOGLE_CLIENT_ID");
+  setting("RESEND_API_KEY", "test-fixture");
+  let emails = 0;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    assert.equal(url, "https://api.resend.com/emails");
+    emails++;
+    return Response.json({ id: "fixture" });
+  });
+  const stripe = new Stripe("test-fixture");
+  const deliver = async (id: string, payment_status: string, flow = "fast-track") => {
+    const event = { id, type: "checkout.session.completed", data: { object: {
+      id: "cs_test_example", payment_status, amount_total: 100000, currency: "mxn",
+      customer_details: { email: "customer@example.test" }, metadata: { flow, modalidad: "anticipo" },
+    } } };
+    const header = stripe.webhooks.generateTestHeaderString({ payload: JSON.stringify(event), secret });
+    return webhook(post(event, { "stripe-signature": header }));
+  };
+  assert.equal((await webhook(post({}))).status, 400);
+  await deliver("order-1", "unpaid");
+  await deliver("order-2", "paid", "other");
+  assert.equal(emails, 0);
+  assert.equal((await deliver("order-3", "paid")).status, 200);
+  assert.equal(emails, 2);
+  assert.equal((await (await deliver("order-3", "paid")).json()).duplicate, true);
+  assert.equal(emails, 2);
+});
+
+test("Mercado Pago busca la referencia exacta de cada cotización", async (t) => {
+  const { POST: status } = await import("../app/api/payment-status/route");
+  setting("MP_ACCESS_TOKEN", "test-fixture");
+  setting("VERCEL_ENV", "production");
+  const ref = "bf-11111111-2222-3333-4444-555555555555";
+  const query = { provider: "mercadopago", ref };
+  t.mock.method(globalThis, "fetch", async () => Response.json({ results: [
+    { external_reference: ref + "0", status: "approved", transaction_amount: 3000 },
+    { external_reference: ref, status: "pending", transaction_amount: 1000 },
+  ] }));
+  assert.equal((await status(post({ ...query, ref: "invalid" }))).status, 400);
+  assert.deepEqual(await (await status(post(query))).json(), { state: "pending", amount: 1000 });
+});

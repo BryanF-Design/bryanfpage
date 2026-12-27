@@ -102,7 +102,7 @@ function fit(request: BethQuote, budget: Budget | null): Advice {
   for (const id of ["maintenance", "payments", "ecommerce"]) {
     if (cost <= ceiling || !proposal.modules.includes(id)) continue;
     proposal.modules = proposal.modules.filter(m => m !== id);
-    postponed.push(moduleNames[id]);
+    postponed.push((id === "maintenance" ? "el " : "la ") + moduleNames[id]);
     cost = proposalTotal(proposal);
   }
   if (cost > ceiling && proposal.plan === "full" && ceiling >= planPrice("landing")) {
@@ -111,7 +111,7 @@ function fit(request: BethQuote, budget: Budget | null): Advice {
     cost = proposalTotal(proposal);
   }
   if (cost > ceiling) {
-    if (!budget) return offer(request, "Esta es la tarifa base publicada. Te dejo el desglose.", "");
+    if (!budget) return offer(request, "Esta es la tarifa base publicada.", benefits[request.plan]);
     const cap = budget.amount;
     if (request.plan === "update" || request.plan === "maintenance") {
       return { content: `${planNames[request.plan]} cuesta ${mxn(planPrice(request.plan))}. Tu presupuesto no cubre este servicio. No puedo reducir su tarifa.`, actions: [{ kind: "go", section: "precios" }] };
@@ -120,10 +120,11 @@ function fit(request: BethQuote, budget: Budget | null): Advice {
     if (request.modules.includes("ecommerce")) smaller.content = "La tienda solicitada cuesta " + mxn(original) + ". " + smaller.content;
     return smaller;
   }
-  const why = proposal.modules.includes("ecommerce") ? "Puedes coordinar el pago por separado."
+  const why = proposal.modules.includes("payments") ? "Conservas el cobro en línea."
+    : proposal.modules.includes("ecommerce") ? "Conservas el carrito y puedes acordar el pago por WhatsApp."
     : request.modules.includes("ecommerce") ? "Puedes captar pedidos por WhatsApp, sin carrito ni cobro automático." : "";
   return offer(proposal,
-    `La propuesta inicial suma ${mxn(original)}. Si dejamos para después ${postponed.join(", ")}, ahorras <strong>${mxn(original - cost)}</strong>.`,
+    `La propuesta inicial suma ${mxn(original)}. Si aplazamos ${new Intl.ListFormat("es-MX").format(postponed)}, ahorras <strong>${mxn(original - cost)}</strong>.`,
     why || benefits[proposal.plan],
   );
 }
