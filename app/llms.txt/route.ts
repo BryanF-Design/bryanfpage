@@ -1,4 +1,4 @@
-import { BARBER_OS_PLAN, STUDIO_FACTS } from "@/lib/catalog";
+import { BARBER_OS_PLAN, SOFTWARE_FROM_MXN, STUDIO_FACTS } from "@/lib/catalog";
 import { servicePrice, landingPrice, fullPrice } from "@/lib/seo/pricing";
 import { servicePages, SITE_URL } from "@/lib/seo/service-pages";
 import { formatMoney } from "@/lib/currency";
@@ -20,7 +20,7 @@ ${servicePages.map(p => `- [${p.serviceType}](${SITE_URL}/${p.slug}) — ${p.met
 
 - [Cotizador web](${SITE_URL}/crear-web) — Landing desde ${landingPrice} MXN. Sitio de hasta cinco secciones desde ${fullPrice} MXN. Actualización desde ${price("update")} MXN. Mantenimiento desde ${price("maintenance")} MXN al mes. Las funciones adicionales se cotizan por separado.
 - [Identidad digital](${SITE_URL}/crear-web#servicios-entrada) — Tarjeta digital de ${price("tarjetaDigital")} MXN. Firma de correo de ${price("firmaCorreo")} MXN. Kit de presencia de ${price("kitPresencia")} MXN.
-- [Condiciones](${SITE_URL}/terminos) — Se puede pagar el total o el 50 % de anticipo y el saldo contra entrega. La entrega de una landing comienza en ${STUDIO_FACTS.deliveryDays} días hábiles con la información lista. La fecha depende del alcance.
+- [Condiciones](${SITE_URL}/terminos) — Se puede pagar el total o el 50 % de anticipo y el saldo contra entrega. La entrega de una landing comienza en ${STUDIO_FACTS.deliveryDays} días hábiles con la información lista. La fecha depende del alcance. Los sistemas a medida se cotizan desde ${formatMoney(SOFTWARE_FROM_MXN, "MXN")} MXN.
 
 ## Estudio y contacto
 

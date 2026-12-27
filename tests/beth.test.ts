@@ -113,3 +113,21 @@ test("La tarjeta conserva acentos y pliega las líneas de vCard por octetos", ()
   assert.match(card.replaceAll("\r\n ", ""), /Diseñador.*desarrollador web/);
   assert.match(card, /END:VCARD\r\n$/);
 });
+
+test("Diferencia negocios, sitios, tarjetas y software sin prometer un precio final", () => {
+  const site = quote("Quiero una web para mi negocio con cuatro secciones");
+  assert.equal(site.plan, "full");
+  assert.equal(proposalTotal(site), 3500);
+  const card = advise("¿Cuánto cuesta una tarjeta de presentación?", site)!;
+  assert.match(card.content, /900 MXN/);
+  assert.ok(card.actions.some(a => a.kind === "page" && a.page === "tarjeta"));
+  const custom = advise("¿Cuánto cuesta un software a medida para mi negocio?", site)!;
+  assert.match(custom.content, /desde \$10,000 MXN/);
+  assert.ok(custom.actions.some(a => a.kind === "page" && a.page === "software"));
+  assert.ok(!custom.actions.some(a => a.kind === "quote"));
+  assert.equal(previousQuote([
+    { role: "assistant", actions: [{ kind: "quote", quote: site }] },
+    { role: "assistant", actions: custom.actions },
+  ]), undefined);
+  assert.match(advise("Quiero software a medida, tengo $3000")!.content, /debajo/);
+});

@@ -11,7 +11,7 @@ import { StoryArrow } from "@/components/ui/story-arrow";
 import { openBethChat } from "@/components/sections/beth-feature";
 import { projects, mobileShot as shot } from "@/lib/projects";
 import { studioCopy } from "@/lib/i18n/studio";
-import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
+import { CONFIGURATOR_PLANS, SOFTWARE_FROM_MXN, STUDIO_FACTS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
@@ -164,17 +164,22 @@ function Showcase() {
               <i key={i} style={{ transform: "translateZ(" + (i - 15) + "px)" }} />
             ))}
             <div className="bf-glass">
+              {/* Se descarga la primera pantalla y, al entrar en vista,
+                  las dos adyacentes. La anterior permanece para el fundido. */}
               {previews.map((project, i) => (
-                <img
+                i === active || (visible && (
+                  i === (active + 1) % previews.length ||
+                  i === (active + previews.length - 1) % previews.length
+                )) ? <img
                   key={project.slug}
                   src={shot(project.slug)}
                   data-active={active === i}
-                  fetchPriority={i === 0 ? "high" : "low"}
+                  fetchPriority={active === i ? "high" : "low"}
                   alt=""
                   width="390"
                   height="845"
                   draggable={false}
-                />
+                /> : null
               ))}
               <span />
             </div>
@@ -245,7 +250,7 @@ function Services() {
       link: "/?plan=full&currency=MXN#configurador",
     },
     {
-      plan: software, name: software.name, price: "$10,000",
+      plan: software, name: software.name, price: formatMoney(SOFTWARE_FROM_MXN, "MXN"),
       note: "Conecta reservas, pedidos o inventario con la forma en que trabaja tu equipo.",
       image: "/img/cv/shots/cortmart.webp", link: whatsapp(software.msg),
     },

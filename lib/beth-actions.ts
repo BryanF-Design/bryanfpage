@@ -36,6 +36,8 @@ export const BETH_PAGES = {
   conoceme: BETH_SECTIONS.nosotros,
   casos: BETH_SECTIONS.casos,
   contacto: "/contacto",
+  tarjeta: "/tarjeta",
+  software: "/software-a-medida-mexico",
   barberias: "/sistema-para-barberias",
   cotizador: BETH_SECTIONS.configurador,
 } as const;

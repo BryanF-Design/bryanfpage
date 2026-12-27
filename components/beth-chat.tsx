@@ -254,6 +254,7 @@ function guideReply(question: string, t: Dictionary, locale: Locale, destination
     const entry = ENTRY_SERVICE_PRICES.find(({ id }) => id === service.id);
     const amount = entry ? mxn(entry.price) : service.price;
     content = `<strong>${service.name}</strong><br>${service.desc}<br>${entry?.from ? t.entryServices.fromPrice(amount) : amount}`;
+    if (service.id === "tarjetaDigital") actions.push({ kind: "page", page: "tarjeta" });
     if (service.id === "landingEsencial") {
       actions.push({ kind: "quote", quote: { plan: "landing", modules: [], sections: 0 } });
     }
@@ -664,19 +665,22 @@ export function BethChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
     };
   }, []);
 
-  // Precarga de los ánimos en cuanto el navegador está libre: el avatar
-  // cambia al escribir o si algo falla y no debe esperar a la red.
+  // Las expresiones adicionales se necesitan solo cuando se abre el chat.
   useEffect(() => {
+    if (!open && !inlineHost) return;
     const preload = () =>
       Object.values(MOOD_IMG).forEach((src) => {
         const img = new window.Image();
         img.decoding = "async";
         img.src = src;
       });
-    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-    if (idle) idle(preload);
-    else window.setTimeout(preload, 1200);
-  }, []);
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(preload);
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(preload, 1200);
+    return () => window.clearTimeout(timer);
+  }, [open, inlineHost]);
 
   // Restore only after hydration so the server and first client render match.
   useEffect(() => {
@@ -922,6 +926,8 @@ export function BethChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
       casos: t.nav.casos,
       contacto: t.nav.contacto,
       barberias: t.footer.services.barberias,
+      software: t.footer.services.softwareMedida,
+      tarjeta: locale === "es" ? "Ver la tarjeta de Bryan" : t.entryServices.items[0].name,
       cotizador: t.nav.armaTuWeb,
     };
     return labels[page];

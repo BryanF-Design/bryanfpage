@@ -1,4 +1,4 @@
-import { ENTRY_SERVICE_PRICES, SECTION_PRICE, STUDIO_FACTS } from "./catalog";
+import { ENTRY_SERVICE_PRICES, SECTION_PRICE, SOFTWARE_FROM_MXN, STUDIO_FACTS } from "./catalog";
 import { quotePayableNow, quoteProjectTotal } from "./quote";
 import { mxn, planPrice, type BethAction, type BethQuote } from "./beth-actions";
 import { DEFAULT_USD_MXN_RATE } from "./currency";
@@ -25,7 +25,8 @@ export function previousQuote(history: History) {
     const action = turn.actions?.find(a => a.kind === "quote");
     if (action?.kind === "quote") return action.quote;
     // Una recomendación de tarjeta o firma cierra la negociación de la web.
-    if (turn.actions?.some(a => a.kind === "go" && a.section === "servicios")) return;
+    if (turn.actions?.some(a => (a.kind === "go" && a.section === "servicios") ||
+        (a.kind === "page" && ["software", "tarjeta", "barberias"].includes(a.page)))) return;
   }
 }
 export function proposalTotal(q: BethQuote) {
@@ -133,10 +134,20 @@ export function advise(question: string, previous?: BethQuote): Advice | null {
   const text = question.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   const info = (content: string, section: "faq" | "pago" | "servicios" | "proceso" | "precios" = "faq"): Advice =>
     ({ content, actions: [{ kind: "go", section }] });
-  if (/\busd\b|dolar|euro|€|us\$|barber|sistema a medida|software|ejemplos?|portafolio|hablar con|contacta[rn]? a|cita con|agendar con|proyectos anteriores/.test(text)) return null;
+  if (/\busd\b|dolar|euro|€|us\$|barber|ejemplos?|portafolio|hablar con|contacta[rn]? a|cita con|agendar con|proyectos anteriores/.test(text)) return null;
   const pricing = /cuanto (?:me |me saldria |sale|es|cuesta|vale|cobran)|cost[ao]|precio|cotiz|que incluye|que trae/.test(text);
   const budget = readBudget(text);
-  const objection = /car[ao]s?\b|carisim|ajustar (?:el )?precio|barat|economi|descuento|negoci|rebaja|mejor precio|no me alcanza|no puedo pagar|baja(?:r|le)|menos dinero|muy justo|mas accesible/.test(text);
+  if (/sistema a medida|software|sistema (?:de|para) (?:factur|reserv|inventario|pedidos)/.test(text)) {
+    if (!pricing && !budget && !/que (?:pued|hacen)|inversi[oó]n|desde cuanto/.test(text)) return null;
+    const intro = budget && (budget.amount * (budget.deposit ? 2 : 1) < SOFTWARE_FROM_MXN)
+      ? "Ese presupuesto queda por debajo del precio de partida. Si lo que necesitas es captar pedidos, podemos empezar con una web y WhatsApp."
+      : "Para empezar, elegiría el proceso que más tiempo te quita. Después podemos añadir reportes e integraciones.";
+    return {
+      content: `<strong>Software a medida desde ${mxn(SOFTWARE_FROM_MXN)}</strong><br>${intro} El total depende de los usuarios, permisos y funciones.`,
+      actions: [{ kind: "page", page: "software" }, { kind: "go", section: "precios" }],
+    };
+  }
+  const objection = /car[ao]s?\b|carisim|ajustar (?:el )?precio|barat|economi|descuento|negoci(?:ar|able|amos|acion)|rebaja|mejor precio|no me alcanza|no puedo pagar|baja(?:r|le)|menos dinero|muy justo|mas accesible/.test(text);
   const complete = /liquida|pago (?:completo|total|unico)|(?:pagar|pago) (?:de contado|todo|el total)|sin anticipo|una sola exhibicion/.test(text);
   const advance = /anticipo|50\s*%|mitad|dos pagos|adelanto/.test(text);
   const shop = /\btienda\b|e-?commerce|carrito|vender productos|venta de productos/.test(text);
@@ -144,7 +155,9 @@ export function advise(question: string, previous?: BethQuote): Advice | null {
   const noPayment = /(?:sin |quita(?:le|r)? |retira |elimina |no (?:quiero|necesito) )(?:los |la |el )?(?:pagos?|pasarela|cobro)/.test(text);
   const maintenance = /mantenimiento|soporte mensual/.test(text);
   const landing = /landing|una sola pagina|una pagina sencilla|web sencilla/.test(text);
-  const full = /sitio (?:web )?(?:completo|a medida)|web (?:completa|a medida)|varias (?:paginas|secciones)|hasta (?:5|cinco) secciones/.test(text);
+  const fullSize = !/(?:agrega|suma|anade|resta|quita|retira)/.test(text) &&
+    /\b(?:[2-5]|dos|tres|cuatro|cinco) secciones(?! (?:extra|adicional|mas))/.test(text);
+  const full = fullSize || /sitio (?:web )?(?:completo|a medida)|web (?:completa|a medida)|varias (?:paginas|secciones)|hasta (?:5|cinco) secciones/.test(text);
   const update = /actualiza(?:r|cion)|renovar|rediseno de (?:mi|una) web/.test(text);
   const project = /(?:quiero|necesito|busco|cotiza) (?:armar |crear |hacer |contratar )?(?:mi|una?|la) (?:pagina|web|sitio)|recibir pedidos por whatsapp/.test(text);
   const extra = text.match(/\b(\d+)\s+seccion(?:es)?\s*(?:adicional|extra|mas)/) ??
@@ -155,10 +168,14 @@ export function advise(question: string, previous?: BethQuote): Advice | null {
   const newRequest = shop || landing || full || update || project || maintenance;
   const order = !!previous && /me interesa|adelante|acepto|me sirve|me quedo con|lo quiero|vamos|contratar|me convence|empecemos|cerramos|como empiezo|quiero pagar|siguiente paso/.test(text);
 
-  if (/tarjeta (?:de presentacion |digital|imprimible)|firma (?:de )?(?:correo|email)|kit de presencia/.test(text)) {
+  if (/tarjeta (?:de presentacion|digital|imprimible)|firma (?:de )?(?:correo|email)|kit de presencia/.test(text)) {
     const [name, id] = /imprimible/.test(text) ? ["Tarjeta imprimible", "tarjetaImprimible"] :
       /kit de presencia/.test(text) ? ["Kit de presencia digital", "kitPresencia"] :
       /firma/.test(text) ? ["Firma de correo profesional", "firmaCorreo"] : ["Tarjeta digital", "tarjetaDigital"];
+    if (id === "tarjetaDigital") return {
+      content: `<strong>${name} · ${mxn(entry(id))}</strong><br>Comparte tus datos por enlace o QR para que tus clientes guarden tu contacto y te escriban por WhatsApp. Puedes probar la de Bryan.`,
+      actions: [{ kind: "page", page: "tarjeta" }, { kind: "go", section: "servicios" }],
+    };
     return info(`<strong>${name} · ${mxn(entry(id))}</strong><br>Puedes consultar lo que incluye en los servicios de entrada.`, "servicios");
   }
   if (!budget && !objection && !amendment && !order) {
@@ -206,7 +223,7 @@ export function advise(question: string, previous?: BethQuote): Advice | null {
       : /suma|agrega|anade/.test(text) ? q.sections + count : count;
     if (q.sections > 10) return { content: "Para más de 10 secciones adicionales, elige la cantidad en el cotizador y revisa el total antes de continuar.", actions: [{ kind: "go", section: "configurador" }] };
   }
-  if (q.plan === "maintenance" && q.modules.length) return null;
+  if (q.plan === "maintenance" && (q.modules.length || q.sections)) return null;
   if (complete || q.plan === "maintenance") q.mode = "liquidacion";
   else if (advance || budget?.deposit || objection) q.mode = "anticipo";
   if (budget || objection) return fit(q, budget);

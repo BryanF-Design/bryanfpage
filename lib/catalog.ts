@@ -3,7 +3,7 @@
  * ========================================================
  *
  * Todo precio del sitio vive aquí, en MXN (moneda fuente). Los componentes
- * (Configurador, Servicios de entrada, y más adelante Beth) leen de aquí en
+ * (Configurador, Servicios de entrada, Beth) leen de aquí en
  * lugar de repetir números sueltos. La conversión a USD y el formato de moneda
  * se derivan en tiempo de render con `lib/currency`.
  *
@@ -62,6 +62,9 @@ export const CONFIGURATOR_MODULES: readonly ConfiguratorModule[] = [
 
 /** Precio por sección adicional en el configurador. */
 export const SECTION_PRICE: Mxn = 350;
+
+/** Mínimo publicado en la portada. Un sistema a medida requiere definir su alcance. */
+export const SOFTWARE_FROM_MXN: Mxn = 10_000;
 
 /** Plan que se usa cuando una selección no trae uno válido (el recomendado). */
 export const DEFAULT_PLAN_ID = "full";
