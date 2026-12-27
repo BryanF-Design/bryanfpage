@@ -53,7 +53,7 @@
   display: grid;
   align-content: space-between;
   padding: 4.2cqi;
-  background: var(--black);
+  background: radial-gradient(ellipse at right, #723bfa40, transparent 67%), url("/img/brand/orbita-m.webp") 144% 44%/67% auto no-repeat, var(--night);
   border-radius: 2.5cqi;
   transform: perspective(52rem) rotateY(14deg) rotateZ(-9deg);
   box-shadow: 0 2px 0 #62665f, 0 2.5cqi 0 -3px var(--paper), 0 5cqi 6cqi -2cqi #10111165;

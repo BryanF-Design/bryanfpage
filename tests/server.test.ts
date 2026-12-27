@@ -1,0 +1,141 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { NextRequest } from "next/server";
+import { rateLimit, getClientIp, isSameOrigin, readJson } from "../lib/api-guard";
+import { checkout } from "../lib/checkout";
+import { POST as chat } from "../app/api/openai-chat/route";
+import { POST as transfer } from "../app/api/transfer/route";
+import { POST as stripe } from "../app/api/stripe-checkout/route";
+import { POST as market } from "../app/api/mercadopago/route";
+import { POST as email } from "../app/api/quote-email/route";
+import { POST as brief } from "../app/api/onboarding-submit/route";
+
+const origin = "https://studio.example";
+const post = (data: unknown, headers: Record<string, string> = {}) => new NextRequest(origin + "/api/test", {
+  method: "POST", body: JSON.stringify(data),
+  headers: { "content-type": "application/json", host: "studio.example", origin, ...headers },
+});
+const selection = { planId: "full", moduleIds: ["ecommerce", "payments"], sections: 2 };
+const body = { selection, currency: "MXN", modalidad: "anticipo", monto: 9200 };
+const message = { messages: [{ role: "user", content: "¿Qué incluye?" }], locale: "es", section: "home" };
+
+function setting(key: string, val?: string) {
+  if (val == null) delete process.env[key];
+  else process.env[key] = val;
+}
+
+test("La ventana móvil devuelve un tiempo de espera sin prolongar el bloqueo", () => {
+  const take = (time: number) => rateLimit("test-rate", { limit: 2, windowMs: 10000 }, time);
+  assert.equal(take(500).remaining, 1);
+  assert.equal(take(600).remaining, 0);
+  assert.equal(take(4000).retryAfter, 7);
+  assert.equal(take(10499).ok, false);
+  assert.equal(take(10500).ok, true);
+});
+
+test("Solo se confía en la IP del proxy configurado y en el origen correcto", () => {
+  setting("VERCEL", "0");
+  setting("TRUST_PROXY_IP", "0");
+  assert.equal(getClientIp(post({}, { "x-real-ip": "192.0.2.7" })), "local");
+  setting("TRUST_PROXY_IP", "1");
+  assert.equal(getClientIp(post({}, { "x-real-ip": "192.0.2.7" })), "192.0.2.7");
+  assert.equal(getClientIp(post({}, { "x-real-ip": "2001:db8::123" })), getClientIp(post({}, { "x-real-ip": "2001:db8::523" })));
+  assert.equal(getClientIp(post({})), "unknown");
+  assert.equal(isSameOrigin(post({})), true);
+  assert.equal(isSameOrigin(post({}, { "sec-fetch-site": "cross-site" })), false);
+  assert.equal(isSameOrigin(post({}, { origin: "http://studio.example" })), false);
+  assert.equal(isSameOrigin(post({}, { origin: "https://elsewhere.example" })), false);
+});
+
+test("Limita bytes UTF-8 antes de parsear y exige objetos JSON", async () => {
+  assert.deepEqual(await readJson(post({ a: 1 })), { a: 1 });
+  assert.equal((await readJson(post({ text: "🤝".repeat(8) }), 32)).status, 413);
+  assert.equal((await readJson(post({ text: "foo" }, { "content-type": "text/plain" }))).status, 415);
+  assert.equal((await readJson(post([]))).status, 400);
+});
+
+test("Stripe, Mercado Pago y presupuesto usan el catálogo del servidor", () => {
+  assert.equal(checkout(body)?.payable, 4600);
+  assert.equal(checkout({ ...body, modalidad: "liquidacion" })?.payable, 9200);
+  for (const data of [
+    { monto: 1 }, { ...body, monto: 4600 }, { ...body, currency: "EUR" }, { ...body, modalidad: "parcial" },
+    ...[{ planId: "unknown" }, { moduleIds: ["unknown"] }, { moduleIds: ["payments", "payments"] },
+       { sections: 1.5 }, { sections: -1 }, { sections: 51 }].map(part => ({ ...body, selection: { ...selection, ...part }, monto: undefined })),
+  ]) assert.equal(checkout(data), null);
+});
+
+test("La vista previa impide cobros, envíos y lectura de la cuenta real", async () => {
+  setting("VERCEL_ENV", "preview");
+  setting("BFD_TRANSFER_DETAILS", JSON.stringify({ banco: "demo", cuenta: "demo", titular: "demo", clabe: "0".repeat(18), swift: "demo" }));
+  for (const submit of [stripe, market, email, brief]) assert.equal((await submit(post(body))).status, 403);
+  assert.equal((await transfer(post(body))).status, 503);
+  setting("VERCEL_ENV", "production");
+  const result = await transfer(post(body));
+  assert.equal(result.status, 200);
+  assert.match(result.headers.get("cache-control")!, /no-store/);
+  assert.equal((await result.json()).titular, "demo");
+  setting("BFD_TRANSFER_DETAILS");
+});
+
+test("La petición a Beth fija modelo y tokens, omite metadatos y respeta la ráfaga", async (t) => {
+  setting("VERCEL", "0");
+  setting("TRUST_PROXY_IP", "1");
+  setting("BETH_GUIDE_ONLY", "0");
+  setting("OPENAI_API_KEY", "local-dummy");
+  const ip = { "x-real-ip": "192.0.2.91" };
+  const stub = t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
+    const payload = JSON.parse(String(options.body));
+    assert.equal(payload.model, "gpt-4o-mini");
+    assert.equal(payload.store, false);
+    assert.equal(payload.max_completion_tokens, 320);
+    assert.equal(payload.messages[0].role, "system");
+    assert.match(payload.messages[0].content, /Beth/);
+    return Response.json({ id: "hidden", choices: [{ message: { content: "Hola" } }], usage: { tokens: 1 } });
+  });
+  for (let i = 0; i < 6; i++) {
+    const res = await chat(post(message, ip));
+    assert.deepEqual(await res.json(), { choices: [{ message: { content: "Hola" } }] });
+  }
+  const limited = await chat(post(message, ip));
+  assert.equal(limited.status, 429);
+  assert.ok(Number(limited.headers.get("retry-after")) > 0);
+  assert.deepEqual(await limited.json(), { mode: "guide" });
+  assert.equal(stub.mock.callCount(), 6);
+  assert.equal((await chat(post({ ...message, model: "custom" }))).status, 400);
+  assert.equal((await chat(post(message, { origin: "https://another.example" }))).status, 403);
+  assert.equal(stub.mock.callCount(), 6);
+});
+
+test("Si el límite compartido no está disponible se usa la guía sin coste", async (t) => {
+  setting("NODE_ENV", "production");
+  setting("VERCEL", "1");
+  setting("VERCEL_ENV", "production");
+  setting("OPENAI_API_KEY", "local-dummy");
+  const stub = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 429 }));
+  const r = await chat(post(message, { "x-real-ip": "192.0.2.88" }));
+  assert.equal(r.status, 429);
+  assert.equal(stub.mock.callCount(), 1);
+  assert.match(String(stub.mock.calls[0].arguments[0]), /bryanfdesign.com\/.well-known\/vercel\/rate-limit-api\/beth-openai-v1/);
+});
+
+test("Los avisos de correo usan el remitente configurado con un proveedor simulado", async (t) => {
+  setting("VERCEL_ENV", "production");
+  setting("GOOGLE_CLIENT_ID", "demo-client");
+  setting("GOOGLE_CLIENT_SECRET", "demo-secret");
+  setting("GOOGLE_REFRESH_TOKEN", "demo-token");
+  setting("GOOGLE_SENDER_EMAIL", "studio@example.test");
+  setting("GOOGLE_NOTIFICATION_EMAIL", "sales@example.test");
+  setting("RESEND_API_KEY");
+  let sent = 0;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "mock", expires_in: 3600 });
+    if (url.includes("gmail.googleapis.com")) { sent++; return Response.json({ id: "test" }); }
+    throw Error("sin red");
+  });
+  const quote = await email(post({ ...body, email: "customer@example.test" }));
+  assert.equal(quote.status, 200);
+  assert.equal(sent, 2);
+  const form = { fullName: "Demo", businessName: "Demo", contactPhone: "000-000" };
+  assert.equal((await brief(post({ form }))).status, 200);
+  assert.equal(sent, 3);
+});

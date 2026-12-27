@@ -75,7 +75,7 @@ const APPS: App[] = [
 // Cursores "multijugador" que van jalando algunas pegatinas.
 const CURSORS = [
   { name: "Bryan", color: "#8fbd17" },
-  { name: "Lumina", color: "#ff4f9a" },
+  { name: "Beth", color: "#ff4f9a" },
   { name: "Dev", color: "#1fb6ff" },
   { name: "UX/UI", color: "#ff8a00" },
   { name: "Ops", color: "#8b5cf6" },

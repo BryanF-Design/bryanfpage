@@ -6,7 +6,7 @@ import { ENTRY_SERVICE_PRICES } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { studioCopy } from "@/lib/i18n/studio";
-import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { openBethChat } from "@/components/sections/beth-feature";
 
 export function EntryServices() {
   const { t, locale } = useLanguage();
@@ -18,7 +18,7 @@ export function EntryServices() {
         <h2 id="small-title">{studioCopy[locale].more}</h2>
         <p>{services.subtitle}</p>
       </div>
-      <a href="/tarjeta" className="studio-sample" aria-label={services.items[0].name + " · BryanF Design"}>
+      <a href="/tarjeta" className="studio-sample" aria-label={services.items[0].name + " · BryanF Design · bryanfdesign.com"}>
         <span className="studio-card">
           <img src="/img/brand/logo-light.png" width="720" height="253" alt="BryanF Design" loading="lazy" />
           <span>bryanfdesign.com</span>
@@ -39,7 +39,7 @@ export function EntryServices() {
               </summary>
               <p>{item.desc}</p>
               <ul>{item.features.map((feature) => <li key={feature}><Check size={17} aria-hidden />{feature}</li>)}</ul>
-              <button type="button" onClick={() => openLuminaChat(item.question)}>
+              <button type="button" onClick={() => openBethChat(item.question)}>
                 <MessageCircle aria-hidden size={18} />{services.cta}
               </button>
             </details>

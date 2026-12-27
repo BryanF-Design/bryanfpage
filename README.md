@@ -1,46 +1,44 @@
-# BryanF Page - Vercel Ready
+# BryanF Design
 
-Proyecto preparado para deploy automático en Vercel desde GitHub.
+Sitio comercial de Bryan Fernando López en Next.js 16, React 19 y TypeScript. La portada, los servicios y el portafolio se entregan en español en el HTML inicial. El visitante puede cambiar de idioma. El dominio canónico es www.bryanfdesign.com.
 
-## Stack final
-- Frontend estático:
-  - `index.html`
-  - `privacidad.html`
-  - `terminos.html`
-  - `style.css`
-  - `fast-track.css`
-  - `script.js`
-  - `img/`
-- Backend serverless (Vercel Functions):
-  - `api/health.js`
-  - `api/stripe-checkout.js`
-  - `api/mercadopago.js`
-  - `api/openai-chat.js`
+## Desarrollo
 
-## Endpoints
-- `GET /api/health`
-- `POST /api/stripe-checkout`
-- `POST /api/mercadopago`
-- `POST /api/openai-chat`
+Usa Node.js 24 y uno de los archivos de bloqueo del repositorio. Con npm, ejecuta `npm ci` y después `npm run dev`. El proyecto también admite `pnpm install --frozen-lockfile`. Mantén ambos archivos de bloqueo sincronizados.
 
-## Variables de entorno (Vercel)
-Configura en Project Settings > Environment Variables:
-- `SITE_URL`
-- `STRIPE_SECRET`
-- `MP_ACCESS_TOKEN`
-- `OPENAI_API_KEY`
+Para una revisión local sin conexiones de pago ni de correo, deja las credenciales en blanco. Las variables privadas van en el entorno del servidor. Consulta `.env.example` para conocer sus nombres.
 
-Opcionales de frontend/metadata:
-- `STRIPE_PUBLIC`
-- `MP_PUBLIC_KEY`
-- `MP_CLIENT_ID`
-- `MP_CLIENT_SECRET`
+```sh
+npm test
+npm run typecheck
+npm run lint
+VERCEL_ENV=preview npm run build
+VERCEL_ENV=preview npm run start -- --hostname 127.0.0.1 --port 3200
+```
 
-## Deploy
-1. Sube este proyecto a GitHub.
-2. En Vercel importa el repo.
-3. Agrega variables de entorno.
-4. Deploy.
+En otra terminal, ejecuta las pruebas de integración. Playwright necesita Chromium instalado o una ruta en `CHROMIUM_PATH`. Las pruebas usan el servidor local y simulan las respuestas externas.
 
-## Nota de seguridad
-No subir `.env` al repositorio.
+```sh
+node scripts/comprobar-estudio.mjs 3200
+node scripts/comprobar-interacciones.mjs 3200
+node scripts/comprobar-beth.mjs 3200
+```
+
+## Experiencia
+
+- `/` presenta proyectos navegables y cotización. `/?intro=1` reproduce la secuencia WebGL. La nieve aparece en diciembre hasta el 6 de enero. El año entrante se aproxima desde el 26 de diciembre con horario de Ciudad de México.
+- `/tarjeta` usa los datos de `lib/contact-card.ts` para el contacto, los QR y la descarga de vCard. Google Wallet solo se ofrece si está configurado.
+- `/beth` conserva el chat en la pestaña. Las respuestas frecuentes y la negociación de alcance en español funcionan con el catálogo local. El cliente elige si abre el cotizador o comparte su resumen.
+- `lib/catalog.ts` y `lib/quote.ts` determinan precios y anticipos. `lib/checkout.ts` vuelve a calcular los importes en el servidor. Las llamadas al modelo nunca inician pagos.
+- `/sitemap.xml`, `/robots.txt` y `/llms.txt` se generan desde el proyecto. La URL anterior del chat redirige a Beth.
+- `scripts/blender/beth-studio.py` genera las piezas 3D. `node scripts/render-social.mjs` captura las portadas para redes a partir de esas piezas y las fuentes locales.
+
+## Operación en Vercel
+
+El entorno Preview desactiva cobros, comprobaciones de pago, correo, avisos de proveedores, Wallet y la consulta de datos bancarios. Los enlaces de contacto externos siguen funcionando.
+
+En producción, usa una variable sensible `BFD_TRANSFER_DETAILS` con un objeto JSON de cadenas con claves `banco`, `titular`, `cuenta`, `clabe` y `swift`. La CLABE debe tener 18 dígitos. Solo se consulta al desplegar SPEI con una selección válida. Cualquier visitante que elija esta modalidad puede leer las instrucciones. Sin datos válidos se ofrece pedirlas por WhatsApp.
+
+La ruta `/api/openai-chat` restringe modelo, longitud, roles y respuesta a 320 tokens. Aplica seis intentos por IP cada cinco minutos. En Vercel, la regla programática `beth-openai-v1` limita a 20 por IP por hora. La aplicación aplica también 120 solicitudes en 24 horas por proceso. Este último límite se reinicia con la instancia y no equivale a un presupuesto global. Si falta la regla, el proveedor falla o se agota la cuota, sigue disponible la guía local. Para desactivar el uso del proveedor, configura `BETH_GUIDE_ONLY=1` y vuelve a desplegar.
+
+Antes de publicar, verifica en las consolas de pago los destinos firmados `/api/stripe-webhook` y `/api/mercadopago-webhook`. Stripe requiere su secreto de firma. Mercado Pago comprueba el pago directamente con el proveedor y valida la firma cuando está configurada. Las notificaciones usan Gmail o Resend. La deduplicación de avisos en memoria está limitada a cada instancia.

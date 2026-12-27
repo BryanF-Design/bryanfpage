@@ -88,7 +88,7 @@ export function NotFoundContent() {
         <div className={styles.scene} aria-hidden>
           <span>404</span>
           <Image
-            src="/img/lumina/v2/cutout/aburrida.webp"
+            src="/img/beth/v2/cutout/aburrida.webp"
             alt=""
             width={1039}
             height={1100}

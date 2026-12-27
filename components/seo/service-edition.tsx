@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Plus } from "lucide-react";
 
 import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
-import { LuminaWidget } from "@/components/lumina-widget";
+import { BethWidget } from "@/components/beth-widget";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SpanishPageLanguage } from "@/components/seo/spanish-page-language";
@@ -30,7 +30,7 @@ export function ServiceEdition({ children, schema = [] }: {
         {children}
       </main>
       <SiteFooter spanishOnly />
-      <LuminaWidget spanishOnly />
+      <BethWidget spanishOnly />
     </>
   );
 }
@@ -50,7 +50,7 @@ export function Cover({
   return (
     <header id={id} className="ed-cover ed-ink">
       <nav aria-label="Ruta de navegación" className="ed-trail ed-mono">
-        <a href="/">Inicio</a><span aria-current="page">{trail}</span>
+        <Link href="/">Inicio</Link><span aria-current="page">{trail}</span>
         {note && <span className="ed-note">{note}</span>}
       </nav>
       <div className="ed-spread">

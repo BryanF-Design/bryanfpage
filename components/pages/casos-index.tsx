@@ -205,7 +205,7 @@ export function CasosIndex() {
     <div className={styles.portfolio}>
       <header className={styles.head}>
         <nav className={styles.trail} aria-label={t.pages.breadcrumb}>
-          <a href="/"><ArrowLeft size={16} aria-hidden />{t.nav.inicio}</a>
+          <Link href="/"><ArrowLeft size={16} aria-hidden />{t.nav.inicio}</Link>
           <span aria-current="page">{t.pages.casos.title}</span>
         </nav>
         <div className={styles.cover}>
@@ -451,7 +451,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       }}
     >
       <div className={styles.drawerHead}>
-        <button type="button" aria-label={t.lumina.close} onClick={dismiss} className={styles.close}>
+        <button type="button" aria-label={t.beth.close} onClick={dismiss} className={styles.close}>
           <X aria-hidden size={22} />
         </button>
         <span>{source === "video-" ? video : gallery} · {pad(index + 1)} / {pad(total)}</span>

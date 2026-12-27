@@ -1,7 +1,6 @@
 /* La portada y el cotizador incrustado usan los mismos tipos y controles. */
 .page,
 .configurator {
-  --paper: #f5f5ee;
   --quote-accent: hsl(var(--lime));
   --black: hsl(var(--ink));
   --line: 1px solid hsl(var(--ink) / 0.2);
@@ -74,19 +73,20 @@
 
 .headline {
   margin: clamp(1.5rem, 3.15vw, 3.75rem) 0 clamp(1.35rem, 2.1vw, 2.375rem);
-  font: 400 16.55cqi/1.04 var(--font-poster);
-  text-transform: uppercase;
-  letter-spacing: -.012em;
+  font: 760 16.2cqi/1.02 var(--font-display);
+  letter-spacing: -.046em;
   word-spacing: 0;
   text-wrap: balance;
 }
 .headline span {
   display: block;
-  margin-top: .3rem;
+  margin-top: .04em;
+  font: italic 400 1.075em/1 var(--font-serif);
+  letter-spacing: -.035em;
   color: var(--quote-accent);
 }
 .headline:lang(es) { font-size: 19.25cqi; }
-.headline:lang(es) span { font-size: 16.55cqi; }
+.headline:lang(es) span { font-size: 19.15cqi; }
 .headline:lang(de) { font-size: 11cqi; }
 .headline:lang(de) span { font-size: 13.15cqi; }
 .headline:lang(fr) { font-size: 15cqi; line-height: 1.13; }
@@ -149,10 +149,10 @@
   position: absolute;
   inset: 26% 0 0;
   border-radius: var(--curve) var(--curve) 0 0;
-  background: var(--quote-accent);
+  background: radial-gradient(ellipse at 74% 35%,#cfc1ff44 0 30%,transparent 30.3%), linear-gradient(146deg,#3e1998,#8149ff 53%,#c4a8fb);
 }
 
-.lumina {
+.beth {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
@@ -181,7 +181,8 @@
 }
 .ask::before { right: 100%; bottom: 0; }
 .ask::after { bottom: 100%; right: 0; }
-.ask button { font-weight: 650; }
+.ask button { font-weight: 650; background: var(--charcoal); color: #fff; }
+.ask button svg { color: var(--violet-light); }
 .ask button:hover { background: var(--black); color: var(--paper); }
 .ask button:focus-visible { outline: 3px solid #476702; outline-offset: 2px; }
 
@@ -191,7 +192,7 @@
   --pad: clamp(1.4rem, 2.2vw, 2.15rem);
   --soft-edge: #e1e3db;
   --space: clamp(.9rem, 1.4vw, 1.35rem);
-  --active: #486614;
+  --active: var(--violet-ink);
   font-size: 1rem;
   font-weight: 500;
 }
@@ -231,12 +232,11 @@
 }
 .heading p { margin-bottom: 1.125rem; }
 .configurator .heading .quoteTitle {
-  font: 400 clamp(3.25rem, 5.7vw, 5.75rem)/1.04 var(--font-poster);
-  letter-spacing: -.008em;
-  text-transform: uppercase;
+  font: 750 clamp(3.25rem, 5.7vw, 5.75rem)/1.04 var(--font-display);
+  letter-spacing: -.045em;
   text-wrap: balance;
 }
-.quoteTitle em { font-style: normal; }
+.quoteTitle em { font: italic 400 1.14em/1 var(--font-serif); color: var(--violet-ink); letter-spacing: -.03em; }
 .quoteTitle:is(:lang(ja), :lang(zh)) { font-weight: 850; }
 .money {
   gap: 1rem;
@@ -314,9 +314,9 @@
   border-color: #9da78e;
 }
 .plan:has(:checked) {
-  border-color: #88b323;
-  box-shadow: inset 0 0 0 1px #88b323;
-  background: #edffc6;
+  border-color: var(--violet);
+  box-shadow: inset 0 0 0 1px var(--violet);
+  background: #f2edff;
 }
 .planName {
   font-size: clamp(1.05rem,1.28vw,1.35rem);
@@ -337,9 +337,9 @@
   transition: background-color 200ms, color 200ms;
 }
 .plan input:checked + .indicator {
-  color: var(--quote-accent);
-  border-color: var(--black);
-  background-color: var(--black);
+  color: white;
+  border-color: var(--violet);
+  background-color: var(--violet);
 }
 .price {
   grid-column: 1/-1;
@@ -425,12 +425,12 @@ label.extra {
 }
 
 .extra input:checked + .switch {
-  background: var(--quote-accent);
+  background: var(--violet);
 }
 
 .extra input:checked + .switch::after {
   transform: translateX(100%);
-  background: var(--black);
+  background: white;
 }
 
 .counter {
@@ -499,7 +499,8 @@ label.extra {
 
 .currency button { min-height: 2.65rem; }
 
-.askLumina {
+.askBeth {
+  color: var(--violet-ink);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -510,13 +511,13 @@ label.extra {
   font-weight: 600;
 }
 
-.askLumina img {
+.askBeth img {
   background: var(--quote-accent);
   border-radius: 50%;
   transition: transform 200ms;
 }
 
-.askLumina:hover img {
+.askBeth:hover img {
   transform: rotate(-8deg);
 }
 
@@ -648,7 +649,7 @@ label.extra {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lumina { animation: portraitIn .56s cubic-bezier(.18,.72,.32,1); }
+  .beth { animation: portraitIn .56s cubic-bezier(.18,.72,.32,1); }
 }
 @keyframes portraitIn { from { opacity: .4; translate: 0 1.5rem; } }
 
@@ -684,7 +685,7 @@ label.extra {
 @media (min-width: 768px) and (max-width: 1023px) {
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portrait { width: 105%; justify-self: center; aspect-ratio: .87; }
-  .lumina { object-fit: cover; object-position: center top; }
+  .beth { object-fit: cover; object-position: center top; }
 }
 
 @media (max-width: 767px) {
@@ -694,7 +695,7 @@ label.extra {
   .copy { padding-block: .5rem 0; }
   .headline { margin-block: 1.15rem; }
   .portrait { width: min(100%, 24rem); aspect-ratio: 1.28; max-height: none; justify-self: center; }
-  .lumina { object-position: center 10%; object-fit: cover; }
+  .beth { object-position: center 10%; object-fit: cover; }
   .segmented { font-size: 0.875rem; }
   .configurator { --pad: clamp(1rem,4.5vw,1.5rem); }
   .configurator .heading .quoteTitle { font-size: clamp(2.5rem, 11.7vw, 3.375rem); }

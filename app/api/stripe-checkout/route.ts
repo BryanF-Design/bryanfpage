@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { forbidden, getClientIp, isSameOrigin, rateLimit, tooManyRequests } from "@/lib/api-guard";
-import { getUsdMxnRate, isCurrency } from "@/lib/currency";
-import { normalizeSelection, quotePayableNow, quoteProjectTotal } from "@/lib/quote";
+import { forbidden, getClientIp, isSameOrigin, rateLimit, readJson, tooManyRequests, unavailable } from "@/lib/api-guard";
+import { checkout } from "@/lib/checkout";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
@@ -12,11 +11,10 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "Vista previa. No se realizan cobros ni envíos." }, { status: 403 });
+  }
   try {
-    if (!process.env.STRIPE_SECRET) {
-      return NextResponse.json({ error: "STRIPE_SECRET missing" }, { status: 500 });
-    }
-
     if (!isSameOrigin(req)) return forbidden();
 
     const { ok } = rateLimit(`stripe-checkout:${getClientIp(req)}`, {
@@ -25,55 +23,14 @@ export async function POST(req: NextRequest) {
     });
     if (!ok) return tooManyRequests();
 
-    const body = await req.json().catch(() => ({}) as Record<string, unknown>);
-    const monto = Number((body as Record<string, unknown>).monto || 0);
-    // Moneda elegida en el configurador; MXN por defecto (comportamiento previo).
-    const rawCurrency = (body as Record<string, unknown>).currency;
-    const currency = isCurrency(rawCurrency) ? rawCurrency : "MXN";
-    const modalidad =
-      (body as Record<string, unknown>).modalidad === "anticipo"
-        ? "anticipo"
-        : "liquidacion";
-    const descripcion = String(
-      (body as Record<string, unknown>).descripcion || "Servicio web - BryanF Design"
-    ).slice(0, 200);
-    const rawMeta = (body as Record<string, unknown>).metadata;
-    const metadata =
-      rawMeta && typeof rawMeta === "object"
-        ? Object.fromEntries(
-            Object.entries(rawMeta as Record<string, unknown>)
-              .slice(0, 20)
-              .map(([k, v]) => [
-                String(k).slice(0, 40),
-                String(v ?? "").slice(0, 480),
-              ])
-          )
-        : {};
+    const body = await readJson(req);
+    if (body instanceof NextResponse) return body;
+    const quote = checkout(body);
+    if (!quote) return NextResponse.json({ error: "Revisa tu cotización y vuelve a intentarlo." }, { status: 400 });
+    if (!process.env.STRIPE_SECRET) return unavailable();
+    const { selection, projectTotal, payable, modalidad, currency, descripcion } = quote;
     const siteUrl = getSiteUrl();
 
-    // Precio autoritativo del lado del servidor: si el cliente manda la
-    // selección estructurada (plan + módulos + secciones), el total se
-    // recompone desde el catálogo y se cobra ESE número — nunca el que venga
-    // calculado en el navegador. Sin selección, se conserva el flujo previo
-    // validando el monto en un rango sano (compatibilidad hacia atrás).
-    const rawSelection = (body as Record<string, unknown>).selection;
-    let projectTotal: number;
-    if (rawSelection && typeof rawSelection === "object") {
-      const selection = normalizeSelection(rawSelection);
-      projectTotal = quoteProjectTotal(
-        selection,
-        currency,
-        getUsdMxnRate(process.env.NEXT_PUBLIC_USD_MXN_RATE)
-      );
-    } else {
-      projectTotal = monto;
-    }
-
-    if (!Number.isFinite(projectTotal) || projectTotal <= 0 || projectTotal > 2_000_000) {
-      return NextResponse.json({ error: "Monto invalido" }, { status: 400 });
-    }
-
-    const payable = quotePayableNow(projectTotal, modalidad);
     const stripe = new Stripe(process.env.STRIPE_SECRET);
 
     const session = await stripe.checkout.sessions.create({
@@ -92,9 +49,12 @@ export async function POST(req: NextRequest) {
       metadata: {
         modalidad,
         montoProyecto: String(projectTotal),
-        montoCliente: String(monto),
+        montoCliente: String(projectTotal),
         moneda: currency,
-        ...metadata,
+        plan: selection.planId,
+        modules: selection.moduleIds.join(","),
+        sections: String(selection.sections),
+        flow: "fast-track",
       },
       // value/currency/session_id: /gracias registra la compra en GA4 (purchase).
       // {CHECKOUT_SESSION_ID} lo sustituye Stripe al redirigir.
@@ -105,7 +65,7 @@ export async function POST(req: NextRequest) {
     // sessionId: el configurador lo usa para "Verificar pago" (/api/payment-status).
     return NextResponse.json({ checkoutUrl: session.url, sessionId: session.id, amount: payable, currency });
   } catch (error) {
-    console.error("Stripe checkout error:", error);
+    console.error("Stripe checkout error:");
     return NextResponse.json(
       { error: "No se pudo iniciar el pago con tarjeta. Intenta de nuevo." },
       { status: 500 }

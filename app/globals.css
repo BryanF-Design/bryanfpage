@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 @font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+}
+
+@font-face {
   font-family: 'Anton';
   font-style: normal;
   font-display: swap;
@@ -42,22 +50,28 @@
 @layer base {
   :root {
     /* Lienzo y tinta. */
-    --canvas: 60 26% 95%;
-    --background: 60 26% 95%;
-    --foreground: 180 3% 6.5%;
+    --canvas: 60 8% 96%;
+    --background: 60 8% 96%;
+    --foreground: 240 10% 6.3%;
 
-    --ink: 180 3% 6.5%;
+    --ink: 240 10% 6.3%;
     --ink-soft: 120 2% 17%;
     --ink-foreground: 0 0% 100%;
 
     --card: 0 0% 100%;
-    --card-foreground: 180 3% 6.5%;
+    --card-foreground: 240 10% 6.3%;
     --popover: 0 0% 100%;
-    --popover-foreground: 180 3% 6.5%;
+    --popover-foreground: 240 10% 6.3%;
 
     --primary: 80 96% 60%;
-    --primary-foreground: 180 3% 6.5%;
+    --primary-foreground: 240 10% 6.3%;
     --lime: 80 96% 60%;
+    --violet: #723bfa;
+    --violet-ink: #5822ca;
+    --violet-light: #baacff;
+    --charcoal: #18181c;
+    --night: #0e0e12;
+    --paper: #f6f6f3;
     --lime-soft: 80 72% 88%;
     --lime-deep: 78 62% 34%;
 
@@ -69,11 +83,11 @@
     --cream: 48 40% 97%;
 
     --secondary: 90 26% 95%;
-    --secondary-foreground: 180 3% 6.5%;
+    --secondary-foreground: 240 10% 6.3%;
     --muted: 90 18% 94%;
     --muted-foreground: 90 4% 32%;
     --accent: 80 62% 90%;
-    --accent-foreground: 180 3% 6.5%;
+    --accent-foreground: 240 10% 6.3%;
 
     /* 朱 bermellón. Solo señal (puntos de estado), nunca acción. */
     --signal: 6 80% 54%;
@@ -83,14 +97,14 @@
 
     --border: 100 12% 86%;
     --input: 100 12% 82%;
-    --ring: 180 3% 6.5%;
+    --ring: 240 10% 6.3%;
 
     /* Alias heredado: la "hoja" ahora es el lienzo claro. */
-    --sheet: 60 26% 95%;
+    --sheet: 60 8% 96%;
     --font-poster: Anton, BFArchivo, Arial, sans-serif;
     --font-display: BFArchivo, Arial, sans-serif;
     --font-sans: BFSans, Arial, sans-serif;
-    --font-serif: Georgia, "Times New Roman", serif;
+    --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
 
     /* Geometría. */
     --radius: 20px;
@@ -232,7 +246,7 @@
   .panel-card,
   .surface-white {
     --background: 0 0% 100%;
-    --foreground: 180 3% 6.5%;
+    --foreground: 240 10% 6.3%;
     --muted-foreground: 90 4% 32%;
     --border: 100 12% 88%;
     background-color: hsl(0 0% 100%);
@@ -244,7 +258,7 @@
   }
   .panel-ink,
   .surface-ink {
-    --background: 180 3% 6.5%;
+    --background: 240 10% 6.3%;
     --foreground: 0 0% 100%;
     --card: 90 3% 14%;
     --card-foreground: 0 0% 100%;
@@ -257,7 +271,7 @@
     --border: 160 14% 22%;
     --input: 160 14% 28%;
     --ring: 80 96% 60%;
-    background-color: hsl(180 3% 6.5%);
+    background-color: hsl(240 10% 6.3%);
     color: hsl(var(--foreground));
   }
   .panel-moss,
@@ -282,19 +296,19 @@
   .panel-lime,
   .surface-lime {
     --background: 80 96% 60%;
-    --foreground: 180 3% 6.5%;
+    --foreground: 240 10% 6.3%;
     --muted-foreground: 160 26% 20%;
     --card: 0 0% 100%;
-    --card-foreground: 180 3% 6.5%;
+    --card-foreground: 240 10% 6.3%;
     --secondary: 78 62% 66%;
-    --secondary-foreground: 180 3% 6.5%;
+    --secondary-foreground: 240 10% 6.3%;
     --accent: 78 60% 62%;
-    --accent-foreground: 180 3% 6.5%;
+    --accent-foreground: 240 10% 6.3%;
     --border: 78 44% 42%;
-    --input: 180 3% 6.5%;
-    --primary: 180 3% 6.5%;
+    --input: 240 10% 6.3%;
+    --primary: 240 10% 6.3%;
     --primary-foreground: 76 76% 58%;
-    --ring: 180 3% 6.5%;
+    --ring: 240 10% 6.3%;
     background-color: hsl(80 96% 60%);
     color: hsl(var(--foreground));
   }
@@ -833,7 +847,7 @@
   }
   /* Al bajar en una pantalla táctil, deja libres los controles de la página. */
   @media (max-width: 1279px), (pointer: coarse) {
-    html.fab-tucked .fab-slot:not(.fab-slot-lumina):not(:has([aria-expanded="true"])) {
+    html.fab-tucked .fab-slot:not(.fab-slot-beth):not(:has([aria-expanded="true"])) {
       transform: translateY(16px) scale(0.92);
       opacity: 0;
       visibility: hidden;
@@ -1284,13 +1298,13 @@ html.a11y-reduce-motion .hero-in {
   outline-offset: 3px !important;
 }
 
-/* Lumina señala la sección a la que llevó: un halo lima que late dos veces. */
-.lumina-spot {
+/* Beth señala la sección a la que llevó: un halo lima que late dos veces. */
+.beth-spot {
   /* Resaltado lima de 2 s que se apaga solo (Prompt 5). */
-  animation: lumina-spot 1s var(--ease-out, ease-out) 2;
+  animation: beth-spot 1s var(--ease-out, ease-out) 2;
   border-radius: var(--r-panel);
 }
-@keyframes lumina-spot {
+@keyframes beth-spot {
   0% {
     box-shadow: 0 0 0 0 hsl(var(--lime) / 0.75);
   }
@@ -1299,7 +1313,7 @@ html.a11y-reduce-motion .hero-in {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lumina-spot {
+  .beth-spot {
     animation: none;
     outline: 3px solid hsl(var(--lime));
     outline-offset: 6px;
@@ -1456,128 +1470,27 @@ html.a11y-reduce-motion .hero-in {
 }
 
 /* Esquina inferior derecha sin amontonar. En escritorio con mouse el dock
-   (WhatsApp y "volver arriba") va a la izquierda del botón de Lumina, en la
-   misma fila, en vez de apilarse encima. Sin el botón de Lumina (footer, chat
-   incrustado de /lumina), el dock toma su lugar. Va al final del archivo para
+   (WhatsApp y "volver arriba") va a la izquierda del botón de Beth, en la
+   misma fila, en vez de apilarse encima. Sin el botón de Beth (footer, chat
+   incrustado de /beth), el dock toma su lugar. Va al final del archivo para
    ganarle a las utilidades de posición del componente. */
 @media (min-width: 1280px) and (pointer: fine) {
   html .fab-slot-dock {
     bottom: var(--fab-edge);
-    right: calc(1.5rem + var(--lumina-fab-w, var(--fab-size)) + var(--fab-gap));
+    right: calc(1.5rem + var(--beth-fab-w, var(--fab-size)) + var(--fab-gap));
   }
 }
-html.lumina-fab-hidden .fab-slot-dock {
+html.beth-fab-hidden .fab-slot-dock {
   bottom: var(--fab-edge);
 }
 @media (min-width: 1280px) and (pointer: fine) {
-  html.lumina-fab-hidden .fab-slot-dock {
+  html.beth-fab-hidden .fab-slot-dock {
     right: 1.5rem;
   }
 }
 
 
-/* ════════════════════════════════════════════════════════════════════════
-   PRELOADER Y TRANSICIÓN ENTRE PÁGINAS
-   El telón de entrada (solo escritorio, nunca en móvil ni en el inicio)
-   llega en el HTML y se retira solo con CSS en menos de 1 s:
-   el logotipo oficial se revela de izquierda a derecha, una línea lima corre
-   debajo y el telón sube. No bloquea la carga: el contenido se pinta debajo
-   desde el primer momento y el telón nunca recibe clics.
-   ════════════════════════════════════════════════════════════════════════ */
-.site-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  display: grid;
-  place-items: center;
-  background: hsl(var(--ink));
-  pointer-events: none;
-  animation: pl-out 0.4s cubic-bezier(0.7, 0, 0.2, 1) 0.55s forwards;
-}
-.site-preloader__inner {
-  display: flex;
-  width: min(15rem, 62vw);
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1.1rem;
-  animation: pl-lift 0.35s var(--ease-out) 0.55s forwards;
-}
-.site-preloader__logo {
-  display: block;
-  width: 100%;
-  height: auto;
-  clip-path: inset(0 100% 0 0);
-  animation: pl-reveal 0.4s var(--ease-out) 0.05s forwards;
-}
-.site-preloader__bar {
-  display: block;
-  height: 3px;
-  border-radius: 999px;
-  background: hsl(var(--lime));
-  transform: scaleX(0);
-  transform-origin: left center;
-  animation: pl-bar 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.08s forwards;
-}
-.site-preloader__skip {
-  position: absolute;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border-radius: 999px;
-  background: hsl(0 0% 100% / 0.1);
-  color: hsl(0 0% 100%);
-  font-size: 0.875rem;
-  font-weight: 600;
-  pointer-events: auto;
-  cursor: pointer;
-}
-.site-preloader__skip:hover,
-.site-preloader__skip:focus-visible {
-  background: hsl(var(--lime));
-  color: hsl(var(--ink));
-}
-@keyframes pl-reveal {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes pl-bar {
-  to {
-    transform: scaleX(1);
-  }
-}
-@keyframes pl-lift {
-  to {
-    transform: translateY(-18px);
-    opacity: 0;
-  }
-}
-@keyframes pl-out {
-  to {
-    clip-path: inset(0 0 100% 0 round 0 0 2.5rem 2.5rem);
-    visibility: hidden;
-  }
-}
-html.pl-skip .site-preloader {
-  display: none;
-}
-/* Nunca en móvil, aunque el script no haya corrido. */
-@media (max-width: 767px), (pointer: coarse) {
-  .site-preloader {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-preloader {
-    display: none;
-  }
-}
-.a11y-reduce-motion .site-preloader {
-  display: none;
-}
 @media print {
-  .site-preloader,
   .page-curtain {
     display: none !important;
   }
@@ -2166,7 +2079,7 @@ html.a11y-reduce-motion .slash-sweep {
 }
 
 /* ════════════════════════════════════════════════════════════════════════
-   P1 · diagonales (Lumina y Nosotros), chips, proceso
+   P1 · diagonales (Beth y Nosotros), chips, proceso
    ════════════════════════════════════════════════════════════════════════ */
 /* Diagonal reflejada: inclina hacia el otro lado (Nosotros). */
 .diag-cut--rev {
@@ -2177,21 +2090,21 @@ html.a11y-reduce-motion .slash-sweep {
     clip-path: polygon(0 0, 100% 3%, 100% 100%, 0 97%);
   }
 }
-/* Chips de Lumina: suben 2 px y se encienden en lima al hover. */
-.lumina-chip {
+/* Chips de Beth: suben 2 px y se encienden en lima al hover. */
+.beth-chip {
   transition:
     transform 0.22s var(--ease-demo),
     background-color 0.22s var(--ease-demo),
     color 0.22s var(--ease-demo);
 }
 @media (hover: hover) {
-  .lumina-chip:hover {
+  .beth-chip:hover {
     transform: translateY(-2px);
     background-color: hsl(var(--lime));
     color: hsl(var(--ink));
   }
 }
-.lumina-chip:active {
+.beth-chip:active {
   transform: scale(0.97);
 }
 /* FAQ: al pasar el cursor, la pregunta se marca en lima sutil. */
@@ -2338,30 +2251,52 @@ html.intro-seen .device-intro {
   color: #f5f5ee;
 }
 .studio-signature > span {
-  font: 400 15cqw/1.12 var(--font-poster);
-  letter-spacing: -.02em;
-  text-transform: uppercase;
+  font: 765 13.8cqw/1.1 var(--font-display);
+  letter-spacing: -.077em;
   white-space: nowrap;
 }
 .studio-signature em {
-  font-style: normal;
-  -webkit-text-stroke: max(1px, .17cqw) hsl(var(--lime));
-  color: transparent;
+  font: italic 400 1.1em/1 var(--font-serif);
+  letter-spacing: -.04em;
+  color: hsl(var(--lime));
 }
 .studio-signature img {
   width: 18cqw;
-  mask-image: radial-gradient(closest-side,#000 88%,transparent);
+
   transition: transform .62s var(--ease-expo);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html:not(.a11y-reduce-motion) .studio-signature:hover img { transform: rotate(-12deg); }
 }
 #site-footer {
-  background-image: radial-gradient(ellipse 55% 50% at 90% 100%, #bafb360c, transparent 100%);
+  background-image: radial-gradient(ellipse 55% 50% at 90% 96%, #723bfa24, transparent);
 }
 
-.project-ring { position: relative; display: block; width: 100%; aspect-ratio: 5 / 4; pointer-events: none; }
-.project-ring canvas, .project-ring img { width: 100%; height: 100%; position: absolute; inset: 0; }
-.project-ring canvas { opacity: 0; }
-.project-ring canvas[data-ready] { opacity: 1; }
-.project-ring canvas[data-ready] + img { visibility: hidden; }
+/* Beth ocupa el mismo espacio en la página de la asesora y en su diálogo. */
+.beth-panel { background: linear-gradient(156deg,#282237,var(--charcoal) 29%,#16161c 85%); }
+.beth-chat-name { font: 750 1.65rem/1 var(--font-display); letter-spacing: -.04em; }
+.beth-panel [role="log"] {
+  background: linear-gradient(165deg,#eeeafd,#f6f6f8 38%,#f3f1f9);
+  scrollbar-color: #a9a6b6 transparent;
+}
+.beth-panel [role="log"] > div > div strong { color: #32146c; }
+.beth-panel .beth-suggestions button { transition: transform .22s, background .2s, color .2s; }
+.beth-panel .beth-suggestions button > span { background: #eae3ff; color: var(--violet-ink); }
+.beth-panel .beth-suggestions button:is(:focus-visible,:hover) { transform: translateX(-3px); background: var(--charcoal); color: #fff; }
+.beth-panel .beth-suggestions button:is(:focus-visible,:hover) > span { background: hsl(var(--lime)); color: var(--night); }
+.beth-panel #beth-message:focus { border-color: var(--violet-light); box-shadow: 0 0 0 2px #723bfa55; }
+@media (min-width: 880px) {
+  .beth-panel[role="region"] [data-start="true"] { padding: clamp(21px,2.2vw,32px); }
+  .beth-panel[role="region"] [data-start="true"] > div:first-child > div:first-child {
+    max-width: 100%;
+    color: var(--charcoal);
+    font: 550 clamp(24px,2.15vw,34px)/1.23 var(--font-sans);
+    letter-spacing: -.032em;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+    text-wrap: pretty;
+  }
+  .beth-panel[role="region"] [data-start="true"] strong { color: var(--violet-ink); }
+  .beth-panel[role="region"] .beth-suggestions button { font-size: .97rem; }
+}

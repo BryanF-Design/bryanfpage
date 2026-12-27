@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
 import { trackEvent } from "@/lib/analytics";
-import { LUMINA_QUOTE_EVENT, quoteHref, type LuminaQuote } from "@/lib/lumina-actions";
+import { BETH_QUOTE_EVENT, quoteHref, type BethQuote } from "@/lib/beth-actions";
 import { CANONICAL_SITE_URL } from "@/lib/site-url";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { useConfiguratorInView } from "@/lib/use-configurator-in-view";
@@ -69,17 +69,11 @@ function StepHeader({ n, label }: { n: number; label: string }) {
   );
 }
 
-/**
- * Logos oficiales de cada forma de pago: el logotipo de Stripe (morado sobre
- * blanco), el de Mercado Pago (versión blanca sobre su azul) y el de BBVA
- * (azul sobre blanco). Cada uno va en una ficha del MISMO tamaño para que las
- * tres opciones se lean al mismo nivel en el resumen, sin alterar el
- * archivo de la marca.
- */
+// Mostrar el método SPEI. La cuenta solo se consulta al solicitar las instrucciones.
 type PayProvider = "stripe" | "mercadopago" | "transfer";
 
 const PAY_LOGOS: Record<
-  PayProvider,
+  Exclude<PayProvider, "transfer">,
   { src: string; alt: string; width: number; height: number; img: string; chip: string; chipStyle?: CSSProperties }
 > = {
   stripe: {
@@ -99,17 +93,14 @@ const PAY_LOGOS: Record<
     chip: "",
     chipStyle: { backgroundColor: MERCADOPAGO_BRAND },
   },
-  transfer: {
-    src: "/img/BBVA_logo_2025.svg.png",
-    alt: "BBVA",
-    width: 960,
-    height: 288,
-    img: "h-[13px]",
-    chip: "bg-white",
-  },
 };
 
 function PayLogoChip({ provider, size = "md" }: { provider: PayProvider; size?: "sm" | "md" }) {
+  if (provider === "transfer") return (
+    <span className="grid h-10 w-[6.5rem] place-items-center rounded-full bg-white text-base font-bold tracking-tight text-ink">
+      SPEI
+    </span>
+  );
   const logo = PAY_LOGOS[provider];
   return (
     <span
@@ -138,7 +129,7 @@ interface PayOptionButtonProps {
   onClick: () => void;
   disabled?: boolean;
   loading?: boolean;
-  /** Texto solo para lector de pantalla (p. ej. "transferencia" junto a BBVA). */
+  /** Texto solo para lector de pantalla (p. ej. "transferencia" junto a SPEI). */
   srHint?: string;
   size?: "sm" | "md";
   "aria-expanded"?: boolean;
@@ -162,8 +153,6 @@ function PayOptionButton({
       onClick={onClick}
       disabled={disabled}
       {...aria}
-      // El nombre se lee en orden: "Pagar con Stripe (con tarjeta…)".
-      aria-label={label === PAY_LOGOS[provider].alt ? label : `${label} ${PAY_LOGOS[provider].alt}${srHint ? ` (${srHint})` : ""}`}
       data-pay-option={provider}
       className={styles.payOption}
     >
@@ -172,7 +161,10 @@ function PayOptionButton({
         {label}
       </span>
       <span className={styles.payMark}>
-        <PayLogoChip provider={provider} size={size} />
+        <span aria-hidden={provider !== "transfer" && label === PAY_LOGOS[provider].alt || undefined}>
+          <PayLogoChip provider={provider} size={size} />
+        </span>
+        {srHint && srHint.toLowerCase() !== label.toLowerCase() && <span className="sr-only"> ({srHint})</span>}
         {provider === "transfer" ? <ChevronDown aria-hidden size={18} /> : <ArrowUpRight aria-hidden size={18} />}
       </span>
     </button>
@@ -182,13 +174,7 @@ function PayOptionButton({
 const WA_PHONE = "525663012505";
 const USD_MXN_RATE = getUsdMxnRate(process.env.NEXT_PUBLIC_USD_MXN_RATE);
 
-const BANK_VALUES = {
-  banco: "BBVA Bancomer",
-  titular: "Bryan Fernando López López",
-  cuenta: "1534366643",
-  clabe: "012180015343666431",
-  swift: "BCMRMXMMPYM",
-};
+type BankDetails = Record<keyof Dictionary["configurator"]["bank"], string>;
 
 function getPlans(t: Dictionary) {
   return PLAN_META.map((m) => ({
@@ -204,12 +190,6 @@ function getModules(t: Dictionary) {
   }));
 }
 
-function getBank(t: Dictionary) {
-  return (Object.keys(BANK_VALUES) as (keyof typeof BANK_VALUES)[]).map((key) => ({
-    label: t.configurator.bank[key],
-    value: BANK_VALUES[key],
-  }));
-}
 
 function formatMXN(value: number) {
   return formatMoney(value, "MXN");
@@ -258,7 +238,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
   const { t, locale } = useLanguage();
   const PLANS = getPlans(t);
   const MODULES = getModules(t);
-  const BANK = getBank(t);
+
 
   const [planId, setPlanId] = useState<string>("full");
   const [mods, setMods] = useState<Record<string, boolean>>({});
@@ -277,6 +257,30 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
   const [emailSentTo, setEmailSentTo] = useState("");
   const [status, setStatus] = useState("");
   const [transfer, setTransfer] = useState(false);
+  const [bank, setBank] = useState<BankDetails | null>(null);
+  const [bankBusy, setBankBusy] = useState(false);
+
+  async function toggleTransfer() {
+    if (bankBusy) return;
+    setTransfer(!transfer);
+    if (transfer) { setBank(null); setCopied(""); return; }
+    setBankBusy(true);
+    try {
+      const response = await fetch("/api/transfer", {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          selection: { planId, moduleIds: MODULES.filter((m) => mods[m.id]).map((m) => m.id), sections },
+          modalidad: mode, currency: "MXN",
+        }),
+      });
+      if (response.ok) setBank(await response.json());
+    } catch {
+      // Las instrucciones se pueden pedir por WhatsApp sin perder la cotización.
+    } finally {
+      setBankBusy(false);
+    }
+  }
   const [copied, setCopied] = useState("");
 
   const plan = PLANS.find((p) => p.id === planId)!;
@@ -317,6 +321,33 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
   // Un enlace con selección explícita tiene prioridad sobre la cotización
   // guardada. Las flechas del historial pueden reabrir otras ofertas sin recargar.
   useEffect(() => {
+    function restoreSaved() {
+      try {
+        const raw = window.localStorage.getItem(QUOTE_KEY);
+        if (raw) {
+          const s = JSON.parse(raw) as Record<string, unknown>;
+          if (s && typeof s === "object") {
+            if (typeof s.planId === "string" && PLAN_META.some((p) => p.id === s.planId))
+              setPlanId(s.planId);
+            if (s.mods && typeof s.mods === "object")
+              setMods(
+                Object.fromEntries(
+                  Object.entries(s.mods as Record<string, unknown>).filter(
+                    ([k, v]) => MODULE_META.some((m) => m.id === k) && typeof v === "boolean"
+                  )
+                ) as Record<string, boolean>
+              );
+            const sec = Number(s.sections);
+            if (Number.isFinite(sec)) setSections(Math.max(0, Math.min(MAX_SECTIONS, Math.floor(sec))));
+            if (s.mode === "anticipo" || s.mode === "liquidacion") setMode(s.mode);
+            if (s.currency === "MXN" || s.currency === "USD") setCurrency(s.currency);
+          }
+        }
+      } catch {
+        /* storage bloqueado o corrupto */
+      }
+    }
+
     function readOffer() {
       const params = new URLSearchParams(window.location.search);
       if (!params.has("plan") && !params.has("modules") && !params.has("sections")) return false;
@@ -341,38 +372,11 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
     };
   }, []);
 
-  function restoreSaved() {
-    try {
-      const raw = window.localStorage.getItem(QUOTE_KEY);
-      if (raw) {
-        const s = JSON.parse(raw) as Record<string, unknown>;
-        if (s && typeof s === "object") {
-          if (typeof s.planId === "string" && PLAN_META.some((p) => p.id === s.planId))
-            setPlanId(s.planId);
-          if (s.mods && typeof s.mods === "object")
-            setMods(
-              Object.fromEntries(
-                Object.entries(s.mods as Record<string, unknown>).filter(
-                  ([k, v]) => MODULE_META.some((m) => m.id === k) && typeof v === "boolean"
-                )
-              ) as Record<string, boolean>
-            );
-          const sec = Number(s.sections);
-          if (Number.isFinite(sec)) setSections(Math.max(0, Math.min(MAX_SECTIONS, Math.floor(sec))));
-          if (s.mode === "anticipo" || s.mode === "liquidacion") setMode(s.mode);
-          if (s.currency === "MXN" || s.currency === "USD") setCurrency(s.currency);
-        }
-      }
-    } catch {
-      /* storage bloqueado o corrupto */
-    }
-  }
-
-  // Lumina arma el cotizador en vivo: cuando recomienda un paquete desde el
-  // chat, dispara `lumina:quote` y aquí se aplica (ya validado por ella).
+  // Beth arma el cotizador en vivo: cuando recomienda un paquete desde el
+  // chat, dispara `beth:quote` y aquí se aplica (ya validado por ella).
   useEffect(() => {
-    function onLuminaQuote(event: Event) {
-      const quote = (event as CustomEvent<LuminaQuote>).detail;
+    function onBethQuote(event: Event) {
+      const quote = (event as CustomEvent<BethQuote>).detail;
       if (!quote || !PLAN_META.some((p) => p.id === quote.plan)) return;
       setPlanId(quote.plan);
       setMods(
@@ -381,13 +385,13 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
         )
       );
       setSections(Math.max(0, Math.min(MAX_SECTIONS, Math.floor(quote.sections || 0))));
-      // Negociación: Lumina puede dejarlo en 50 % de anticipo para arrancar hoy.
+      // Negociación: Beth puede dejarlo en 50 % de anticipo para arrancar hoy.
       setMode(quote.mode === "anticipo" ? "anticipo" : "liquidacion");
       setCurrency("MXN");
-      trackEvent("lumina_quote", { plan: quote.plan, modules: quote.modules.join(",") });
+      trackEvent("beth_quote", { plan: quote.plan, modules: quote.modules.join(",") });
     }
-    window.addEventListener(LUMINA_QUOTE_EVENT, onLuminaQuote);
-    return () => window.removeEventListener(LUMINA_QUOTE_EVENT, onLuminaQuote);
+    window.addEventListener(BETH_QUOTE_EVENT, onBethQuote);
+    return () => window.removeEventListener(BETH_QUOTE_EVENT, onBethQuote);
   }, []);
 
   useEffect(() => {
@@ -459,6 +463,10 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       .join(", ") || t.configurator.none;
 
   async function pay(provider: Provider) {
+    if (process.env.NEXT_PUBLIC_BFD_PREVIEW === "1") {
+      setStatus("Vista previa. Puedes revisar tu cotización sin realizar un cobro.");
+      return;
+    }
     const { endpoint, label } = PROVIDERS[provider];
     setLoading(label);
     setCheckout(null);
@@ -477,13 +485,6 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
             planId,
             moduleIds: MODULES.filter((m) => mods[m.id]).map((m) => m.id),
             sections,
-          },
-          descripcion: `Configura tu Proyecto Web - ${plan.name}`,
-          metadata: {
-            flow: "fast-track",
-            modules: moduleList,
-            coupon: "none",
-            currency,
           },
         }),
       });
@@ -611,6 +612,10 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
 
   async function sendQuoteEmail() {
     if (emailState === "sending") return;
+    if (process.env.NEXT_PUBLIC_BFD_PREVIEW === "1") {
+      setStatus("Vista previa. La cotización no se envía por correo.");
+      return;
+    }
     const email = emailValue.trim();
     if (!EMAIL_RE.test(email)) {
       setEmailState("invalid");
@@ -671,13 +676,13 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
 
   // La transferencia siempre es a cuenta mexicana: montos en MXN.
   const transferMsg = encodeURIComponent(
-    t.configurator.whatsappTransferMsg({
+    bank ? t.configurator.whatsappTransferMsg({
       plan: plan.name,
       modules: moduleList,
       mode: mode === "anticipo" ? t.configurator.modeAdvanceLabel : t.configurator.modeFullLabel,
       total: formatMXN(projectTotalMxn),
       payNow: formatMXN(payableNowMxn),
-    })
+    }) : [t.configurator.transferRequest, plan.name, moduleList, formatMXN(payableNowMxn), quoteKey].filter(Boolean).join("\n")
   );
 
   return (
@@ -828,11 +833,11 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
             <div className={styles.help}>
               <button
                 type="button"
-                className={styles.askLumina}
-                onClick={() => window.dispatchEvent(new CustomEvent("lumina:open"))}
+                className={styles.askBeth}
+                onClick={() => window.dispatchEvent(new CustomEvent("beth:open"))}
               >
-                <Image src="/img/lumina/v2/avatar/normal.webp" width={36} height={36} alt="" />
-                {t.v2.lumina.cta}
+                <Image src="/img/beth/v2/avatar/normal.webp" width={36} height={36} alt="" />
+                {t.v2.beth.cta}
               </button>
             </div>
           </fieldset>
@@ -902,7 +907,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                 <PayOptionButton
                   provider="transfer"
                   label={locale === "es" ? "Transferencia" : t.configurator.payWith}
-                  onClick={() => setTransfer((prev) => !prev)}
+                  onClick={toggleTransfer}
                   srHint={t.configurator.payAltTransfer}
                   aria-expanded={transfer}
                   aria-controls="bank-transfer-details"
@@ -997,12 +1002,17 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
               {transfer && (
                 <div
                   id="bank-transfer-details"
+                  data-clarity-mask="true" aria-busy={bankBusy}
                   className="relative flex flex-col rounded-card bg-ink/[0.04] p-4 ring-1 ring-inset ring-ink/10 sm:p-5"
                 >
                   <p className="mb-2 text-[0.9375rem] leading-snug text-ink/75 sm:text-sm">
-                    {t.configurator.transferInstructions(formatMXN(payableNowMxn))}
+                    {bankBusy ? t.configurator.opening(t.configurator.payAltTransfer) : bank
+                      ? t.configurator.transferInstructions(formatMXN(payableNowMxn))
+                      : t.configurator.transferRequest}
                   </p>
-                  {BANK.map((b) => (
+                  {bank && (Object.keys(bank) as (keyof BankDetails)[]).map((key) => ({
+                    label: t.configurator.bank[key], value: bank[key],
+                  })).map((b) => (
                     <div
                       key={b.label}
                       className="flex items-center gap-3 border-b border-ink/10 py-2 last:border-0"
@@ -1042,10 +1052,10 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                         }
                       >
                         <FaWhatsapp className="h-4 w-4" />
-                        {t.configurator.sendWhatsapp}
+                        {bank ? t.configurator.sendWhatsapp : "WhatsApp"}
                       </a>
                     </Button>
-                    <Button
+                    {bank && (<Button
                       asChild
                       variant="outline"
                       className="h-auto min-h-12 w-full whitespace-normal py-2 text-center leading-tight"
@@ -1053,7 +1063,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                       <a href="mailto:bryanf@bryanfdesign.com?subject=Comprobante%20de%20transferencia%20-%20BryanF%20Design">
                         {t.configurator.sendEmail}
                       </a>
-                    </Button>
+                    </Button>)}
                   </div>
                   {/* Quien ve una CLABE puede preferir arrancar hoy con tarjeta. */}
                   <div className="mt-4 flex flex-col gap-2.5 border-t border-dashed border-ink/15 pt-4">
@@ -1214,7 +1224,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
         </div>
       )}
 
-      {/* Total móvil. Lumina está en la cabecera, fuera de los controles de compra. */}
+      {/* Total móvil. Beth está en la cabecera, fuera de los controles de compra. */}
       <div
         className={cn(
           "fab-slot fixed bottom-[var(--fab-edge)] left-[calc(1.75rem+var(--fab-gap))] right-4 z-[118] motion-reduce:transition-none lg:hidden sm:left-auto sm:w-80 sm:right-6",

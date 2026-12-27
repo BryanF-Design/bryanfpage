@@ -17,7 +17,7 @@ function finePointer() {
  * contra el scroll, con requestAnimationFrame y transform, solo mientras está
  * en pantalla. Apagado con movimiento reducido.
  */
-export function useParallax8(ref: RefObject<HTMLElement>) {
+export function useParallax8(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el || isReducedMotionRequested()) return;
@@ -46,7 +46,7 @@ export function useParallax8(ref: RefObject<HTMLElement>) {
  * Botón magnético (escritorio): el botón sigue levemente al cursor (máx.
  * 6 px) y vuelve con resorte de 300 ms al salir. Solo transform.
  */
-export function useMagnetic(ref: RefObject<HTMLElement>, strength = 0.18) {
+export function useMagnetic(ref: RefObject<HTMLElement | null>, strength = 0.18) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !finePointer() || isReducedMotionRequested()) return;
@@ -74,7 +74,7 @@ export function useMagnetic(ref: RefObject<HTMLElement>, strength = 0.18) {
  * Tilt 3D sutil (casos): la tarjeta se inclina hacia el cursor, máximo 4° en
  * cada eje, con perspectiva, y vuelve al reposo al salir.
  */
-export function useTilt(ref: RefObject<HTMLElement>, max = 4) {
+export function useTilt(ref: RefObject<HTMLElement | null>, max = 4) {
   useEffect(() => {
     const el = ref.current;
     if (!el || !finePointer() || isReducedMotionRequested()) return;

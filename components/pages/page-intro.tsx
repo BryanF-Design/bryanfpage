@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useLanguage } from "@/lib/i18n/context";
 
@@ -23,7 +24,7 @@ export function PageIntro({
       <div className="studio-intro-grid">
         <div className="min-w-0">
           <nav className="studio-trail hero-in hero-in-fade" aria-label={t.pages.breadcrumb}>
-            <a href="/">{t.nav.inicio}</a>
+            <Link href="/">{t.nav.inicio}</Link>
             <span aria-current="page">{eyebrow}</span>
           </nav>
           <h1 id="page-title" className="display-title hero-in hero-in-up">

@@ -1,5 +1,5 @@
 /**
- * NOTIFICACIONES DE PEDIDO (correo transaccional vía Resend).
+ * NOTIFICACIONES DE PEDIDO (correo transaccional).
  *
  * Se usa desde los webhooks de pago cuando una transacción se confirma del lado
  * del servidor: avisa al equipo (venta nueva) y, si tenemos el correo del
@@ -11,7 +11,7 @@
 
 import { getSiteUrl } from "./site-url";
 
-const INTERNAL_TO = "bryanf@bryanfdesign.com";
+import { notificationEmail, sendMail } from "./mailer";
 
 export interface OrderConfirmation {
   provider: "stripe" | "mercadopago";
@@ -53,31 +53,8 @@ export function makeFolio(reference: string): string {
   return `BF-${tail || Date.now().toString(36).toUpperCase()}`;
 }
 
-async function sendEmail(
-  to: string | string[],
-  subject: string,
-  html: string
-): Promise<{ ok: boolean; error?: string }> {
-  if (!process.env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY missing" };
-  const from =
-    process.env.MAIL_FROM || "BryanF Design <no-reply@bryanfdesign.com.mx>";
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from, to, subject, html }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || (data as { error?: unknown }).error) {
-      return { ok: false, error: JSON.stringify((data as { error?: unknown }).error || res.status) };
-    }
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, error: String(e) };
-  }
+function sendEmail(to: string, subject: string, html: string) {
+  return sendMail({ to, subject, html });
 }
 
 const PROVIDER_LABEL: Record<OrderConfirmation["provider"], string> = {
@@ -115,7 +92,7 @@ export async function sendOrderConfirmation(
     </div>`;
 
   const internalRes = await sendEmail(
-    INTERNAL_TO,
+    notificationEmail(),
     `Pago confirmado ${folio} · ${amount}`,
     internalHtml
   );

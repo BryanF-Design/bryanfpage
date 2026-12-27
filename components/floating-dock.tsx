@@ -14,17 +14,17 @@ const WHATSAPP_URL = `https://wa.me/525663012505?text=${encodeURIComponent("Hola
 const PULSE_KEY = "bfd-wa-pulse-off";
 
 /**
- * Dock de contacto: una sola píldora tinta, arriba del botón de Lumina, con
+ * Dock de contacto: una sola píldora tinta, arriba del botón de Beth, con
  * WhatsApp (icono lima) y, desde tableta, "volver arriba". No aparece hasta
  * dejar atrás el hero (ahí estorbaría a la tarjeta destacada) y se aparta
  * cuando el footer (que repite los contactos), el cotizador (botones de pago)
  * o el chat ocupan la pantalla. Entra y sale solo con transform + opacity.
  *
- * Además coordina a todos los botones flotantes (Lumina y Accesibilidad
+ * Además coordina a todos los botones flotantes (Beth y Accesibilidad
  * incluidos) con dos clases en <html>, solo en teléfono:
  *  - `fab-tucked`: al bajar se esconden y vuelven al subir, para no tapar los
  *    CTA y controles pegados al borde derecho.
- *  - `fab-config`: dentro del cotizador se aparta Lumina (el dock ya se
+ *  - `fab-config`: dentro del cotizador se aparta Beth (el dock ya se
  *    esconde ahí por su cuenta).
  */
 export function FloatingDock() {
@@ -127,18 +127,18 @@ export function FloatingDock() {
     function onChatVisibility(e: Event) {
       setChatOpen(!!(e as CustomEvent<{ open?: boolean }>).detail?.open);
     }
-    window.addEventListener("lumina:visibility", onChatVisibility);
-    return () => window.removeEventListener("lumina:visibility", onChatVisibility);
+    window.addEventListener("beth:visibility", onChatVisibility);
+    return () => window.removeEventListener("beth:visibility", onChatVisibility);
   }, []);
 
-  // La burbuja de saludo de Lumina va justo encima de su botón, donde vive
+  // La burbuja de saludo de Beth va justo encima de su botón, donde vive
   // este dock: mientras se ve (7 s como máximo), el dock se aparta.
   useEffect(() => {
     function onTeaser(e: Event) {
       setTeaserOpen(!!(e as CustomEvent<{ open?: boolean }>).detail?.open);
     }
-    window.addEventListener("lumina:teaser", onTeaser);
-    return () => window.removeEventListener("lumina:teaser", onTeaser);
+    window.addEventListener("beth:teaser", onTeaser);
+    return () => window.removeEventListener("beth:teaser", onTeaser);
   }, []);
 
   // La tarjeta digital trae su propia barra de contacto fija.
@@ -147,7 +147,7 @@ export function FloatingDock() {
 
   return (
     <div
-      className="fab-slot fab-slot-dock fixed bottom-[calc(var(--fab-edge)+var(--lumina-fab,0px))] right-3 z-[119] sm:right-6"
+      className="fab-slot fab-slot-dock fixed bottom-[calc(var(--fab-edge)+var(--beth-fab,0px))] right-3 z-[119] sm:right-6"
       data-hidden={hidden}
     >
       <div className="fab-dock">

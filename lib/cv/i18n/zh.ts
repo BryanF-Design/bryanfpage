@@ -31,9 +31,9 @@ const zh: CvDict = {
     xpValue: "始于 {year}",
     languages: "语言",
     loading: "正在加载世界…",
-    guideOn: "Lumina 导览",
-    muteGuide: "隐藏 Lumina",
-    showGuide: "显示 Lumina",
+    guideOn: "Beth 导览",
+    muteGuide: "隐藏 Beth",
+    showGuide: "显示 Beth",
     today: "至今",
   },
   levels: {
@@ -209,7 +209,7 @@ const zh: CvDict = {
     items: {
       bryanf: {
         sector: "Web 设计与开发",
-        desc: "我的平台：作品集、服务、套餐配置器、在线支付，以及 AI 助手 Lumina。",
+        desc: "我的平台：作品集、服务、套餐配置器、在线支付，以及 AI 助手 Beth。",
       },
       cortmart: {
         sector: "预约应用",
@@ -275,12 +275,12 @@ const zh: CvDict = {
     roles: "目标职位",
     rolesList: ["Web 开发负责人", "Technical Operations Manager", "Web Solutions Architect", "Full-Stack · React / Next.js"],
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     role: "你的向导",
     detected: "已检测到你的语言：{lang}。随时可以在上方切换。",
     lines: {
-      perfil: "你好！我是 Lumina，带你浏览 Bryan 的简历。这是他的玩家卡：既能开发、设计架构，也能统筹运营。",
+      perfil: "你好！我是 Beth，带你浏览 Bryan 的简历。这是他的玩家卡：既能开发、设计架构，也能统筹运营。",
       misiones: "这些是他的任务。主线：在 Partum Design 负责开发与运营两年，同时兼任 Indusecc。点击每个任务查看详情。",
       inventario: "看看他的装备！React、Next.js、Vercel、DNS、n8n、Adobe……还有领导技能。点击物品看看吧。他还会使用、调控并编程 AI：Claude、ChatGPT、Gemini、Grok 和 Perplexity。",
       logros: "这里是奖杯室：预约应用、医疗目录、企业官网，还有他自己的平台。每个标志都是品牌官方标志。",
@@ -291,7 +291,7 @@ const zh: CvDict = {
   meta: {
     title: "Bryan F. · 互动简历 | Web 开发负责人",
     description:
-      "Bryan Fernando López 的互动简历：Web 与应用开发负责人、Tech Architect、Operations Manager。在 Lumina 的引导下像玩游戏一样浏览。",
+      "Bryan Fernando López 的互动简历：Web 与应用开发负责人、Tech Architect、Operations Manager。在 Beth 的引导下像玩游戏一样浏览。",
   },
 };
 

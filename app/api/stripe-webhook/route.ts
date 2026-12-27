@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { readText, unavailable } from "@/lib/api-guard";
 
 import { sendOrderConfirmation } from "@/lib/notify";
 
@@ -14,20 +15,20 @@ export const dynamic = "force-dynamic";
 const processed = new Set<string>();
 
 export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "Vista previa. No se realizan cobros ni envíos." }, { status: 403 });
+  }
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const stripeKey = process.env.STRIPE_SECRET;
   if (!secret || !stripeKey) {
-    // 500 para que Stripe reintente cuando la config esté completa.
-    return NextResponse.json(
-      { error: "Stripe webhook no configurado" },
-      { status: 500 }
-    );
+    return unavailable();
   }
 
   const sig = req.headers.get("stripe-signature");
   if (!sig) return NextResponse.json({ error: "Sin firma" }, { status: 400 });
 
-  const raw = await req.text();
+  const raw = await readText(req, 524_288);
+  if (raw instanceof NextResponse) return raw;
   const stripe = new Stripe(stripeKey);
 
   let event: Stripe.Event;
@@ -35,13 +36,14 @@ export async function POST(req: NextRequest) {
     event = stripe.webhooks.constructEvent(raw, sig, secret);
   } catch (err) {
     // Firma inválida: nunca reintentar ni procesar.
-    console.error("Stripe webhook signature error:", err);
+    console.error("Stripe webhook signature error:");
     return NextResponse.json({ error: "Firma inválida" }, { status: 400 });
   }
 
   if (processed.has(event.id)) {
     return NextResponse.json({ received: true, duplicate: true });
   }
+  if (processed.size >= 4096) processed.delete(processed.values().next().value!);
   processed.add(event.id);
 
   try {
@@ -51,7 +53,7 @@ export async function POST(req: NextRequest) {
     ) {
       const session = event.data.object as Stripe.Checkout.Session;
       // Sólo confirmamos pagos realmente cobrados.
-      if (session.payment_status === "paid" || session.status === "complete") {
+      if (session.payment_status === "paid") {
         await sendOrderConfirmation({
           provider: "stripe",
           amount: (session.amount_total ?? 0) / 100,
@@ -70,7 +72,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     // No propagamos el error: el evento ya quedó verificado. Registramos y
     // devolvemos 200 para no forzar reintentos por un fallo de correo.
-    console.error("Stripe webhook handling error:", err);
+    console.error("Stripe webhook handling error:");
   }
 
   return NextResponse.json({ received: true });

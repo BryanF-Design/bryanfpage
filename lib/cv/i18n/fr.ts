@@ -31,9 +31,9 @@ const fr: CvDict = {
     xpValue: "Depuis {year}",
     languages: "Langues",
     loading: "Chargement du monde…",
-    guideOn: "Visite avec Lumina",
-    muteGuide: "Masquer Lumina",
-    showGuide: "Afficher Lumina",
+    guideOn: "Visite avec Beth",
+    muteGuide: "Masquer Beth",
+    showGuide: "Afficher Beth",
     today: "auj.",
   },
   levels: {
@@ -240,7 +240,7 @@ const fr: CvDict = {
     items: {
       bryanf: {
         sector: "Design et développement web",
-        desc: "Ma plateforme : portfolio, services, configurateur de forfaits, paiement en ligne et Lumina, l'assistante IA.",
+        desc: "Ma plateforme : portfolio, services, configurateur de forfaits, paiement en ligne et Beth, l'assistante IA.",
       },
       cortmart: {
         sector: "App de réservation",
@@ -311,13 +311,13 @@ const fr: CvDict = {
       "Full-Stack · React / Next.js",
     ],
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     role: "Ta guide",
     detected: "J'ai détecté ta langue : {lang}. Tu peux la changer en haut à tout moment.",
     lines: {
       perfil:
-        "Salut ! Je suis Lumina et je vais te guider dans le CV de Bryan. Voici sa fiche : un joueur qui développe, conçoit l'architecture et dirige aussi les opérations.",
+        "Salut ! Je suis Beth et je vais te guider dans le CV de Bryan. Voici sa fiche : un joueur qui développe, conçoit l'architecture et dirige aussi les opérations.",
       misiones:
         "Voici ses quêtes. La principale : deux ans à la tête du développement et des opérations chez Partum Design, en parallèle d'Indusecc. Touche chacune pour les détails.",
       inventario:
@@ -333,7 +333,7 @@ const fr: CvDict = {
   meta: {
     title: "Bryan F. · CV interactif | Responsable Développement Web",
     description:
-      "CV interactif de Bryan Fernando López : responsable développement web et applications, Tech Architect et Operations Manager. Parcours-le comme un jeu vidéo avec Lumina.",
+      "CV interactif de Bryan Fernando López : responsable développement web et applications, Tech Architect et Operations Manager. Parcours-le comme un jeu vidéo avec Beth.",
   },
 };
 

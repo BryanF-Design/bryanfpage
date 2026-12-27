@@ -215,17 +215,23 @@ async function sendWithResend(message: MailMessage): Promise<MailResult> {
 
 /** Envía un correo. Nunca lanza: devuelve `{ ok, error }`. */
 export async function sendMail(message: MailMessage): Promise<MailResult> {
+  if (process.env.VERCEL_ENV === "preview") return { ok: false, error: "preview" };
+  const recipients = Array.isArray(message.to) ? [...message.to] : [message.to];
+  if (message.replyTo) recipients.push(message.replyTo);
+  if (/[\r\n]/.test(message.subject) || recipients.some(s =>
+    s.length > 254 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(s))) {
+    return { ok: false, error: "invalid_message" };
+  }
   try {
     if (googleMailConfigured()) {
       const result = await sendWithGoogle(message);
       // Si Google falla y hay Resend, el correo sale igual.
       if (result.ok || !process.env.RESEND_API_KEY) return result;
-      console.error("Gmail API falló, se intenta con Resend:", result.error);
+      console.error("El envío por Gmail falló. Se intenta con Resend.");
     }
     if (process.env.RESEND_API_KEY) return await sendWithResend(message);
     return { ok: false, error: "Correo no configurado (GOOGLE_* o RESEND_API_KEY)" };
-  } catch (error) {
-    console.error("sendMail error:", error);
-    return { ok: false, error: String(error) };
+  } catch {
+    return { ok: false, error: "send_failed" };
   }
 }

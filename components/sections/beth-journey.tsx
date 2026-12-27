@@ -4,8 +4,8 @@ import Link from "next/link";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { Plus, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
-import { quoteHref } from "@/lib/lumina-actions";
-import styles from "@/components/pages/lumina-page.module.css";
+import { quoteHref } from "@/lib/beth-actions";
+import styles from "@/components/pages/beth-page.module.css";
 
 // Mismo orden que quotePresets en los diccionarios.
 const presets = [
@@ -24,17 +24,17 @@ const privacy = {
   zh: "历史记录保存在此标签页中。部分问题由 AI 处理，请勿分享敏感信息。",
 };
 
-export function LuminaJourney() {
+export function BethJourney() {
   const { t, locale } = useLanguage();
   return (
-    <div id="lumina-journey" className={styles.details}>
+    <div id="beth-journey" className={styles.details}>
       <details>
         <summary>
-          {t.luminaJourney.eyebrow}
+          {t.bethJourney.eyebrow}
           <Plus aria-hidden size={20} />
         </summary>
         <ol>
-          {t.luminaJourney.steps.map(({ title, desc }) => (
+          {t.bethJourney.steps.map(({ title, desc }) => (
             <li key={title}><strong>{title}</strong> {desc}</li>
           ))}
         </ol>
@@ -42,12 +42,12 @@ export function LuminaJourney() {
       </details>
       <details>
         <summary>
-          {t.luminaSection.presetsTitle}
+          {t.bethSection.presetsTitle}
           <Plus aria-hidden size={20} />
         </summary>
         {presets.map((quote, i) => (
           <Link key={i} prefetch={false} href={quoteHref({ ...quote, sections: 0 })}>
-            {t.luminaSection.quotePresets[i]}
+            {t.bethSection.quotePresets[i]}
             <StoryArrow />
           </Link>
         ))}

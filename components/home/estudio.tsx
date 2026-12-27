@@ -8,7 +8,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MessageCir
 import { ProjectRing, type RingControl } from "@/components/three/project-ring";
 import { Configurator, selectOffer } from "@/components/sections/configurator";
 import { StoryArrow } from "@/components/ui/story-arrow";
-import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { openBethChat } from "@/components/sections/beth-feature";
 import { projects, mobileShot as shot } from "@/lib/projects";
 import { studioCopy } from "@/lib/i18n/studio";
 import { CONFIGURATOR_PLANS, STUDIO_FACTS } from "@/lib/catalog";
@@ -33,10 +33,10 @@ const priceFor = (plan: string) => {
   return option ? formatMoney(option.price, "MXN") : "Consultar";
 };
 const previews = [
-  "nkmohcafe-com", "efficientplasticolors-com", "koi-arquitectura-vercel-app",
+  "element-experiences-com", "nkmohcafe-com", "efficientplasticolors-com", "koi-arquitectura-vercel-app",
   "haften-lyart-vercel-app", "mixteca-web-vercel-app",
 ].flatMap((slug) => projects.filter((p) => p.slug === slug && p.shots !== false));
-const PROJECT_MS = 5000;
+const PROJECT_MS = 7200;
 
 function Showcase() {
   const { t, locale } = useLanguage();
@@ -156,7 +156,7 @@ function Showcase() {
         }}
       >
         <div className="bf-orbit">
-          <ProjectRing enabled={visible && !reduced} ref={ring} />
+          <ProjectRing enabled={visible && !still} ref={ring} />
         </div>
         <div className="bf-lift">
           <div className="bf-phone">
@@ -169,6 +169,7 @@ function Showcase() {
                   key={project.slug}
                   src={shot(project.slug)}
                   data-active={active === i}
+                  fetchPriority={i === 0 ? "high" : "low"}
                   alt=""
                   width="390"
                   height="845"
@@ -292,33 +293,27 @@ function Services() {
 export function Estudio() {
   const { t, locale } = useLanguage();
   const copy = studioCopy[locale];
-  const [lead, end] = locale === "de" ? ["Web", "design"] :
-    locale === "ja" || locale === "zh" ? [copy.title, ""] : copy.title.split(" ");
   const words = story[locale];
   return (
     <div className="bf" id="inicio">
       <main id="main-content" tabIndex={-1}>
-        <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title" data-reverse={lead === "Web"}>
-          <div className="bf-index">
-            <p className="bf-over"><span>01</span>{copy.overline}</p>
-            <a className="bf-step" href="#precios">
-              <span className="bf-step-title">{words[2]}</span>
-              <span className="bf-step-short">{t.nav.servicios}</span>
-              <StoryArrow direction="down" progress={.25} />
-            </a>
-          </div>
-          <h1 id="bf-title" aria-label={copy.title + " " + copy.accent}>
-            <span className="bf-billboard" aria-hidden>
-              <span>{lead}</span>{" "}<span>{end}</span>
-            </span>
-            <em>{copy.accent}</em>
-          </h1>
+        <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title">
           <div className="bf-copy">
+            <p className="bf-kicker"><i aria-hidden />{copy.overline}</p>
+            <h1 id="bf-title">
+              <span>{copy.title}</span>{" "}
+              <em>{copy.accent}</em>
+            </h1>
             <p className="bf-intro">{copy.intro}</p>
             <div className="bf-ctas">
-              <a className="bf-btn" href="#configurador">{copy.quote}<ArrowDown aria-hidden size={20} /></a>
-              <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}<ArrowUpRight aria-hidden size={17} /></Link>
+              <a className="bf-btn" href="#configurador">{copy.quote}<ArrowDown aria-hidden size={21} /></a>
+              <Link className="bf-text" prefetch={false} href="/casos">{t.nav.verProyectos}<ArrowUpRight aria-hidden size={18} /></Link>
             </div>
+            <a href="#precios" className="bf-entry" title={words[2]}>
+              <span>{t.v2.pricing.from} <b>{priceFor("landing")} MXN</b></span>
+              <span>{copy.deposit}</span>
+              <ArrowDown aria-hidden size={14} />
+            </a>
           </div>
           <Showcase />
         </section>
@@ -337,9 +332,9 @@ export function Estudio() {
                 <span>{t.nav.conoceme}</span>
                 <StoryArrow />
               </Link>
-              <button type="button" onClick={() => openLuminaChat()}>
-                <Image src="/img/lumina/v2/cutout/normal.webp" width={1058} height={1100} sizes="(max-width: 760px) 28vw, 16vw" alt="" />
-                <span>{t.v2.lumina.cta}</span><MessageCircle aria-hidden />
+              <button type="button" onClick={() => openBethChat()}>
+                <Image src="/img/beth/v2/cutout/normal.webp" width={1058} height={1100} sizes="(max-width: 760px) 28vw, 16vw" alt="" />
+                <span>{t.v2.beth.cta}</span><MessageCircle aria-hidden />
               </button>
               <Link href="/contacto" className="bf-talk">
                 <h2 id="conversation-title">{words[5]}</h2><StoryArrow />

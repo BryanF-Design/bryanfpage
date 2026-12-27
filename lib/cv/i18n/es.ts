@@ -36,9 +36,9 @@ const es = {
     xpValue: "Desde {year}",
     languages: "Idiomas",
     loading: "Cargando mundo…",
-    guideOn: "Guía de Lumina",
-    muteGuide: "Ocultar a Lumina",
-    showGuide: "Mostrar a Lumina",
+    guideOn: "Guía de Beth",
+    muteGuide: "Ocultar a Beth",
+    showGuide: "Mostrar a Beth",
     today: "hoy",
   },
   levels: {
@@ -245,7 +245,7 @@ const es = {
     items: {
       bryanf: {
         sector: "Diseño y desarrollo web",
-        desc: "Mi plataforma: portafolio, servicios, configurador de paquetes, pagos en línea y Lumina, la asistente con IA.",
+        desc: "Mi plataforma: portafolio, servicios, configurador de paquetes, pagos en línea y Beth, la asistente con IA.",
       },
       cortmart: {
         sector: "App de reservas",
@@ -316,13 +316,13 @@ const es = {
       "Full-Stack · React / Next.js",
     ],
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     role: "Tu guía",
     detected: "Detecté tu idioma: {lang}. Puedes cambiarlo arriba cuando quieras.",
     lines: {
       perfil:
-        "¡Hola! Soy Lumina y te guiaré por el CV de Bryan. Aquí está su ficha: un jugador que desarrolla, diseña la arquitectura y además dirige la operación.",
+        "¡Hola! Soy Beth y te guiaré por el CV de Bryan. Aquí está su ficha: un jugador que desarrolla, diseña la arquitectura y además dirige la operación.",
       misiones:
         "Estas son sus misiones. La principal: dos años al frente de desarrollo y operación en Partum Design, en paralelo a Indusecc. Toca cada una para ver los detalles.",
       inventario:
@@ -338,7 +338,7 @@ const es = {
   meta: {
     title: "Bryan F. · CV interactivo | Líder de Desarrollo Web",
     description:
-      "CV interactivo de Bryan Fernando López, líder de desarrollo web y aplicaciones. Recórrelo como un videojuego, con Lumina como guía.",
+      "CV interactivo de Bryan Fernando López, líder de desarrollo web y aplicaciones. Recórrelo como un videojuego, con Beth como guía.",
   },
 };
 

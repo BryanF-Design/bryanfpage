@@ -30,7 +30,7 @@ import {
   QuestsLevel,
   TrophiesLevel,
 } from "./cv-levels";
-import { LuminaGuide } from "./cv-lumina";
+import { BethGuide } from "./cv-beth";
 import { cvStyles as s, dragRowClass, useDragScroll } from "./cv-parts";
 import { CvPreloader } from "./cv-preloader";
 import { CvPrintSheet } from "./cv-print-sheet";
@@ -87,7 +87,7 @@ function isTypingTarget(el: EventTarget | null) {
  * CV interactivo como selector de niveles de videojuego.
  *
  * Idioma: arranca con el del sitio (cookie por geo/Accept-Language) y, si el
- * visitante nunca eligió uno a mano, adopta el idioma de su navegador. Lumina
+ * visitante nunca eligió uno a mano, adopta el idioma de su navegador. Beth
  * lo anuncia en su primer diálogo. Elegir otro en el selector lo guarda para
  * todo el sitio.
  *
@@ -265,9 +265,9 @@ export function CvGame() {
     }
   }
 
-  // Primer diálogo: Lumina dice qué idioma detectó (se va al cambiar de nivel).
+  // Primer diálogo: Beth dice qué idioma detectó (se va al cambiar de nivel).
   const detectedNote = showDetected
-    ? t.lumina.detected.replace("{lang}", `${t.langName} (${lang.toUpperCase()})`)
+    ? t.beth.detected.replace("{lang}", `${t.langName} (${lang.toUpperCase()})`)
     : null;
 
   const levelTabs = (orientation: "vertical" | "horizontal") => (
@@ -444,12 +444,12 @@ export function CvGame() {
 
         {/* Columna lateral: la ficha del jugador. */}
         <aside className="hidden lg:block">
-          {/* Ficha + Lumina juntas: nunca se enciman. Si la pantalla es baja,
+          {/* Ficha + Beth juntas: nunca se enciman. Si la pantalla es baja,
               la columna se desplaza sola sin barra visible. */}
           <div className="sticky top-2 -mx-3 max-h-[calc(100dvh-0.5rem)] overflow-y-auto px-3 pb-6 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <PlayerCard t={t} />
             {started && (
-              <LuminaGuide
+              <BethGuide
                 variant="aside"
                 t={t}
                 level={level}
@@ -468,7 +468,7 @@ export function CvGame() {
       </div>
 
       {started && (
-        <LuminaGuide
+        <BethGuide
           t={t}
           level={level}
           levelIndex={levelIndex}

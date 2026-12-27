@@ -102,7 +102,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const links = (drawer = false) => (
     <>
       <NavLink href="/conoceme">{t.nav.conoceme}{drawer && <ArrowUpRight aria-hidden />}</NavLink>
-      <NavLink href="/lumina">Lumina{drawer && <ArrowUpRight aria-hidden />}</NavLink>
+      <NavLink href="/beth">Beth{drawer && <ArrowUpRight aria-hidden />}</NavLink>
       <NavLink href="/contacto">{t.nav.contacto}{drawer && <ArrowUpRight aria-hidden />}</NavLink>
     </>
   );
@@ -141,7 +141,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
           <TrackedWhatsAppLink href={contact} className="studio-contact" service="estudio_header">
             <FaWhatsapp width={18} height={18} /> <span>{copy.talk}</span>
           </TrackedWhatsAppLink>
-          {pathname !== "/lumina" && <span className="studio-lumina-space" aria-hidden />}
+          {pathname !== "/beth" && <span className="studio-beth-space" aria-hidden />}
           <button className="bf-menu" aria-controls="bf-nav" aria-label={t.nav.menu} aria-expanded={open}
             onClick={() => {
               setExpanded(false);
@@ -183,6 +183,7 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               {copy.quote}
               {quoteTarget.startsWith("#") ? <ArrowDown aria-hidden size={16} /> : <ArrowUpRight aria-hidden size={16} />}
             </NavLink>
+            <NavLink href="/tarjeta">{t.entryServices.items[0].name}</NavLink>
             <NavLink href="/conoceme#presencia">{t.world.title}</NavLink>
             <NavLink href="/contacto#faq">{t.v2.faq.title}</NavLink>
           </div>

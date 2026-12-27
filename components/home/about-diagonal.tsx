@@ -13,7 +13,7 @@ import { useParallax8 } from "@/lib/motion-fx";
  * Prompt 7 · Diagonal Nosotros: fondo crema con corte inclinado, foto de
  * Bryan con parallax de 8 px (transform) y entrada suave una sola vez.
  * "Soy Bryan. Yo diseño y yo programo." + una línea + "Conoce a Bryan".
- * La historia completa vive en /conoceme. Lumina trae aquí a quien pregunta
+ * La historia completa vive en /conoceme. Beth trae aquí a quien pregunta
  * "¿Quién es Bryan?".
  */
 export function AboutDiagonal() {

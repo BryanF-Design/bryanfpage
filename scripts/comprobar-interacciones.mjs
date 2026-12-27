@@ -34,7 +34,7 @@ async function visit(width, reducedMotion) {
     return route.abort();
   });
   await page.goto(origin + "/?intro=0", { waitUntil: "domcontentloaded" });
-  await page.locator(".fab-slot-lumina button").waitFor();
+  await page.locator(".fab-slot-beth button").waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   return page;
 }
@@ -117,7 +117,7 @@ async function checkQuoteControls(page) {
   await quote.getByRole("button", { name: "MXN", pressed: true }).waitFor();
   await quote.getByRole("button", { name: "USD", pressed: false }).waitFor();
   const summary = quote.locator("#cotizador-resumen");
-  for (const name of [/Stripe/, /Mercado Pago/, /BBVA/]) {
+  for (const name of [/Stripe/, /Mercado Pago/, /SPEI/]) {
     // Verifica que se puede interactuar sin iniciar un cobro.
     await summary.getByRole("button", { name }).click({ trial: true });
   }
@@ -152,7 +152,7 @@ async function checkPlans(page) {
 }
 
 async function send(page, text) {
-  const input = page.locator("#lumina-message");
+  const input = page.locator("#beth-message");
   await input.fill(text);
   await input.press("Enter");
 }
@@ -172,7 +172,7 @@ async function checkPages(page, width) {
   };
 
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-  const fab = page.locator('.fab-slot-lumina button[aria-hidden="false"]');
+  const fab = page.locator('.fab-slot-beth button[aria-hidden="false"]');
   await fab.click({ trial: true });
   if (mobile) assert((await fab.boundingBox()).y < 60);
   // Un flotante puede tapar el centro del botón aunque ambos sean visibles.
@@ -180,7 +180,7 @@ async function checkPages(page, width) {
   assert(await up.evaluate((el) => {
     const box = el.getBoundingClientRect();
     return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-  }), "Acceso de Lumina encima de Volver arriba");
+  }), "Acceso de Beth encima de Volver arriba");
   await up.click();
   await page.waitForFunction(() => window.scrollY < 2);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
@@ -189,7 +189,7 @@ async function checkPages(page, width) {
   await page.locator("#faq summary").first().click();
   await page.locator("#faq details[open] p").waitFor();
 
-  const chat = page.locator("#lumina-chat-panel");
+  const chat = page.locator("#beth-chat-panel");
   await fab.click();
   await send(page, "Oye, ¿quién es Bryan?");
   await chat.getByRole("log").getByText(/Bryan Fernando López/).waitFor();
@@ -227,8 +227,8 @@ async function checkPages(page, width) {
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
 
-  await openPage("/lumina");
-  await page.locator('#lumina-chat-inline [role="region"]').waitFor();
+  await openPage("/beth");
+  await page.locator('#beth-chat-inline [role="region"]').waitFor();
   assert.equal(await chat.count(), 1);
   assert.equal(await fab.count(), 0);
   const log = chat.getByRole("log");
@@ -238,7 +238,7 @@ async function checkPages(page, width) {
   await chat.getByRole("button", { name: "Quedarme aquí" }).waitFor({ state: "hidden" });
   await send(page, "Quiero cotizar una tienda con pagos y 2 secciones adicionales, con anticipo");
   await log.getByText(/9,200 MXN/).waitFor();
-  assert.equal(new URL(page.url()).pathname, "/lumina");
+  assert.equal(new URL(page.url()).pathname, "/beth");
   await chat.getByRole("button", { name: /Ver mi cotización/ }).click();
   await checkAnchor(page, "/crear-web#configurador");
   await page.locator("#cotizador-resumen").getByText(/9,200/).first().waitFor();
@@ -302,7 +302,7 @@ async function checkNavigation(width) {
   await page.locator('#configurador a[href="#estudio"]').click();
   await page.waitForURL((url) => url.hash === "#estudio");
   await page.locator(".bf-paths button").click();
-  const chat = page.locator("#lumina-chat-panel");
+  const chat = page.locator("#beth-chat-panel");
   await chat.getByRole("button", { name: /Cuánto cuesta/ }).click();
   await chat.getByRole("log").getByText(/2,000/).first().waitFor();
   assert.equal(await chat.getByRole("button", { name: "Quedarme aquí" }).count(), 0);
@@ -320,7 +320,7 @@ async function checkNavigation(width) {
 try {
   await Promise.all([checkCarousel(), checkNavigation(320), checkNavigation(1440)]);
   assert.deepEqual(errors, []);
-  console.log("Teléfono, menú, teclado, contacto, proyectos, mapa, guía de Lumina y cotización verificados.");
+  console.log("Teléfono, menú, teclado, contacto, proyectos, mapa, guía de Beth y cotización verificados.");
 } finally {
   await browser.close();
 }

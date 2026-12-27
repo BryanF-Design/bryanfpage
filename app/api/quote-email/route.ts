@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { forbidden, getClientIp, isSameOrigin, rateLimit, tooManyRequests } from "@/lib/api-guard";
-import { formatMoney, getUsdMxnRate, isCurrency, mxnToUsd, type Currency } from "@/lib/currency";
+import { forbidden, getClientIp, isSameOrigin, rateLimit, readJson, tooManyRequests } from "@/lib/api-guard";
+import { checkout } from "@/lib/checkout";
+import { formatMoney, getUsdMxnRate, mxnToUsd } from "@/lib/currency";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { notificationEmail, sendMail, senderEmail } from "@/lib/mailer";
-import { buildQuoteLinesMxn, normalizeSelection, quotePayableNow, quoteProjectTotal } from "@/lib/quote";
+import { buildQuoteLinesMxn } from "@/lib/quote";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
 
-const EMAIL_RE = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/;
+const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const WHATSAPP = "https://wa.me/525663012505";
 
 function escapeHtml(text: string) {
@@ -28,22 +29,24 @@ function escapeHtml(text: string) {
  * navegador. Sale por Gmail API (o Resend de respaldo, ver lib/mailer.ts).
  */
 export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "Vista previa. No se realizan cobros ni envíos." }, { status: 403 });
+  }
   if (!isSameOrigin(req)) return forbidden();
   const { ok } = rateLimit(`quote-email:${getClientIp(req)}`, { limit: 5, windowMs: 10 * 60 * 1000 });
   if (!ok) return tooManyRequests();
 
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  const email = String(body.email || "").trim().slice(0, 200);
-  if (!EMAIL_RE.test(email)) {
+  const body = await readJson(req);
+  if (body instanceof NextResponse) return body;
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  if (email.length > 200 || !EMAIL_RE.test(email)) {
     return NextResponse.json({ ok: false, error: "invalid_email" }, { status: 400 });
   }
 
-  const currency: Currency = isCurrency(body.currency) ? body.currency : "MXN";
-  const modalidad = body.modalidad === "anticipo" ? "anticipo" : "liquidacion";
-  const selection = normalizeSelection(body.selection);
+  const quote = checkout(body);
+  if (!quote) return NextResponse.json({ ok: false, error: "invalid_quote" }, { status: 400 });
+  const { currency, modalidad, selection, projectTotal: total, payable: payNow } = quote;
   const rate = getUsdMxnRate(process.env.NEXT_PUBLIC_USD_MXN_RATE);
-  const total = quoteProjectTotal(selection, currency, rate);
-  const payNow = quotePayableNow(total, modalidad);
   const rest = Math.max(0, total - payNow);
 
   // Nombres de las partidas en español (el correo sale en español).
@@ -99,7 +102,6 @@ export async function POST(req: NextRequest) {
     replyTo: senderEmail(),
   });
   if (!sent.ok) {
-    console.error("quote-email:", sent.error);
     return NextResponse.json({ ok: false, error: "send_failed" }, { status: 502 });
   }
 

@@ -297,7 +297,7 @@ const ja: CvDict = {
     roles: "希望ポジション",
     rolesList: ["Web開発リード", "Technical Operations Manager", "Web Solutions Architect", "Full-Stack · React / Next.js"],
   },
-  lumina: {
+  beth: {
     name: "ルミナ",
     role: "ガイド",
     detected: "あなたの言語を検出しました：{lang}。上の切り替えからいつでも変更できます。",

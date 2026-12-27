@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 /**
  * Shared collision signal for the purchase configurator (#configurador). Floating
- * helpers (Lumina, the contact dock, the accessibility tab, the language
+ * helpers (Beth, the contact dock, the accessibility tab, the language
  * notice and the configurator's own total bar) read the same value, so none
  * of them drift into the buying controls — and they always agree.
  *

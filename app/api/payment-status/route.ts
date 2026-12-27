@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
-import { forbidden, getClientIp, isSameOrigin, rateLimit, tooManyRequests } from "@/lib/api-guard";
+import { forbidden, getClientIp, isSameOrigin, rateLimit, readJson, tooManyRequests } from "@/lib/api-guard";
 
 export const runtime = "nodejs";
 
@@ -14,14 +14,19 @@ type PaymentState = "paid" | "pending" | "failed" | "not_found";
  * estado y el monto (nada del cliente).
  */
 export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "Vista previa. No se realizan cobros ni envíos." }, { status: 403 });
+  }
   if (!isSameOrigin(req)) return forbidden();
   const { ok } = rateLimit(`payment-status:${getClientIp(req)}`, { limit: 20, windowMs: 5 * 60 * 1000 });
   if (!ok) return tooManyRequests();
 
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = await readJson(req);
+  if (body instanceof NextResponse) return body;
   const provider = body.provider;
-  const ref = String(body.ref || "").slice(0, 200);
-  if (!ref || !/^[A-Za-z0-9_\-]+$/.test(ref)) {
+  const ref = typeof body.ref === "string" ? body.ref : "";
+  if (!ref || (provider === "stripe" && !/^cs_(?:test|live)_[a-zA-Z0-9]{10,180}$/.test(ref)) ||
+      (provider === "mercadopago" && !/^bf-[0-9a-f-]{36}$/i.test(ref))) {
     return NextResponse.json({ error: "invalid_ref" }, { status: 400 });
   }
 
@@ -46,7 +51,7 @@ export async function POST(req: NextRequest) {
     if (provider === "mercadopago") {
       if (!process.env.MP_ACCESS_TOKEN) return NextResponse.json({ error: "not_configured" }, { status: 503 });
       const url = `https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=desc&external_reference=${encodeURIComponent(ref)}`;
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}` } });
+      const res = await fetch(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(9000), headers: { Authorization: `Bearer ${process.env.MP_ACCESS_TOKEN}` } });
       if (!res.ok) return NextResponse.json({ error: "provider_error" }, { status: 502 });
       const data = (await res.json()) as {
         results?: { status?: string; transaction_amount?: number; currency_id?: string; id?: number }[];
@@ -68,7 +73,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "invalid_provider" }, { status: 400 });
   } catch (error) {
-    console.error("payment-status error:", error);
+    console.error("payment-status error:");
     return NextResponse.json({ error: "lookup_failed" }, { status: 502 });
   }
 }

@@ -2,14 +2,17 @@
 
 import { useEffect, useRef } from "react";
 import type { Locale } from "@/lib/i18n/locales";
+import { studioSeason } from "@/lib/season";
 import { drawCharacter, drawPine } from "./snow-characters";
 
-function mountSnow(canvas: HTMLCanvasElement) {
+function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSeason>) {
   const bar = canvas.parentElement;
   const ctx = canvas.getContext("2d");
   if (!bar || !ctx) return;
 
   const logo = bar.querySelector(".bf-logo");
+  const nav = bar.querySelector(".studio-desktop");
+  let yearX = 0, room = 0;
   const actions = bar.querySelector(".bf-actions");
   const players = Array.from(bar.querySelectorAll<HTMLButtonElement>(".bf-snow-play"), (button, index) =>
     ({ button, index, x: 0, wave: 0, look: 0, throwAt: -10, hitAt: -10 }));
@@ -55,12 +58,14 @@ function mountSnow(canvas: HTMLCanvasElement) {
     if (!logo || !actions) return;
     const logoBox = logo.getBoundingClientRect();
     const gap = actions.getBoundingClientRect().left - logoBox.right;
+    room = (width >= 1024 && nav ? nav.getBoundingClientRect().left - logoBox.right : gap) - 4;
+    yearX = logoBox.right + room / 2 + 2;
     if (width >= 1024) {
       size = Math.min(height * 0.88, logoBox.left * 0.8);
       left = logoBox.left - size / 2 - 3;
       right = width - logoBox.left + size / 2 + 3;
     } else {
-      size = Math.min(height * 0.76, gap - 6);
+      size = Math.min(height * (season.year ? 0.58 : 0.76), gap - 6);
       left = logoBox.right + gap / 2;
       right = 0;
     }
@@ -241,7 +246,48 @@ function mountSnow(canvas: HTMLCanvasElement) {
     }
   };
 
+  // El año se acerca al primer plano en el hueco entre los enlaces.
+  const drawYear = () => {
+    if (!season.year || room < 27) return;
+    const mobile = !right;
+    const p = season.progress;
+    const scale = (.78 + .22 * p) * (.72 + .28 * Math.min(1, elapsed / 1.25));
+    const font = Math.min(room / 2.7, mobile ? 18 : 31);
+    const y = (mobile ? height * .22 : height * .45) + 1.2 * Math.sin(elapsed * 1.4);
+    ctx.save();
+    ctx.translate(yearX + Math.max(0, room - font * 2.5) * .19 * (1 - p), y);
+    ctx.scale(scale, scale);
+    ctx.rotate(-.095 * (1 - p));
+    ctx.globalAlpha = .83 + p * .17;
+    ctx.font = "850 " + font + "px BFArchivo, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#7853dd";
+    ctx.fillText(String(season.year), 0, 1.45);
+    ctx.fillStyle = p === 1 ? "#bafb36" : "#f4f6ff";
+    ctx.fillText(String(season.year), 0, 0);
+    if (room > font * 3.45) {
+      for (const i of [-1,1]) {
+        const x = i * font * 1.46, y = -i * font * .25;
+        const r = font * (.16 + .068 * Math.sin(elapsed * 3 + i));
+        ctx.fillStyle = i > 0 ? "#bafb36" : "#b39aff";
+        ctx.beginPath();
+        ctx.moveTo(x, y - r * 1.35);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.quadraticCurveTo(x, y, x, y + r * 1.35);
+        ctx.quadraticCurveTo(x, y, x - r, y);
+        ctx.quadraticCurveTo(x, y, x, y - r * 1.35);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  };
+
   const draw = (now: number) => {
+    if (now - lastTime < 31) {
+      frame = requestAnimationFrame(draw);
+      return;
+    }
     const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
     lastTime = now;
     elapsed += dt;
@@ -304,6 +350,7 @@ function mountSnow(canvas: HTMLCanvasElement) {
     }
 
     ctx.globalAlpha = 1;
+    drawYear();
     drawPlayers(dt);
     drawShots();
     for (let i = spray.length - 1; i >= 0; i--) {
@@ -385,6 +432,8 @@ function mountSnow(canvas: HTMLCanvasElement) {
   observer.observe(canvas);
   for (const p of players) p.button.addEventListener("click", launch);
   if (actions) observer.observe(actions);
+  if (nav) observer.observe(nav);
+  if (logo) observer.observe(logo);
   // En pantallas táctiles el navegador puede dirigir el toque al enlace más
   // cercano. Usamos sus coordenadas sin interceptar la navegación ni el scroll.
   window.addEventListener("pointermove", brushSnow, { passive: true });
@@ -393,7 +442,10 @@ function mountSnow(canvas: HTMLCanvasElement) {
   bar.addEventListener("pointercancel", release);
   return () => {
     observer.disconnect();
-    for (const p of players) p.button.removeEventListener("click", launch);
+    for (const p of players) {
+      p.button.removeEventListener("click", launch);
+      p.button.hidden = true;
+    }
     cancelAnimationFrame(frame);
     window.removeEventListener("pointermove", brushSnow);
     window.removeEventListener("pointerdown", brushSnow);
@@ -415,7 +467,28 @@ const playLabels: Record<Locale, [string, string]> = {
 export function HeaderSnow({ locale }: { locale: Locale }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (ref.current) return mountSnow(ref.current);
+    const canvas = ref.current;
+    if (!canvas) return;
+    let season = studioSeason();
+    let stop = season.snow ? mountSnow(canvas, season) : undefined;
+    const refresh = () => {
+      const next = studioSeason();
+      if (next.snow === season.snow && next.year === season.year) {
+        season.progress = next.progress;
+        return;
+      }
+      stop?.();
+      canvas.width = canvas.width;
+      season = next;
+      stop = season.snow ? mountSnow(canvas, season) : undefined;
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      stop?.();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
 
   return (

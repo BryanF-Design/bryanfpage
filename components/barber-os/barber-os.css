@@ -1,4 +1,4 @@
-#barber-os h1 > span { margin-top: .15em; }
+#barber-os h1 > span { margin-top: .02em; }
 .barber-modules .ed-mono { flex: none; }
 .barber-price { margin-bottom: 18px; font-size: .91em; }
 .barber-price strong { color: var(--ed-green); font-size: 1.4em; letter-spacing: -.02em; }

@@ -3,7 +3,7 @@
  * ========================================================
  *
  * Todo precio del sitio vive aquí, en MXN (moneda fuente). Los componentes
- * (Configurador, Servicios de entrada, y más adelante Lumina) leen de aquí en
+ * (Configurador, Servicios de entrada, y más adelante Beth) leen de aquí en
  * lugar de repetir números sueltos. La conversión a USD y el formato de moneda
  * se derivan en tiempo de render con `lib/currency`.
  *

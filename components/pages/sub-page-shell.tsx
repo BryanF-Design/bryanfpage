@@ -2,14 +2,14 @@
 
 import type { ReactNode } from "react";
 
-import { LuminaWidget } from "@/components/lumina-widget";
+import { BethWidget } from "@/components/beth-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
 
 /**
  * Armazón de las páginas a las que se movieron secciones del inicio: el
- * mismo header, pie y chat de Lumina (sus botones lo abren desde aquí).
+ * mismo header, pie y chat de Beth (sus botones lo abren desde aquí).
  */
 export function SubPageShell({
   children,
@@ -32,7 +32,7 @@ export function SubPageShell({
       <main id="main-content" tabIndex={-1} className="sheet-main">
         {children}
       </main>
-      <LuminaWidget />
+      <BethWidget />
       <SiteFooter />
     </>
   );

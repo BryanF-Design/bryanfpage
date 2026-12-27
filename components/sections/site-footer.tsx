@@ -74,8 +74,9 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
     { label: t.nav.precios, href: "/#precios" },
     { label: t.nav.faq, href: "/contacto#faq" },
     { label: t.nav.conoceme, href: "/conoceme" },
-    { label: t.nav.lumina, href: "/lumina" },
+    { label: t.nav.beth, href: "/beth" },
     { label: t.nav.contacto, href: "/contacto" },
+    { label: t.entryServices.items[0].name, href: "/tarjeta" },
   ];
 
   const services = [
@@ -301,10 +302,11 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
           </div>
         </div>
 
-        <div className="studio-signature" aria-hidden data-fx="left">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- La secuencia de entrada requiere reiniciar el documento. */}
+        <a className="studio-signature" href="/?intro=1" aria-label="BryanF Design · Intro 3D" data-fx="left">
           <span>BryanF <em>Design</em></span>
-          <img src="/img/brand/bryanf-3d.jpg" width="960" height="960" loading="lazy" alt="BryanF Design" />
-        </div>
+          <img src="/img/brand/monograma.webp" width="1120" height="1120" loading="lazy" alt="" />
+        </a>
 
         {/* Barra legal. Teléfono: la frase arriba y, debajo, derechos +
             "volver arriba" en una sola fila; desde md, una fila de tres. */}

@@ -17,7 +17,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 // Vercel's edge geo header (free, no external API) and fall back to the
 // browser's Accept-Language header for local dev / non-Vercel hosting. The
 // visitor can always override it from the language switcher afterwards.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // The canonical public host is www.bryanfdesign.com. The apex and the
   // previous .com.mx domain (if it still points here) redirect permanently,
   // path and query included, so links and rankings consolidate on one host.
@@ -43,12 +43,13 @@ export function middleware(request: NextRequest) {
     path: "/",
     maxAge: COOKIE_MAX_AGE,
     sameSite: "lax",
+    secure: request.nextUrl.protocol === "https:",
   });
   return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
   ],
 };

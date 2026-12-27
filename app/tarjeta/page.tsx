@@ -14,12 +14,11 @@ export const metadata = createPageMetadata({
   title: TITLE,
   description: DESCRIPTION,
   type: "profile",
-  card: "summary",
   image: {
-    url: `${CARD.website}${CARD.photo.src}`,
-    width: CARD.photo.width,
-    height: CARD.photo.height,
-    alt: CARD.fullName,
+    url: `${CARD.website}/img/brand/bryan-tarjeta.jpg`,
+    width: 1200,
+    height: 630,
+    alt: CARD.fullName + " · " + CARD.role,
   },
 });
 
@@ -48,7 +47,7 @@ export default async function TarjetaPage() {
   // Los QR se dibujan en el servidor como SVG: nítidos a cualquier tamaño y
   // sin JavaScript extra en el teléfono. Uno lleva el contacto completo (para
   // la cámara y Google Wallet) y otro solo el enlace a esta página.
-  const color = { dark: "#101e19", light: "#00000000" };
+  const color = { dark: "#101e19", light: "#ffffff" };
   const [qrContactSvg, qrLinkSvg] = await Promise.all([
     QRCode.toString(buildQrVCard(), { ...QR_OPTIONS, type: "svg", color }),
     QRCode.toString(CARD.cardUrl, { ...QR_OPTIONS, type: "svg", color }),
@@ -63,7 +62,7 @@ export default async function TarjetaPage() {
       <DigitalCard
         qrContactSvg={qrContactSvg}
         qrLinkSvg={qrLinkSvg}
-        walletEnabled={isWalletConfigured()}
+        walletEnabled={process.env.VERCEL_ENV !== "preview" && isWalletConfigured()}
       />
     </>
   );

@@ -31,9 +31,9 @@ const pt: CvDict = {
     xpValue: "Desde {year}",
     languages: "Idiomas",
     loading: "Carregando mundo…",
-    guideOn: "Guia da Lumina",
-    muteGuide: "Ocultar Lumina",
-    showGuide: "Mostrar Lumina",
+    guideOn: "Guia da Beth",
+    muteGuide: "Ocultar Beth",
+    showGuide: "Mostrar Beth",
     today: "hoje",
   },
   levels: {
@@ -240,7 +240,7 @@ const pt: CvDict = {
     items: {
       bryanf: {
         sector: "Design e desenvolvimento web",
-        desc: "Minha plataforma: portfólio, serviços, configurador de pacotes, pagamentos on-line e Lumina, a assistente com IA.",
+        desc: "Minha plataforma: portfólio, serviços, configurador de pacotes, pagamentos on-line e Beth, a assistente com IA.",
       },
       cortmart: {
         sector: "App de agendamento",
@@ -311,13 +311,13 @@ const pt: CvDict = {
       "Full-Stack · React / Next.js",
     ],
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     role: "Sua guia",
     detected: "Detectei seu idioma: {lang}. Você pode trocá-lo lá em cima quando quiser.",
     lines: {
       perfil:
-        "Oi! Eu sou a Lumina e vou te guiar pelo CV do Bryan. Esta é a ficha dele: um jogador que desenvolve, projeta a arquitetura e ainda lidera a operação.",
+        "Oi! Eu sou a Beth e vou te guiar pelo CV do Bryan. Esta é a ficha dele: um jogador que desenvolve, projeta a arquitetura e ainda lidera a operação.",
       misiones:
         "Estas são as missões dele. A principal: dois anos à frente de desenvolvimento e operação na Partum Design, em paralelo à Indusecc. Toque em cada uma para ver detalhes.",
       inventario:
@@ -333,7 +333,7 @@ const pt: CvDict = {
   meta: {
     title: "Bryan F. · CV interativo | Líder de Desenvolvimento Web",
     description:
-      "CV interativo de Bryan Fernando López: líder de desenvolvimento web e aplicativos, Tech Architect e Operations Manager. Explore como um videogame com a Lumina como guia.",
+      "CV interativo de Bryan Fernando López: líder de desenvolvimento web e aplicativos, Tech Architect e Operations Manager. Explore como um videogame com a Beth como guia.",
   },
 };
 

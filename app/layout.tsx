@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import dynamic from "next/dynamic";
+import { AccessibilityPanel, LanguageNotice } from "@/components/site-widgets";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { MicrosoftClarity } from "@/components/analytics/microsoft-clarity";
@@ -13,15 +13,6 @@ import { BRAND_NAME, STUDIO_IMAGE, STUDIO_THUMBNAIL, createPageMetadata } from "
 import { landingPrice, servicePrice } from "@/lib/seo/pricing";
 import { SITE_URL } from "@/lib/seo/service-pages";
 
-// Client-only widget, no SEO content: skip SSR entirely to shave initial payload.
-const AccessibilityPanel = dynamic(
-  () => import("@/components/accessibility-panel").then((m) => m.AccessibilityPanel),
-  { ssr: false }
-);
-const LanguageNotice = dynamic(
-  () => import("@/components/language-notice").then((m) => m.LanguageNotice),
-  { ssr: false }
-);
 const SITE_DESCRIPTION =
   `Diseño sitios web, tiendas en línea y software a medida para negocios en México. Explora el portafolio de BryanF Design y cotiza desde ${landingPrice} MXN.`;
 
@@ -53,7 +44,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#101111",
+  themeColor: "#0e0e12",
 };
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -96,7 +87,10 @@ const jsonLd = {
       founder: {
         "@type": "Person",
         "@id": `${SITE_URL}/conoceme#bryan`,
-        name: CARD.fullName,
+        name: "Bryan Fernando López",
+        alternateName: CARD.fullName,
+        jobTitle: CARD.role,
+        sameAs: [CARD.social.linkedin],
         url: `${SITE_URL}/conoceme`,
       },
       // El estudio atiende en línea y a domicilio, sin oficina abierta al público.
@@ -234,45 +228,23 @@ const fxBootstrap = `
   })();
 `;
 
-// Preloader de entrada: solo en escritorio y solo la primera vista de la
-// sesión, con un máximo de 1 segundo y botón "Saltar". Corre en el <head>,
-// antes de pintar: en móvil, en el inicio (el hero con precio y WhatsApp va
-// primero), con movimiento reducido o si ya se vio, el telón ni aparece.
-// Vive en el HTML y se retira solo con CSS, así
-// que nunca bloquea aunque el JS tarde, y nunca recibe clics (salvo Saltar).
+// La película 3D se puede reproducir desde el pie, sin retrasar la compra.
 const preloaderBootstrap = `
   try {
     var d = document.documentElement;
-    var seen = false;
-    try { seen = sessionStorage.getItem("bfd-preloaded") === "1"; sessionStorage.setItem("bfd-preloaded", "1"); } catch (_) {}
-    var home = location.pathname === "/";
-    // La entrada 3D del estudio tiene su propio límite antes de hidratar.
-    if (home && !location.hash && !d.classList.contains("a11y-reduce-motion") &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      var replay = new URLSearchParams(location.search).get("intro");
-      var played = false;
-      try { played = sessionStorage.getItem("bfd-intro-seen") === "1"; } catch (_) {}
-      if (replay === "1" || (!played && replay !== "0")) {
-        d.classList.add("studio-show");
-        var closeStudio = function() {
-          d.classList.remove("studio-show");
-          document.removeEventListener("click", skipStudio);
-        };
-        var skipStudio = function(e) {
-          if (e.target.closest && e.target.closest(".studio-skip")) closeStudio();
-        };
-        document.addEventListener("click", skipStudio);
-        setTimeout(closeStudio, 5200);
-      }
-    }
-    var mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-    if (seen || home || mobile || d.classList.contains("a11y-reduce-motion") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      d.classList.add("pl-skip");
-    } else {
-      document.addEventListener("click", function (e) {
-        if (e.target && e.target.closest && e.target.closest(".site-preloader__skip")) d.classList.add("pl-skip");
-      });
+    if (location.pathname === "/" && !location.hash && !d.classList.contains("a11y-reduce-motion") &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        new URLSearchParams(location.search).get("intro") === "1") {
+      d.classList.add("studio-show");
+      var closeStudio = function() {
+        d.classList.remove("studio-show");
+        document.removeEventListener("click", skipStudio);
+      };
+      var skipStudio = function(e) {
+        if (e.target.closest && e.target.closest(".studio-skip")) closeStudio();
+      };
+      document.addEventListener("click", skipStudio);
+      setTimeout(closeStudio, 5200);
     }
   } catch (_) {}
 `;
@@ -288,7 +260,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/anton-latin.woff2" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/archivo-variable-latin.woff2" />
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/instrument-sans-latin.woff2" />
         <script dangerouslySetInnerHTML={{ __html: a11yBootstrap }} />
@@ -303,25 +274,6 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans">
-        {/* Telón de entrada con el logotipo oficial (blanco sobre tinta). */}
-        <div aria-hidden className="site-preloader">
-          <div className="site-preloader__inner">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/img/brand/logo-light.png"
-              alt=""
-              width={720}
-              height={253}
-              decoding="async"
-              loading="lazy"
-              className="site-preloader__logo"
-            />
-            <span className="site-preloader__bar" />
-          </div>
-          <button type="button" tabIndex={-1} className="site-preloader__skip">
-            Saltar
-          </button>
-        </div>
         <ClickTracking />
         <MotionPreferenceProvider>
           <LanguageProvider>

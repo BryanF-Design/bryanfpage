@@ -18,9 +18,10 @@ const services = [
 ];
 const pages = [
   "/", "/crear-web", ...services, "/sistema-para-barberias", "/contacto", "/casos",
-  "/conoceme", "/lumina", "/tarjeta", "/privacidad", "/terminos",
+  "/conoceme", "/beth", "/tarjeta", "/privacidad", "/terminos",
 ];
 const redirects = {
+  "/lumina": "/beth",
   "/img/og-bryanf-apex.png": "/img/brand/bryanf-design-web.jpg",
   "/img/og-bryanf-apex.svg": "/img/brand/bryanf-design-web.jpg",
   "/img/brand/estudio-social.jpg": "/img/brand/bryanf-design-web.jpg",
@@ -69,6 +70,16 @@ async function run() {
   check(!rules.some((s) => /^Disallow:\s*\/(?:\*|\$)?$/i.test(s)), "/robots.txt", "revisar bloqueo global");
   check(rules.includes("Sitemap: " + site + "/sitemap.xml"), "/robots.txt", "falta referencia al sitemap público");
 
+  const directory = await read("/llms.txt");
+  check(directory.status === 200 && directory.headers["content-type"]?.startsWith("text/plain"), "/llms.txt", "falta guía de consulta");
+  for (const page of ["/tarjeta", "/beth", "/crear-web", ...services]) {
+    check(directory.text.includes("(" + location(page) + ")"), "/llms.txt", "falta el enlace a " + page);
+  }
+  for (const agent of ["Googlebot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"]) {
+    check(rules.some(rule => rule.toLowerCase() === "user-agent: " + agent.toLowerCase()), "/robots.txt", "revisar agente " + agent);
+  }
+  check(!directory.text.includes("/lumina") && !directory.text.includes("/api/"), "/llms.txt", "ruta antigua o privada");
+  check(rules.some(rule => rule.toLowerCase() === "disallow: /api/"), "/robots.txt", "revisar rutas de servidor");
   const map = await read("/sitemap.xml");
   const urls = Array.from(map.text.matchAll(/<loc>\s*(.*?)\s*<\/loc>/gi), m => m[1]);
   check(map.status === 200 && urls.length, "/sitemap.xml", "falta listado de URLs");
@@ -114,7 +125,7 @@ async function run() {
       path, "revisar inicialización de GA4 o exclusión de visitas internas");
     if (["/privacidad", "/terminos", "/gracias"].includes(path)) {
       check(html.includes('id="bf-nav"') && html.includes('id="site-footer"'), path, "falta la navegación del estudio");
-      for (const href of ["/casos", "/contacto", "/conoceme", "/lumina", "/crear-web"]) {
+      for (const href of ["/casos", "/contacto", "/conoceme", "/beth", "/crear-web"]) {
         check(html.includes('href="' + href + '"'), path, "falta el enlace a " + href);
       }
     }
@@ -178,10 +189,10 @@ async function run() {
       }
     }
     if (path === "/") {
-      for (const id of ["proceso","faq","contacto","nosotros","servicios-entrada","lumina","presencia"]) {
+      for (const id of ["proceso","faq","contacto","nosotros","servicios-entrada","beth","presencia"]) {
         check(!html.includes('id="' + id + '"'),path,"sección duplicada #" + id);
       }
-      for (const url of ["/conoceme#bryan","/contacto","/casos"]) {
+      for (const url of ["/conoceme#bryan","/contacto","/casos","/tarjeta","/beth", ...services]) {
         check(links.includes(url),path,"falta destino " + url);
       }
       check(image === location(share) && meta("og:image:width") === "1200" && meta("og:image:height") === "630", path, "revisar tarjeta social");
@@ -293,7 +304,7 @@ async function run() {
     const allowed = [301, 308];
     check(allowed.includes(status) && dest.pathname === to && (dest.origin === site || dest.origin === "http://127.0.0.1:" + port), from, "revisar redirección a " + to);
   }
-  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, imágenes, robots, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
+  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, imágenes, robots, llms.txt, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
   for (const item of findings) console.error("• " + item);
   if (findings.length) process.exitCode = 1;
   else console.log("Sin incidencias en estas comprobaciones locales.");

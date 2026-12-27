@@ -15,12 +15,12 @@ import { cvStyles as s } from "./cv-parts";
 // Miniaturas: la cara recortada de cada expresión (256 px), sin escalar ni
 // mover con CSS, para que siempre quede centrada.
 const FACE: Record<LevelId, string> = {
-  perfil: "/img/lumina/v2/face/normal.webp",
-  misiones: "/img/lumina/v2/face/enfocada.webp",
-  inventario: "/img/lumina/v2/face/duda.webp",
-  logros: "/img/lumina/v2/face/normal.webp",
-  academia: "/img/lumina/v2/face/duda.webp",
-  contacto: "/img/lumina/v2/face/normal.webp",
+  perfil: "/img/beth/v2/face/normal.webp",
+  misiones: "/img/beth/v2/face/enfocada.webp",
+  inventario: "/img/beth/v2/face/duda.webp",
+  logros: "/img/beth/v2/face/normal.webp",
+  academia: "/img/beth/v2/face/duda.webp",
+  contacto: "/img/beth/v2/face/normal.webp",
 };
 
 
@@ -52,14 +52,14 @@ function useTypewriter(text: string, enabled: boolean) {
 }
 
 /**
- * Lumina guía el recorrido sin estorbar:
- *  - Teléfono: un dock de una sola fila abajo (◀ Lumina ▶). Muestra dos
+ * Beth guía el recorrido sin estorbar:
+ *  - Teléfono: un dock de una sola fila abajo (◀ Beth ▶). Muestra dos
  *    líneas; al tocarla se abre el texto completo.
  *  - Escritorio: una tarjeta en la columna derecha (no encima del contenido)
  *    que se abre en cada nivel y se encoge sola al hacer scroll.
  *  - La X la guarda en un botoncito; tocarlo la trae de vuelta.
  */
-export function LuminaGuide({
+export function BethGuide({
   t,
   level,
   levelIndex,
@@ -88,7 +88,7 @@ export function LuminaGuide({
 }) {
   const aside = variant === "aside";
   const reduced = useReducedMotionPreference();
-  const line = t.lumina.lines[level];
+  const line = t.beth.lines[level];
   const { shown, done, finish } = useTypewriter(line, open && !reduced);
   const [expanded, setExpanded] = useState(false);
   const isLast = levelIndex === total - 1;
@@ -98,7 +98,7 @@ export function LuminaGuide({
     setExpanded(aside);
   }, [level, aside]);
 
-  // Al leer (scroll), Lumina se hace a un lado.
+  // Al leer (scroll), Beth se hace a un lado.
   useEffect(() => {
     if (aside) return; // en la columna no tapa nada: se queda abierta
     const y0 = window.scrollY;
@@ -137,11 +137,11 @@ export function LuminaGuide({
           </span>
           <div className="flex items-center gap-2.5">
             <span aria-hidden className="relative size-11 shrink-0 overflow-hidden rounded-full bg-[var(--cv-lime)] ring-2 ring-[var(--cv-lime)]">
-              <Image key={FACE[level]} src={FACE[level]} alt="" width={256} height={256} sizes="48px" className={cn(s.luminaSwap, "size-full object-cover")} />
+              <Image key={FACE[level]} src={FACE[level]} alt="" width={256} height={256} sizes="48px" className={cn(s.bethSwap, "size-full object-cover")} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#0c1512]")}>{t.lumina.name}</span>
-              <span className="mt-0.5 block text-[0.68rem] text-white/50">{t.lumina.role}</span>
+              <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#0c1512]")}>{t.beth.name}</span>
+              <span className="mt-0.5 block text-[0.68rem] text-white/50">{t.beth.role}</span>
             </span>
             <span className={cn(s.pixel, "text-[0.6rem] text-white/45")}>
               {String(levelIndex + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}
@@ -247,7 +247,7 @@ export function LuminaGuide({
               width={160}
               height={160}
               sizes="48px"
-              className={cn(s.luminaSwap, "size-full object-cover")}
+              className={cn(s.bethSwap, "size-full object-cover")}
             />
           </span>
 
@@ -262,7 +262,7 @@ export function LuminaGuide({
           >
             <span className="flex items-center gap-1.5">
               <span className={cn(s.pixel, "rounded bg-[var(--cv-lime)] px-1.5 py-px text-[0.6rem] font-bold text-[#0c1512]")}>
-                {t.lumina.name}
+                {t.beth.name}
               </span>
               <span className={cn(s.pixel, "text-[0.58rem] text-white/45")}>
                 {String(levelIndex + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}

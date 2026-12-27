@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MercadoPagoConfig, Preference } from "mercadopago";
-import { forbidden, getClientIp, isSameOrigin, rateLimit, tooManyRequests } from "@/lib/api-guard";
-import { getUsdMxnRate, isCurrency, usdToMxn } from "@/lib/currency";
-import { normalizeSelection, quotePayableNow, quoteProjectTotal } from "@/lib/quote";
+import { forbidden, getClientIp, isSameOrigin, rateLimit, readJson, tooManyRequests, unavailable } from "@/lib/api-guard";
+import { randomUUID } from "node:crypto";
+import { getUsdMxnRate, usdToMxn } from "@/lib/currency";
+import { checkout } from "@/lib/checkout";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
@@ -12,14 +13,10 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: NextRequest) {
+  if (process.env.VERCEL_ENV === "preview") {
+    return NextResponse.json({ error: "Vista previa. No se realizan cobros ni envíos." }, { status: 403 });
+  }
   try {
-    if (!process.env.MP_ACCESS_TOKEN) {
-      return NextResponse.json(
-        { error: "MP_ACCESS_TOKEN missing" },
-        { status: 500 }
-      );
-    }
-
     if (!isSameOrigin(req)) return forbidden();
 
     const { ok } = rateLimit(`mercadopago:${getClientIp(req)}`, {
@@ -28,50 +25,20 @@ export async function POST(req: NextRequest) {
     });
     if (!ok) return tooManyRequests();
 
-    const body = await req.json().catch(() => ({}) as Record<string, unknown>);
-    const monto = Number((body as Record<string, unknown>).monto || 0);
-    // Moneda elegida en el configurador; MXN por defecto (comportamiento previo).
-    const rawCurrency = (body as Record<string, unknown>).currency;
-    const currency = isCurrency(rawCurrency) ? rawCurrency : "MXN";
-    const modalidad =
-      (body as Record<string, unknown>).modalidad === "anticipo"
-        ? "anticipo"
-        : "liquidacion";
-    const descripcion = String(
-      (body as Record<string, unknown>).descripcion || "Servicio web - BryanF Design"
-    ).slice(0, 200);
+    const body = await readJson(req);
+    if (body instanceof NextResponse) return body;
+    const quote = checkout(body);
+    if (!quote) return NextResponse.json({ error: "Revisa tu cotización y vuelve a intentarlo." }, { status: 400 });
+    if (!process.env.MP_ACCESS_TOKEN) return unavailable();
+    const { payable, modalidad, currency, descripcion } = quote;
     const siteUrl = getSiteUrl();
-
-    // Precio autoritativo del lado del servidor (ver stripe-checkout): con la
-    // selección estructurada, el total se recompone desde el catálogo; sin
-    // ella, se valida el monto en rango sano (compatibilidad hacia atrás).
-    const rawSelection = (body as Record<string, unknown>).selection;
-    let projectTotal: number;
-    if (rawSelection && typeof rawSelection === "object") {
-      const selection = normalizeSelection(rawSelection);
-      projectTotal = quoteProjectTotal(
-        selection,
-        currency,
-        getUsdMxnRate(process.env.NEXT_PUBLIC_USD_MXN_RATE)
-      );
-    } else {
-      projectTotal = monto;
-    }
-
-    if (!Number.isFinite(projectTotal) || projectTotal <= 0 || projectTotal > 2_000_000) {
-      return NextResponse.json({ error: "Monto invalido" }, { status: 400 });
-    }
-
-    const payable = quotePayableNow(projectTotal, modalidad);
 
     const client = new MercadoPagoConfig({
       accessToken: process.env.MP_ACCESS_TOKEN,
     });
     const preference = new Preference(client);
 
-    const externalReference = `bf-${Date.now().toString(36)}-${Math.random()
-      .toString(36)
-      .slice(2, 8)}`;
+    const externalReference = "bf-" + randomUUID();
 
     const createPreference = (unitPrice: number, currencyId: "MXN" | "USD") =>
       preference.create({
@@ -128,7 +95,7 @@ export async function POST(req: NextRequest) {
       currency: chargedCurrency,
     });
   } catch (error) {
-    console.error("Mercado Pago error:", error);
+    console.error("Mercado Pago error:");
     return NextResponse.json(
       { error: "No se pudo iniciar el pago con Mercado Pago. Intenta de nuevo." },
       { status: 500 }

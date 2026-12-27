@@ -1,12 +1,12 @@
 /* Páginas de servicio y producto. La portada y el papel ocupan todo el ancho. */
 .edition {
-  --ed-ink: #101111;
-  --ed-stock: #f5f5ee;
-  --ed-green: #bafb36;
+  --ed-ink: var(--night);
+  --ed-stock: var(--paper);
+  --ed-green: hsl(var(--lime));
   --ed-round: clamp(20px, 2.5vw, 38px);
   --ed-line: #10111138;
   --ed-space: clamp(52px, 6.2vw, 96px);
-  --ed-focus: #476305;
+  --ed-focus: var(--violet-ink);
   background: var(--ed-stock);
   color: var(--ed-ink);
   padding: 0 max(6%, (100% - 1360px) / 2) var(--ed-space);
@@ -18,9 +18,9 @@
 .edition p { text-wrap: pretty; }
 .edition svg { flex: none; }
 .edition :where(h1, h2, h3) {
-  font: 400 clamp(42px, 4.75vw, 76px)/1.11 var(--font-poster);
-  letter-spacing: -.022em;
-  text-transform: uppercase;
+  font: 755 clamp(42px, 4.75vw, 76px)/1.065 var(--font-display);
+  letter-spacing: -.046em;
+  word-spacing: .035em;
   text-wrap: balance;
 }
 .edition h3 { font-size: clamp(29px, 2.8vw, 46px); line-height: 1.09; }
@@ -32,7 +32,7 @@
   box-shadow: 0 0 0 100vmax var(--ed-ink);
   clip-path: inset(0 -100vmax);
 }
-.ed-ink em { color: var(--ed-green); font-style: normal; }
+.ed-ink em { color: var(--ed-green); font: italic 400 1.1em/1 var(--font-serif); }
 .ed-mono, .ed-list li > span, .ed-flow small {
   font: 500 clamp(11px, .86vw, 14px)/1.45 var(--font-mono);
   text-transform: uppercase;
@@ -58,9 +58,9 @@
   font-size: min(calc(var(--scale)*.5cqi), 12.2cqi);
   line-height: .99;
   text-wrap: initial;
-  letter-spacing: -.024em;
+  letter-spacing: -.047em;
 }
-.ed-spread h1 > span { display: block; color: var(--ed-green); }
+.ed-spread h1 > span { display: block; color: var(--ed-green); font: italic 400 1.1em/.97 var(--font-serif); letter-spacing: -.032em; }
 .ed-spread h1 > small {
   display: block;
   font: 550 clamp(24px, 2.25vw, 38px)/1.13 var(--font-sans);
@@ -89,20 +89,21 @@
 .ed-link { text-decoration: underline; text-underline-offset: 5px; }
 .ed-action:active { transform: scale(.97); }
 
-/* La zona verde es más estrecha que el producto. Las pantallas sobresalen de su borde izquierdo. */
+/* La escena es más estrecha que el producto. Las pantallas sobresalen de su borde izquierdo. */
 .ed-figure { grid-area: visual; }
 .ed-prototype {
   display: grid;
   position: relative;
   isolation: isolate;
-  color: var(--ed-ink);
+  color: var(--ed-stock);
   container-type: inline-size;
 }
 .ed-prototype::before {
   content: "";
   position: absolute;
   inset: 3% 0 0 9%;
-  background: var(--ed-green);
+  background: radial-gradient(ellipse at 77% 38%,#a884ff,transparent 58%),linear-gradient(154deg,#703af3,#331289 64%,#1c172d);
+  border: 1px solid #ffffff36;
   border-radius: 50% 50% var(--ed-round) var(--ed-round) / 44% 44% var(--ed-round) var(--ed-round);
   z-index: -1;
 }
@@ -152,7 +153,7 @@
 .ed-caption strong { display: block; font: 650 clamp(18px, 1.5vw, 24px)/1.25 var(--font-sans); letter-spacing: -.02em; }
 .ed-caption span span { display: block; margin-top: 4px; font-size: clamp(13px, 1vw, 16px); line-height: 1.25; }
 .ed-prototype .ed-caption { margin: 4% 5% 5% 14%; }
-.ed-prototype .ed-caption svg { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--ed-ink); color: var(--ed-stock); }
+.ed-prototype .ed-caption svg { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--ed-green); color: var(--ed-ink); }
 @media (hover:hover) {
   .ed-prototype:hover .ed-laptop { transform: rotate(-4deg) rotateY(4deg) translateY(-3%); }
   .ed-prototype:hover .ed-mobile { transform: rotate(3deg) rotateY(-3deg) translateY(-5%); }
@@ -218,7 +219,7 @@
 .ed-process li { border-top: 1px solid var(--ed-line); padding-top: 24px; line-height: 1.45; }
 .ed-process span { display: block; font: 400 clamp(46px, 5.6vw, 90px)/1 var(--font-poster); margin-bottom: 18px; }
 .ed-portrait { width: 100%; display: flex; align-items: end; position: relative; isolation: isolate; }
-.ed-portrait::before { content: ""; inset: 18% 0 0; z-index: -1; position: absolute; background: var(--ed-green); border-radius: var(--ed-round); }
+.ed-portrait::before { content: ""; inset: 18% 0 0; z-index: -1; position: absolute; background: linear-gradient(145deg,#b9addd,#d7d3f3); border-radius: var(--ed-round); }
 .ed-portrait img { width: 56%; height: auto; border-bottom-left-radius: var(--ed-round); }
 .ed-portrait p { align-self: center; color: var(--ed-ink); padding: 15% 5% 0 0; font: 600 clamp(20px, 2vw, 32px)/1.1 var(--font-sans); letter-spacing: -.035em; }
 .edition:has(#suscripcion) { padding-bottom: 0; }

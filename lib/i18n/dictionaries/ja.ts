@@ -15,7 +15,7 @@ const ja: Dictionary = {
     skipToContent: "コンテンツへ移動",
     backToTop: "トップへ戻る",
     serviciosEntrada: "エントリーサービス",
-    lumina: "Lumina",
+    beth: "Beth",
     servicios: "サービス",
     conoceme: "Bryanについて",
     contacto: "お問い合わせ",
@@ -250,7 +250,7 @@ const ja: Dictionary = {
     subtitle:
       "まだ本格的なウェブサイトが必要なければ、ここから始めましょう。数日で完成する、同じ品質のコンタクトアイデンティティです。",
     cta: "このサービスを相談する",
-    note: "価格はメキシコペソ(MXN)です。もっと大きなプロジェクトをお考えなら、フルサイトと組み合わせることもできます。Luminaにご相談ください。",
+    note: "価格はメキシコペソ(MXN)です。もっと大きなプロジェクトをお考えなら、フルサイトと組み合わせることもできます。Bethにご相談ください。",
     fromPrice: (price: string) => `${price}から`,
     items: [
       {
@@ -368,7 +368,7 @@ const ja: Dictionary = {
     couponPlaceholder: "例：BRYANF10",
     apply: "適用する",
     couponNoneEntered: "",
-    couponNoneActive: "現在有効なクーポンはありません。SNSをチェックするか、Luminaに聞いてみてください。",
+    couponNoneActive: "現在有効なクーポンはありません。SNSをチェックするか、Bethに聞いてみてください。",
     summary: "お見積り概要",
     totalProject: "プロジェクト合計",
     payNow: "今すぐお支払い",
@@ -381,6 +381,7 @@ const ja: Dictionary = {
     openedInTab: (label) => `${label}を別のタブで開きました。お支払いを完了してください。`,
     noPaymentLink: "決済リンクを取得できませんでした。もう一度お試しください。",
     connectionError: "接続エラーが発生しました。もう一度試すか、WhatsAppをご利用ください。",
+    transferRequest: "振込先をWhatsAppでお問い合わせください。見積もりも送信されます。",
     transferInstructions: (amount) => `${amount}を振り込み、領収書をお送りください。`,
     bank: {
       banco: "銀行",
@@ -563,11 +564,11 @@ const ja: Dictionary = {
       },
     ],
   },
-  luminaJourney: {
+  bethJourney: {
     eyebrow: "使い方",
     title: "アイデアからプロジェクトまで、各ステップで伴走",
     subtitle:
-      "Luminaは答えて終わりのチャットではありません。数分で最後まで案内します。",
+      "Bethは答えて終わりのチャットではありません。数分で最後まで案内します。",
     steps: [
       { title: "あなたを知る", desc: "必要なことを伝えると、事業・目的・ターゲットを理解します。" },
       { title: "提案する", desc: "最適なプランとモジュールを提案し、その理由も説明します。" },
@@ -575,14 +576,14 @@ const ja: Dictionary = {
       { title: "決済へ案内", desc: "カード・Mercado Pago・振込で支払い。前金でも全額でも、あなた次第。" },
       { title: "伴走する", desc: "受領書と受付番号を受け取り、ブリーフを記入したらプロジェクト開始。" },
     ],
-    cta: "Luminaで始める",
+    cta: "Bethで始める",
   },
-  luminaSection: {
+  bethSection: {
     eyebrow: "あなたのAIアドバイザー",
     titlePrefix: "彼女は",
     subtitle:
-      "Luminaはこのサイトに住んでいて、料金・納期・モジュール・進め方まで全部知っています。何でも聞いてください。いつでも即答で、あなたのサイトづくりをお手伝いします。",
-    cta: "Luminaとチャット",
+      "Bethはこのサイトに住んでいて、料金・納期・モジュール・進め方まで全部知っています。何でも聞いてください。いつでも即答で、あなたのサイトづくりをお手伝いします。",
+    cta: "Bethとチャット",
     status: "オンライン 24/7",
     hint: "タップで表情が変わります",
     badges: [
@@ -632,9 +633,9 @@ const ja: Dictionary = {
       barberias: "理容室向けシステム",
     },
   },
-  lumina: {
-    name: "Lumina",
-    greeting: "こんにちは！BryanF Designのアドバイザー、<strong>Lumina</strong>です。<br>料金や納期、サイト制作についてお手伝いしましょうか？",
+  beth: {
+    name: "Beth",
+    greeting: "こんにちは！BryanF Designのアドバイザー、<strong>Beth</strong>です。<br>料金や納期、サイト制作についてお手伝いしましょうか？",
     quick: ["ウェブサイトの料金は？", "私に近い制作実績を見せて", "サイトを作りたい"],
     online: "AIアドバイザー · オンライン",
     offline: "オフライン",
@@ -642,7 +643,7 @@ const ja: Dictionary = {
     placeholder: "メッセージを入力…",
     close: "閉じる",
     send: "送信",
-    open: "Luminaとチャットを開く",
+    open: "Bethとチャットを開く",
     teaser: "ウェブサイトのことでお悩みですか？料金や期間、始め方を気軽に聞いてください。",
     teaserShort: "サイトの相談、気軽にどうぞ。",
     quoteReady: "見積もりができました。このまま相談を続けましょうか？",
@@ -652,7 +653,7 @@ const ja: Dictionary = {
       go: "{section}へ移動",
       quote: "用意した見積もりを見る",
       whatsapp: "要約をBryanに送る",
-      whatsappIntro: "こんにちは、Bryanさん。サイトでLuminaと話しました。探しているのはこちらです：",
+      whatsappIntro: "こんにちは、Bryanさん。サイトでBethと話しました。探しているのはこちらです：",
       visit: "サイトを開く",
       cases: "導入事例",
     },
@@ -768,10 +769,10 @@ const ja: Dictionary = {
       extrasLink: "サイトを作る",
       micro: ["60日間保証＋15日間の修正", "着手時50%、承認時50%", "カード、Mercado Pago、SPEI振込"],
     },
-    lumina: {
-      title: "Luminaです。",
+    beth: {
+      title: "Bethです。",
       line: "サイト内のアドバイザー。説明し、事例を見せ、探しているところへ案内します。",
-      cta: "Luminaに聞く",
+      cta: "Bethに聞く",
       chips: ["Bryanとは？", "ランディングページはいくら？", "Mercado Pagoで払える？"],
     },
     about: {
@@ -859,10 +860,10 @@ const ja: Dictionary = {
     bryanEyebrow: "創業者",
     bryanLine: "体験をデザインし、コードも自分で書きます。アイデアから公開まで、私と直接やり取りできます。",
     bryanCta: "Bryanについて",
-    luminaEyebrow: "AIアドバイザー",
-    luminaLine: "Luminaが疑問にすぐ答え、あなたに近い事例を紹介し、見積もりまで用意します。",
-    luminaCta: "Luminaについて",
-    luminaChat: "Luminaと話す",
+    bethEyebrow: "AIアドバイザー",
+    bethLine: "Bethが疑問にすぐ答え、あなたに近い事例を紹介し、見積もりまで用意します。",
+    bethCta: "Bethについて",
+    bethChat: "Bethと話す",
     faqMore: "すべての質問を見る",
   },
   /** Páginas a las que se movieron secciones del inicio. */
@@ -873,9 +874,9 @@ const ja: Dictionary = {
       title: "Bryanについて",
       subtitle: "あなたのウェブをデザインし開発する人物、その働き方と使うツール。",
     },
-    lumina: {
+    beth: {
       eyebrow: "AIアドバイザー",
-      title: "Lumina、BryanF Designのアドバイザー",
+      title: "Beth、BryanF Designのアドバイザー",
       subtitle: "料金、期間、ウェブに必要なことなど、何でも聞いてください。すぐに答えて見積もりへご案内します。",
     },
     contacto: {

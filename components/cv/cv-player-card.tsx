@@ -85,7 +85,7 @@ export function PlayerCard({ t, compact = false }: { t: CvDict; compact?: boolea
 
         {/* Trayectoria: una barra por año desde el primer trabajo. En
             escritorio bajo se omite (también está en Academia) para que la
-            ficha y Lumina quepan juntas. */}
+            ficha y Beth quepan juntas. */}
         <div className={cn("mt-4", !compact && "[@media(max-height:1000px)]:hidden")}>
           <div className="flex items-center justify-between">
             <span className={cn(s.pixel, "flex items-center gap-1.5 text-[0.62rem] uppercase text-[#0c1512]/60")}>

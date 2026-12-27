@@ -31,9 +31,9 @@ const de: CvDict = {
     xpValue: "Seit {year}",
     languages: "Sprachen",
     loading: "Welt wird geladen…",
-    guideOn: "Luminas Tour",
-    muteGuide: "Lumina ausblenden",
-    showGuide: "Lumina einblenden",
+    guideOn: "Beths Tour",
+    muteGuide: "Beth ausblenden",
+    showGuide: "Beth einblenden",
     today: "heute",
   },
   levels: {
@@ -240,7 +240,7 @@ const de: CvDict = {
     items: {
       bryanf: {
         sector: "Webdesign & -entwicklung",
-        desc: "Meine Plattform: Portfolio, Leistungen, Paket-Konfigurator, Online-Zahlung und Lumina, die KI-Assistentin.",
+        desc: "Meine Plattform: Portfolio, Leistungen, Paket-Konfigurator, Online-Zahlung und Beth, die KI-Assistentin.",
       },
       cortmart: {
         sector: "Buchungs-App",
@@ -311,13 +311,13 @@ const de: CvDict = {
       "Full-Stack · React / Next.js",
     ],
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     role: "Deine Guide",
     detected: "Ich habe deine Sprache erkannt: {lang}. Du kannst sie oben jederzeit ändern.",
     lines: {
       perfil:
-        "Hallo! Ich bin Lumina und führe dich durch Bryans Lebenslauf. Hier ist seine Spielerkarte: jemand, der entwickelt, die Architektur entwirft und auch den Betrieb leitet.",
+        "Hallo! Ich bin Beth und führe dich durch Bryans Lebenslauf. Hier ist seine Spielerkarte: jemand, der entwickelt, die Architektur entwirft und auch den Betrieb leitet.",
       misiones:
         "Das sind seine Quests. Die Hauptquest: zwei Jahre Leitung von Entwicklung und Betrieb bei Partum Design, parallel zu Indusecc. Tippe auf jede für Details.",
       inventario:
@@ -333,7 +333,7 @@ const de: CvDict = {
   meta: {
     title: "Bryan F. · Interaktiver Lebenslauf | Leiter Webentwicklung",
     description:
-      "Interaktiver Lebenslauf von Bryan Fernando López: Leiter Web- & App-Entwicklung, Tech Architect und Operations Manager. Erkunde ihn wie ein Videospiel mit Lumina als Guide.",
+      "Interaktiver Lebenslauf von Bryan Fernando López: Leiter Web- & App-Entwicklung, Tech Architect und Operations Manager. Erkunde ihn wie ein Videospiel mit Beth als Guide.",
   },
 };
 

@@ -15,7 +15,7 @@ const zh: Dictionary = {
     skipToContent: "跳到内容",
     backToTop: "返回顶部",
     serviciosEntrada: "入门服务",
-    lumina: "Lumina",
+    beth: "Beth",
     servicios: "服务",
     conoceme: "认识 Bryan",
     contacto: "联系我们",
@@ -236,7 +236,7 @@ const zh: Dictionary = {
     title: "无需完整网站也能建立专业形象",
     subtitle: "如果你还不需要完整的网站，从这里开始：几天内就能拥有同样高品质设计的联系身份。",
     cta: "咨询这项服务",
-    note: "价格以墨西哥比索（MXN）计价。项目更大？我们可以把它和完整网站结合起来，问问 Lumina 就好。",
+    note: "价格以墨西哥比索（MXN）计价。项目更大？我们可以把它和完整网站结合起来，问问 Beth 就好。",
     fromPrice: (price: string) => `${price} 起`,
     items: [
       {
@@ -329,7 +329,7 @@ const zh: Dictionary = {
     couponPlaceholder: "例如：BRYANF10",
     apply: "使用",
     couponNoneEntered: "",
-    couponNoneActive: "目前没有可用的优惠码，请关注我们的社交媒体或咨询Lumina。",
+    couponNoneActive: "目前没有可用的优惠码，请关注我们的社交媒体或咨询Beth。",
     summary: "订单摘要",
     totalProject: "项目总额",
     payNow: "现在需支付",
@@ -342,6 +342,7 @@ const zh: Dictionary = {
     openedInTab: (label) => `${label}已在新标签页打开，请完成支付以继续。`,
     noPaymentLink: "未获取到支付链接，请重试。",
     connectionError: "连接错误，请重试或使用WhatsApp联系我们。",
+    transferRequest: "通过 WhatsApp 索取转账信息。消息会包含你的报价。",
     transferInstructions: (amount) => `请转账${amount}并发送付款凭证给我们。`,
     bank: {
       banco: "银行",
@@ -524,11 +525,11 @@ const zh: Dictionary = {
       },
     ],
   },
-  luminaJourney: {
+  bethJourney: {
     eyebrow: "如何运作",
     title: "从想法到项目，每一步都陪着你",
     subtitle:
-      "Lumina 不是答完就走的聊天机器人。几分钟内带你走完全程。",
+      "Beth 不是答完就走的聊天机器人。几分钟内带你走完全程。",
     steps: [
       { title: "了解你", desc: "你说需求，她就理解你的业务、目标和受众。" },
       { title: "给建议", desc: "推荐最适合你的套餐和模块，并说明原因。" },
@@ -536,14 +537,14 @@ const zh: Dictionary = {
       { title: "带你付款", desc: "支持刷卡、Mercado Pago 或转账。定金或全款，由你决定。" },
       { title: "陪伴你", desc: "收到凭证和单号，填写需求表，我们就开工。" },
     ],
-    cta: "从 Lumina 开始",
+    cta: "从 Beth 开始",
   },
-  luminaSection: {
+  bethSection: {
     eyebrow: "您的AI顾问",
     titlePrefix: "她是",
     subtitle:
-      "Lumina住在这个网站里，了解我们的一切：价格、工期、模块和流程。随时问她任何问题，她会立即回答，并帮您搭建理想的网站。",
-    cta: "与Lumina聊天",
+      "Beth住在这个网站里，了解我们的一切：价格、工期、模块和流程。随时问她任何问题，她会立即回答，并帮您搭建理想的网站。",
+    cta: "与Beth聊天",
     status: "在线 24/7",
     hint: "点击她即可切换表情",
     badges: [
@@ -593,9 +594,9 @@ const zh: Dictionary = {
       barberias: "理发店系统",
     },
   },
-  lumina: {
-    name: "Lumina",
-    greeting: "你好！我是<strong>Lumina</strong>，BryanF Design的顾问。<br>需要我帮您了解价格、交付时间，或是为您定制网站吗？",
+  beth: {
+    name: "Beth",
+    greeting: "你好！我是<strong>Beth</strong>，BryanF Design的顾问。<br>需要我帮您了解价格、交付时间，或是为您定制网站吗？",
     quick: ["建一个网站需要多少钱？", "给我看看和我类似的项目", "我想定制网站"],
     online: "AI顾问 · 在线",
     offline: "离线",
@@ -603,7 +604,7 @@ const zh: Dictionary = {
     placeholder: "输入您的消息…",
     close: "关闭",
     send: "发送",
-    open: "打开与Lumina的对话",
+    open: "打开与Beth的对话",
     teaser: "在考虑做网站吗？问我价格、周期或者从哪里开始。",
     teaserShort: "网站有疑问？问我吧。",
     quoteReady: "你的报价已经准备好了。要继续聊吗？",
@@ -613,7 +614,7 @@ const zh: Dictionary = {
       go: "带我去{section}",
       quote: "查看我的报价",
       whatsapp: "把摘要发给 Bryan",
-      whatsappIntro: "你好 Bryan，我刚在你的网站上和 Lumina 聊过。我需要的是：",
+      whatsappIntro: "你好 Bryan，我刚在你的网站上和 Beth 聊过。我需要的是：",
       visit: "打开网站",
       cases: "案例研究",
     },
@@ -729,10 +730,10 @@ const zh: Dictionary = {
       extrasLink: "定制你的网站",
       micro: ["60 天保障 + 15 天调整", "开始付 50%，验收付 50%", "信用卡、Mercado Pago 或 SPEI 转账"],
     },
-    lumina: {
-      title: "她是 Lumina。",
+    beth: {
+      title: "她是 Beth。",
       line: "网站里的顾问：为你讲解、展示案例，并直接带你到想看的地方。",
-      cta: "问问 Lumina",
+      cta: "问问 Beth",
       chips: ["Bryan 是谁？", "落地页多少钱？", "可以用 Mercado Pago 付款吗？"],
     },
     about: {
@@ -820,10 +821,10 @@ const zh: Dictionary = {
     bryanEyebrow: "创始人",
     bryanLine: "我设计体验，也亲自写代码：从构思到上线，你都直接与我合作。",
     bryanCta: "认识 Bryan",
-    luminaEyebrow: "AI 顾问",
-    luminaLine: "Lumina 即时解答你的疑问，展示与你类似的项目，并为你准备好报价。",
-    luminaCta: "认识 Lumina",
-    luminaChat: "与 Lumina 对话",
+    bethEyebrow: "AI 顾问",
+    bethLine: "Beth 即时解答你的疑问，展示与你类似的项目，并为你准备好报价。",
+    bethCta: "认识 Beth",
+    bethChat: "与 Beth 对话",
     faqMore: "查看全部问题",
   },
   /** Páginas a las que se movieron secciones del inicio. */
@@ -834,9 +835,9 @@ const zh: Dictionary = {
       title: "认识 Bryan",
       subtitle: "谁来设计和开发你的网站，他如何工作，使用哪些工具。",
     },
-    lumina: {
+    beth: {
       eyebrow: "AI 顾问",
-      title: "Lumina，BryanF Design 的顾问",
+      title: "Beth，BryanF Design 的顾问",
       subtitle: "价格、周期或网站需求，尽管问她。她会即时回答，并带你前往报价。",
     },
     contacto: {

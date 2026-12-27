@@ -503,7 +503,7 @@
   }
 }
 
-/* ── Lumina ────────────────────────────────────────────────────────────── */
+/* ── Beth ────────────────────────────────────────────────────────────── */
 .dialog {
   background: linear-gradient(170deg, #0f1c17 0%, #070d0b 100%);
   border: 2px solid var(--cv-lime);
@@ -524,7 +524,7 @@
   }
 }
 
-.luminaBob {
+.bethBob {
   animation: bob 3.4s ease-in-out infinite;
 }
 
@@ -538,7 +538,7 @@
   }
 }
 
-.luminaSwap {
+.bethSwap {
   animation: swap 0.45s var(--cv-pop) both;
 }
 
@@ -973,11 +973,11 @@
   }
 }
 
-.preloaderLumina {
+.preloaderBeth {
   animation: bob 1.4s ease-in-out infinite;
 }
 
-/* ── Lumina compacta ───────────────────────────────────────────────────── */
+/* ── Beth compacta ───────────────────────────────────────────────────── */
 .dock {
   background: linear-gradient(170deg, rgb(15 28 23 / 0.94) 0%, rgb(7 13 11 / 0.96) 100%);
   backdrop-filter: blur(14px);

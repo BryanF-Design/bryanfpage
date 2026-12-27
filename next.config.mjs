@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
+  env: { NEXT_PUBLIC_BFD_PREVIEW: process.env.VERCEL_ENV === "preview" ? "1" : "0" },
+  poweredByHeader: false,
   images: {
     // Nunca variantes de 3840 px: el máximo es 1600 (hero). Tarjetas a 800 y
     // miniaturas a 400 con los cargadores de lib/image-loaders.ts.
@@ -21,6 +24,9 @@ const nextConfig = {
       ...["/img/og-bryanf-apex.png", "/img/og-bryanf-apex.svg", "/img/brand/estudio-social.jpg"].map(source => ({
         source, destination: "/img/brand/bryanf-design-web.jpg", permanent: true,
       })),
+      { source: "/lumina", destination: "/beth", permanent: true },
+      { source: "/img/lumina/:path*", destination: "/img/beth/:path*", permanent: true },
+      { source: "/video/lumina-:name", destination: "/video/beth-:name", permanent: true },
       { source: "/fundador", destination: "/conoceme", permanent: true },
       { source: "/conoce-a-bryan", destination: "/conoceme", permanent: true },
       { source: "/index.html", destination: "/", permanent: true },
@@ -43,22 +49,23 @@ const nextConfig = {
   },
   // Baseline security headers on every response.
   async headers() {
-    // 'unsafe-inline' on script/style is required by GA/Clarity's inline init
-    // snippets, the JSON-LD block, and a legacy inline onload= swap on
-    // crear-web.html — none of them are attacker-controlled, and the real
-    // protection here is the origin allowlist (blocks injected <script src>
-    // from a third-party domain) plus frame-ancestors/object-src/base-uri.
+    // Las páginas estáticas de Next hidratan con scripts en línea. Los
+    // atributos ejecutables y los orígenes ajenos al sitio y analítica
+    // se bloquean también fuera de las rutas de pago.
     const devEval = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
     const csp = [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${devEval} https://*.googletagmanager.com https://*.clarity.ms https://cdnjs.cloudflare.com`,
-      "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
+      `script-src 'self' 'unsafe-inline'${devEval} https://*.googletagmanager.com https://*.clarity.ms`,
+      "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.clarity.ms https://c.bing.com",
-      "font-src 'self' https://cdnjs.cloudflare.com data:",
+      "font-src 'self' data:",
       "connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://*.google.com https://*.clarity.ms https://c.bing.com",
-      "frame-ancestors 'self'",
+      "script-src-attr 'none'",
+      "frame-ancestors 'none'",
+      "frame-src 'none'",
+      "worker-src 'self' blob:",
       "object-src 'none'",
-      "base-uri 'self'",
+      "base-uri 'none'",
       "form-action 'self'",
       "upgrade-insecure-requests",
     ].join("; ");
@@ -68,11 +75,13 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(), geolocation=(), browsing-topics=(), usb=(), serial=(), display-capture=()",
           },
           {
             key: "Strict-Transport-Security",
@@ -81,6 +90,14 @@ const nextConfig = {
           { key: "Content-Security-Policy", value: csp },
         ],
       },
+      ...["/api/:path*", "/tarjeta/google-wallet", "/gracias", "/gracias.html"].map(source => ({
+        source,
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, nosnippet" },
+          { key: "Cache-Control", value: "private, no-store, max-age=0, must-revalidate" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      })),
     ];
   },
 };

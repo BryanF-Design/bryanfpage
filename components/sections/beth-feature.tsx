@@ -5,13 +5,13 @@ import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 
 import { useLanguage } from "@/lib/i18n/context";
-import styles from "@/components/pages/lumina-page.module.css";
+import styles from "@/components/pages/beth-page.module.css";
 
 const moods = ["normal", "duda", "enfocada", "aburrida", "dormida"] as const;
 
 /** El mismo canal abre la conversación desde servicios, preguntas y portada. */
-export function openLuminaChat(message?: string) {
-  window.dispatchEvent(new CustomEvent("lumina:open", { detail: { message } }));
+export function openBethChat(message?: string) {
+  window.dispatchEvent(new CustomEvent("beth:open", { detail: { message } }));
 }
 
 /** Mantenemos el retrato anterior mientras se descarga el siguiente. */
@@ -19,13 +19,13 @@ function Portrait() {
   const { t } = useLanguage();
   const [shown, setShown] = useState(0);
   const [wanted, setWanted] = useState(0);
-  const label = t.luminaSection.moods[moods[shown]];
+  const label = t.bethSection.moods[moods[shown]];
   return (
     <button
       className={styles.portrait}
       type="button"
-      aria-label={`${t.luminaSection.hint} · ${label}`}
-      title={t.luminaSection.hint}
+      aria-label={`${t.bethSection.hint} · ${label}`}
+      title={t.bethSection.hint}
       onClick={() => setWanted((index) => (index + 1) % moods.length)}
     >
       {moods.map((mood, index) => (
@@ -33,7 +33,7 @@ function Portrait() {
           <Image
             key={mood}
             priority={index === 0}
-            src={`/img/lumina/v2/cutout/${mood}.webp`}
+            src={`/img/beth/v2/cutout/${mood}.webp`}
             alt=""
             width={1058}
             height={1100}
@@ -54,20 +54,20 @@ function Portrait() {
   );
 }
 
-export function LuminaFeature() {
+export function BethFeature() {
   const { t } = useLanguage();
   return (
-    <section id="lumina" aria-labelledby="lumina-title" className={styles.stage}>
+    <section id="beth" aria-labelledby="beth-title" className={styles.stage}>
       <header className={styles.cover}>
-        <h1 id="lumina-title">
-          <span>{t.luminaSection.titlePrefix}</span>
-          {t.lumina.name}
+        <h1 id="beth-title">
+          <span>{t.bethSection.titlePrefix}</span>
+          {t.beth.name}
         </h1>
         <Portrait />
       </header>
-      {/* LuminaChat monta aquí la única conversación y recupera el historial de la pestaña. */}
-      <div id="lumina-chat-inline" className={styles.conversation}>
-        <div className={styles.loading} role="status">{t.lumina.name}…</div>
+      {/* BethChat monta aquí la única conversación y recupera el historial de la pestaña. */}
+      <div id="beth-chat-inline" className={styles.conversation}>
+        <div className={styles.loading} role="status">{t.beth.name}…</div>
       </div>
     </section>
   );

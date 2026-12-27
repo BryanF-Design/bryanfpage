@@ -82,7 +82,7 @@ function CaseModal({ item, onClose }: { item: CaseItem | null; onClose: () => vo
               ref={closeRef}
               type="button"
               onClick={onClose}
-              aria-label={t.lumina.close}
+              aria-label={t.beth.close}
               className="absolute right-3 top-3 z-[2] grid size-11 place-items-center rounded-full bg-ink text-white transition-transform active:scale-[0.97]"
             >
               <X aria-hidden className="h-5 w-5" />

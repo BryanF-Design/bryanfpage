@@ -15,7 +15,7 @@ const pt: Dictionary = {
     skipToContent: "Pular para o conteúdo",
     backToTop: "Voltar ao topo",
     serviciosEntrada: "Serviços de entrada",
-    lumina: "Lumina",
+    beth: "Beth",
     servicios: "Serviços",
     conoceme: "Conheça o Bryan",
     contacto: "Contato",
@@ -251,7 +251,7 @@ const pt: Dictionary = {
     subtitle:
       "Se você ainda não precisa de um site completo, comece por aqui: identidade de contato pronta em dias, com a mesma qualidade de design.",
     cta: "Perguntar sobre este serviço",
-    note: "Preços em pesos mexicanos (MXN). Projeto maior em mente? Podemos combinar com um site completo; pergunte à Lumina.",
+    note: "Preços em pesos mexicanos (MXN). Projeto maior em mente? Podemos combinar com um site completo; pergunte à Beth.",
     fromPrice: (price: string) => `A partir de ${price}`,
     items: [
       {
@@ -369,7 +369,7 @@ const pt: Dictionary = {
     couponPlaceholder: "Ex. BRYANF10",
     apply: "Aplicar",
     couponNoneEntered: "",
-    couponNoneActive: "No momento não há cupons ativos. Veja nossas redes ou pergunte à Lumina.",
+    couponNoneActive: "No momento não há cupons ativos. Veja nossas redes ou pergunte à Beth.",
     summary: "Seu resumo",
     totalProject: "Total do projeto",
     payNow: "A pagar agora",
@@ -382,6 +382,7 @@ const pt: Dictionary = {
     openedInTab: (label) => `${label} aberto em outra aba. Conclua seu pagamento para continuar.`,
     noPaymentLink: "O link de pagamento não foi recebido. Tente novamente.",
     connectionError: "Erro de conexão. Tente novamente ou use o WhatsApp.",
+    transferRequest: "Peça os dados de transferência pelo WhatsApp. A mensagem inclui o orçamento.",
     transferInstructions: (amount) => `Transfira ${amount} e envie seu comprovante.`,
     bank: {
       banco: "Banco",
@@ -568,11 +569,11 @@ const pt: Dictionary = {
       },
     ],
   },
-  luminaJourney: {
+  bethJourney: {
     eyebrow: "Como funciona",
     title: "Da ideia ao projeto, contigo em cada passo",
     subtitle:
-      "A Lumina não é um chatbot que só responde. Ela leva-te por todo o caminho, em minutos.",
+      "A Beth não é um chatbot que só responde. Ela leva-te por todo o caminho, em minutos.",
     steps: [
       { title: "Conhece-te", desc: "Dizes o que precisas; ela entende o teu negócio, o teu objetivo e o teu público." },
       { title: "Recomenda", desc: "Sugere o pacote e os módulos que melhor te servem, e explica porquê." },
@@ -580,14 +581,14 @@ const pt: Dictionary = {
       { title: "Leva-te ao pagamento", desc: "Pagas com cartão, Mercado Pago ou transferência. Sinal ou pagamento total, tu escolhes." },
       { title: "Acompanha-te", desc: "Recebes o teu comprovativo e folio, preenches o briefing, e arrancamos o projeto." },
     ],
-    cta: "Começar com a Lumina",
+    cta: "Começar com a Beth",
   },
-  luminaSection: {
+  bethSection: {
     eyebrow: "Sua consultora IA",
     titlePrefix: "Ela é a",
     subtitle:
-      "A Lumina mora neste site e conhece tudo o que fazemos: preços, prazos, módulos e processo. Pergunte o que quiser: ela responde na hora, a qualquer momento, e ajuda a montar seu site.",
-    cta: "Converse com a Lumina",
+      "A Beth mora neste site e conhece tudo o que fazemos: preços, prazos, módulos e processo. Pergunte o que quiser: ela responde na hora, a qualquer momento, e ajuda a montar seu site.",
+    cta: "Converse com a Beth",
     status: "Online 24/7",
     hint: "Toque nela para mudar o humor",
     badges: [
@@ -637,10 +638,10 @@ const pt: Dictionary = {
       barberias: "Sistema para barbearias",
     },
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     greeting:
-      "Olá! Eu sou a <strong>Lumina</strong>, sua consultora na BryanF Design.<br>Posso ajudar com preços, prazos ou a montar seu site?",
+      "Olá! Eu sou a <strong>Beth</strong>, sua consultora na BryanF Design.<br>Posso ajudar com preços, prazos ou a montar seu site?",
     quick: ["Quanto custa um site?", "Mostre projetos como o meu", "Quero montar meu site"],
     online: "Consultora de IA · online",
     offline: "Sem conexão",
@@ -648,7 +649,7 @@ const pt: Dictionary = {
     placeholder: "Digite sua mensagem…",
     close: "Fechar",
     send: "Enviar",
-    open: "Abrir chat com a Lumina",
+    open: "Abrir chat com a Beth",
     teaser: "Pensando no seu site? Pergunte sobre preços, prazos ou por onde começar.",
     teaserShort: "Dúvidas sobre seu site? Pergunte.",
     quoteReady: "Seu orçamento está pronto. Vamos continuar conversando?",
@@ -658,7 +659,7 @@ const pt: Dictionary = {
       go: "Leve-me a {section}",
       quote: "Ver meu orçamento pronto",
       whatsapp: "Enviar meu resumo ao Bryan",
-      whatsappIntro: "Olá Bryan, acabei de conversar com a Lumina no seu site. É isto que procuro:",
+      whatsappIntro: "Olá Bryan, acabei de conversar com a Beth no seu site. É isto que procuro:",
       visit: "Abrir site",
       cases: "Estudos de caso",
     },
@@ -774,10 +775,10 @@ const pt: Dictionary = {
       extrasLink: "Monte seu site",
       micro: ["Garantia de 60 dias + 15 dias de ajustes", "Pague 50% para começar, 50% ao aprovar", "Cartão, Mercado Pago ou transferência SPEI"],
     },
-    lumina: {
-      title: "Esta é a Lumina.",
+    beth: {
+      title: "Esta é a Beth.",
       line: "Sua assessora no site: explica, mostra exemplos e leva você direto ao que procura.",
-      cta: "Pergunte à Lumina",
+      cta: "Pergunte à Beth",
       chips: ["Quem é o Bryan?", "Quanto custa uma landing?", "Posso pagar com Mercado Pago?"],
     },
     about: {
@@ -865,10 +866,10 @@ const pt: Dictionary = {
     bryanEyebrow: "Fundador",
     bryanLine: "Eu desenho a experiência e também escrevo o código: você trabalha direto comigo, da ideia ao lançamento.",
     bryanCta: "Conheça o Bryan",
-    luminaEyebrow: "Assessora IA",
-    luminaLine: "A Lumina tira suas dúvidas na hora, mostra projetos como o seu e deixa o orçamento pronto.",
-    luminaCta: "Conheça a Lumina",
-    luminaChat: "Falar com a Lumina",
+    bethEyebrow: "Assessora IA",
+    bethLine: "A Beth tira suas dúvidas na hora, mostra projetos como o seu e deixa o orçamento pronto.",
+    bethCta: "Conheça a Beth",
+    bethChat: "Falar com a Beth",
     faqMore: "Ver todas as perguntas",
   },
   /** Páginas a las que se movieron secciones del inicio. */
@@ -879,9 +880,9 @@ const pt: Dictionary = {
       title: "Conheça o Bryan",
       subtitle: "Quem desenha e programa o seu site, como trabalha e com quais ferramentas.",
     },
-    lumina: {
+    beth: {
       eyebrow: "Assessora IA",
-      title: "Lumina, sua assessora na BryanF Design",
+      title: "Beth, sua assessora na BryanF Design",
       subtitle: "Pergunte o que quiser: preços, prazos ou o que o seu site precisa. Ela responde na hora e leva você ao orçamento.",
     },
     contacto: {

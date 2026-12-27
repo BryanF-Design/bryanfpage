@@ -6,11 +6,11 @@ import { ArrowDown, ArrowLeft, MessageCircle } from "lucide-react";
 
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
-import { LuminaWidget } from "@/components/lumina-widget";
+import { BethWidget } from "@/components/beth-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { EntryServices } from "@/components/sections/entry-services";
 import { Configurator } from "@/components/sections/configurator";
-import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { openBethChat } from "@/components/sections/beth-feature";
 import { useLanguage } from "@/lib/i18n/context";
 import { studioCopy } from "@/lib/i18n/studio";
 import styles from "@/components/sections/configurator.module.css";
@@ -51,18 +51,18 @@ export function CrearWebExperience() {
             </div>
             <div className={styles.portrait}>
               <Image
-                src="/img/lumina/v2/cutout/normal.webp"
+                src="/img/beth/v2/cutout/normal.webp"
                 alt=""
                 width={1058}
                 height={1100}
                 priority
                 sizes="(min-width: 800px) 40vw, 80vw"
-                className={styles.lumina}
+                className={styles.beth}
               />
               <div className={styles.ask}>
-                <button type="button" onClick={() => openLuminaChat()}>
+                <button type="button" onClick={() => openBethChat()}>
                   <MessageCircle aria-hidden size={18} />
-                  {t.v2.lumina.cta}
+                  {t.v2.beth.cta}
                 </button>
               </div>
             </div>
@@ -75,7 +75,7 @@ export function CrearWebExperience() {
       </main>
 
       <SiteFooter />
-      <LuminaWidget />
+      <BethWidget />
     </>
   );
 }

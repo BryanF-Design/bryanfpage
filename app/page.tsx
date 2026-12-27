@@ -1,6 +1,6 @@
 import { StudioIntro } from "@/components/intro/studio-intro";
 import { Estudio } from "@/components/home/estudio";
-import { LuminaWidget } from "@/components/lumina-widget";
+import { BethWidget } from "@/components/beth-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { SiteHeader } from "@/components/sections/site-header";
 import { SiteFooter } from "@/components/sections/site-footer";
@@ -31,7 +31,7 @@ export default function HomePage() {
       <SiteHeader />
       <Estudio />
       <SiteFooter />
-      <LuminaWidget />
+      <BethWidget />
       <LegacyHashRedirect />
     </>
   );

@@ -6,9 +6,9 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 // Fechas de cambios de contenido, independientes de la fecha de la petición.
 // Solo páginas canónicas e indexables. /gracias y /suscripcion tienen noindex.
 // Actualización de los datos estructurados del sitio y de las páginas legales.
-const SCHEMA_UPDATE = new Date("2026-12-27T06:21:00Z");
+const SCHEMA_UPDATE = new Date("2026-12-27T20:35:00Z");
 
-// Next 14 omite las etiquetas image:loc en el generador de MetadataRoute.
+// XML explícito para conservar las imágenes de cada caso de estudio.
 export const dynamic = "force-static";
 
 type Page = {
@@ -44,7 +44,7 @@ function entries(): Page[] {
       priority: 0.85,
     },
     // Páginas que salieron del inicio: contacto (con todas las preguntas
-    // frecuentes), casos completos, Bryan y Lumina.
+    // frecuentes), casos completos, Bryan y Beth.
     { url: `${SITE_URL}/contacto`, lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/casos`,
       images: [...projects.map((project) => SITE_URL + projectCover(project)), SITE_URL + "/img/cv/shots/cortmart.webp"],
@@ -52,12 +52,13 @@ function entries(): Page[] {
     { url: `${SITE_URL}/conoceme`,
       images: ["/img/brand/bryan-cutout.webp", "/img/me/about-photo.png", "/img/brand/globe.webp"].map(path => SITE_URL + path),
       lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/lumina`,
-      images: [SITE_URL + "/img/lumina/v2/cutout/normal.webp"],
+    { url: `${SITE_URL}/beth`,
+      images: [SITE_URL + "/img/beth/v2/cutout/normal.webp"],
       lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
-    // Tarjeta digital: fuera de la navegación, se comparte por QR o enlace.
+    // La vista previa se comparte también por mensajería.
     {
       url: `${SITE_URL}/tarjeta`,
+      images: [SITE_URL + "/img/brand/bryan-tarjeta.jpg"],
       lastModified: SCHEMA_UPDATE,
       changeFrequency: "yearly",
       priority: 0.4,

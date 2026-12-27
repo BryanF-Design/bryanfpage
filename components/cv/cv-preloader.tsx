@@ -10,7 +10,7 @@ import { cvStyles as s } from "./cv-parts";
 const SEEN_KEY = "cv-preloaded";
 
 /**
- * Intro corta (~1.5 s): logo, Lumina y una barra de carga por segmentos.
+ * Intro corta (~1.5 s): logo, Beth y una barra de carga por segmentos.
  * Llega en el HTML y se desvanece sola con CSS, así que nunca bloquea aunque
  * el JavaScript tarde. En la misma sesión ya no vuelve a salir.
  */
@@ -47,13 +47,13 @@ export function CvPreloader({ label }: { label: string }) {
     <div aria-hidden className={cn(s.preloader, done && s.preloaderDone, "print:hidden")}>
       <div className="flex w-[min(22rem,80vw)] flex-col items-center">
         <Image
-          src="/img/lumina/v2/cutout/normal.webp"
+          src="/img/beth/v2/cutout/normal.webp"
           alt=""
           width={1058}
           height={1100}
           priority
           sizes="110px"
-          className={cn(s.preloaderLumina, "h-auto w-[92px] drop-shadow-[0_12px_20px_rgb(0_0_0/0.6)]")}
+          className={cn(s.preloaderBeth, "h-auto w-[92px] drop-shadow-[0_12px_20px_rgb(0_0_0/0.6)]")}
         />
         <Image
           src="/img/brand/logo-light.png"

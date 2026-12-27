@@ -32,7 +32,7 @@ function bevel(outline: number[][], depth: number) {
   return geo.translate(0, 0, -depth / 2);
 }
 
-// Iluminación de estudio procedural. Las franjas se reflejan en los biseles
+// Ibethción de estudio procedural. Las franjas se reflejan en los biseles
 // al girar el símbolo, sin mapas de entorno ni peticiones de texturas.
 const vertex = `
   varying vec3 n;

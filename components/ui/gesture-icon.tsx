@@ -19,7 +19,7 @@ export type Gesture =
   | "morph" // círculo a cuadrado redondeado (UX/UI)
   | "gear" // engrane que gira 45° y vuelve (software)
   | "heart" // latido suave 1.06× (WhatsApp, mantenimiento)
-  | "lumina" // giro leve de 8° con brillo lima
+  | "beth" // giro leve de 8° con brillo lima
   | "lift" // elevación de 2 px (redes, contacto)
   | "rocket" // despega ~6 px en diagonal
   | "toggle"; // círculo que se vuelve toggle en lima (Barber OS)
@@ -35,7 +35,7 @@ const FRAMES: Record<Gesture, { icon?: Frames; accent?: Frames }> = {
   morph: { icon: { scale: [1, 0.9, 1] }, accent: { opacity: [0, 1, 0] } },
   gear: { icon: { rotate: [0, 45, 0] } },
   heart: { icon: { scale: [1, 1.06, 1] } },
-  lumina: { icon: { rotate: [0, 8, 0] }, accent: { opacity: [0, 1, 0] } },
+  beth: { icon: { rotate: [0, 8, 0] }, accent: { opacity: [0, 1, 0] } },
   lift: { icon: { y: [0, -2, 0] } },
   rocket: { icon: { x: [0, 4, 0], y: [0, -4, 0] } },
   toggle: { icon: { x: [0, 3, 0] }, accent: { opacity: [0, 1, 0] } },

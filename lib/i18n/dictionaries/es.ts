@@ -19,7 +19,7 @@ const es = {
     skipToContent: "Saltar al contenido",
     backToTop: "Volver arriba",
     serviciosEntrada: "Servicios de entrada",
-    lumina: "Lumina",
+    beth: "Beth",
     servicios: "Servicios",
     conoceme: "Conoce a Bryan",
     contacto: "Contacto",
@@ -262,7 +262,7 @@ const es = {
     subtitle:
       "Una tarjeta, una firma de correo o una página sencilla para verte profesional desde ya, con el mismo cuidado en el diseño.",
     cta: "Preguntar por este servicio",
-    note: "Precios en pesos mexicanos (MXN). ¿Tu proyecto es más grande? Lo combinamos con un sitio completo; pregúntale a Lumina.",
+    note: "Precios en pesos mexicanos (MXN). ¿Tu proyecto es más grande? Lo combinamos con un sitio completo; pregúntale a Beth.",
     fromPrice: (price: string) => `Desde ${price}`,
     items: [
       {
@@ -382,7 +382,7 @@ const es = {
     apply: "Aplicar",
     couponNoneEntered: "",
     couponNoneActive:
-      "Por ahora no hay cupones activos. Revisa mis redes o pregúntale a Lumina.",
+      "Por ahora no hay cupones activos. Revisa mis redes o pregúntale a Beth.",
     summary: "Tu resumen",
     totalProject: "Total del proyecto",
     payNow: "A pagar ahora",
@@ -396,6 +396,7 @@ const es = {
     openedInTab: (label: string) => `${label} abierto en otra pestaña. Completa tu pago para continuar.`,
     noPaymentLink: "No se recibió la liga de pago. Intenta de nuevo.",
     connectionError: "Error de conexión. Intenta de nuevo o usa WhatsApp.",
+    transferRequest: "Pide los datos de transferencia por WhatsApp. Tu cotización se incluye en el mensaje.",
     transferInstructions: (amount: string) => `Transfiere ${amount} y envía tu comprobante.`,
     bank: {
       banco: "Banco",
@@ -591,11 +592,11 @@ const es = {
       },
     ],
   },
-  luminaJourney: {
+  bethJourney: {
     eyebrow: "Cómo funciona",
     title: "De la idea al proyecto, contigo en cada paso",
     subtitle:
-      "Lumina no es un chat que responde y ya. Te lleva por todo el camino, en minutos.",
+      "Beth no es un chat que responde y ya. Te lleva por todo el camino, en minutos.",
     steps: [
       { title: "Te conoce", desc: "Le cuentas qué necesitas y entiende tu negocio, tu objetivo y a quién le hablas." },
       { title: "Te recomienda", desc: "Sugiere el paquete y los módulos que mejor te quedan, y te explica por qué." },
@@ -603,14 +604,14 @@ const es = {
       { title: "Te lleva al pago", desc: "Pagas con tarjeta, Mercado Pago o transferencia. Anticipo o pago completo, tú eliges." },
       { title: "Te acompaña", desc: "Recibes tu folio y tu comprobante, llenas tu briefing y arrancamos tu proyecto." },
     ],
-    cta: "Empieza con Lumina",
+    cta: "Empieza con Beth",
   },
-  luminaSection: {
+  bethSection: {
     eyebrow: "Tu asesora IA",
     titlePrefix: "Ella es",
     subtitle:
-      "Lumina vive en este sitio y conoce todo lo que hacemos: precios, tiempos, módulos y proceso. Pregúntale lo que sea: te lleva a la sección exacta, te enseña proyectos como el tuyo y te deja tu cotización armada.",
-    cta: "Chatea con Lumina",
+      "Beth vive en este sitio y conoce todo lo que hacemos: precios, tiempos, módulos y proceso. Pregúntale lo que sea: te lleva a la sección exacta, te enseña proyectos como el tuyo y te deja tu cotización armada.",
+    cta: "Chatea con Beth",
     status: "En línea 24/7",
     hint: "Tócala para cambiar su ánimo",
     badges: [
@@ -660,10 +661,10 @@ const es = {
       barberias: "Sistema para barberías",
     },
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     greeting:
-      "¡Hola! Soy <strong>Lumina</strong>, tu asesora en BryanF Design.<br>¿Te ayudo con precios, tiempos o a armar tu web?",
+      "¡Hola! Soy <strong>Beth</strong>, tu asesora en BryanF Design.<br>¿Te ayudo con precios, tiempos o a armar tu web?",
     quick: [
       "¿Cuánto cuesta una web?",
       "Muéstrame proyectos como el mío",
@@ -675,7 +676,7 @@ const es = {
     placeholder: "Escribe tu mensaje…",
     close: "Cerrar",
     send: "Enviar",
-    open: "Abrir chat con Lumina",
+    open: "Abrir chat con Beth",
     teaser: "¿Estás pensando en tu web? Pregúntame precios, tiempos o por dónde empezar.",
     teaserShort: "¿Dudas con tu web? Pregúntame.",
     quoteReady: "Tu cotización ya está armada. ¿Seguimos platicando?",
@@ -685,7 +686,7 @@ const es = {
       go: "Llévame a {section}",
       quote: "Ver mi cotización armada",
       whatsapp: "Pasarle mi resumen a Bryan",
-      whatsappIntro: "Hola Bryan, vengo de platicar con Lumina en tu sitio. Esto es lo que busco:",
+      whatsappIntro: "Hola Bryan, vengo de platicar con Beth en tu sitio. Esto es lo que busco:",
       visit: "Abrir sitio",
       cases: "Casos de estudio",
     },
@@ -804,10 +805,10 @@ const es = {
       extrasLink: "Arma tu web",
       micro: ["Garantía 60 días + 15 días de ajustes", "Pagas 50% para empezar, 50% al aprobar", "Tarjeta, Mercado Pago o transferencia SPEI"],
     },
-    lumina: {
-      title: "Ella es Lumina.",
+    beth: {
+      title: "Ella es Beth.",
       line: "Tu asesora en la página: te explica, te enseña ejemplos y te lleva justo a lo que buscas.",
-      cta: "Pregúntale a Lumina",
+      cta: "Pregúntale a Beth",
       chips: ["¿Quién es Bryan?", "¿Cuánto cuesta una landing?", "¿Puedo pagar con Mercado Pago?"],
     },
     about: {
@@ -895,10 +896,10 @@ const es = {
     bryanEyebrow: "Fundador",
     bryanLine: "Diseño la experiencia y también escribo el código: trabajas directo conmigo, de la idea al lanzamiento.",
     bryanCta: "Conoce a Bryan",
-    luminaEyebrow: "Asesora IA",
-    luminaLine: "Lumina resuelve tus dudas al instante, te enseña proyectos como el tuyo y te deja la cotización armada.",
-    luminaCta: "Conoce a Lumina",
-    luminaChat: "Hablar con Lumina",
+    bethEyebrow: "Asesora IA",
+    bethLine: "Beth resuelve tus dudas al instante, te enseña proyectos como el tuyo y te deja la cotización armada.",
+    bethCta: "Conoce a Beth",
+    bethChat: "Hablar con Beth",
     faqMore: "Ver todas las preguntas",
   },
   /** Páginas a las que se movieron secciones del inicio. */
@@ -909,9 +910,9 @@ const es = {
       title: "Conoce a Bryan",
       subtitle: "Quién diseña y programa tu web, cómo trabaja y con qué herramientas.",
     },
-    lumina: {
+    beth: {
       eyebrow: "Asesora IA",
-      title: "Lumina, tu asesora en BryanF Design",
+      title: "Beth, tu asesora en BryanF Design",
       subtitle: "Pregúntale lo que quieras: precios, tiempos o qué necesita tu web. Te responde al instante y te lleva a la cotización.",
     },
     contacto: {

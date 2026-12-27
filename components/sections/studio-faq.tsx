@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Plus } from "lucide-react";
 
-import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { openBethChat } from "@/components/sections/beth-feature";
 import { useLanguage } from "@/lib/i18n/context";
 import { SITE_URL } from "@/lib/seo/service-pages";
 import styles from "./studio-faq.module.css";
@@ -45,8 +45,8 @@ export function StudioFaq() {
         <div className={styles.heading}>
           <h2 id="faq-title">{t.v2.faq.title}</h2>
           <div className={styles.actions}>
-            <button type="button" onClick={() => openLuminaChat()}>
-              {t.v2.lumina.cta}
+            <button type="button" onClick={() => openBethChat()}>
+              {t.v2.beth.cta}
               <ArrowUpRight size={18} aria-hidden="true" />
             </button>
           </div>

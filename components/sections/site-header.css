@@ -2,8 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 45;
-  background: hsl(var(--ink));
-  color: #f5f5ee;
+  background: var(--night);
+  color: var(--paper);
   font: 500 1rem/1.3 var(--font-sans);
 }
 .bf-snow {
@@ -62,7 +62,7 @@
 .bf-head button { min-height: 44px; gap: 5px; }
 .studio-services button[aria-expanded=true] svg, .studio-drawer details[open] summary svg { transform: rotate(180deg); }
 #studio-links, .studio-drawer details > div {
-  background: #212323;
+  background: var(--charcoal);
   border-radius: 16px;
   padding: 10px;
   font: 500 1rem/1.35 var(--font-sans);
@@ -106,7 +106,7 @@
   width: 44px;
   border-radius: 50%;
   justify-content: center;
-  background: #282a29;
+  background: #25252b;
 }
 .bf-head .bf-menu:is(:hover,[aria-expanded="true"]), #bf-nav .bf-menu {
   background: hsl(var(--lime));
@@ -125,7 +125,7 @@ html.menu-open { overflow: hidden; }
   max-height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: hsl(var(--ink));
+  background: var(--night);
   color: inherit;
   transform: translateX(100%);
   box-shadow: -12px 0 60px #0003;
@@ -146,7 +146,7 @@ html.menu-open { overflow: hidden; }
   top: 0;
   z-index: 2;
   flex-shrink: 0;
-  background: hsl(var(--ink));
+  background: var(--night);
 }
 .studio-drawer nav {
   margin-block: auto;
@@ -188,7 +188,7 @@ html.menu-open { overflow: hidden; }
   background: hsl(var(--lime));
   color: hsl(var(--ink));
 }
-#bf-nav .studio-secondary a:first-child:hover { background: #f5f5ee; }
+#bf-nav .studio-secondary a:first-child:hover { background: var(--paper); }
 .studio-secondary a:first-child svg { width: 24px; height: 24px; }
 #studio-links:not([hidden]) {
   display: grid;
@@ -202,7 +202,7 @@ html.menu-open { overflow: hidden; }
 }
 #studio-links a:nth-child(-n+2) { background: #383939; font-weight: 650; border-radius: 12px; }
 #studio-links a:nth-child(2) { background: hsl(var(--lime)); color: hsl(var(--ink)); }
-#studio-links a:nth-child(2):hover { background: #f5f5ee; }
+#studio-links a:nth-child(2):hover { background: var(--paper); }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.a11y-reduce-motion) #bf-nav, html:not(.a11y-reduce-motion) #bf-nav::backdrop {
     transition: transform .4s var(--ease-expo), opacity .35s, display .4s allow-discrete, overlay .4s allow-discrete;
@@ -255,11 +255,11 @@ html.menu-open { overflow: hidden; }
 }
 
 /* En móvil la asesora viaja con la navegación y deja el borde inferior al total. */
-.studio-lumina-space { display: none; }
+.studio-beth-space { display: none; }
 @media (max-width: 1023px) {
-  .studio-lumina-space { display: block; width: 44px; }
+  .studio-beth-space { display: block; width: 44px; }
   .bf-actions { gap: 12px; }
-  html:has(.bf-head) .fab-slot-lumina {
+  html:has(.bf-head) .fab-slot-beth {
     position: fixed;
     /* El borde inferior de la barra ocupa 1px fuera del área útil. */
     top: calc((var(--header-h) - 1px - 44px) / 2);
@@ -268,7 +268,7 @@ html.menu-open { overflow: hidden; }
     width: 44px;
     height: 44px;
   }
-  html:has(.bf-head) .fab-slot-lumina > button {
+  html:has(.bf-head) .fab-slot-beth > button {
     --fab-size: 44px;
     width: 44px;
     padding: 0;
@@ -277,12 +277,12 @@ html.menu-open { overflow: hidden; }
     border: 0;
   }
   /* El aro de 2px completa los 42px del botón contiguo sin escalar la foto. */
-  html:has(.bf-head) .fab-slot-lumina > button > :first-child,
-  html:has(.bf-head) .fab-slot-lumina span:has(> img) {
+  html:has(.bf-head) .fab-slot-beth > button > :first-child,
+  html:has(.bf-head) .fab-slot-beth span:has(> img) {
     width: 38px;
     height: 38px;
   }
-  html:has(.bf-head) .fab-slot-lumina span:has(> img) + span {
+  html:has(.bf-head) .fab-slot-beth span:has(> img) + span {
     width: 18px;
     height: 18px;
     right: -3px;
@@ -292,7 +292,7 @@ html.menu-open { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .bf-actions { gap: 8px; }
-  html:has(.bf-head) .fab-slot-lumina { right: calc(5.5% + 43px); }
+  html:has(.bf-head) .fab-slot-beth { right: calc(5.5% + 43px); }
 }
 @media (max-width: 480px) {
   .studio-contact { height: 42px; width: 42px; padding: 0; justify-content: center; }
@@ -307,5 +307,11 @@ html.menu-open { overflow: hidden; }
   .bf-lang { min-width: 32px; justify-content: center; }
 }
 @media (scripting: none) {
-  .studio-lumina-space { display: none; }
+  .studio-beth-space { display: none; }
+}
+/* Reservar el hueco del personaje y el año sin encoger los botones. */
+@media (max-width: 349px) {
+  .bf-logo { width: clamp(72px, calc(100vw - 246px), 90px); }
+  .bf-actions { gap: 4px; }
+  html:has(.bf-head) .fab-slot-beth { right: calc(5.5% + 39px); }
 }

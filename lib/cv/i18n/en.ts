@@ -31,9 +31,9 @@ const en: CvDict = {
     xpValue: "Since {year}",
     languages: "Languages",
     loading: "Loading world…",
-    guideOn: "Lumina's guide",
-    muteGuide: "Hide Lumina",
-    showGuide: "Show Lumina",
+    guideOn: "Beth's guide",
+    muteGuide: "Hide Beth",
+    showGuide: "Show Beth",
     today: "now",
   },
   levels: {
@@ -240,7 +240,7 @@ const en: CvDict = {
     items: {
       bryanf: {
         sector: "Web design & development",
-        desc: "My platform: portfolio, services, package configurator, online payments and Lumina, the AI assistant.",
+        desc: "My platform: portfolio, services, package configurator, online payments and Beth, the AI assistant.",
       },
       cortmart: {
         sector: "Booking app",
@@ -311,13 +311,13 @@ const en: CvDict = {
       "Full-Stack · React / Next.js",
     ],
   },
-  lumina: {
-    name: "Lumina",
+  beth: {
+    name: "Beth",
     role: "Your guide",
     detected: "I detected your language: {lang}. You can change it up top anytime.",
     lines: {
       perfil:
-        "Hi! I'm Lumina and I'll guide you through Bryan's CV. Here's his player card: someone who builds, designs the architecture and also runs operations.",
+        "Hi! I'm Beth and I'll guide you through Bryan's CV. Here's his player card: someone who builds, designs the architecture and also runs operations.",
       misiones:
         "These are his quests. The main one: two years leading development and operations at Partum Design, alongside Indusecc. Tap each one for details.",
       inventario:
@@ -333,7 +333,7 @@ const en: CvDict = {
   meta: {
     title: "Bryan F. · Interactive CV | Web Development Lead",
     description:
-      "Interactive CV of Bryan Fernando López: web & app development lead, Tech Architect and Operations Manager. Explore it like a video game with Lumina as your guide.",
+      "Interactive CV of Bryan Fernando López: web & app development lead, Tech Architect and Operations Manager. Explore it like a video game with Beth as your guide.",
   },
 };
 

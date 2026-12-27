@@ -41,9 +41,20 @@ function esc(value: string) {
 
 /** Corta líneas a 75 octetos como pide el formato (las continuaciones empiezan con espacio). */
 function fold(line: string) {
-  if (line.length <= 75) return line;
-  const parts = [line.slice(0, 75)];
-  for (let i = 75; i < line.length; i += 74) parts.push(" " + line.slice(i, i + 74));
+  const encoder = new TextEncoder();
+  let row = "", octets = 0;
+  const parts: string[] = [];
+  for (const ch of line) {
+    const bytes = ch.charCodeAt(0) <= 127 ? 1 : encoder.encode(ch).length;
+    if (octets + bytes > 75) {
+      parts.push(row);
+      row = " ";
+      octets = 1;
+    }
+    row += ch;
+    octets += bytes;
+  }
+  parts.push(row);
   return parts.join("\r\n");
 }
 
@@ -98,4 +109,4 @@ export function buildQrVCard() {
 }
 
 /** Opciones compartidas por los QR (página y PNG descargable). */
-export const QR_OPTIONS = { errorCorrectionLevel: "Q", margin: 0 } as const;
+export const QR_OPTIONS = { errorCorrectionLevel: "Q", margin: 4 } as const;

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, Sparkle } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 
-import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { openBethChat } from "@/components/sections/beth-feature";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { MotionAccordion } from "@/components/ui/motion-accordion";
 import { Button, ButtonArrow } from "@/components/ui/button";
@@ -18,7 +18,7 @@ const WHATSAPP = "https://wa.me/525663012505";
  * Preguntas frecuentes — una sola columna centrada sobre un panel bosque
  * (rompe la serie de "columna de color + columna blanca" de la página).
  * Arriba, el chip y el titular; en medio, el acordeón en una tarjeta blanca
- * con Lumina asomándose por su esquina superior derecha ("¿dudas?"); abajo,
+ * con Beth asomándose por su esquina superior derecha ("¿dudas?"); abajo,
  * las dos salidas: WhatsApp y el chat. Filas redondeadas tipo app, número en
  * círculo y un botón redondo "+" que gira a "×"; la abierta se enciende en lima.
  */
@@ -66,7 +66,7 @@ export function Faq({
             className="relative px-2"
           />
 
-          {/* Tarjeta del acordeón: Lumina se asoma por detrás de su esquina
+          {/* Tarjeta del acordeón: Beth se asoma por detrás de su esquina
               superior derecha; el canto de la tarjeta tapa su recorte. */}
           <div
             data-fx="up"
@@ -79,7 +79,7 @@ export function Faq({
                 className="pointer-events-none absolute right-3 top-0 z-0 w-[8.75rem] sm:right-8 sm:w-[10rem] lg:right-8 lg:w-[12.25rem]"
               >
                 <Image
-                  src="/img/lumina/v2/cutout/duda.webp"
+                  src="/img/beth/v2/cutout/duda.webp"
                   alt=""
                   width={196}
                   height={209}
@@ -113,7 +113,7 @@ export function Faq({
             </div>
           </div>
 
-          {/* Salidas: WhatsApp o el chat con Lumina, centradas bajo la tarjeta. */}
+          {/* Salidas: WhatsApp o el chat con Beth, centradas bajo la tarjeta. */}
           <div
             data-fx="up"
             className="relative mx-auto mt-7 max-w-3xl sm:mt-9"
@@ -139,13 +139,13 @@ export function Faq({
                 </Button>
                 <button
                   type="button"
-                  onClick={() => openLuminaChat()}
+                  onClick={() => openBethChat()}
                   className="group inline-flex h-14 w-full items-center gap-3 rounded-full bg-ink pl-2 pr-2.5 text-base font-semibold text-white shadow-pop transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto"
                 >
                   <span aria-hidden className="relative size-10 shrink-0">
                     <span className="absolute inset-0 overflow-hidden rounded-full bg-lime">
                       <Image
-                        src="/img/lumina/v2/face/normal.webp"
+                        src="/img/beth/v2/face/normal.webp"
                         alt=""
                         width={40}
                         height={40}
@@ -155,7 +155,7 @@ export function Faq({
                     {/* En línea: punto verde sobre el avatar. */}
                     <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full bg-[hsl(142_70%_41%)] ring-2 ring-ink" />
                   </span>
-                  <span className="flex-1 text-left">{t.lumina.open}</span>
+                  <span className="flex-1 text-left">{t.beth.open}</span>
                   <span aria-hidden className="btn-arrow size-9 bg-lime text-ink">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>

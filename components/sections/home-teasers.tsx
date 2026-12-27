@@ -5,13 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Sparkle } from "lucide-react";
 
-import { openLuminaChat } from "@/components/sections/lumina-feature";
+import { openBethChat } from "@/components/sections/beth-feature";
 import { Button, ButtonArrow } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/context";
 
 /**
- * Inicio: Bryan y Lumina en dos tarjetas cortas, lado a lado. Su historia
- * completa vive en /conoceme y /lumina; aquí solo foto, una línea y enlace.
+ * Inicio: Bryan y Beth en dos tarjetas cortas, lado a lado. Su historia
+ * completa vive en /conoceme y /beth; aquí solo foto, una línea y enlace.
  */
 export function HomeTeasers() {
   const { t } = useLanguage();
@@ -19,7 +19,7 @@ export function HomeTeasers() {
   return (
     <section
       id="conoce"
-      aria-label={`${t.home.bryanCta} · ${t.home.luminaCta}`}
+      aria-label={`${t.home.bryanCta} · ${t.home.bethCta}`}
       className="offcanvas-clip grid gap-gutter lg:grid-cols-2"
     >
       {/* Bryan: llega desde la izquierda (preset 02 · off-canvas). */}
@@ -70,18 +70,18 @@ export function HomeTeasers() {
         </article>
       </div>
 
-      {/* Lumina: llega desde la derecha (preset 02 · off-canvas). */}
+      {/* Beth: llega desde la derecha (preset 02 · off-canvas). */}
       <div className="reveal reveal-right min-w-0" style={{ "--stagger": 1 } as CSSProperties}>
         <article className="panel panel-lime relative flex h-full flex-col overflow-hidden sm:flex-row transition-[transform,box-shadow] duration-300 [transition-timing-function:var(--ease-out)] hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0">
           <div className="relative z-[1] flex flex-1 flex-col items-start gap-4 p-5 sm:p-7 lg:p-8">
             <span className="eyebrow bg-white/60 pl-3">
               <Sparkle aria-hidden className="h-3.5 w-3.5 fill-ink" />
-              {t.home.luminaEyebrow}
+              {t.home.bethEyebrow}
             </span>
             <div className="flex items-center gap-3.5">
               <span aria-hidden className="relative size-16 shrink-0 overflow-hidden rounded-full bg-white/60 sm:hidden">
                 <Image
-                  src="/img/lumina/v2/face/normal.webp"
+                  src="/img/beth/v2/face/normal.webp"
                   alt=""
                   fill
                   sizes="64px"
@@ -89,26 +89,26 @@ export function HomeTeasers() {
                 />
               </span>
               <h2 className="leading-tight text-ink">
-                <span className="display-title block text-[clamp(1.9rem,3vw,2.6rem)]">{t.lumina.name}</span>
+                <span className="display-title block text-[clamp(1.9rem,3vw,2.6rem)]">{t.beth.name}</span>
               </h2>
             </div>
-            <p className="max-w-md text-pretty text-base leading-relaxed text-ink/80">{t.home.luminaLine}</p>
+            <p className="max-w-md text-pretty text-base leading-relaxed text-ink/80">{t.home.bethLine}</p>
             <div className="mt-auto flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" variant="ink" className="justify-between pr-2.5">
-                <Link href="/lumina">
-                  {t.home.luminaCta}
+                <Link href="/beth">
+                  {t.home.bethCta}
                   <ButtonArrow tone="lime" className="-mr-0.5 ml-2" />
                 </Link>
               </Button>
-              <Button size="lg" variant="white" onClick={() => openLuminaChat()}>
-                {t.home.luminaChat}
+              <Button size="lg" variant="white" onClick={() => openBethChat()}>
+                {t.home.bethChat}
               </Button>
             </div>
           </div>
           <div aria-hidden className="relative hidden shrink-0 sm:block sm:w-[38%]">
             <span className="absolute bottom-[-18%] left-1/2 aspect-square w-[78%] max-w-[16rem] -translate-x-1/2 rounded-full bg-white/50 sm:bottom-[-10%] sm:w-[92%]" />
             <Image
-              src="/img/lumina/v2/cutout/normal.webp"
+              src="/img/beth/v2/cutout/normal.webp"
               alt=""
               width={1058}
               height={1100}

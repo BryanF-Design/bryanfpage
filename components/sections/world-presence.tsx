@@ -96,7 +96,7 @@ export function WorldPresence() {
               ref={(node) => { pins.current[i] = node; }}
               className={styles.pin}
               data-code={place.code}
-              aria-label={t.world.locations[place.key]}
+              aria-label={place.code + " · " + t.world.locations[place.key]}
               aria-pressed={view === i}
               style={STATIC_PINS[i]}
               onClick={() => select(i)}

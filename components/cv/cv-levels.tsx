@@ -412,7 +412,7 @@ export function InventoryLevel({ t, index }: LevelProps) {
       >
         {pickedItem ? (
           <>
-            <span key={pickedItem.id} className={cn(s.slot, s.luminaSwap, "grid size-14 shrink-0 place-items-center rounded-2xl")}>
+            <span key={pickedItem.id} className={cn(s.slot, s.bethSwap, "grid size-14 shrink-0 place-items-center rounded-2xl")}>
               <ItemIcon item={pickedItem} className="h-8 w-8" />
             </span>
             <span className="min-w-0">
@@ -511,7 +511,7 @@ export function TrophiesLevel({ t, index }: LevelProps) {
           <div key={trophy.id} className={cn(trophy.id === active ? "block" : "hidden print:block", "print:mb-4")}>
             <article className="grid gap-4 xl:grid-cols-[1.25fr_1fr]">
               <Tilt max={6} className="rounded-[1.6rem]">
-                <div className={cn(s.glass, s.luminaSwap, "overflow-hidden rounded-[1.6rem] p-2")}>
+                <div className={cn(s.glass, s.bethSwap, "overflow-hidden rounded-[1.6rem] p-2")}>
                   {/* Marco de navegador. */}
                   <div className="flex items-center gap-1.5 px-3 py-2">
                     <span className="size-2.5 rounded-full bg-[#ff5f57]" />
