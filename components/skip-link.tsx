@@ -8,7 +8,7 @@ import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 export function SkipLink() {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const localizedPage = pathname === "/" || pathname === "/crear-web" || pathname === "/cv";
+  const localizedPage = pathname === "/" || pathname === "/crear-web";
   const label = localizedPage ? t.nav.skipToContent : DICTIONARIES.es.nav.skipToContent;
 
   return (

@@ -141,9 +141,8 @@ export function FloatingDock() {
     return () => window.removeEventListener("lumina:teaser", onTeaser);
   }, []);
 
-  // La tarjeta digital trae su propia barra de contacto fija y el CV tiene a
-  // Lumina abajo con sus propios botones.
-  const onCard = (pathname?.startsWith("/tarjeta") || pathname?.startsWith("/cv")) ?? false;
+  // La tarjeta digital trae su propia barra de contacto fija.
+  const onCard = pathname.startsWith("/tarjeta");
   const hidden = onCard || !pastHero || footerInView || configuratorInView || chatOpen || teaserOpen;
 
   return (

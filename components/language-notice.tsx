@@ -59,14 +59,9 @@ export function LanguageNotice() {
   }, []);
 
   useEffect(() => {
-    // El CV anuncia el idioma detectado en el primer diálogo de Lumina.
     // Sin pop-ups para el público principal: el aviso solo sale cuando el
     // sitio cambió solo a otro idioma (visitas fuera de México).
-    if (
-      locale === "es" ||
-      document.querySelector('main[data-language="es-only"]') ||
-      pathname?.startsWith("/cv")
-    ) {
+    if (locale === "es" || document.querySelector('main[data-language="es-only"]')) {
       setVisible(false);
       return;
     }

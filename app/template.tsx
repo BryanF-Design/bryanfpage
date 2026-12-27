@@ -21,7 +21,7 @@ let restoredPath: string | null = null;
 export default function Template({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const showCurtain =
-    hydrated && typeof window !== "undefined" && !pathname.startsWith("/cv") && !isReducedMotionRequested();
+    hydrated && typeof window !== "undefined" && !isReducedMotionRequested();
 
   // Next conserva el scroll si el principio del nuevo main alcanza a verse,
   // incluso si lo tapa la cabecera fija. Al abrir otra página empezamos en

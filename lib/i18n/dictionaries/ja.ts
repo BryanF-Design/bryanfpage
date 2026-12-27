@@ -225,7 +225,6 @@ const ja: Dictionary = {
     eyebrow: "拠点",
     title: "これまでの実績エリア",
     subtitle: "Partum Design、Indusecc、Teleperformance、Herman Miller で勤務し、メキシコ、スペイン、フランスのお客様と仕事をしてきました。",
-    experience: "履歴書で職歴を見る",
     dragHint: "ドラッグして地球儀を回す",
     locations: {
       mexico: "メキシコ",

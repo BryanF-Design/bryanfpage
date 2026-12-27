@@ -212,7 +212,6 @@ const zh: Dictionary = {
     eyebrow: "服务足迹",
     title: "我们曾服务的地区",
     subtitle: "我曾在 Partum Design、Indusecc、Teleperformance 和 Herman Miller 工作，也与墨西哥、西班牙和法国的客户合作过。",
-    experience: "查看简历中的工作经历",
     dragHint: "拖动地球仪旋转",
     locations: {
       mexico: "墨西哥",

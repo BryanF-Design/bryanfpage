@@ -184,7 +184,6 @@ export function SiteHeader({ spanishOnly = false }: { spanishOnly?: boolean }) {
               {quoteTarget.startsWith("#") ? <ArrowDown aria-hidden size={16} /> : <ArrowUpRight aria-hidden size={16} />}
             </NavLink>
             <NavLink href="/conoceme#presencia">{t.world.title}</NavLink>
-            <NavLink href="/cv">CV · Bryan F.</NavLink>
             <NavLink href="/contacto#faq">{t.v2.faq.title}</NavLink>
           </div>
         </div>

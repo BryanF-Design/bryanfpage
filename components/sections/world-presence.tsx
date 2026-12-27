@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { Globe2, Hand, Moon, Pause, Play, RotateCcw, Sun } from "lucide-react";
 
 import { PLACES, STATIC_PINS, type GlobeView } from "@/components/three/globe-data";
-import { StoryArrow } from "@/components/ui/story-arrow";
 import { LazyMount } from "@/components/three/lazy-mount";
 import { useLanguage } from "@/lib/i18n/context";
 import { useInteractive3dEnabled, useReducedMotionPreference } from "@/lib/motion-preference";
@@ -62,9 +60,6 @@ export function WorldPresence() {
         <span className={styles.kicker}>02 / {t.world.eyebrow}</span>
         <h2 id="presence-title">{heading.join(" ")}{accent && <> <em>{accent}</em></>}</h2>
         <p>{t.world.subtitle}</p>
-        <Link href="/cv#misiones" className={styles.resume}>
-          {t.world.experience} <StoryArrow />
-        </Link>
       </header>
 
       <div className={styles.atlas} id="presence-planet">

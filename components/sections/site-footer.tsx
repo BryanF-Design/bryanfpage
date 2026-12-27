@@ -73,7 +73,6 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
     { label: t.nav.serviciosEntrada, href: "/crear-web#servicios-entrada" },
     { label: t.nav.precios, href: "/#precios" },
     { label: t.nav.faq, href: "/contacto#faq" },
-    { label: "CV · Bryan F.", href: "/cv" },
     { label: t.nav.conoceme, href: "/conoceme" },
     { label: t.nav.lumina, href: "/lumina" },
     { label: t.nav.contacto, href: "/contacto" },

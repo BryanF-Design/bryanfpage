@@ -1444,8 +1444,7 @@ html.a11y-reduce-motion .hero-in {
   }
 }
 
-/* Impresión: hoja blanca y sin botones flotantes (el CV de /cv imprime su
-   propia hoja; ver components/cv/cv-print-sheet.tsx). */
+/* Impresión en hoja blanca y sin botones flotantes. */
 @media print {
   html,
   body {

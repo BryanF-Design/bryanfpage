@@ -243,8 +243,8 @@ const fxBootstrap = `
 // Preloader de entrada: solo en escritorio y solo la primera vista de la
 // sesión, con un máximo de 1 segundo y botón "Saltar". Corre en el <head>,
 // antes de pintar: en móvil, en el inicio (el hero con precio y WhatsApp va
-// primero), en el CV (trae su propia intro), con movimiento reducido o si ya
-// se vio, el telón ni aparece. Vive en el HTML y se retira solo con CSS, así
+// primero), con movimiento reducido o si ya se vio, el telón ni aparece.
+// Vive en el HTML y se retira solo con CSS, así
 // que nunca bloquea aunque el JS tarde, y nunca recibe clics (salvo Saltar).
 const preloaderBootstrap = `
   try {
@@ -272,7 +272,7 @@ const preloaderBootstrap = `
       }
     }
     var mobile = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-    if (seen || home || mobile || location.pathname.indexOf("/cv") === 0 || d.classList.contains("a11y-reduce-motion") ||
+    if (seen || home || mobile || d.classList.contains("a11y-reduce-motion") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       d.classList.add("pl-skip");
     } else {

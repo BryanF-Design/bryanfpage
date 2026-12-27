@@ -16,7 +16,7 @@ const services = [
 ];
 const pages = [
   "/", "/crear-web", ...services, "/sistema-para-barberias", "/contacto", "/casos",
-  "/conoceme", "/lumina", "/tarjeta", "/cv", "/privacidad", "/terminos",
+  "/conoceme", "/lumina", "/tarjeta", "/privacidad", "/terminos",
 ];
 const redirects = {
   "/img/og-bryanf-apex.png": "/img/brand/bryanf-design-web.jpg",
@@ -88,7 +88,7 @@ async function run() {
     try { parsed = new URL(loc); } catch { check(false, "/sitemap.xml", "URL mal formada"); continue; }
     check(parsed.origin === site && !parsed.search && !parsed.hash, loc, "origen o parámetros inesperados");
     check(!listed.has(parsed.href), loc, "entrada repetida");
-    check(!/^\/(?:gracias|suscripcion|api)(?:\/|$)/.test(parsed.pathname) && !Object.hasOwn(redirects, parsed.pathname), loc, "URL excluida o antigua");
+    check(!/^\/(?:cv|gracias|suscripcion|api)(?:\/|$)/.test(parsed.pathname) && !Object.hasOwn(redirects, parsed.pathname), loc, "URL excluida o antigua");
     listed.add(parsed.href);
   }
 
@@ -96,6 +96,7 @@ async function run() {
     const { status, headers, text } = await read(path);
     check(status === 200 && headers["content-type"]?.includes("text/html"), path, "se esperaba HTML 200 y se recibió " + status);
     const html = text.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+    check(!/href=["'](?:https?:\/\/(?:www\.)?bryanfdesign\.com)?\/cv[/?#'"]/i.test(html), path, "queda un enlace al CV retirado");
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
     const metas = head.match(/<meta\b[^>]*>/gi) ?? [];
     const directives = metas.filter((m) => /^(robots|googlebot)$/i.test(attr(m, "name"))).map((m) => attr(m, "content"));
@@ -231,7 +232,7 @@ async function run() {
         check(entries.some(e => e.name && e.url === location(path + "#" + slug)), path, "falta caso en JSON-LD " + slug);
       }
     }
-    if (path === "/conoceme" || path === "/cv") {
+    if (path === "/conoceme") {
       const person = nodes.find(n => n?.["@type"] === "ProfilePage")?.mainEntity;
       check(person?.["@id"] === location("/conoceme#bryan"), path, "revisar perfil de Bryan en JSON-LD");
     }
@@ -255,9 +256,11 @@ async function run() {
       }
     }
   }
-  const missing = await read("/prueba-estudio-ruta-inexistente");
-  const missingHead = missing.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
-  check(missing.status === 404 && missingHead.includes("noindex") && !missingHead.includes('rel="canonical"'), "404", "revisar noindex o canonical heredado");
+  for (const path of ["/cv", "/prueba-estudio-ruta-inexistente"]) {
+    const missing = await read(path);
+    const missingHead = missing.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
+    check(missing.status === 404 && !missing.headers.location && missingHead.includes("noindex") && !missingHead.includes('rel="canonical"'), path, "se esperaba 404 sin redirección, con noindex y sin canonical");
+  }
 
   for (const image of images) {
     const { status, headers } = await read(image);

@@ -237,7 +237,6 @@ const es = {
     eyebrow: "Presencia",
     title: "Dónde he trabajado",
     subtitle: "He trabajado en Partum Design, Indusecc, Teleperformance y Herman Miller. Mis clientes están en México, España y Francia.",
-    experience: "Ver experiencia en mi CV",
     dragHint: "Arrastra el globo para girarlo",
     locations: {
       mexico: "México",

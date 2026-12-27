@@ -226,7 +226,6 @@ const en: Dictionary = {
     eyebrow: "Reach",
     title: "Where we've worked",
     subtitle: "I’ve worked at Partum Design, Indusecc, Teleperformance and Herman Miller, and with clients in Mexico, Spain and France.",
-    experience: "View experience on my CV",
     dragHint: "Drag the globe to spin it",
     locations: {
       mexico: "Mexico",

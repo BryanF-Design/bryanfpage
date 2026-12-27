@@ -3,9 +3,11 @@ import { projectCover, projects } from "@/lib/projects";
 import { STUDIO_IMAGE, STUDIO_THUMBNAIL } from "@/lib/seo/page-metadata";
 import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 
-// Fecha de la edición visual de las páginas públicas, independiente de la petición.
-// /gracias y /suscripcion tienen noindex. Las URLs antiguas redirigen.
+// Fechas de cambios de contenido, independientes de la fecha de la petición.
+// Solo páginas canónicas e indexables. /gracias y /suscripcion tienen noindex.
 const STUDIO_PASS = new Date("2026-12-26T08:53:23Z");
+const HOME_UPDATE = new Date("2026-12-27T05:51:05Z");
+const PROFILE_UPDATE = new Date("2026-12-27T06:07:49Z");
 
 // Next 14 omite las etiquetas image:loc en el generador de MetadataRoute.
 export const dynamic = "force-static";
@@ -20,7 +22,7 @@ type Page = {
 
 function entries(): Page[] {
   return [
-    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: STUDIO_PASS, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url], lastModified: HOME_UPDATE, changeFrequency: "weekly", priority: 1 },
     // Cotizador con URL propia: arma y paga tu web.
     {
       url: `${SITE_URL}/crear-web`,
@@ -50,7 +52,7 @@ function entries(): Page[] {
       lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/conoceme`,
       images: ["/img/brand/bryan-cutout.webp", "/img/me/about-photo.png", "/img/brand/globe.webp"].map(path => SITE_URL + path),
-      lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: PROFILE_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/lumina`,
       images: [SITE_URL + "/img/lumina/v2/cutout/normal.webp"],
       lastModified: STUDIO_PASS, changeFrequency: "monthly", priority: 0.7 },
@@ -60,13 +62,6 @@ function entries(): Page[] {
       lastModified: STUDIO_PASS,
       changeFrequency: "yearly",
       priority: 0.4,
-    },
-    // CV interactivo: carta de presentación en 7 idiomas, guiada por Lumina.
-    {
-      url: `${SITE_URL}/cv`,
-      lastModified: STUDIO_PASS,
-      changeFrequency: "monthly",
-      priority: 0.7,
     },
     // Legales (HTML estático servido en /privacidad y /terminos).
     { url: `${SITE_URL}/privacidad`, lastModified: STUDIO_PASS, changeFrequency: "yearly", priority: 0.3 },
