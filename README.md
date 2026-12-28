@@ -34,6 +34,12 @@ node scripts/comprobar-entrada.mjs 3200
 - `/sitemap.xml`, `/robots.txt` y `/llms.txt` se generan desde el proyecto. La URL anterior del chat redirige a Beth.
 - `scripts/blender/beth-studio.py` genera las piezas 3D. `node scripts/render-social.mjs` captura las portadas para redes a partir de esas piezas y las fuentes locales.
 
+## Rastreo y rutas retiradas
+
+`/cv` se retiró sin sustituto y devuelve 404. `/suscripcion` permite consultar una oferta anterior y devuelve 200 con `noindex`. Ninguna de las dos debe aparecer en el sitemap. Los atajos con una sección equivalente se definen en `next.config.mjs`. La prueba `comprobar-estudio.mjs` verifica destinos, parámetros de campaña y fragmentos.
+
+Cloudflare protege los correos del HTML mediante enlaces con un fragmento. El navegador los convierte en enlaces de correo. El rastreador que pide directamente `/cdn-cgi/l/email-protection` recibe un 404 de Cloudflare. Se excluye solo esa ruta en `app/robots.ts` y se mantiene accesible el script de decodificación. El 404 directo puede permanecer después de publicar. Verifica en producción el [archivo de robots](https://www.bryanfdesign.com/robots.txt) y los enlaces de correo en Contacto. [Documentación de Cloudflare](https://developers.cloudflare.com/fundamentals/reference/cdn-cgi-endpoint/)
+
 ## Operación en Vercel
 
 El entorno Preview desactiva cobros, comprobaciones de pago, correo, avisos de proveedores, Wallet y la consulta de datos bancarios. Los enlaces de contacto externos siguen funcionando.

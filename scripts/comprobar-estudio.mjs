@@ -26,6 +26,11 @@ const redirects = {
   "/img/og-bryanf-apex.svg": "/img/brand/bryanf-design-web.jpg",
   "/img/brand/estudio-social.jpg": "/img/brand/bryanf-design-web.jpg",
   "/fundador": "/conoceme", "/conoce-a-bryan": "/conoceme", "/index.html": "/",
+  "/precios": "/#precios", "/servicios": "/crear-web#servicios-entrada",
+  "/portafolio": "/casos", "/proceso": "/conoceme#proceso",
+  "/desarrollo-web": "/desarrollo-web-mexico", "/diseno-web": "/diseno-web-mexico",
+  "/diseno-ux-ui": "/diseno-ux-ui-mexico", "/mantenimiento-web": "/mantenimiento-web-mexico",
+  "/desarrollo-software": "/software-a-medida-mexico",
   "/crear-web.html": "/crear-web", "/privacidad.html": "/privacidad",
   "/terminos.html": "/terminos", "/gracias.html": "/gracias",
 };
@@ -80,6 +85,11 @@ async function run() {
   }
   check(!directory.text.includes("/lumina") && !directory.text.includes("/api/"), "/llms.txt", "ruta antigua o privada");
   check(rules.some(rule => rule.toLowerCase() === "disallow: /api/"), "/robots.txt", "revisar rutas de servidor");
+  const excluded = rules.filter(rule => /^disallow:/i.test(rule)).map(rule => rule.split(":")[1].trim()).filter(Boolean);
+  check(excluded.includes("/cdn-cgi/l/email-protection"), "/robots.txt", "falta excluir la ruta de correo de Cloudflare");
+  for (const path of [...pages, "/cv", "/suscripcion", "/gracias", "/cdn-cgi/scripts/", "/cdn-cgi/image/"]) {
+    check(!excluded.some(prefix => path.startsWith(prefix)), "/robots.txt", "bloqueo inesperado de " + path);
+  }
   const map = await read("/sitemap.xml");
   const urls = Array.from(map.text.matchAll(/<loc>\s*(.*?)\s*<\/loc>/gi), m => m[1]);
   check(map.status === 200 && urls.length, "/sitemap.xml", "falta listado de URLs");
@@ -107,10 +117,20 @@ async function run() {
 
   check(auditPages.length === listed.size && auditPages.every(page => listed.has(location(page.url))),
     "/sitemap.xml", "las rutas de la auditoría de Google no coinciden con las del sitemap");
+  const targets = new Map();
+  const internal = new Map();
   for (const path of [...pages, "/gracias", "/suscripcion"]) {
     const { status, headers, text } = await read(path);
     check(status === 200 && headers["content-type"]?.includes("text/html"), path, "se esperaba HTML 200 y se recibió " + status);
     const html = text.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+    targets.set(path, new Set(Array.from(html.matchAll(/\sid=["']([^"']+)["']/gi), m => m[1])));
+    const links = (html.match(/<a\b[^>]*>/gi) ?? []).map(a => attr(a, "href").replaceAll("&amp;", "&"));
+    for (const href of links) {
+      const link = new URL(href, location(path));
+      if (link.origin === site && !link.pathname.startsWith("/api/") && link.pathname !== "/tarjeta/google-wallet") {
+        if (!internal.has(link.href)) internal.set(link.href, path);
+      }
+    }
     check(!/href=["'](?:https?:\/\/(?:www\.)?bryanfdesign\.com)?\/cv[/?#'"]/i.test(html), path, "queda un enlace al CV retirado");
     const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
     const metas = head.match(/<meta\b[^>]*>/gi) ?? [];
@@ -170,7 +190,6 @@ async function run() {
 
     const h1 = [...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gis)];
     check(h1.length === 1 && plain(h1[0][1]), path, "se espera un H1 con texto en el HTML inicial");
-    const links = (html.match(/<a\b[^>]*>/gi) ?? []).map(a => attr(a, "href").replaceAll("&amp;", "&"));
     if (services.includes(path)) {
       check(links.includes("/crear-web#configurador"), path, "falta enlace directo al cotizador");
       check(links.some(href => href.startsWith("https://wa.me/525663012505?text=")), path, "falta contacto con mensaje");
@@ -288,23 +307,42 @@ async function run() {
       }
     }
   }
+  // Seguir solo los enlaces del dominio en el servidor local. Los fragmentos
+  // se resuelven en el HTML, nunca se envían como parte de la petición.
+  const checked = new Set(targets.keys());
+  for (const [href, from] of internal) {
+    const { pathname, search, hash } = new URL(href);
+    const route = pathname + search;
+    if (!checked.has(route)) {
+      const { status } = await read(route);
+      check(status === 200, from, "enlace interno " + route + " devuelve " + status);
+      checked.add(route);
+    }
+    if (hash) check(targets.get(pathname)?.has(decodeURIComponent(hash.slice(1))), from, "falta el destino " + href);
+  }
   for (const path of ["/cv", "/prueba-estudio-ruta-inexistente"]) {
     const missing = await read(path);
     const missingHead = missing.text.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1] ?? "";
     check(missing.status === 404 && !missing.headers.location && missingHead.includes("noindex") && !missingHead.includes('rel="canonical"'), path, "se esperaba 404 sin redirección, con noindex y sin canonical");
   }
 
+  images.add("/img/FAVICON.png");
+  images.add("/img/favicon.png");
   for (const image of images) {
     const { status, headers } = await read(image);
     check(status === 200 && headers["content-type"]?.startsWith("image/"), image, "no se puede descargar la imagen");
   }
   for (const [from, to] of Object.entries(redirects)) {
-    const { status, headers } = await read(from);
+    const { status, headers } = await read(from + "?utm_source=prueba");
     const dest = new URL(headers.location ?? "/sin-destino", "http://127.0.0.1:" + port);
     const allowed = [301, 308];
-    check(allowed.includes(status) && dest.pathname === to && (dest.origin === site || dest.origin === "http://127.0.0.1:" + port), from, "revisar redirección a " + to);
+    check(allowed.includes(status) && dest.pathname + dest.hash === to &&
+      dest.searchParams.get("utm_source") === "prueba" &&
+      (dest.origin === site || dest.origin === "http://127.0.0.1:" + port), from, "revisar redirección a " + to);
+    check(targets.has(dest.pathname) || images.has(dest.pathname), from, "destino final sin verificar");
+    if (dest.hash) check(targets.get(dest.pathname)?.has(dest.hash.slice(1)), from, "ancla ausente en " + to);
   }
-  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, imágenes, robots, llms.txt, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
+  console.log(pages.length + " rutas públicas, /suscripcion, /gracias, 404, " + internal.size + " enlaces internos, imágenes, robots, llms.txt, sitemap y " + Object.keys(redirects).length + " redirecciones revisadas.");
   for (const item of findings) console.error("• " + item);
   if (findings.length) process.exitCode = 1;
   else console.log("Sin incidencias en estas comprobaciones locales.");
