@@ -8,7 +8,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: ["*", "Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"],
       allow: "/",
-      disallow: ["/api/", "/tarjeta/google-wallet", "/tarjeta/contacto.vcf"],
+      // Cloudflare sustituye los enlaces de correo en el HTML. La ruta sin
+      // fragmento devuelve 404. El script de /cdn-cgi/scripts/ debe poder leerse.
+      disallow: ["/api/", "/tarjeta/google-wallet", "/tarjeta/contacto.vcf", "/cdn-cgi/l/email-protection"],
     },
     sitemap: SITE_URL + "/sitemap.xml",
     host: SITE_URL,

@@ -13,6 +13,7 @@ const page = await browser.newPage({
 page.setDefaultTimeout(12000);
 const errors = [];
 const calls = [];
+const turns = [];
 page.on("pageerror", error => errors.push(error.message));
 await page.route("**/*", route => {
   const request = route.request();
@@ -20,6 +21,14 @@ await page.route("**/*", route => {
   if (url.origin !== origin) return route.fulfill({ status: 204 });
   if (request.method() === "GET" && !url.pathname.startsWith("/api/")) return route.continue();
   calls.push(url.pathname);
+  if (url.pathname === "/api/openai-chat") {
+    turns.push(request.postDataJSON());
+    if (turns.length === 1) {
+      const content = "Agrupa las fotos por temporada. [[cotizar:landing||0|anticipo]]";
+      return route.fulfill({ json: { choices: [{ message: { content } }] } });
+    }
+    return route.fulfill({ json: { mode: "guide" } });
+  }
   return route.fulfill({ status: 503, json: { mode: "guide" } });
 });
 
@@ -65,8 +74,22 @@ try {
   await page.reload();
   await input.waitFor();
   assert.equal(await chat.getByText(/Un solo pago/).count(), 0);
+
+  // El servidor oculta el proveedor. El cliente solo recibe texto y acciones
+  // o la indicación de continuar con el catálogo local.
+  await ask("¿Cómo organizarías las fotos de una floristería? demo@example.org", /Agrupa las fotos/);
+  assert.deepEqual(Object.keys(turns[0]).sort(), ["locale", "messages", "section"]);
+  assert.match(turns[0].messages.at(-1).content, /\[correo\]/);
+  assert.doesNotMatch(JSON.stringify(turns[0]), /demo@example/);
+  assert.match(await reply.innerText(), /2,000 MXN/);
+  assert.doesNotMatch(await reply.innerText(), /\[\[cotizar/);
+  await reply.getByRole("button", { name: /Ver mi cotización/ }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/beth");
+  await ask("¿Qué tonos elegirías para el catálogo floral?", /Puedo ayudarte a definir el alcance/);
+  await ask("¿Qué tipografía usarías en el encabezado?", /Puedo ayudarte a definir el alcance/);
+  assert.deepEqual(calls, ["/api/transfer", "/api/openai-chat", "/api/openai-chat"]);
   assert.deepEqual(errors, []);
-  console.log("Beth ajustó el alcance sin usar la API. Cotización, SPEI sin datos y borrado de chat verificados.");
+  console.log("Beth ajustó el alcance, protegió los datos y pasó del chat simulado a la guía. Cotización, SPEI y borrado verificados.");
 } finally {
   await browser.close();
 }

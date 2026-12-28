@@ -7,12 +7,20 @@ import { LOCALE_META } from "@/lib/i18n/locales";
 
 export const runtime = "nodejs";
 const minute = 60_000;
+const model = "gpt-6-luna";
 
 function guide(retryAfter?: number) {
   return NextResponse.json({ mode: "guide" }, {
     status: retryAfter ? 429 : 200,
     headers: retryAfter ? { "Retry-After": String(retryAfter) } : {},
   });
+}
+
+// El visitante sigue con la guía. Nunca registrar preguntas, respuestas, IP,
+// claves ni el cuerpo de error del proveedor.
+function providerFailure(reason: number | "incomplete" | "timeout" | "unavailable") {
+  console.warn("[Beth] Guía local", { model, reason });
+  return guide();
 }
 
 export async function POST(req: NextRequest) {
@@ -47,7 +55,12 @@ export async function POST(req: NextRequest) {
     // Additional per-process ceiling, including retries and provider failures.
     const daily = rateLimit("beth:all", { limit: 120, windowMs: 24 * 60 * minute });
     if (!daily.ok) return guide(daily.retryAfter);
+  } catch {
+    // Un error del limitador tampoco debe permitir una llamada de pago.
+    return guide();
+  }
 
+  try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       redirect: "error",
@@ -55,24 +68,29 @@ export async function POST(req: NextRequest) {
       signal: AbortSignal.timeout(13_000),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model,
         store: false,
-        temperature: 0.3,
+        // Luna razona por defecto. Reservar los 320 tokens para el texto y las acciones.
+        reasoning_effort: "none",
         max_completion_tokens: 320,
         messages: [
-          { role: "system", content: buildSystemPrompt(LOCALE_META[chat.locale].name, chat.section,
+          { role: "developer", content: buildSystemPrompt(LOCALE_META[chat.locale].name, chat.section,
             chat.messages.filter(m => m.role === "user").map(m => m.content).join(" ")) },
           ...chat.messages,
         ],
       }),
     });
-    if (!response.ok) return guide();
+    if (!response.ok) return providerFailure(response.status);
     const data = await response.json();
-    const reply = data?.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) return guide();
+    const choice = data?.choices?.[0];
+    const reply = choice?.message?.content;
+    // Un mensaje cortado podría dejar una cotización o una acción a medias.
+    if (choice?.finish_reason !== "stop" || choice.message?.refusal || typeof reply !== "string" || !reply.trim()) {
+      return providerFailure("incomplete");
+    }
     // Exclude provider identifiers, token counts, error traces and metadata.
     return NextResponse.json({ choices: [{ message: { content: reply } }] });
-  } catch {
-    return guide();
+  } catch (error) {
+    return providerFailure(error instanceof Error && error.name === "TimeoutError" ? "timeout" : "unavailable");
   }
 }

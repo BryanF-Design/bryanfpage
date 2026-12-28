@@ -29,6 +29,16 @@ const nextConfig = {
       { source: "/video/lumina-:name", destination: "/video/beth-:name", permanent: true },
       { source: "/fundador", destination: "/conoceme", permanent: true },
       { source: "/conoce-a-bryan", destination: "/conoceme", permanent: true },
+      // Atajos solicitados que tienen destino en la navegación actual.
+      // /cv se retiró sin sustituto y debe seguir respondiendo 404.
+      { source: "/portafolio", destination: "/casos", permanent: true },
+      { source: "/precios", destination: "/#precios", permanent: true },
+      { source: "/proceso", destination: "/conoceme#proceso", permanent: true },
+      { source: "/servicios", destination: "/crear-web#servicios-entrada", permanent: true },
+      { source: "/desarrollo-software", destination: "/software-a-medida-mexico", permanent: true },
+      ...["desarrollo-web", "diseno-web", "diseno-ux-ui", "mantenimiento-web"].map(slug => ({
+        source: "/" + slug, destination: "/" + slug + "-mexico", permanent: true,
+      })),
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/crear-web.html", destination: "/crear-web", permanent: true },
       { source: "/privacidad.html", destination: "/privacidad", permanent: true },
@@ -42,6 +52,9 @@ const nextConfig = {
   // (app/crear-web) con el Configurador nuevo y el catálogo centralizado.
   async rewrites() {
     return [
+      // Icono del sitio estático. La versión en minúsculas sigue en uso en Wallet.
+      // Una redirección por mayúsculas se aplicaría también al destino en Next.
+      { source: "/img/FAVICON.png", destination: "/img/favicon.png" },
       { source: "/privacidad", destination: "/privacidad.html" },
       { source: "/terminos", destination: "/terminos.html" },
       { source: "/gracias", destination: "/gracias.html" },
