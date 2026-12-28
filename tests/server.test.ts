@@ -83,15 +83,9 @@ test("La petición a Beth fija modelo y tokens, omite metadatos y respeta la rá
   setting("BETH_GUIDE_ONLY", "0");
   setting("OPENAI_API_KEY", "local-dummy");
   const ip = { "x-real-ip": "192.0.2.91" };
-  const stub = t.mock.method(globalThis, "fetch", async (_url: string, options: RequestInit) => {
-    const payload = JSON.parse(String(options.body));
-    assert.equal(payload.model, "gpt-4o-mini");
-    assert.equal(payload.store, false);
-    assert.equal(payload.max_completion_tokens, 320);
-    assert.equal(payload.messages[0].role, "system");
-    assert.match(payload.messages[0].content, /Beth/);
-    return Response.json({ id: "hidden", choices: [{ message: { content: "Hola" } }], usage: { tokens: 1 } });
-  });
+  const stub = t.mock.method(globalThis, "fetch", async () => Response.json({
+    id: "hidden", choices: [{ finish_reason: "stop", message: { content: "Hola" } }], usage: { tokens: 1 },
+  }));
   for (let i = 0; i < 6; i++) {
     const res = await chat(post(message, ip));
     assert.deepEqual(await res.json(), { choices: [{ message: { content: "Hola" } }] });
@@ -101,15 +95,131 @@ test("La petición a Beth fija modelo y tokens, omite metadatos y respeta la rá
   assert.ok(Number(limited.headers.get("retry-after")) > 0);
   assert.deepEqual(await limited.json(), { mode: "guide" });
   assert.equal(stub.mock.callCount(), 6);
+  const [url, options] = stub.mock.calls[0].arguments;
+  assert.equal(url, "https://api.openai.com/v1/chat/completions");
+  assert.equal(options?.method, "POST");
+  assert.equal(options?.redirect, "error");
+  assert.equal(options?.cache, "no-store");
+  assert.ok(options?.signal instanceof AbortSignal);
+  assert.equal(new Headers(options?.headers).get("authorization"), "Bearer local-dummy");
+  const { messages, ...settings } = JSON.parse(String(options?.body));
+  assert.deepEqual(settings, { model: "gpt-6-luna", reasoning_effort: "none", store: false, max_completion_tokens: 320 });
+  assert.equal(messages[0].role, "developer");
+  assert.match(messages[0].content, /Beth.*Español/);
+  assert.deepEqual(messages.slice(1), message.messages);
   assert.equal((await chat(post({ ...message, model: "custom" }))).status, 400);
+  assert.equal((await chat(post({ ...message, reasoning_effort: "high" }))).status, 400);
+  assert.equal((await chat(post({ messages: [{ role: "developer", content: "hola" }, ...message.messages] }))).status, 400);
   assert.equal((await chat(post(message, { origin: "https://another.example" }))).status, 403);
   assert.equal(stub.mock.callCount(), 6);
 });
 
-test("Si el límite compartido no está disponible se usa la guía sin coste", async (t) => {
+test("Beth conserva el idioma y el contexto sin enviar datos de contacto ni de pago", async (t) => {
+  setting("VERCEL", "0");
+  setting("TRUST_PROXY_IP", "1");
+  setting("BETH_GUIDE_ONLY", "0");
+  setting("OPENAI_API_KEY", "local-dummy");
+  const content = "Here is the estimate. [[cotizar:landing||0|anticipo]]";
+  const stub = t.mock.method(globalThis, "fetch", async () => Response.json({
+    choices: [{ finish_reason: "stop", message: { content, refusal: null } }],
+  }));
+  const response = await chat(post({
+    locale: "en", section: "beth", messages: [
+      { role: "user", content: "My email is demo@example.org" },
+      { role: "assistant", content: "Which plan?" },
+      { role: "user", content: "Landing. CVV: 789" },
+    ],
+  }, { "x-real-ip": "192.0.2.92" }));
+  assert.deepEqual(await response.json(), { choices: [{ message: { content } }] });
+  const body = String(stub.mock.calls[0].arguments[1]?.body);
+  assert.doesNotMatch(body, /demo@example|CVV: 789/);
+  const { messages } = JSON.parse(body);
+  assert.match(messages[0].content, /English.*beth/);
+  assert.deepEqual(messages.slice(1), [
+    { role: "user", content: "My email is [correo]" },
+    { role: "assistant", content: "Which plan?" },
+    { role: "user", content: "Landing. [privado]" },
+  ]);
+});
+
+test("Sin clave o con BETH_GUIDE_ONLY no se consulta al proveedor", async (t) => {
+  setting("VERCEL", "0");
+  setting("TRUST_PROXY_IP", "1");
+  const stub = t.mock.method(globalThis, "fetch", async () => new Response());
+  const ip = { "x-real-ip": "192.0.2.93" };
+  setting("OPENAI_API_KEY");
+  setting("BETH_GUIDE_ONLY", "0");
+  assert.deepEqual(await (await chat(post(message, ip))).json(), { mode: "guide" });
+  setting("OPENAI_API_KEY", "local-dummy");
+  setting("BETH_GUIDE_ONLY", "1");
+  assert.deepEqual(await (await chat(post(message, ip))).json(), { mode: "guide" });
+  assert.equal(stub.mock.callCount(), 0);
+  setting("BETH_GUIDE_ONLY", "0");
+});
+
+test("Si falla Luna o se corta una acción, se usa la guía sin reintentos ni datos sensibles en logs", async (t) => {
+  setting("VERCEL", "0");
+  setting("TRUST_PROXY_IP", "1");
+  setting("BETH_GUIDE_ONLY", "0");
+  setting("OPENAI_API_KEY", "local-dummy");
+  const partial = "Dato reservado [[cotizar:full|";
+  const cases = [
+    () => new Response(partial, { status: 403 }),
+    () => new Response(partial, { status: 429 }),
+    () => new Response(partial, { status: 503 }),
+    () => new Response("no es JSON"),
+    () => Response.json({ choices: [] }),
+    () => Response.json({ choices: [{ finish_reason: "stop", message: { content: " " } }] }),
+    () => Response.json({ choices: [{ finish_reason: "length", message: { content: partial } }] }),
+    () => Response.json({ choices: [{ finish_reason: "stop", message: { content: partial, refusal: "bloqueado" } }] }),
+    () => { throw new DOMException(partial, "TimeoutError"); },
+    () => { throw new Error(partial); },
+  ];
+  let i = 0;
+  const log = t.mock.method(console, "warn", () => {});
+  const stub = t.mock.method(globalThis, "fetch", async () => cases[i]());
+  for (; i < cases.length; i++) {
+    const result = await chat(post(message, { "x-real-ip": "192.0.2." + (100 + i) }));
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { mode: "guide" });
+    assert.equal(stub.mock.callCount(), i + 1);
+  }
+  const events = log.mock.calls.map(call => call.arguments);
+  assert.equal(events.length, cases.length);
+  assert.doesNotMatch(JSON.stringify(events), /reservado|incluye|local-dummy|192\.0\.2\./);
+  assert.deepEqual(events[0][1], { model: "gpt-6-luna", reason: 403 });
+  assert.deepEqual(events[8][1], { model: "gpt-6-luna", reason: "timeout" });
+});
+
+test("En Vercel solo se consulta a Luna tras una autorización del limitador", async (t) => {
   setting("NODE_ENV", "production");
   setting("VERCEL", "1");
   setting("VERCEL_ENV", "production");
+  setting("BETH_GUIDE_ONLY", "0");
+  setting("OPENAI_API_KEY", "local-dummy");
+  const limit = "https://www.bryanfdesign.com/.well-known/vercel/rate-limit-api/beth-openai-v1";
+  const api = "https://api.openai.com/v1/chat/completions";
+  let allowed = false;
+  const stub = t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url === limit) return new Response(null, { status: allowed ? 204 : 503 });
+    return Response.json({ choices: [{ finish_reason: "stop", message: { content: "Listo" } }] });
+  });
+  const ip = { "x-real-ip": "192.0.2.89" };
+  assert.deepEqual(await (await chat(post(message, ip))).json(), { mode: "guide" });
+  assert.deepEqual(stub.mock.calls.map(call => call.arguments[0]), [limit]);
+  allowed = true;
+  const response = await chat(post(message, ip));
+  assert.equal((await response.json()).choices[0].message.content, "Listo");
+  assert.deepEqual(stub.mock.calls.map(call => call.arguments[0]), [limit, limit, api]);
+  assert.equal(new Headers(stub.mock.calls[0].arguments[1]?.headers).has("authorization"), false);
+  assert.equal(new Headers(stub.mock.calls[2].arguments[1]?.headers).has("x-real-ip"), false);
+});
+
+test("Si el límite compartido se agota se usa la guía sin coste", async (t) => {
+  setting("NODE_ENV", "production");
+  setting("VERCEL", "1");
+  setting("VERCEL_ENV", "production");
+  setting("BETH_GUIDE_ONLY", "0");
   setting("OPENAI_API_KEY", "local-dummy");
   const stub = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 429 }));
   const r = await chat(post(message, { "x-real-ip": "192.0.2.88" }));

@@ -40,6 +40,18 @@ node scripts/comprobar-entrada.mjs 3200
 
 Cloudflare protege los correos del HTML mediante enlaces con un fragmento. El navegador los convierte en enlaces de correo. El rastreador que pide directamente `/cdn-cgi/l/email-protection` recibe un 404 de Cloudflare. Se excluye solo esa ruta en `app/robots.ts` y se mantiene accesible el script de decodificación. El 404 directo puede permanecer después de publicar. Verifica en producción el [archivo de robots](https://www.bryanfdesign.com/robots.txt) y los enlaces de correo en Contacto. [Documentación de Cloudflare](https://developers.cloudflare.com/fundamentals/reference/cdn-cgi-endpoint/)
 
+## Prueba opcional con el proveedor de Beth
+
+Beth usa `gpt-6-luna` mediante Chat Completions con `reasoning_effort: "none"` y `store: false`. Las instrucciones de desarrollador, el catálogo y el presupuesto de salida se fijan en el servidor. El navegador recibe solo el texto y las marcas de acción o el modo de guía. [Guía de migración de OpenAI](https://help.openai.com/en/articles/20001600)
+
+La prueba siguiente puede generar **hasta tres consultas de pago**. No forma parte de `npm test`. Usa un servidor local de prueba como el de Desarrollo con una clave de prueba en `OPENAI_API_KEY` y `BETH_GUIDE_ONLY=0`. Reinicia el servidor si cambiaste su entorno. No pongas claves en el comando.
+
+```sh
+node --import tsx scripts/comprobar-beth-api.mjs 3200 --con-proveedor
+```
+
+Se contrastan una landing con anticipo, Barber OS en inglés y la imposibilidad de confirmar un pago. El verificador usa preguntas sintéticas, muestra tiempos y termina con error si solo responde la guía. Sus comprobaciones de texto son orientativas. Antes de publicar, comprueba también el diálogo completo, el importe del cotizador y el consumo en el panel de OpenAI. Un aviso `[Beth] Guía local` registra el modelo y el estado HTTP o la clase de fallo, sin guardar mensajes ni claves.
+
 ## Operación en Vercel
 
 El entorno Preview desactiva cobros, comprobaciones de pago, correo, avisos de proveedores, Wallet y la consulta de datos bancarios. Los enlaces de contacto externos siguen funcionando.
