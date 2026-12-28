@@ -28,6 +28,7 @@ export const CARD = {
   reviewUrl: "https://maps.app.goo.gl/CWNcgPfAZt31K3ey6",
   social: {
     instagram: "https://www.instagram.com/bryanf_design/",
+    tiktok: "https://www.tiktok.com/@bryanf_design",
     facebook: "https://www.facebook.com/share/1R1rS2ToKf/",
     linkedin: "https://www.linkedin.com/in/bryanfdesigner",
     github: "https://github.com/BryanF-Design",

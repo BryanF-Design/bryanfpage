@@ -6,6 +6,7 @@ import { ArrowUp, ArrowUpRight, LogIn, Mail, Phone, Star } from "lucide-react";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 import {
   FaInstagram,
+  FaTiktok,
   FaFacebookF,
   FaLinkedinIn,
   FaGithub,
@@ -14,6 +15,7 @@ import { FcGoogle } from "react-icons/fc";
 
 import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useLanguage } from "@/lib/i18n/context";
+import { CARD } from "@/lib/contact-card";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 
@@ -26,6 +28,7 @@ const social = [
     href: "https://www.instagram.com/bryanf_design/",
     label: "Instagram",
   },
+  { Icon: FaTiktok, href: CARD.social.tiktok, label: "TikTok" },
   {
     Icon: FaFacebookF,
     href: "https://www.facebook.com/share/1R1rS2ToKf/",

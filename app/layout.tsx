@@ -110,7 +110,7 @@ const jsonLd = {
         availableLanguage: ["Spanish", "English"],
         areaServed: "MX",
       },
-      sameAs: [CARD.social.instagram, CARD.social.github],
+      sameAs: [CARD.social.instagram, CARD.social.tiktok, CARD.social.github],
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Servicios de diseño y desarrollo web",
