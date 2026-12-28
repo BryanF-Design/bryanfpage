@@ -75,7 +75,9 @@ const nextConfig = {
       "connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://*.google.com https://*.clarity.ms https://c.bing.com",
       "script-src-attr 'none'",
       "frame-ancestors 'none'",
-      "frame-src 'none'",
+      // El único marco permitido es el documento aislado de medición. Los
+      // scripts y solicitudes de Meta siguen bloqueados en el sitio principal.
+      "frame-src https://www.bryanfdesign.com/medicion/",
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'none'",
@@ -88,10 +90,8 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
           { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), browsing-topics=(), usb=(), serial=(), display-capture=()",
@@ -100,6 +100,15 @@ const nextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
+        ],
+      },
+      // El controlador /medicion/[page] entrega una CSP de origen opaco,
+      // sin acceso a los scripts ni a los datos de la página principal.
+      {
+        source: "/:path((?!medicion/[^/]+$).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Content-Security-Policy", value: csp },
         ],
       },

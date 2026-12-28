@@ -15,6 +15,8 @@ import { FcGoogle } from "react-icons/fc";
 
 import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useLanguage } from "@/lib/i18n/context";
+import { marketingCopy } from "@/lib/i18n/marketing";
+import { SETTINGS_EVENT } from "@/lib/meta-pixel";
 import { CARD } from "@/lib/contact-card";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
@@ -67,7 +69,7 @@ function LinkArrow() {
 }
 
 export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
-  const { t: localizedT } = useLanguage();
+  const { t: localizedT, locale } = useLanguage();
   const t = spanishOnly ? DICTIONARIES.es : localizedT;
   const reducedMotion = useReducedMotionPreference();
   const nav = [
@@ -332,7 +334,11 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
             >
               {t.footer.terms}
             </Link>
-            .
+            .{" "}
+            <button type="button" onClick={() => window.dispatchEvent(new Event(SETTINGS_EVENT))}
+              className="underline underline-offset-2 transition-colors hover:text-lime">
+              {marketingCopy[spanishOnly ? "es" : locale][0]}
+            </button>
           </span>
           <button
             type="button"

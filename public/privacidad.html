@@ -176,6 +176,24 @@
         <h2><span>4.</span> Uso de Cookies</h2>
         <div>
           <p>El sitio usa cookies y almacenamiento del navegador para recordar el idioma, las preferencias de accesibilidad y el borrador del cotizador. En el sitio público utilizamos Google Analytics y Microsoft Clarity para medir las visitas y detectar problemas de uso. El contenido de la conversación y las instrucciones de transferencia se marcan para enmascararlos en las grabaciones de Clarity.</p>
+          <p><strong>Marketing opcional con Meta.</strong> Solo si eliges “Aceptar”, cargamos el píxel de Meta en páginas públicas del estudio para medir y personalizar anuncios. Puedes rechazarlo y seguir utilizando el sitio. Esta elección es independiente de Google Analytics y Microsoft Clarity.</p>
+          <p>Meta recibe el nombre de la acción y una ruta que identifica la sección pública. Medimos visitas, clics en WhatsApp, teléfono o correo de contacto y solicitudes de cotización por correo cuando el servidor confirma el envío. Los clics no confirman una conversación. El píxel se ejecuta aislado del contenido del sitio. No le enviamos tu correo, teléfono, mensajes, presupuesto, parámetros de la dirección ni datos de pago.</p>
+          <p>Al conectarse, Meta recibe tu dirección IP y datos técnicos del navegador. Puede utilizar identificadores y cookies según tus ajustes y vincular la actividad con tu cuenta. Consulta la <a href="https://www.facebook.com/privacy/policy/" rel="noopener noreferrer" target="_blank">política de privacidad de Meta</a> y tus <a href="https://www.facebook.com/adpreferences/" rel="noopener noreferrer" target="_blank">preferencias de anuncios</a>.</p>
+          <p>Recordamos tu decisión durante 180 días en el almacenamiento local de este navegador. Puedes cambiarla en “Marketing con Meta” al pie de las páginas que usan el píxel. Retirar el permiso detiene los envíos futuros desde este navegador. Para borrar cookies existentes, usa los ajustes de tu navegador.</p>
+          <button type="button" id="retirar-meta" style="font:inherit;color:inherit;text-decoration:underline;text-underline-offset:0.2em;background:none;cursor:pointer;padding:0.6em 0;border:0">Rechazar o retirar el permiso para Meta</button>
+          <p id="estado-meta" role="status" aria-live="polite"></p>
+          <script>
+            document.getElementById("retirar-meta").addEventListener("click", function () {
+              var estado = document.getElementById("estado-meta");
+              try {
+                localStorage.setItem("bfd-marketing-v1", "no:" + Date.now());
+                estado.textContent = "Marketing con Meta desactivado en este navegador.";
+              } catch (e) {
+                try { localStorage.removeItem("bfd-marketing-v1"); } catch (ignored) {}
+                estado.textContent = "No se pudo guardar la elección. Borra los datos del sitio desde los ajustes de tu navegador.";
+              }
+            });
+          </script>
         </div>
       </section>
       <section id="contacto" tabindex="-1">

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { MarketingConsent } from "@/components/analytics/marketing-consent";
 import { AccessibilityPanel, LanguageNotice } from "@/components/site-widgets";
 import "./globals.css";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
@@ -301,7 +303,9 @@ export default function RootLayout({
           <LanguageProvider>
             <SkipLink />
             {children}
-            <LanguageNotice />
+            <Suspense fallback={null}>
+              <MarketingConsent><LanguageNotice /></MarketingConsent>
+            </Suspense>
           </LanguageProvider>
           <AccessibilityPanel />
         </MotionPreferenceProvider>

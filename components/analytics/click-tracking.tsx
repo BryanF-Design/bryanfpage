@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { trackEvent } from "@/lib/analytics";
 import { CARD } from "@/lib/contact-card";
+import { onConfirmedAction } from "@/lib/meta-pixel";
 
 /** Sección donde ocurrió el clic: el id más cercano o el landmark. */
 function locationOf(el: Element) {
@@ -59,6 +60,11 @@ export function ClickTracking() {
       const location = locationOf(link);
       const method = contactMethod(link);
       if (method) {
+        if (event.isTrusted && event.button === 0 && event.detail <= 1 &&
+            !link.closest("[data-no-marketing], #beth-chat-panel, [download]")) {
+          const contact = onConfirmedAction("Contact");
+          if (contact) window.setTimeout(() => { if (!event.defaultPrevented) contact(); }, 0);
+        }
         trackEvent("generate_lead", { method, location, service: link.dataset.trackService });
         return;
       }

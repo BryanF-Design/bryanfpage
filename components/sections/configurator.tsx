@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/lib/i18n/context";
 import { trackEvent } from "@/lib/analytics";
+import { onConfirmedAction } from "@/lib/meta-pixel";
 import { BETH_QUOTE_EVENT, quoteHref, type BethQuote } from "@/lib/beth-actions";
 import { CANONICAL_SITE_URL } from "@/lib/site-url";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
@@ -610,7 +611,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
     setEmailState("idle");
   }, [quoteKey]);
 
-  async function sendQuoteEmail() {
+  async function sendQuoteEmail(trusted: boolean) {
     if (emailState === "sending") return;
     if (process.env.NEXT_PUBLIC_BFD_PREVIEW === "1") {
       setStatus("Vista previa. La cotización no se envía por correo.");
@@ -622,6 +623,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       return;
     }
     const request = ++emailRequest.current;
+    const confirmLead = trusted ? onConfirmedAction("Lead") : undefined;
     setEmailState("sending");
     try {
       const res = await fetch("/api/quote-email", {
@@ -638,6 +640,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       if (res.ok && data.ok) {
         trackEvent("generate_lead", { method: "quote_email", location: "precios" });
         if (request !== emailRequest.current) return;
+        if (data.ok === true) confirmLead?.();
         setEmailSentTo(email);
         setEmailState("sent");
       } else if (request === emailRequest.current) {
@@ -931,6 +934,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                   o descartar, y cambia solo cuando esa pestaña se cierra. */}
               {checkout && (
                 <div
+                  data-no-marketing
                   role="status"
                   aria-live="polite"
                   className="relative flex flex-col gap-3 rounded-inner bg-ink/[0.04] p-4 pr-12 text-sm leading-snug text-ink/85 ring-1 ring-inset ring-ink/10"
@@ -1134,7 +1138,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                     noValidate
                     onSubmit={(e) => {
                       e.preventDefault();
-                      sendQuoteEmail();
+                      sendQuoteEmail(e.nativeEvent.isTrusted);
                     }}
                     className="flex flex-col gap-2 rounded-inner bg-ink/[0.04] p-3 ring-1 ring-inset ring-ink/10"
                   >
