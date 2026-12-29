@@ -11,13 +11,14 @@ import { PHONE_VARIANT } from "./motion-variant";
 import { Configurator, selectOffer } from "@/components/sections/configurator";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { openBethChat } from "@/components/sections/beth-feature";
-import { projects, mobileShot as shot } from "@/lib/projects";
+import { projects, desktopShot, mobileShot as shot } from "@/lib/projects";
 import { studioCopy } from "@/lib/i18n/studio";
 import { CONFIGURATOR_PLANS, SOFTWARE_FROM_MXN, STUDIO_FACTS } from "@/lib/catalog";
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { StudioBrands } from "./studio-brands";
+import { JanuaryLink } from "@/components/january/offer";
 import { WinterMoment, WinterOrbit } from "./winter-orbit";
 
 const story = {
@@ -239,7 +240,7 @@ function Services() {
     {
       plan: site, name: site.name, price: priceFor("full"),
       note: "Un sitio con espacio para tus servicios, tus proyectos y las personas que hay detrás.",
-      image: "/img/portafolio/escritorio/element-experiences-com.png",
+      image: desktopShot("element-experiences-com"),
       link: "/?plan=full&currency=MXN#configurador",
     },
     {
@@ -299,7 +300,7 @@ export function Estudio() {
       <main id="main-content" tabIndex={-1}>
         <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title">
           <div className="bf-copy">
-            <p className="bf-kicker"><i aria-hidden /><span className="bf-studio-location">{copy.overline}</span><WinterMoment locale={locale} /></p>
+            <p className="bf-kicker"><i aria-hidden /><span className="bf-studio-location">{copy.overline}</span><WinterMoment locale={locale} /><JanuaryLink locale={locale} /></p>
             <h1 id="bf-title">
               <span>{copy.title}</span>{" "}
               <em>{copy.accent}</em>

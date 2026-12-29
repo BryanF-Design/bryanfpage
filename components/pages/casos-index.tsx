@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Film, LayoutGrid, X,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, Film, LayoutGrid, Monitor, Smartphone, X,
 } from "lucide-react";
 import { CasosStories, galleryImage, stories, type CaseSlug } from "./casos-stories";
 import { SHOWREEL_SLUGS, ShowreelToggle, ShowreelVideo } from "./showreel";
@@ -12,6 +12,7 @@ import { useLanguage } from "@/lib/i18n/context";
 import { LIVE_CASE } from "@/lib/barber-os";
 import { cardLoader, heroLoader } from "@/lib/image-loaders";
 import { mobileShot, projects, type Project } from "@/lib/projects";
+import { projectMedia } from "@/lib/project-media";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { cn } from "@/lib/utils";
 import { concepts, conceptText, conceptCover, ConceptDetail } from "./concepts";
@@ -410,6 +411,53 @@ export function CasosIndex() {
   );
 }
 
+const viewLabels = {
+  es: ["Captura", "Archivo registrado", "Portada registrada", "Vista web", "Móvil"],
+  en: ["Screenshot", "Archive recorded", "Cover recorded", "Web view", "Mobile"],
+  pt: ["Captura", "Arquivo registrado", "Capa registrada", "Site", "Celular"],
+  fr: ["Capture", "Archive enregistrée", "Couverture enregistrée", "Site", "Mobile"],
+  de: ["Aufnahme", "Archivstand", "Titelbild gespeichert", "Webansicht", "Mobil"],
+  ja: ["画面キャプチャ", "保存日", "表紙の保存日", "ウェブ", "モバイル"],
+  zh: ["截图", "存档日期", "封面存档日期", "网页版", "移动版"],
+} as const;
+
+function ProjectScreen({ item }: { item: Item }) {
+  const { locale } = useLanguage();
+  const [mobile, changeView] = useState(false);
+  const record = projectMedia(item.id);
+  const [capture, archive, editorial, web, phone] = viewLabels[locale];
+  const day = mobile ? record?.phone : record?.day;
+  const kind = record?.kind === "cover" ? editorial : record?.kind === "archive" ? archive : capture;
+  const date = day && new Intl.DateTimeFormat(locale, {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(new Date(day + "T12:00:00Z"));
+
+  return (
+    <figure className={styles.modalMedia} data-project-view={mobile ? "mobile" : "wide"}>
+      <div className={styles.captureFrame}>
+        <Image src={mobile ? mobileShot(item.id) : item.image} alt={[item.name, kind, mobile ? phone : web].join(" · ")}
+          fill loader={mobile ? undefined : heroLoader} unoptimized={mobile} sizes={mobile ? "390px" : "(min-width: 980px) 760px, 96vw"}
+          className={styles.art} />
+      </div>
+      <figcaption>
+        {day && <span>{kind} · <time dateTime={day}>{date}</time></span>}
+        {record?.phone && (
+          <div className={styles.switches}>
+            <div role="group" aria-label={item.name}>
+              <button type="button" aria-pressed={!mobile} onClick={() => changeView(false)}>
+                <Monitor aria-hidden size={16} />{web}
+              </button>
+              <button type="button" aria-pressed={mobile} onClick={() => changeView(true)}>
+                <Smartphone aria-hidden size={16} />{phone}
+              </button>
+            </div>
+          </div>
+        )}
+      </figcaption>
+    </figure>
+  );
+}
+
 function CasoModal({ item, close, onStory, index, total, browse, source }: {
   index: number;
   total: number;
@@ -492,9 +540,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       <div className={cn(styles.detail, withVideo && styles.withVideo)} data-video={source === "video-"}>
         <h2 id="caso-modal-title" aria-live="polite">{item.name}</h2>
         {item.work ? <ConceptDetail key={item.id} work={item.work} locale={locale} /> : <>
-        <div className={styles.modalMedia}>
-          <Image src={item.image} alt="" fill loader={heroLoader} sizes="(min-width: 980px) 760px, 96vw" className={styles.art} />
-        </div>
+        <ProjectScreen key={item.id} item={item} />
         <div className={styles.detailBody}>
           <p>{item.desc}</p>
           {item.id === "cortmart" && (

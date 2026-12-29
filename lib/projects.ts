@@ -1,3 +1,5 @@
+import { decemberShot } from "./project-media";
+
 export interface Project {
   /** Matches the screenshot filename (without .png) in /public/img/portafolio/* */
   slug: string;
@@ -6,10 +8,9 @@ export interface Project {
   /** Short, human description taken from the site's own content. Empty when
    *  we don't have the site's copy yet — the UI shows the domain instead. */
   desc: string;
-  /** False until `node scripts/capture-portfolio.mjs <slug>` has saved the
-   *  desktop and mobile captures; the card then shows a branded preview. */
+  /** False cuando el recorrido en video todavía no está publicado. */
   shots?: boolean;
-  /** Cubierta editorial cuando aún no hay capturas del sitio. */
+  /** Cubierta de archivo si todavía no hay una captura verificada. */
   cover?: boolean;
   /** Prioridad en el índice de proyectos de /casos. */
   featured?: boolean;
@@ -56,16 +57,18 @@ export const projects: Project[] = [
 ];
 
 export const desktopShot = (slug: string) =>
-  `/img/portafolio/escritorio/${slug}.png`;
+  decemberShot(slug, "escritorio") ?? `/img/portafolio/escritorio/${slug}.png`;
 /** Primera pantalla del teléfono (390×845, WebP): lo único que muestran las
  *  maquetas y miniaturas. La captura completa sigue en /movil/ por si hace falta. */
-export const mobileShot = (slug: string) => `/img/portafolio/movil-top/${slug}.webp`;
+export const mobileShot = (slug: string) =>
+  decemberShot(slug, "movil") ?? `/img/portafolio/movil-top/${slug}.webp`;
 export const mobileShotFull = (slug: string) => `/img/portafolio/movil/${slug}.png`;
-export const tabletShot = (slug: string) => `/img/portafolio/tablet/${slug}.png`;
+export const tabletShot = (slug: string) =>
+  decemberShot(slug, "tablet") ?? `/img/portafolio/tablet/${slug}.png`;
 
 /** Las portadas editoriales no son capturas ni tienen recorrido en video. */
 export const projectCover = (project: Project) =>
-  project.cover ? `/img/portafolio/portadas/${project.slug}.webp` : desktopShot(project.slug);
+  project.cover && !decemberShot(project.slug, "escritorio") ? `/img/portafolio/portadas/${project.slug}.webp` : desktopShot(project.slug);
 
 export const projectCoverMobile = (project: Project) =>
-  project.cover ? `/img/portafolio/portadas/${project.slug}-movil.webp` : mobileShot(project.slug);
+  project.cover && !decemberShot(project.slug, "escritorio") ? `/img/portafolio/portadas/${project.slug}-movil.webp` : mobileShot(project.slug);

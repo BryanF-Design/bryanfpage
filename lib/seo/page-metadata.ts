@@ -18,6 +18,32 @@ export const STUDIO_IMAGE = {
   alt: "BryanF Design · Diseño y desarrollo web",
 };
 
+// Capturas fechadas por ruta. Las vistas sociales usan JPG por compatibilidad con rastreadores.
+const shareAlt: Record<string, string> = {
+  "/": "BryanF Design · Diseño web para vender, con la portada y el teléfono del estudio",
+  "/casos": "BryanF Design · Portafolio del estudio con la ficha de Sr. Maíz, proyecto de regalo",
+  "/beth": "BryanF Design · La página de Beth y la bienvenida del asistente de BryanF Design",
+  "/crear-web": "BryanF Design · Configurador de BryanF Design para cotizar una página web",
+  "/conoceme": "BryanF Design · Perfil de Bryan López, diseñador y desarrollador de BryanF Design",
+  "/contacto": "BryanF Design · Página de contacto del estudio para hablar de un proyecto web",
+  "/suscripcion": "BryanF Design · Página de consulta de disponibilidad de Todo Digital",
+  "/tarjeta": "BryanF Design · Tarjeta digital de Bryan F. y su invitación a trabajar juntos",
+  "/sistema-para-barberias": "BryanF Design · Sistema para barberías con reservas, lealtad y caja",
+  "/diseno-ux-ui-mexico": "BryanF Design · Diseño UX/UI y ejemplo de una interfaz adaptable a computadora y teléfono",
+  "/desarrollo-web-mexico": "BryanF Design · Desarrollo web a medida en México, con el emblema del estudio",
+  "/diseno-web-mexico": "BryanF Design · Diseño web en CDMX con una vista de Element Experiences en dos pantallas",
+  "/mantenimiento-web-mexico": "BryanF Design · Mantenimiento web para sitios rápidos y actualizados",
+  "/paginas-web-para-negocios": "BryanF Design · Páginas web para negocios que buscan nuevos contactos",
+  "/software-a-medida-mexico": "BryanF Design · Software a medida para organizar procesos de negocio",
+};
+
+function socialPreview(path: string, fallback: typeof STUDIO_IMAGE): typeof STUDIO_IMAGE {
+  const alt = shareAlt[path];
+  if (!Object.prototype.hasOwnProperty.call(shareAlt, path) || !alt) return fallback;
+  const file = path === "/" ? "inicio" : path.slice(1);
+  return { url: CANONICAL_SITE_URL + "/img/compartir/dic26/" + file + ".jpg", width: 1200, height: 630, alt };
+}
+
 /**
  * Next reemplaza openGraph y twitter por separado. Definir ambos desde
  * el mismo contenido evita heredar el título del inicio en otras rutas.
@@ -28,7 +54,7 @@ export function createPageMetadata({
   title,
   description,
   type = "website",
-  image = STUDIO_IMAGE,
+  image: fallback = STUDIO_IMAGE,
   card = "summary_large_image",
 }: {
   path: string;
@@ -40,6 +66,7 @@ export function createPageMetadata({
 }): Metadata {
   // La tarjeta de un PR debe poder cargarse antes de que el archivo llegue
   // al dominio principal. Las URL canónicas se mantienen en producción.
+  const image = socialPreview(path, fallback);
   const host = process.env.VERCEL_ENV === "preview" ? process.env.VERCEL_URL : undefined;
   const preview = host && host.endsWith(".vercel.app") && image.url.startsWith(CANONICAL_SITE_URL + "/")
     ? { ...image, url: image.url.replace(CANONICAL_SITE_URL, "https://" + host) }

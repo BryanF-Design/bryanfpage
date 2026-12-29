@@ -26,6 +26,7 @@ import { StoryArrow } from "@/components/ui/story-arrow";
 import { studioCopy } from "@/lib/i18n/studio";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { JanuaryQuote } from "@/components/january/offer";
 import { useLanguage } from "@/lib/i18n/context";
 import { trackEvent } from "@/lib/analytics";
 import { onConfirmedAction } from "@/lib/meta-pixel";
@@ -718,6 +719,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       </div>
       {currency === "USD" && <p className={styles.rate}>{t.configurator.currencyNote(String(USD_MXN_RATE))}</p>}
 
+      <JanuaryQuote locale={locale} plan={planId} />
       <div className={styles.layout}>
         <div className={styles.steps}>
           <fieldset>

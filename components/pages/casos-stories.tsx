@@ -47,7 +47,7 @@ export function CasosStories({ current }: { current: number }) {
               <div className={styles.storyImage}>
                 <Image
                   src={galleryImage(project)}
-                  alt=""
+                  alt={project.name + " · " + (t.projects.descs[slug] ?? project.desc)}
                   fill
                   loader={heroLoader}
                   sizes="(min-width: 940px) 42vw, 90vw"

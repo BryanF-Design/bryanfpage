@@ -1,0 +1,87 @@
+import type { Locale } from "@/lib/i18n/locales";
+
+type Messages = {
+  heading: string; intro: string; until: string; early: string;
+  select: string; plans: [string,string,string]; amounts: [string,string,string];
+  contact: string; note: string; excludes: string; next: string; working: string; action: string; fail: string; close: string;
+};
+export const messages: Record<Locale, Messages> = {
+  es: {
+    heading: "Año Nuevo", intro: "de descuento en tu cotización",
+    until: "Haz tu solicitud del 1 al 7 de enero de 2027, antes de medianoche, hora de Ciudad de México.",
+    early: "El mensaje debe llegar el 1 de enero de 00:00 a 00:59, hora de CDMX. Canje hasta el 7 de enero inclusive.",
+    select: "¿Qué quieres cotizar?", plans: ["Landing", "Sitio completo", "Renovación web"],
+    amounts: ["Precio base", "Ahorro", "Cotización en MXN"], next: "Calcular cotización", working: "Comprobando vigencia…",
+    action: "Abrir WhatsApp", close: "Cerrar",
+    contact: "Envía la referencia por WhatsApp. Cuenta la hora de recepción. Si ya la enviaste, retómala en el mismo chat hasta el 7 de enero.",
+    note: "El pago directo conserva el precio habitual. Espera nuestra confirmación antes de pagar.",
+    excludes: "Solo planes base nuevos. No acumulable. Excluye extras, mantenimiento, software a medida, cotizaciones previas y costos de terceros.",
+    fail: "No se pudo validar la promoción. Inténtalo de nuevo en un momento.",
+  },
+  en: {
+    heading: "New Year", intro: "off your quote",
+    until: "Send your request before midnight at the start of January 8, Mexico City time.",
+    early: "First hour of January 1. Your message must arrive before 1:00 am Mexico City time. Redeem by the end of January 7.",
+    select: "Which project?", plans: ["Landing page","Full website","Website refresh"], amounts: ["Base price","Savings","Quote in MXN"],
+    next: "Calculate quote", working: "Checking availability…", action: "Open WhatsApp", close: "Close",
+    contact: "Send the message with its reference. The time it reaches the studio’s WhatsApp determines the offer. If already sent, continue in the same chat through January 7.",
+    note: "Direct checkout charges the regular price. Wait for our confirmation before paying.",
+    excludes: "New base plans only. Cannot be combined. Excludes extras, maintenance, custom software, previous quotes and third-party costs.",
+    fail: "We couldn't verify the offer. Please try again shortly.",
+  },
+  pt: {
+    heading: "Ano Novo", intro: "de desconto no orçamento",
+    until: "Envie o pedido antes de 8 de janeiro às 00h, horário da Cidade do México.",
+    early: "Primeira hora de 1 de janeiro. A mensagem deve chegar antes de 1h, horário da Cidade do México. Use a oferta até o fim de 7 de janeiro.",
+    select: "Qual é o projeto?", plans: ["Landing page","Site completo","Renovação de site"], amounts: ["Preço base","Economia","Orçamento em MXN"],
+    next: "Calcular orçamento", working: "Verificando a oferta…", action: "Abrir WhatsApp", close: "Fechar",
+    contact: "Envie a mensagem com a referência. Vale a hora de chegada ao WhatsApp do estúdio. Se já enviou, retome a conversa original até 7 de janeiro.",
+    note: "O pagamento direto mantém o preço normal. Aguarde nossa confirmação antes de pagar.",
+    excludes: "Apenas novas contratações do plano base. Não cumulativo. Exclui extras, manutenção, software sob medida, orçamentos anteriores e custos de terceiros.",
+    fail: "Não foi possível verificar a oferta. Tente novamente em instantes.",
+  },
+  de: {
+    heading: "Neujahr", intro: "Rabatt auf dein Angebot",
+    until: "Sende deine Anfrage vor dem 8. Januar um 00:00 Uhr Ortszeit Mexiko-Stadt.",
+    early: "Erste Stunde am 1. Januar. Deine Nachricht muss vor 01:00 Uhr Ortszeit Mexiko-Stadt eintreffen. Einlösbar bis einschließlich 7. Januar.",
+    select: "Welches Projekt?", plans: ["Landingpage","Komplette Website","Website erneuern"], amounts: ["Grundpreis","Ersparnis","Angebot in MXN"],
+    next: "Angebot berechnen", working: "Gültigkeit wird geprüft…", action: "WhatsApp öffnen", close: "Schließen",
+    contact: "Sende die Nachricht mit der Referenz. Es gilt der Eingang im WhatsApp-Chat des Studios. Bereits gesendet? Bis einschließlich 7. Januar kannst du im selben Chat fortfahren.",
+    note: "Bei Direktzahlung gilt der reguläre Preis. Warte vor der Zahlung auf unsere Bestätigung.",
+    excludes: "Nur für neue Basisverträge. Nicht kombinierbar. Ausgenommen sind Extras, Wartung, Individualsoftware, alte Angebote und Fremdkosten.",
+    fail: "Das Angebot konnte nicht geprüft werden. Versuche es in Kürze erneut.",
+  },
+  fr: {
+    heading: "Nouvel An", intro: "de remise sur le devis",
+    until: "Envoyez votre demande avant le 8 janvier à 00 h 00, heure de Mexico.",
+    early: "Première heure du 1er janvier. Votre message doit arriver avant 1 h, heure de Mexico. Offre utilisable jusqu’au 7 janvier inclus.",
+    select: "Quel projet souhaitez-vous réaliser ?", plans: ["Page de vente","Site complet","Refonte de site"], amounts: ["Prix de base","Économie","Devis en MXN"],
+    next: "Calculer le devis", working: "Vérification en cours…", action: "Ouvrir WhatsApp", close: "Fermer",
+    contact: "Envoyez le message avec sa référence. L’heure de réception sur le compte WhatsApp du studio fait foi. Poursuivez dans la même conversation jusqu’au 7 janvier inclus.",
+    note: "Le paiement direct conserve le tarif habituel. Attendez notre confirmation avant de payer.",
+    excludes: "Nouveaux contrats de base uniquement. Non cumulable. Hors options, maintenance, logiciels sur mesure, devis antérieurs et frais de tiers.",
+    fail: "La vérification a échoué. Réessayez dans quelques instants.",
+  },
+  ja: {
+    heading: "新年", intro: "お見積もりの割引",
+    until: "メキシコシティ時間の1月8日午前0時より前にお問い合わせください。",
+    early: "1月1日最初の1時間限定。メキシコシティ時間の午前1時までに受信したメッセージが対象です。1月7日まで利用できます。",
+    select: "プランを選択", plans: ["ランディングページ","ウェブサイト一式","サイト更新"], amounts: ["基本料金","割引額","お見積もり（MXN）"],
+    next: "見積もりを計算", working: "有効期間を確認中…", action: "WhatsAppを開く", close: "閉じる",
+    contact: "参照番号を含むメッセージを送信してください。スタジオのWhatsAppへの到着時刻で割引が決まります。送信済みの場合は1月7日まで同じチャットで続けてください。",
+    note: "直接のお支払いは通常価格です。確認が届くまでお支払いをお待ちください。",
+    excludes: "新規の基本契約限定。併用不可。追加項目、保守、特注ソフト、既存の見積もり、第三者費用は対象外です。",
+    fail: "確認できませんでした。しばらくしてから再試行してください。",
+  },
+  zh: {
+    heading: "新年", intro: "报价优惠",
+    until: "请在墨西哥城时间1月8日零点前发送申请。",
+    early: "1月1日首小时限定。消息须在墨西哥城时间凌晨1点前送达，可在1月7日结束前使用。",
+    select: "选择报价项目", plans: ["落地页","完整网站","网站改版"], amounts: ["基础价格","节省金额","报价（MXN）"],
+    next: "计算报价", working: "正在确认有效期…", action: "打开 WhatsApp", close: "关闭",
+    contact: "请发送含参考编号的消息，以工作室 WhatsApp 的接收时间为准。已发送的申请可在1月7日结束前通过原会话继续办理。",
+    note: "直接付款仍按原价计算。请先等待我们的确认。",
+    excludes: "仅限新签约的基础方案，不可叠加。额外功能、维护、定制软件、之前的报价及第三方费用均不适用。",
+    fail: "无法验证优惠，请稍后重试。",
+  },
+};

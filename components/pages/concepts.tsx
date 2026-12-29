@@ -63,7 +63,7 @@ export function conceptText(id: WorkId, locale: Locale) {
 }
 
 const folder = "/img/conceptos/";
-export const conceptCover = (id: WorkId) => folder + id + "-1440-tarjeta.png";
+export const conceptCover = (id: WorkId) => folder + id + "-1440-tarjeta.webp";
 
 export function ConceptDetail({ work, locale }: { work: Work; locale: Locale }) {
   const [menu, setMenu] = useState(false);
@@ -71,6 +71,7 @@ export function ConceptDetail({ work, locale }: { work: Work; locale: Locale }) 
   const [home, food, desktop, phone, original] = texts[locale].view;
   const [tag, desc, action] = conceptText(work.id, locale);
   const image = folder + work.id + (menu ? "-menu" : "") + (mobile ? "-390" : "-1440") + ".png";
+  const preview = image.replace(/\.png$/, ".webp");
   const destination = work.url + (menu ? "menu/" : "");
   const stamp = new Intl.DateTimeFormat(locale, {
     year: "numeric", month: "short", day: "numeric", timeZone: "America/Mexico_City",
@@ -91,7 +92,7 @@ export function ConceptDetail({ work, locale }: { work: Work; locale: Locale }) 
       </div>
       <figure>
         <div className={styles.screen} data-source={work.id}>
-          <Image src={image} fill loader={heroLoader} sizes="(min-width: 800px) 700px, 92vw"
+          <Image src={preview} fill loader={heroLoader} sizes="(min-width: 800px) 700px, 92vw"
             alt={[work.name, menu ? food : home, mobile ? phone : desktop].join(" · ")} />
         </div>
         <figcaption>

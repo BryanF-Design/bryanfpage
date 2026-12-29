@@ -551,7 +551,35 @@
   letter-spacing: -.01em;
   text-wrap: balance;
 }
-.modalMedia { aspect-ratio: 1.53; }
+.modalMedia { min-width: 0; margin: 0; background: transparent; border-radius: 0; overflow: visible; }
+.captureFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 1.53;
+  background: hsl(var(--ink) / .08);
+}
+.modalMedia .captureFrame .art { object-position: center top; object-fit: contain; }
+.modalMedia[data-project-view="mobile"] .captureFrame {
+  width: clamp(9rem, 30dvh, 19rem);
+  max-width: 100%;
+  margin-inline: auto;
+  aspect-ratio: 390 / 845;
+}
+.modalMedia figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 530 .83rem/1.4 var(--font-sans);
+  color: var(--muted-text);
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding-top: .65rem;
+}
+.modalMedia .switches button { padding-inline: .72rem; }
+@media (max-width: 470px) {
+  .modalMedia[data-project-view="mobile"] .captureFrame { width: min(75%, 27dvh); }
+}
 .detailBody p { margin: 0; font-size: clamp(1.125rem, 2.55cqi, 1.375rem); text-wrap: pretty; }
 .actions { margin-top: 1.25rem; gap: .875rem 1.75rem; flex-wrap: wrap; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }

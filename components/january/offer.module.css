@@ -1,0 +1,105 @@
+/* Usar la misma línea editorial del año, respetando la estrella y el espacio del título. */
+:global(.bf-kicker):has(.inline) :global(.bf-studio-location) {
+  position:absolute;inset:auto;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+}
+:global(.bf-kicker):has(.inline) :global(.bf-moment) {
+  border-inline-start:0;padding-inline-start:0;
+}
+:global(.bf-kicker) .inline {
+  display:inline-flex;align-items:center;gap:.48em;min-height:44px;padding:0 .25em;
+  margin-block:-14px;white-space:nowrap;letter-spacing:0;text-transform:none;
+  color:#f6f5ff;font:600 clamp(12px,.97vw,15px)/1.25 var(--font-sans);cursor:pointer;
+}
+.inline b {font-weight:750;color:#bafb36}
+.inline svg {color:#c6acff;transition:transform .18s}
+.inline:hover svg {transform:translate(2px,-2px)}
+.inline:hover {text-decoration:underline;text-underline-offset:4px}
+:global(.bf-kicker) .inline:focus-visible {outline:2px solid #c6acff;outline-offset:-2px}
+@container(max-width:1200px){
+  :global(.bf-kicker):has(.inline) :global(.bf-city) {display:none}
+  :global(.bf-kicker):has(.inline) :global(.bf-moment) {gap:7px}
+}
+@container(max-width:960px){
+  :global(.bf-kicker):has(.inline) :global(.bf-moment[data-phase="countdown"]):has(time) strong {
+    position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
+  }
+  :global(.bf-kicker):has(.inline) :global(.bf-moment[data-phase="countdown"]):has(time) :global(.bf-city) {display:inline-flex}
+}
+@media(max-width:400px){
+  :global(.bf-kicker):has(.inline) {column-gap:8px}
+  :global(.bf-kicker):has(.inline) :global(.bf-moment[data-phase="countdown"]):has(time) :global(.bf-city) {display:none}
+  :global(.bf-kicker) .inline {font-size:12px}
+}
+
+button.notice {
+  width:100%;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 clamp(16px,1.7vw,25px);padding:12px clamp(15px,1.7vw,24px);
+  background:#17171e;color:#fff;border-radius:12px;
+  font:550 clamp(15px,1.25vw,19px)/1.25 var(--font-sans);text-align:start;cursor:pointer;
+}
+.notice > span {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notice b {color:#bafb36;font:700 1.36em/1 var(--font-display);letter-spacing:-.045em}
+.notice .dates {font-size:.86em;font-weight:500;color:#d5c8ff;margin-inline-start:8px}
+.notice > span:last-child {font-size:.9em;flex-wrap:nowrap;flex-shrink:0;color:#f6f6fa}
+.notice svg {color:#bafb36;transition:transform .18s}
+.notice:hover svg {transform:translate(2px,-2px)}
+.notice:hover > span:last-child {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:580px){
+  button.notice {min-height:72px;gap:8px;font-size:14px;padding-inline:14px}
+  .notice > span {gap:4px}
+  .notice .dates {flex-basis:100%;margin-inline-start:0}
+  .notice > span:last-child {flex-shrink:1;max-width:46%}
+}
+.dialog {
+  padding:0;border:1px solid #474450;border-radius:24px;
+  width:min(94vw,520px);max-width:94vw;max-height:min(92dvh,960px);
+  position:fixed;inset:0;margin:auto;color-scheme:dark;background:#121217;color:#fbfaf8;
+  font:500 16px/1.4 var(--font-sans);text-align:start;overscroll-behavior:contain;overflow:auto;
+}
+.dialog::backdrop {background:#06060bdc}
+:global(html):has(.dialog[open]) {overflow:hidden}
+.page {padding:0 clamp(19px,3.2vw,36px) clamp(20px,3.2vw,30px)}
+.dialog p,.dialog h2,.dialog dl,.dialog dd {margin:0}
+.top {position:sticky;top:0;z-index:1;background:#121217;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0 12px;border-bottom:1px solid #424149}
+.top h2 {font:680 clamp(23px,4vw,31px)/1.1 var(--font-display);letter-spacing:-.04em}
+.top em {font:italic 400 1.15em/1 var(--font-serif);color:#c6acff}
+.top button {width:44px;height:44px;display:grid;place-items:center;border:1px solid #84838d;border-radius:50%;background:transparent;color:white;cursor:pointer;flex-shrink:0}
+.top button:hover {background:#302e39}
+.dialog .benefit {display:flex;align-items:center;gap:24px;padding:22px 0 14px;font:600 clamp(19px,3.2vw,26px)/1.06 var(--font-display);letter-spacing:-.035em;text-wrap:balance}
+.benefit b {color:#bafb36;font:750 clamp(62px,12vw,98px)/.94 var(--font-display);letter-spacing:-.067em;white-space:nowrap}
+.benefit b span {font-size:.62em;vertical-align:top;line-height:1.19;letter-spacing:-.05em}
+.dialog .window {color:#e2d6ff;font-size:15px}
+.field {display:block;margin-block:18px 12px;font-size:14px}
+.field select {display:block;width:100%;padding:11px;margin-top:6px;min-height:48px;border:1px solid #858491;border-radius:9px;background:#22222b;color:#fff;font:550 16px/1.35 var(--font-sans);cursor:pointer}
+.dialog .lines {margin:12px 0 16px}
+.lines div {display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.lines div:last-child {border-top:1px solid #51505a;font-size:18px;font-weight:680;margin-top:6px;padding-top:8px}
+.lines dd {text-align:end}
+.lines div:nth-child(2) dd {color:#bafb36}
+.dialog .names {font-size:14px;font-weight:650;margin-top:12px}
+.dialog .reference {font:600 13px/1.45 var(--font-mono);color:#c6acff;overflow-wrap:anywhere;margin:0 0 8px}
+.dialog .how {color:#e6e5eb;font-size:14px}
+.dialog .action {display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;width:100%;padding:12px 21px;border:0;border-radius:40px;background:#bafb36;color:#101216;margin-top:15px;font:670 16px/1.28 var(--font-sans);cursor:pointer;text-decoration:none}
+.dialog button.action {justify-content:center}
+.dialog .action:hover {background:#d2ff79}
+.dialog .action:disabled {opacity:.75;cursor:wait}
+.dialog .noticeText {font-weight:620;font-size:14px;margin:18px 0 9px}
+.dialog .fine {font-size:14px;color:#c6c5ce}
+.dialog :is(button,a,select):focus-visible {outline:3px solid #c6acff;outline-offset:3px;scroll-margin-top:90px}
+@media(max-width:410px){
+  .dialog {border-radius:18px;max-height:94dvh}
+  .field {margin-block:12px 9px}
+  .dialog .noticeText {margin-top:12px}
+  .dialog .lines {margin-block:8px}
+  .page {padding-block-end:16px}
+  .dialog .benefit {font-size:18px;gap:14px;padding-block:17px 10px}
+  .dialog .window,.dialog .fine,.dialog .noticeText {font-size:14px}
+  .top {padding:12px 0 8px}
+  .top h2 {font-size:22px}
+  .lines div:last-child {font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .inline svg,.notice svg {transition:none;transform:none}
+}
+@media(forced-colors:active){button.notice,.dialog .action {border:2px solid ButtonText}}
+@media print{.inline,.notice,.dialog {display:none!important}}
