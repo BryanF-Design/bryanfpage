@@ -15,6 +15,7 @@ import { FcGoogle } from "react-icons/fc";
 
 import { GestureIcon } from "@/components/ui/gesture-icon";
 import { useLanguage } from "@/lib/i18n/context";
+import { useStudioYear } from "./studio-year";
 import { marketingCopy } from "@/lib/i18n/marketing";
 import { SETTINGS_EVENT } from "@/lib/meta-pixel";
 import { CARD } from "@/lib/contact-card";
@@ -70,6 +71,7 @@ function LinkArrow() {
 
 export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
   const { t: localizedT, locale } = useLanguage();
+  const year = useStudioYear();
   const t = spanishOnly ? DICTIONARIES.es : localizedT;
   const reducedMotion = useReducedMotionPreference();
   const nav = [
@@ -316,8 +318,8 @@ export function SiteFooter({ spanishOnly = false }: { spanishOnly?: boolean }) {
         {/* Barra legal. Teléfono: la frase arriba y, debajo, derechos +
             "volver arriba" en una sola fila; desde md, una fila de tres. */}
         <div className="relative mt-5 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 border-t border-white/10 pt-4 text-sm text-white/55 md:mt-6 md:flex md:flex-row md:justify-between md:gap-6 md:pt-5">
-          <span>{t.footer.copyright(new Date().getFullYear())}</span>
-          <span className="col-span-2 row-start-1 md:text-right">
+          <span data-studio-year={year}>{t.footer.copyright(year)}</span>
+          <span className="col-span-2 row-start-1 md:text-right [&>a]:inline-block [&>a]:min-h-7 [&>a]:py-1 [&>button]:min-h-7 [&>button]:py-1">
             {t.footer.acceptPrefix}{" "}
             <Link
               href="/privacidad"

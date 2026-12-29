@@ -1,11 +1,13 @@
 "use client";
 
+import { ContactArrow, EditorialLine } from "./editorial";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, MessageCircle } from "lucide-react";
 
-import { ProjectRing, type RingControl } from "@/components/three/project-ring";
+import { MotionPhone, useDataSaver, type MotionControl } from "./motion-phone";
+import { PHONE_VARIANT } from "./motion-variant";
 import { Configurator, selectOffer } from "@/components/sections/configurator";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { openBethChat } from "@/components/sections/beth-feature";
@@ -16,6 +18,7 @@ import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
 import { StudioBrands } from "./studio-brands";
+import { WinterMoment, WinterOrbit } from "./winter-orbit";
 
 const story = {
   es: ["Proyecto anterior", "Siguiente proyecto", "Servicios y precios", "¿Qué necesitas?", "¿Por dónde empiezo?", "Hablemos de tu proyecto", "Cotizar por WhatsApp", "El estudio", "Ver proyecto"],
@@ -44,12 +47,13 @@ function Showcase() {
   const [dragging, setDragging] = useState(false);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const ring = useRef<RingControl>(null);
-  const reduced = useReducedMotionPreference();
+  const ring = useRef<MotionControl>(null);
+  const saving = useDataSaver();
+  const reduced = useReducedMotionPreference() || saving;
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const current = previews[active];
-  const still = paused || reduced;
+  const still = paused || reduced || PHONE_VARIANT === "c";
   const [reading, setReading] = useState(false);
   const autoplay = visible && !still && !dragging && !reading;
   const words = story[locale];
@@ -83,7 +87,7 @@ function Showcase() {
     if (!autoplay) return;
     const timer = window.setTimeout(() => {
       setActive((active + 1) % previews.length);
-      ring.current?.advance(1);
+      ring.current?.advance(1, false);
     }, PROJECT_MS);
     return () => window.clearTimeout(timer);
   }, [autoplay, active]);
@@ -93,9 +97,7 @@ function Showcase() {
     setActive((i) => (i + delta + previews.length) % previews.length);
   };
   const tilt = (x = 0, y = 0) => {
-    ring.current?.tilt(x / 28, y / 22);
-    stage.current?.style.setProperty("--yaw", x + "deg");
-    stage.current?.style.setProperty("--pitch", y + "deg");
+    ring.current?.tilt(x / 15, y / 13);
   };
   const reset = () => {
     drag.current = null;
@@ -104,6 +106,7 @@ function Showcase() {
   };
   return (
     <div className="bf-show" aria-label={t.nav.proyectos} role="group">
+      <WinterOrbit stageRef={stage} />
       <div
         className={"bf-stage" + (still ? " bf-still" : "")}
         ref={stage}
@@ -129,6 +132,7 @@ function Showcase() {
           if (still) return;
           const d = drag.current;
           if (d && d.id === e.pointerId) {
+            if (e.pointerType === "touch" && Math.abs(e.clientX - d.x) < Math.max(8, Math.abs(e.clientY - d.y))) return;
             const clamp = (n: number) => Math.max(-1, Math.min(n, 1));
             tilt(clamp((e.clientX - d.x) / 130) * 58, clamp((d.y - e.clientY) / 145) * 30);
           } else if (!d && e.pointerType === "mouse") {
@@ -155,36 +159,25 @@ function Showcase() {
           if (!drag.current) reset();
         }}
       >
-        <div className="bf-orbit">
-          <ProjectRing enabled={visible && !still} ref={ring} />
-        </div>
-        <div className="bf-lift">
-          <div className="bf-phone">
-            {Array.from({ length: 15 }, (_, i) => (
-              <i key={i} style={{ transform: "translateZ(" + (i - 15) + "px)" }} />
-            ))}
-            <div className="bf-glass">
-              {/* Se descarga la primera pantalla y, al entrar en vista,
-                  las dos adyacentes. La anterior permanece para el fundido. */}
-              {previews.map((project, i) => (
-                i === active || (visible && (
-                  i === (active + 1) % previews.length ||
-                  i === (active + previews.length - 1) % previews.length
-                )) ? <img
-                  key={project.slug}
-                  src={shot(project.slug)}
-                  data-active={active === i}
-                  fetchPriority={active === i ? "high" : "low"}
-                  alt=""
-                  width="390"
-                  height="845"
-                  draggable={false}
-                /> : null
-              ))}
-              <span />
-            </div>
-          </div>
-        </div>
+        <MotionPhone ref={ring} variant={PHONE_VARIANT} still={still}>
+          {/* Se descarga la primera pantalla y, al entrar en vista,
+              las dos adyacentes. La anterior permanece para el fundido. */}
+          {previews.map((project, i) => (
+            i === active || (visible && !saving && (
+              i === (active + 1) % previews.length ||
+              i === (active + previews.length - 1) % previews.length
+            )) ? <img
+              key={project.slug}
+              src={shot(project.slug)}
+              data-active={active === i}
+              fetchPriority={active === i ? "high" : "low"}
+              alt=""
+              width="390"
+              height="845"
+              draggable={false}
+            /> : null
+          ))}
+        </MotionPhone>
       </div>
       <div className="bf-control">
         <div className="bf-sequence" aria-hidden="true">
@@ -214,7 +207,7 @@ function Showcase() {
         </div>
         <div className="bf-switch">
           <button type="button" onClick={() => change(-1)} aria-label={words[0]}><ArrowLeft size={19} /></button>
-          {!reduced && (
+          {!reduced && PHONE_VARIANT !== "c" && (
             <button
               type="button"
               className="bf-pause"
@@ -260,7 +253,7 @@ function Services() {
       <div className="bf-cost-head" id="servicios">
         <div>
           <p className="bf-over"><span>02</span>{t.nav.servicios} · MXN</p>
-          <h2 id="services-title">{words[3]}</h2>
+          <h2 id="services-title"><EditorialLine text={words[3]} tail={locale === "de" ? 2 : 1} /></h2>
         </div>
         <a href="#configurador" className="bf-step">{studioCopy[locale].quote} <StoryArrow direction="down" progress={.5} /></a>
       </div>
@@ -288,6 +281,8 @@ function Services() {
       </ul>
       <div className="bf-more">
         <Link href="/crear-web#servicios-entrada">{studioCopy[locale].more} <ArrowUpRight size={16} /></Link>
+        <Link href="/diseno-web-mexico">{t.footer.services.disenoWeb} <ArrowUpRight aria-hidden size={16} /></Link>
+        <Link href="/software-a-medida-mexico">{t.footer.services.softwareMedida} <ArrowUpRight aria-hidden size={16} /></Link>
         <Link href="/mantenimiento-web-mexico">{t.footer.services.mantenimientoWeb} <ArrowUpRight size={16} /></Link>
         <Link href="/diseno-ux-ui-mexico">{locale === "es" ? "Diseño UX/UI" : t.footer.services.uxUi} <ArrowUpRight size={16} /></Link>
       </div>
@@ -304,7 +299,7 @@ export function Estudio() {
       <main id="main-content" tabIndex={-1}>
         <section className="bf-hero bf-width" id="home" aria-labelledby="bf-title">
           <div className="bf-copy">
-            <p className="bf-kicker"><i aria-hidden />{copy.overline}</p>
+            <p className="bf-kicker"><i aria-hidden /><span className="bf-studio-location">{copy.overline}</span><WinterMoment locale={locale} /></p>
             <h1 id="bf-title">
               <span>{copy.title}</span>{" "}
               <em>{copy.accent}</em>
@@ -339,10 +334,10 @@ export function Estudio() {
               </Link>
               <button type="button" onClick={() => openBethChat()}>
                 <Image src="/img/beth/v2/cutout/normal.webp" width={1058} height={1100} sizes="(max-width: 760px) 28vw, 16vw" alt="" />
-                <span>{t.v2.beth.cta}</span><MessageCircle aria-hidden />
+                <span><EditorialLine text={t.v2.beth.cta} /></span><MessageCircle aria-hidden />
               </button>
               <Link href="/contacto" className="bf-talk">
-                <h2 id="conversation-title">{words[5]}</h2><StoryArrow />
+                <h2 id="conversation-title"><EditorialLine text={words[5]} tail={locale === "de" ? 1 : 2} /></h2><ContactArrow />
               </Link>
             </div>
           </section>

@@ -24,7 +24,6 @@ function Portrait() {
     <button
       className={styles.portrait}
       type="button"
-      aria-label={`${t.bethSection.hint} · ${label}`}
       title={t.bethSection.hint}
       onClick={() => setWanted((index) => (index + 1) % moods.length)}
     >
@@ -43,7 +42,7 @@ function Portrait() {
           />
         ) : null
       ))}
-      <span className={styles.index} aria-hidden>0{shown + 1} / 0{moods.length}</span>
+      <span className={styles.index}>0{shown + 1} / 0{moods.length}</span>
       <span className={styles.mood}>
         <span>
           <RefreshCw size={17} aria-hidden />

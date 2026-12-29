@@ -1,4 +1,3 @@
-import { StudioIntro } from "@/components/intro/studio-intro";
 import { Estudio } from "@/components/home/estudio";
 import { BethWidget } from "@/components/beth-widget";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
@@ -26,7 +25,6 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(home) }} />
-      <StudioIntro />
       <ScrollProgress />
       <SiteHeader />
       <Estudio />

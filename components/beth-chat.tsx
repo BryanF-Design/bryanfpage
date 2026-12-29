@@ -363,6 +363,15 @@ function guideReply(question: string, t: Dictionary, locale: Locale, destination
 // sessionStorage, not localStorage: the conversation should survive a reload
 // or a navigation within the site (tab close = fresh start), no backend involved.
 const SESSION_KEY = "bryanf_beth_chat_v1";
+const chatNotice: Record<Locale, [string, string, string]> = {
+  es: ["Asesora virtual", "Guía local", "Evita datos personales. Algunas preguntas pueden enviarse a OpenAI."],
+  en: ["Virtual assistant", "Local guide", "Avoid personal details. Some questions may be sent to OpenAI."],
+  pt: ["Assistente virtual", "Guia local", "Evite dados pessoais. Algumas perguntas podem ser enviadas à OpenAI."],
+  fr: ["Assistante virtuelle", "Guide local", "Évitez les données personnelles. Certaines questions peuvent être envoyées à OpenAI."],
+  de: ["Virtuelle Assistenz", "Lokale Hilfe", "Keine persönlichen Daten eingeben. Einige Fragen können an OpenAI gesendet werden."],
+  ja: ["バーチャルアシスタント", "ローカルガイド", "個人情報は入力しないでください。一部の質問はOpenAIに送信される場合があります。"],
+  zh: ["虚拟助理", "本地指南", "请勿输入个人信息。部分问题可能会发送至 OpenAI。"],
+};
 const chatPrivacy = {
   es: ["Privacidad del chat", "Borrar conversación", "¿Borrar esta conversación de la pestaña? Tu cotización guardada se conserva."],
   en: ["Chat privacy", "Clear chat", "Clear this chat from the tab? Your saved quote will be kept."],
@@ -1267,13 +1276,14 @@ export function BethChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
     );
   }
 
+  const [readyLabel, localLabel, privacyHint] = chatNotice[locale];
   const statusText = loading
     ? t.beth.thinking
     : mood === "Offline"
       ? t.beth.offline
       : guideMode || retryText
-        ? t.bethSection.quickLabel
-        : t.beth.online;
+        ? localLabel
+        : readyLabel;
 
   const [privacyLabel, clearLabel, confirmClear] = chatPrivacy[locale];
   const privacyControl = messages.length === 1
@@ -1468,6 +1478,12 @@ export function BethChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
               <RouteNotice key={pendingRoute} label={pendingRoute} copy={t.notFound} cancel={cancelAutoNav} />
             )}
 
+            <p id="beth-privacy-hint" className="shrink-0 px-4 pt-2 text-xs leading-snug text-cream/85">
+              {privacyHint}{" "}
+              {messages.length > 1 && <a href="/privacidad#proteccion" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                {privacyLabel}
+              </a>}
+            </p>
             {/* Caja de texto en píldora + botón redondo lima. */}
             <form
               data-clarity-mask="true"
@@ -1483,6 +1499,8 @@ export function BethChat({ spanishOnly = false }: { spanishOnly?: boolean }) {
               <input
                 ref={inputRef}
                 id="beth-message"
+                aria-describedby="beth-privacy-hint"
+                autoComplete="off"
                 name="message"
                 value={input}
                 maxLength={MAX_QUESTION}

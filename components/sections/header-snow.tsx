@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n/locales";
-import { studioSeason } from "@/lib/season";
+import { useWinter } from "./winter-state";
 import { drawCharacter, drawPine } from "./snow-characters";
 
-function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSeason>) {
+function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
   const bar = canvas.parentElement;
   const ctx = canvas.getContext("2d");
   if (!bar || !ctx) return;
 
   const logo = bar.querySelector(".bf-logo");
   const nav = bar.querySelector(".studio-desktop");
-  let yearX = 0, room = 0;
   const actions = bar.querySelector(".bf-actions");
   const players = Array.from(bar.querySelectorAll<HTMLButtonElement>(".bf-snow-play"), (button, index) =>
     ({ button, index, x: 0, wave: 0, look: 0, throwAt: -10, hitAt: -10 }));
@@ -28,6 +27,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
   let brush = 0, lastMove = 0;
   let pointer: number | null = null;
   let lastScroll = 0, wind = 0, ceiling = 0;
+  let moving = false;
   let frame = 0, lastTime = 0, elapsed = 0;
   let left = 0, right = 0, size = 0;
   let alternate = false, airborne = false;
@@ -38,11 +38,12 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     const tile = document.createElement("canvas");
     tile.width = 256;
     tile.height = height;
-    const paint = tile.getContext("2d")!;
-    const gradient = paint.createLinearGradient(0, height - maxDepth, 0, height);
+    const paint = tile.getContext("2d");
+    const gradient = (paint ?? ctx).createLinearGradient(0, height - maxDepth, 0, height);
     gradient.addColorStop(0, "#ffffff");
     gradient.addColorStop(0.5, "#e6ebf8");
     gradient.addColorStop(1, "#b6bfd4");
+    if (!paint) return gradient;
     paint.fillStyle = gradient;
     paint.fillRect(0, 0, tile.width, height);
     for (let i = 0; i < tile.width * maxDepth; i++) {
@@ -52,26 +53,21 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     return ctx.createPattern(tile, "repeat-x") ?? gradient;
   };
 
-  // El dibujo ocupa sólo los márgenes libres. En teléfono se usa el hueco
-  // entre la marca y las acciones, sin desplazar ningún botón.
+  // En el teléfono, el espacio libre se reserva para la fecha.
   function measureFigures() {
     if (!logo || !actions) return;
     const logoBox = logo.getBoundingClientRect();
     const gap = actions.getBoundingClientRect().left - logoBox.right;
-    room = (width >= 1024 && nav ? nav.getBoundingClientRect().left - logoBox.right : gap) - 4;
-    yearX = logoBox.right + room / 2 + 2;
-    if (width >= 1024) {
-      size = Math.min(height * 0.88, logoBox.left * 0.8);
+    if (width >= 1024 && nav) {
+      size = Math.min(height * 0.82, logoBox.left * 0.8);
       left = logoBox.left - size / 2 - 3;
       right = width - logoBox.left + size / 2 + 3;
     } else {
-      size = Math.min(height * (season.year ? 0.58 : 0.76), gap - 6);
-      left = logoBox.right + gap / 2;
-      right = 0;
+      size = left = right = 0;
     }
     for (const p of players) {
       p.x = p.index ? right : left;
-      p.button.hidden = size < 30 || !p.x;
+      p.button.hidden = size < 44 || !p.x;
       const zone = Math.min(Math.max(44, size), right ? size : gap - 2);
       p.button.style.left = (p.x - zone / 2) + "px";
       p.button.style.width = zone + "px";
@@ -85,7 +81,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
 
   // Barrer todo el trayecto evita huecos entre eventos rápidos del puntero.
   function brushSnow(event: PointerEvent) {
-    if (!width || event.clientY > height || event.clientY < 0) return release();
+    if (!moving || !width || event.clientY > height || event.clientY < 0) return release();
     if (event.target instanceof Element && event.target.closest("dialog")) return;
     const x = event.clientX;
     const from = pointer ?? x;
@@ -142,8 +138,9 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
 
   function launch(event: Event) {
     const player = players.find(p => p.button === event.currentTarget);
-    if (!player || player.button.hidden || elapsed - player.throwAt < 0.5) return;
+    if (!player || player.button.hidden || (moving && elapsed - player.throwAt < 0.5)) return;
     player.throwAt = elapsed;
+    window.dispatchEvent(new Event("bfd:winter-burst"));
     const target = players[1 - player.index];
     const dir = player.index ? -1 : 1;
     shots.push({
@@ -156,7 +153,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
 
   const drawPlayers = (dt: number) => {
     if (size < 30) return;
-    if (right && size >= 56) {
+    if (!newYear && right && size >= 56) {
       ctx.save();
       ctx.translate(Math.max(size * 0.22, left - size * 0.58), height - size * 0.49);
       ctx.scale(size * 0.0048, size * 0.0048);
@@ -185,6 +182,26 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
       ctx.save();
       ctx.translate(p.x, y);
       ctx.scale(dir * size / 100, size / 100);
+      if (newYear) {
+        // El mismo gesto de lanzar conserva su trayectoria con un cristal de dos tonos.
+        ctx.translate(0, 47);
+        ctx.rotate(elapsed * 0.16 + swing * 0.64 + hit * 0.42);
+        const radius = 21 + p.wave * 6 + swing * 4;
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+          ctx.strokeStyle = i % 2 ? "#bafb36" : "#bda5ff";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -radius);
+          ctx.moveTo(-5, -radius * .78);
+          ctx.lineTo(0, -radius * .52);
+          ctx.lineTo(5, -radius * .78);
+          ctx.stroke();
+          ctx.rotate(Math.PI / 3);
+        }
+        ctx.restore();
+        continue;
+      }
       drawCharacter(ctx, right ? !!p.index : alternate, {
         time: elapsed + 1.7 * p.index, look: p.look, wave: p.wave,
         swing, hit, lift, limeHat: alternate,
@@ -246,45 +263,8 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     }
   };
 
-  // El año se acerca al primer plano en el hueco entre los enlaces.
-  const drawYear = () => {
-    if (!season.year || room < 27) return;
-    const mobile = !right;
-    const p = season.progress;
-    const scale = (.78 + .22 * p) * (.72 + .28 * Math.min(1, elapsed / 1.25));
-    const font = Math.min(room / 2.7, mobile ? 18 : 31);
-    const y = (mobile ? height * .22 : height * .45) + 1.2 * Math.sin(elapsed * 1.4);
-    ctx.save();
-    ctx.translate(yearX + Math.max(0, room - font * 2.5) * .19 * (1 - p), y);
-    ctx.scale(scale, scale);
-    ctx.rotate(-.095 * (1 - p));
-    ctx.globalAlpha = .83 + p * .17;
-    ctx.font = "850 " + font + "px BFArchivo, sans-serif";
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#7853dd";
-    ctx.fillText(String(season.year), 0, 1.45);
-    ctx.fillStyle = p === 1 ? "#bafb36" : "#f4f6ff";
-    ctx.fillText(String(season.year), 0, 0);
-    if (room > font * 3.45) {
-      for (const i of [-1,1]) {
-        const x = i * font * 1.46, y = -i * font * .25;
-        const r = font * (.16 + .068 * Math.sin(elapsed * 3 + i));
-        ctx.fillStyle = i > 0 ? "#bafb36" : "#b39aff";
-        ctx.beginPath();
-        ctx.moveTo(x, y - r * 1.35);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.quadraticCurveTo(x, y, x, y + r * 1.35);
-        ctx.quadraticCurveTo(x, y, x - r, y);
-        ctx.quadraticCurveTo(x, y, x, y - r * 1.35);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  };
-
   const draw = (now: number) => {
-    if (now - lastTime < 31) {
+    if (moving && now - lastTime < (width < 760 ? 48 : 32)) {
       frame = requestAnimationFrame(draw);
       return;
     }
@@ -336,7 +316,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
       }
 
       // El contraste baja detrás de las etiquetas de navegación.
-      ctx.globalAlpha = clamp(0.11 + Math.abs(flake.y / height - 0.5) * 2.6);
+      ctx.globalAlpha = clamp(0.07 + Math.abs(flake.y / height - 0.5) * 2.1);
       ctx.fillStyle = size > 1.2 ? "#ffffffeb" : "#e0efffb0";
       ctx.beginPath();
       ctx.arc(flake.x, flake.y, size, 0, 2 * Math.PI);
@@ -350,7 +330,6 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     }
 
     ctx.globalAlpha = 1;
-    drawYear();
     drawPlayers(dt);
     drawShots();
     for (let i = spray.length - 1; i >= 0; i--) {
@@ -384,7 +363,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
       drawBank(ceiling);
       ctx.restore();
     }
-    frame = requestAnimationFrame(draw);
+    if (moving) frame = requestAnimationFrame(draw);
   };
 
   const observer = new ResizeObserver(() => {
@@ -400,7 +379,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     measureFigures();
     shots.length = 0;
     for (const p of players) p.throwAt = p.hitAt = -10;
-    maxDepth = height * (height < 80 ? 0.16 : 0.2);
+    maxDepth = height * (newYear ? 0.065 : height < 80 ? 0.16 : 0.2);
     const scale = Math.min(2, window.devicePixelRatio);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -412,7 +391,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     peaks = depth.map((_, i) => maxDepth * (
       0.65 + 0.12 * Math.sin(i / 4.5) + 0.08 * Math.sin(i / 1.7) + Math.random() * 0.15
     ));
-    const count = Math.ceil(width / 10);
+    const count = Math.min(160, Math.ceil(width / (newYear ? 15 : 10)));
     flakes = Array.from({ length: count }, (_, i) => ({
       lane: i,
       x: ((i + Math.random()) * width) / count,
@@ -427,7 +406,8 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     changeAt = -1;
     airborne = false;
     lastTime = performance.now();
-    frame = requestAnimationFrame(draw);
+    if (moving) frame = requestAnimationFrame(draw);
+    else draw(lastTime);
   });
   observer.observe(canvas);
   for (const p of players) p.button.addEventListener("click", launch);
@@ -440,7 +420,7 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
   window.addEventListener("pointerdown", brushSnow, { passive: true });
   bar.addEventListener("pointerleave", release);
   bar.addEventListener("pointercancel", release);
-  return () => {
+  const stop = () => {
     observer.disconnect();
     for (const p of players) {
       p.button.removeEventListener("click", launch);
@@ -452,6 +432,15 @@ function mountSnow(canvas: HTMLCanvasElement, season: ReturnType<typeof studioSe
     bar.removeEventListener("pointerleave", release);
     bar.removeEventListener("pointercancel", release);
   };
+  return { stop, run(active: boolean) {
+    if (moving === active) return;
+    moving = active;
+    cancelAnimationFrame(frame);
+    if (active && width && height) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(draw);
+    }
+  } };
 }
 
 const playLabels: Record<Locale, [string, string]> = {
@@ -464,39 +453,96 @@ const playLabels: Record<Locale, [string, string]> = {
   zh: ["从左边扔雪球", "从右边扔雪球"],
 };
 
+function StudioCalendar({ locale }: { locale: Locale }) {
+  const { season, visible } = useWinter();
+  const ref = useRef<HTMLTimeElement>(null);
+  const previous = useRef<number | null>(null);
+  const year = season?.year ?? null;
+  useEffect(() => {
+    const stamp = ref.current;
+    const bar = stamp?.parentElement;
+    const logo = bar?.querySelector(".bf-logo");
+    const actions = bar?.querySelector(".bf-actions");
+    const nav = bar?.querySelector(".studio-desktop");
+    if (!stamp || !bar || !logo || !actions || !nav) return;
+    const measure = () => {
+      const from = logo.getBoundingClientRect().right;
+      const links = nav.getBoundingClientRect();
+      const to = links.width ? links.left : actions.getBoundingClientRect().left;
+      const gap = to - from;
+      stamp.hidden = gap < 34;
+      stamp.style.left = (from + gap / 2 - bar.getBoundingClientRect().left) + "px";
+      stamp.style.setProperty("--year-size", Math.min(34, (gap - 7) / 2.16) + "px");
+      stamp.dataset.wide = String(gap >= 142);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    for (const node of [bar, logo, nav, actions]) observer.observe(node);
+    return () => observer.disconnect();
+  }, [locale]);
+  useEffect(() => {
+    // No cargar ni anticipar el siete. Solo entra el carácter que ya corresponde al reloj.
+    const digit = ref.current?.querySelector("b");
+    if (previous.current === 2026 && year === 2027 && visible && digit?.animate) {
+      const swap = digit.animate([
+        { transform: "translateY(.28em) rotate(9deg)", opacity: .3 },
+        { transform: "translateY(-.05em) rotate(-2deg)", opacity: 1, offset: .7 },
+        { transform: "translateY(0) rotate(0)", opacity: 1 },
+      ], { duration: 560, easing: "cubic-bezier(.22,.76,.22,1)" });
+      previous.current = year;
+      return () => swap.cancel();
+    }
+    previous.current = year;
+  }, [year, visible]);
+  if (!season || !year) return null;
+  const date = new Date(season.localDate + "T12:00:00-06:00");
+  const day = date.toLocaleDateString(locale, { day: "2-digit", month: "short", timeZone: "America/Mexico_City" });
+  const label = day + " " + year + " · CDMX · " + season.completedHours + "/" + season.totalHours + " h";
+  const fraction = (100 * season.progress).toFixed(4) + "%";
+  return (
+    <time ref={ref} className="bf-calendar" dateTime={season.localDate} hidden
+      data-hours={season.completedHours} data-year={year} aria-label={label} title={label}
+      style={{ "--year-fill": fraction } as CSSProperties}>
+      <span className="bf-year" aria-hidden="true">
+        <span>202<b>{year % 10}</b></span><i />
+      </span>
+      <span className="bf-calendar-date" aria-hidden="true">{day}<small>CDMX</small></span>
+    </time>
+  );
+}
+
 export function HeaderSnow({ locale }: { locale: Locale }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const engine = useRef<ReturnType<typeof mountSnow>>(undefined);
+  const { season, visible, playing } = useWinter();
+  const showYear = Boolean(season?.year);
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
-    let season = studioSeason();
-    let stop = season.snow ? mountSnow(canvas, season) : undefined;
-    const refresh = () => {
-      const next = studioSeason();
-      if (next.snow === season.snow && next.year === season.year) {
-        season.progress = next.progress;
-        return;
-      }
-      stop?.();
-      canvas.width = canvas.width;
-      season = next;
-      stop = season.snow ? mountSnow(canvas, season) : undefined;
-    };
-    const timer = window.setInterval(refresh, 60_000);
-    document.addEventListener("visibilitychange", refresh);
+    if (!canvas || !visible) return;
+    try { engine.current = mountSnow(canvas, showYear); }
+    catch { return; }
     return () => {
-      stop?.();
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
+      engine.current?.stop();
+      engine.current = undefined;
+      canvas.width = canvas.width;
     };
-  }, []);
+  }, [visible, showYear]);
+  useEffect(() => { engine.current?.run(playing); }, [visible, showYear, playing]);
 
+  if (!season) return null;
   return (
     <>
-      <canvas ref={ref} className="bf-snow" aria-hidden />
-      {playLabels[locale].map((label, i) => (
-        <button key={i} type="button" className="bf-snow-play" hidden aria-label={label} />
-      ))}
+      {showYear && <StudioCalendar locale={locale} />}
+      {visible && <>
+        <canvas ref={ref} className="bf-snow" aria-hidden />
+        {playLabels[locale].map((label, i) => (
+          <button key={i} type="button" className="bf-snow-play" hidden aria-label={label} />
+        ))}
+      </>}
     </>
   );
 }

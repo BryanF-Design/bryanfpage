@@ -1,3 +1,4 @@
+import { PHONE_VARIANT } from "@/components/home/motion-variant";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { MarketingConsent } from "@/components/analytics/marketing-consent";
@@ -230,44 +231,36 @@ const fxBootstrap = `
   })();
 `;
 
-// La primera entrada es breve. La firma del pie reproduce la versión larga.
-// El sitio sigue accesible si JS se bloquea o tarda en hidratar.
-const preloaderBootstrap = `
+// Sólo activa CSS dentro del teléfono. No se oculta contenido ni se captura el foco.
+// La repetición explícita se inicia al montar el motor para que pueda girar la cámara.
+const phoneBootstrap = PHONE_VARIANT === "c" ? "" : `
   (function () {
     try {
       var root = document.documentElement;
       var params = new URLSearchParams(location.search);
-      var replay = params.get("intro") === "1";
       if (location.pathname !== "/" || location.hash || params.has("plan") ||
-          params.get("intro") === "0" || root.classList.contains("a11y-reduce-motion") ||
-          matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (!replay) {
-        if (navigator.connection && navigator.connection.saveData) return;
-        var nav = performance.getEntriesByType("navigation")[0];
-        if (nav && nav.type === "back_forward") return;
-        try { if (sessionStorage.getItem("bfd-intro-seen")) return; } catch (_) {}
-      }
-      var controller = new AbortController();
-      var options = { passive: true, signal: controller.signal };
-      var finish = function () {
-        root.classList.remove("studio-show", "studio-replay");
-        controller.abort();
+          params.get("intro") === "0" || params.get("intro") === "1" ||
+          root.classList.contains("a11y-reduce-motion") ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          (navigator.connection && navigator.connection.saveData)) return;
+      var nav = performance.getEntriesByType("navigation")[0];
+      if (nav && nav.type === "back_forward") return;
+      try { if (sessionStorage.getItem("bfd-intro-seen")) return; } catch (_) {}
+      var ctl = new AbortController();
+      var opts = { capture: true, passive: true, signal: ctl.signal };
+      var stop = function () {
+        root.classList.remove("bf3-start");
+        ctl.abort();
         clearTimeout(timeout);
       };
-      window.addEventListener("studio:finish", finish, options);
-      window.addEventListener("pagehide", finish, options);
-      window.addEventListener("hashchange", finish, options);
-      window.addEventListener("wheel", finish, options);
-      window.addEventListener("touchmove", finish, options);
-      window.addEventListener("keydown", function (e) {
-        if (["Escape", "Enter", " ", "ArrowDown", "PageDown", "Tab"].includes(e.key)) finish();
-      }, options);
-      document.addEventListener("click", function (e) {
-        if (e.target.closest && e.target.closest(".studio-entry")) finish();
-      }, options);
-      var timeout = setTimeout(finish, replay ? 4500 : 2700);
-      if (replay) root.classList.add("studio-replay");
-      root.classList.add("studio-show");
+      ["wheel","keydown","touchmove","pointerdown","pagehide","hashchange","scroll"].forEach(function (event) {
+        window.addEventListener(event, stop, opts);
+      });
+      window.addEventListener("animationend", function (event) {
+        if (event.animationName === "bf3-wipe" || event.animationName === "bf3-shutter") stop();
+      }, opts);
+      var timeout = setTimeout(stop, 1900);
+      root.classList.add("bf3-start");
       try { sessionStorage.setItem("bfd-intro-seen", "1"); } catch (_) {}
     } catch (_) {}
   })();
@@ -288,7 +281,7 @@ export default function RootLayout({
         <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/fonts/instrument-sans-latin.woff2" />
         <script dangerouslySetInnerHTML={{ __html: a11yBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: fxBootstrap }} />
-        <script dangerouslySetInnerHTML={{ __html: preloaderBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: phoneBootstrap }} />
         {/* Google tag (gtag.js) */}
         <GoogleAnalytics />
         <MicrosoftClarity />

@@ -14,6 +14,7 @@ import { cardLoader, heroLoader } from "@/lib/image-loaders";
 import { mobileShot, projects, type Project } from "@/lib/projects";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { cn } from "@/lib/utils";
+import { concepts, conceptText, conceptCover, ConceptDetail } from "./concepts";
 import styles from "./portfolio.module.css";
 
 const copy = {
@@ -47,6 +48,7 @@ interface Item {
   image: string;
   types: Filter[];
   story?: CaseSlug;
+  work?: (typeof concepts)[number];
 }
 
 function filterItems(items: Item[], filter: Filter) {
@@ -98,13 +100,24 @@ export function CasosIndex() {
       story: stories.find(({ slug }) => p.slug === slug)?.slug,
     });
     const available = projects.filter((p) => p.shots !== false || p.cover);
+    const featured = available.filter((p) => p.featured).map(toItem);
+    const recent: Item[] = concepts.map((work) => ({
+      id: work.id,
+      name: work.name,
+      desc: conceptText(work.id, locale)[1],
+      url: work.url,
+      image: conceptCover(work.id),
+      types: ["web"],
+      work,
+    }));
     return [
-      ...available.filter((p) => p.featured).map(toItem),
+      ...recent,
+      ...featured,
       cort,
       ...stories.filter(({ project }) => !project.featured).map(({ project }) => toItem(project)),
       ...available.filter((p) => !p.featured && !stories.some(({ slug }) => p.slug === slug)).map(toItem),
     ];
-  }, [t]);
+  }, [locale, t]);
 
   const clips = useMemo(() => items.filter((p) => SHOWREEL_SLUGS.has(p.id)), [items]);
   const showingVideos = view === "showreel";
@@ -213,6 +226,11 @@ export function CasosIndex() {
             <span>{title}</span><span>{accent}</span>
           </h1>
           <div className={styles.devices} aria-hidden>
+            <svg className={styles.trace} viewBox="0 0 620 340" fill="none" focusable="false">
+              <path d="M45 340C45 288 16 139 173 98S509 50 543 244Q552 312 579 340" stroke="currentColor" strokeWidth="2" />
+              <path d="M64 340C64 291 31 153 179 113S491 66 524 246Q532 317 552 340"
+                stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
+            </svg>
             {["nkmohcafe-com", "element-experiences-com"].map((slug) => (
               <span key={slug}>
                 <Image src={mobileShot(slug)} alt="" width={390} height={845} unoptimized priority />
@@ -298,6 +316,7 @@ export function CasosIndex() {
           <span role="status" aria-atomic="true">
             {first === last ? pad(first) : pad(first) + "–" + pad(last)}
             <span> / {pad(total)}</span>
+            <i className={styles.range} aria-hidden><i style={{ left: ((first - 1) * 100 / total) + "%", width: ((last - first + 1) * 100 / total) + "%" }} /></i>
           </span>
           {total > (showingStories ? 1 : size) && (
             <>
@@ -323,6 +342,7 @@ export function CasosIndex() {
                   type="button"
                   className={cn("case-card", styles.card)}
                   aria-haspopup="dialog"
+                  data-concept={item.work?.id}
                   onClick={() => preview(item)}
                 >
                   <span className={styles.media}>
@@ -338,8 +358,10 @@ export function CasosIndex() {
                     {(item.story || item.id === "cortmart") && <span className={styles.badge}>{c.caseBadge}</span>}
                   </span>
                   <span className={styles.caption}>
+                    <span className={styles.ordinal} aria-hidden data-folio={pad(i + 1)} />
                     <span>
                       <strong>{item.name}</strong>
+                      {item.work && <span className={styles.disclosure}>{conceptText(item.work.id, locale)[0]}</span>}
                       <span className={styles.description}>{item.desc}</span>
                     </span>
                     <span className={styles.arrow}><ArrowUpRight size={19} aria-hidden /></span>
@@ -363,6 +385,7 @@ export function CasosIndex() {
                       <ShowreelVideo slug={item.id} active={visible && !open} />
                     </span>
                     <span className={styles.caption}>
+                      <span className={styles.ordinal} aria-hidden data-folio={pad(i + 1)} />
                       <strong>{item.name}</strong>
                       <span className={styles.arrow}><ArrowUpRight size={19} aria-hidden /></span>
                     </span>
@@ -468,6 +491,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       </div>
       <div className={cn(styles.detail, withVideo && styles.withVideo)} data-video={source === "video-"}>
         <h2 id="caso-modal-title" aria-live="polite">{item.name}</h2>
+        {item.work ? <ConceptDetail key={item.id} work={item.work} locale={locale} /> : <>
         <div className={styles.modalMedia}>
           <Image src={item.image} alt="" fill loader={heroLoader} sizes="(min-width: 980px) 760px, 96vw" className={styles.art} />
         </div>
@@ -506,6 +530,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
             )}
           </div>
         </div>
+        </>}
         {withVideo && (
           <div className={styles.preview}>
             <div><ShowreelVideo slug={item.id} /></div>

@@ -58,8 +58,8 @@ export function Cover({
           {title[0]}{" "}<span>{title[1]}</span>
           {subhead && <> <small>{subhead}</small></>}
         </h1>
-        <div className="ed-figure">{visual}</div>
         <div className="ed-lead">{children}</div>
+        <div className="ed-figure">{visual}</div>
       </div>
     </header>
   );

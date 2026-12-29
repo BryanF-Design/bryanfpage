@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Pause, Play } from "lucide-react";
 
 import { useLanguage } from "@/lib/i18n/context";
-import { isReducedMotionRequested } from "@/lib/motion-preference";
+import { isReducedMotionRequested, subscribeReducedMotionPreference } from "@/lib/motion-preference";
 import { mobileShot, projects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -22,13 +22,16 @@ import { cn } from "@/lib/utils";
 const KEY = "bfd-showreel-paused";
 const listeners = new Set<() => void>();
 let paused: boolean | null = null;
+let release: (() => void) | undefined;
+const connection = () => (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
+const prefersStill = () => isReducedMotionRequested() || Boolean(connection()?.saveData);
 
 function read() {
   if (paused === null) {
     try {
-      paused = window.sessionStorage.getItem(KEY) === "1" || isReducedMotionRequested();
+      paused = window.sessionStorage.getItem(KEY) === "1" || prefersStill();
     } catch {
-      paused = isReducedMotionRequested();
+      paused = prefersStill();
     }
   }
   return paused;
@@ -44,7 +47,28 @@ export function setShowreelPaused(value: boolean) {
 }
 function subscribe(l: () => void) {
   listeners.add(l);
-  return () => listeners.delete(l);
+  if (listeners.size === 1) {
+    // Si cambia la preferencia durante la sesión, se detiene la reproducción.
+    // La persona puede solicitarla manualmente desde el control existente.
+    let limited = prefersStill();
+    if (limited) paused = true;
+    const update = () => {
+      const next = prefersStill();
+      if (next && !limited) {
+        paused = true;
+        listeners.forEach(listener => listener());
+      }
+      limited = next;
+    };
+    const stop = subscribeReducedMotionPreference(update);
+    const net = connection();
+    net?.addEventListener("change", update);
+    release = () => { stop(); net?.removeEventListener("change", update); };
+  }
+  return () => {
+    listeners.delete(l);
+    if (listeners.size === 0) release?.();
+  };
 }
 export function useShowreelPaused() {
   return useSyncExternalStore(subscribe, read, () => true);
@@ -61,16 +85,23 @@ export function ShowreelVideo({ slug, className, active = true }: { slug: string
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (!active || isPaused) {
+    if (!active || isPaused || typeof IntersectionObserver === "undefined") {
       v.pause();
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.35) v.play().catch(() => {});
+    let visible = false;
+    const update = () => {
+      if (visible && !document.hidden) v.play().catch(() => {});
       else v.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.35;
+      update();
     }, { threshold: 0.35 });
+    document.addEventListener("visibilitychange", update);
     observer.observe(v);
     return () => {
+      document.removeEventListener("visibilitychange", update);
       observer.disconnect();
       v.pause();
     };
@@ -79,7 +110,7 @@ export function ShowreelVideo({ slug, className, active = true }: { slug: string
   return (
     <video
       ref={ref}
-      src={showreelSrc(slug)}
+      src={active ? showreelSrc(slug) : undefined}
       poster={active ? mobileShot(slug) : undefined}
       muted
       loop

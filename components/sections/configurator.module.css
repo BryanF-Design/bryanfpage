@@ -218,6 +218,12 @@
   outline-offset: 3px;
   z-index: 1;
 }
+/* El campo comparte fila con el botón de envío. El contorno cabe en el hueco. */
+.configurator input[type="email"]:focus-visible {
+  outline: 3px solid var(--active);
+  outline-offset: 1px;
+  border-radius: .375rem;
+}
 .configurator :is(label, button, input) { scroll-margin-bottom: 5rem; }
 .heading, .money, .stepTitle, .summaryHeading, .lines li, .payOption, .payMark {
   display: flex;

@@ -6,6 +6,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { useLanguage } from "@/lib/i18n/context";
 import { STUDIO_FACTS } from "@/lib/catalog";
+import { useStudioYear } from "./studio-year";
 import styles from "./profile.module.css";
 
 const intro = {
@@ -20,6 +21,7 @@ const intro = {
 
 export function MeetBryan() {
   const { locale, t } = useLanguage();
+  const year = useStudioYear();
   const { about } = t;
   const [lead, story, paragraph] = intro[locale];
   return (
@@ -33,7 +35,7 @@ export function MeetBryan() {
           <h1 id="bryan-title" className="hero-in hero-in-up">
             <span className="sr-only">{lead} </span>Bryan <span className={styles.surname}>López</span>
           </h1>
-          <p className={styles.dateline}>{STUDIO_FACTS.since} — {new Date().getFullYear()}</p>
+          <p className={styles.dateline} data-studio-year={year}>{STUDIO_FACTS.since} — {year}</p>
           <Image src="/img/brand/bryan-hero.webp" priority width={704} height={1184}
             sizes="(max-width: 760px) 49vw, 30vw" alt="Bryan Fernando López" />
         </div>

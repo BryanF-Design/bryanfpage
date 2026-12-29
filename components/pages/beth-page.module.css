@@ -28,17 +28,15 @@
 }
 .cover {
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 68% 62% at 48% 95%, #ae94ff 7%, transparent),
-    linear-gradient(150deg,#321b60 0%,#6933ec 52%,#34137f);
-  color: white;
+  background: var(--violet-light);
+  color: var(--dark);
   container-type: inline-size;
 }
 .cover h1 {
   position: relative;
   width: fit-content;
   margin: 5cqw auto 0;
-  font: italic 400 44cqw/.94 var(--font-serif);
+  font: italic 400 40cqw/.94 var(--font-serif);
   letter-spacing: -.04em;
   pointer-events: none;
 }
@@ -51,20 +49,20 @@
   padding-left: 7%;
   text-transform: uppercase;
   font-style: normal;
-  color: #e7deff;
+  color: var(--dark);
   margin-bottom: 2.5cqw;
 }
 .cover::before {
   content: "";
   position: absolute;
-  width: 131%;
+  width: 79%;
   aspect-ratio: 1;
-  left: -12%;
-  top: 13%;
+  left: 10.5%;
+  top: 49%;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #eee7ff45, inset 0 0 0 3.2cqw #c3b0ff1c, inset 0 0 0 3.4cqw #f1eaff42;
-  transform: scaleY(.47) rotate(30deg);
-  rotate: -28deg;
+  background: var(--acid);
+  box-shadow: 0 0 0 2cqw var(--violet-light),0 0 0 calc(2cqw + 1px) #3d2875,
+    0 0 0 4.6cqw var(--violet-light),0 0 0 calc(4.6cqw + 1px) #3d287588;
 }
 .portrait {
   position: absolute;
@@ -82,14 +80,19 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  width: min(104%, var(--card-height));
-  height: 90%;
-  top: min(36cqw, 34%);
+  width: min(94%, var(--card-height) * .8);
+  height: 83%;
+  top: min(35cqw, 34%);
   object-fit: cover;
   object-position: center top;
   opacity: 0;
 }
 .portrait img[data-active="true"] { opacity: 1; }
+.portrait:focus-visible { outline: 3px solid var(--dark); }
+.portrait:focus-visible .mood > span { background: var(--acid); color: var(--dark); }
+.portrait:focus-visible .mood svg { color: currentColor; }
+.conversation :global(#beth-privacy-hint) a:focus-visible { outline: 2px solid var(--acid); outline-offset: 2px; }
+.conversation :global(#beth-message) { font-size: max(1rem,16px); }
 .mood {
   --curve: 20px;
   position: absolute;
@@ -191,7 +194,10 @@
   .stage, .details { grid-template-columns: minmax(0, 1fr); }
   .stage { padding-block: 12px 18px; }
   .cover { height: var(--cover-height); }
-  .cover h1 { margin: 5% 0 0 5%; font-size: min(24cqw, 11svh); }
+  /* Reservar el espacio del control incluso en tabletas apaisadas. */
+  .cover h1 { width: 44%; margin: min(5%,16px) 0 0 5%; font-size: min(24cqw, var(--cover-height) - 95px); }
+  .cover h1 > span { margin-bottom: 6px; padding-left: min(7%,8px); font-size: clamp(11px,2cqw,14px); }
+  .cover::before { width: 51%; left: 52%; top: 25%; }
   .portrait img {
     top: auto;
     bottom: 0;
@@ -205,10 +211,21 @@
   }
   .index { display: none; }
   .mood { --curve: 15px; padding: 7px 7px 0 0; border-top-right-radius: 18px; }
-  .mood > span { padding: 6px 11px; min-height: 34px; font-size: .75rem; gap: 7px; }
+  .mood > span { padding: 6px 11px; min-height: 38px; font-size: .75rem; gap: 7px; }
   .details summary { min-height: 64px; }
 }
 @media (max-width: 879px) and (max-height: 650px) {
-  .cover h1 { margin-top: 9px; font-size: 52px; }
-  .cover h1 > span { margin-bottom: 4px; }
+  .cover h1 { margin-top: 8px; font-size: 49px; }
+  .cover h1 > span { margin-bottom: 3px; padding-left: 3px; font-size: 11px; }
 }
+
+@media (min-width: 880px) and (max-height: 820px) {
+  .cover h1 { font-size: min(38cqw, 14.5rem); }
+}
+@media (forced-colors: active) {
+  .cover::before { display: none; }
+  .cover, .mood > span { border: 1px solid ButtonText; }
+  .portrait:focus-visible { outline-color: Highlight; }
+}
+:global(.a11y-reduce-motion) .portrait img,
+:global(.a11y-reduce-motion) .mood svg { animation: none; transition: none; }

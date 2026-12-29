@@ -23,6 +23,59 @@
   cursor: pointer;
 }
 .bf-head button.bf-snow-play[hidden] { display: none; }
+.bf-calendar {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #d4c9ff;
+}
+.bf-calendar[hidden], .bf3-start .bf-calendar, .studio-show .bf-calendar { display: none; }
+.bf-year {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  row-gap: 4px;
+  font: 400 var(--year-size,22px)/1 var(--font-poster);
+  letter-spacing: -.018em;
+  min-width: 1.9em;
+}
+.bf-year > span {
+  display: inline-block;
+  background-image: linear-gradient(to top, #bafb36 var(--year-fill), #d4c9ff var(--year-fill));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.bf-year b { display: inline-block; font-weight: inherit; }
+.bf-year i {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, #bafb36 var(--year-fill), #756994 var(--year-fill));
+  mask-image: repeating-linear-gradient(to right, black 0 calc(100% / 6 - 1.5px), transparent calc(100% / 6 - 1.5px) calc(100% / 6));
+}
+.bf-calendar-date { display: none; }
+.bf-calendar[data-wide="true"] .bf-calendar-date {
+  display: grid;
+  row-gap: 4px;
+  text-transform: uppercase;
+  color: #f5f4f8;
+  font: 600 10px/1.2 var(--font-mono);
+  letter-spacing: .035em;
+}
+.bf-calendar-date small { font: inherit; color: #bdb7ce; }
+@media (forced-colors: active) {
+  .bf-year > span { background: none; -webkit-text-fill-color: currentColor; }
+  .bf-year i { display: none; }
+}
+.a11y-contrast .bf-year > span { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
+@media print { .bf-calendar, .bf-snow, .bf-head button.bf-snow-play { display: none; } }
 /* Al ocultarlo, ResizeObserver detiene el dibujo hasta que se vea la barra. */
 :is(.studio-show, .a11y-reduce-motion, .a11y-contrast) .bf-head :is(.bf-snow, button.bf-snow-play) {
   display: none;
@@ -247,6 +300,11 @@ html.menu-open { overflow: hidden; }
   .bf-logo { width: 90px; }
   .bf-lang svg, .studio-contact svg { display: none; }
   .studio-contact { padding-inline: 10px; }
+}
+/* Sin JavaScript la navegación se reparte en varias filas.
+   Al seguir un ancla, el encabezado debe desplazarse con la página. */
+@media (scripting: none) and (max-width: 1023px) {
+  .bf-head { position: relative; }
 }
 @media (scripting: none) {
   .bf-head .bf-menu, .bf-lang, .studio-services { display: none; }

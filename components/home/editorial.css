@@ -1,0 +1,138 @@
+/* Los servicios se leen como una lista de tarifas. La salida al estudio,
+   como tres piezas gráficas. Todo el contenido pertenece a los enlaces existentes. */
+.bf-paper .bf-hand {
+  font: italic 400 1.15em/.95 var(--font-serif);
+  letter-spacing: -.035em;
+  word-spacing: .035em;
+}
+.bf-cost-head h2 .bf-hand { color: var(--violet-ink); }
+.bf-paper .bf-cost-head { align-items: center; }
+.bf-paper .bf-cost-head .bf-step {
+  flex: none;
+  border-radius: 99px;
+  gap: 16px;
+  background: var(--ink-home);
+  color: var(--milk);
+  padding: 7px 8px 7px 21px;
+  align-self: end;
+}
+.bf-cost-head .bf-step > span { color: var(--acid); }
+.bf-paper .bf-cost-head .bf-step:is(:focus-visible,:hover) { background: var(--violet-ink); }
+.bf-paper .bf-cost-head .bf-step:is(:focus-visible,:hover) > span { color: white; }
+.bf-paper .bf-offer strong {
+  display: flex;
+  gap: .3em;
+  align-items: baseline;
+  font: 690 clamp(1.9rem,2.6vw,2.65rem)/1 var(--font-display);
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.bf-paper .bf-offer small { font: 500 14px/1.25 var(--font-sans); }
+.bf-paper .bf-plan:nth-child(2) strong { color: var(--acid); }
+.bf-paper .bf-plan:nth-child(2) small { color: var(--milk); }
+.bf-offer .bf-offer-link { min-height: 42px; }
+.bf-paper .bf-terms { padding-top: 1.4rem; border-top: 1px solid #10111124; }
+.bf-paper .bf-more a { text-decoration-color: #5822ca80; min-height: 44px; }
+.bf-more a:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+.bf-paper .bf-plan:nth-child(2) .bf-offer:focus-visible {
+  outline-color: var(--acid);
+  box-shadow: inset 0 0 0 6px var(--ink-home);
+}
+@media(min-width:1160px) {
+  .bf-offers .bf-plan:nth-child(2) .bf-offer-copy {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 14px 24px;
+    align-items: start;
+    padding-top: 20px;
+  }
+  .bf-plan:nth-child(2) .bf-offer-copy p { margin: 0; grid-column: 1; }
+  .bf-plan:nth-child(2) .bf-offer-copy strong {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    margin: 0;
+    text-align: right;
+    gap: 8px;
+    font-size: clamp(2.65rem,3.7vw,3.75rem);
+  }
+  .bf-plan:nth-child(2) .bf-offer-copy .bf-offer-link {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 14px;
+    border-top: 1px solid #ffffff42;
+    --arrow-size: 39px;
+  }
+}
+.bf-paper .bf-paths button {
+  isolation: isolate;
+  padding-left: 36%;
+  background: var(--violet-light);
+  color: var(--ink-home);
+}
+.bf-paper .bf-paths button::before {
+  content: "";
+  position: absolute;
+  left: -8%;
+  top: -12%;
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: -1;
+  background: #cbbfff;
+  box-shadow: 0 0 0 2px #6434be76,0 0 0 18px #b5a1ff,0 0 0 19px #6434be66;
+}
+.bf-paper .bf-paths button > span { position: relative; text-wrap: balance; font-size: clamp(1.85rem,3.1vw,3rem); }
+.bf-paper .bf-paths button > svg {
+  flex: none;
+  width: clamp(38px,3.4vw,54px);
+  height: auto;
+  padding: 10px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.bf-paper .bf-talk { align-items: center; gap: clamp(8px,1.5vw,24px); }
+.bf-paper .bf-talk h2 { min-width: 0; text-wrap: pretty; }
+.bf-talk .bf-hand { display: block; }
+.bf-route { display: block; width: 23%; flex: none; height: auto; overflow: visible; }
+.bf-paper .bf-paths .bf-meet:focus-visible { outline-color: var(--violet-ink); }
+.bf-paths .bf-meet:focus-visible .bf-print-name { color: var(--acid); }
+@media(max-width:1023px) and (min-width:761px) {
+  .bf-paper .bf-talk h2 { font-size: clamp(36px,4.7vw,48px); }
+  .bf-paper .bf-paths button > span { font-size: 1.65rem; }
+  .bf-paper .bf-paths button { gap: 10px; }
+}
+@media(max-width:760px) {
+  .bf-paper .bf-cost-head { align-items: flex-start; }
+  .bf-paper .bf-cost-head .bf-step { align-self: flex-start; min-height: 45px; padding: 4px 5px 4px 17px; }
+  .bf-paper .bf-offer strong { font-size: 1.9rem; }
+  .bf-paper .bf-terms { gap: 10px; padding-top: 18px; margin-top: 22px; }
+  .bf-paper .bf-paths button > span { font-size: clamp(1.45rem,6.4vw,2.1rem); }
+  .bf-paper .bf-paths button { gap: 8px; padding-inline-end: clamp(14px,4.5vw,28px); padding-left: 35%; }
+  .bf-paper .bf-talk h2 { font-size: clamp(2.15rem,10.1vw,3.8rem); }
+  .bf-paper .bf-route { width: 21%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) .bf-route, html:not(.a11y-reduce-motion) .bf-paths button > svg,
+  html:not(.a11y-reduce-motion) .bf-paths button::before {
+    transition: transform .4s var(--ease-expo), background-color .28s, color .28s;
+  }
+  html:not(.a11y-reduce-motion) .bf-talk:is(:hover,:focus-visible) .bf-route { transform: translate(4%,-5%) rotate(-4deg); }
+  html:not(.a11y-reduce-motion) .bf-paths button:is(:hover,:focus-visible) > svg {
+    background: var(--ink-home);
+    color: var(--acid);
+    transform: rotate(-9deg);
+  }
+  html:not(.a11y-reduce-motion) .bf-paths button:is(:hover,:focus-visible)::before { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bf-paper .bf-paths > *, .bf-paper .bf-paths img, .bf-paper .bf-offer img { transition: none; }
+  .bf-paper .bf-paths > :is(:hover,:active), .bf-paper .bf-paths > :is(:hover,:focus-visible) img { transform: none; }
+}
+@media (forced-colors: active) {
+  .bf-paper .bf-paths button::before { display: none; }
+  .bf-paper .bf-plan,.bf-paper .bf-paths > *, .bf-paper .bf-cost-head .bf-step { border: 1px solid LinkText; }
+  .bf-paper :is(.bf-offer,a,button):focus-visible { outline-color: Highlight; }
+}
