@@ -29,6 +29,10 @@ const labels: Record<Locale, [string, string, string]> = {
   zh: ["优惠", "1月1日–7日", "查看条款"],
 };
 
+const shortAction: Record<Locale, string> = {
+  es: "Oferta", en: "Offer", pt: "Oferta", de: "Aktion", fr: "Offre", ja: "特典", zh: "优惠",
+};
+
 function period(offer: Offer, dates: string): string {
   return offer.active && offer.until < offer.end ? "00:00–00:59 CDMX" : dates;
 }
@@ -138,9 +142,12 @@ export function JanuaryLink({ locale }: { locale: Locale }) {
   const [benefit, dates, action] = labels[locale];
   return (
     <button type="button" className={styles.inline} aria-haspopup="dialog" data-january-link
-      aria-label={period(offer, dates) + " · " + offer.percent + " % " + benefit + " · " + action}
+      aria-label={offer.percent + "% " + benefit + " · " + shortAction[locale] + " · " + action + " · " + period(offer, dates)}
       onClick={() => window.dispatchEvent(new Event(openEvent))}>
-      <b>{offer.percent}%</b> {benefit}<ArrowUpRight aria-hidden size={14} />
+      <b>{offer.percent}%</b>
+      <span className={styles.subject}>{benefit}</span>
+      <span className={styles.compact}>{shortAction[locale]}</span>
+      <ArrowUpRight aria-hidden size={14} />
     </button>
   );
 }
@@ -157,11 +164,15 @@ export function JanuaryQuote({ locale, plan }: { locale: Locale; plan: string })
   const [benefit, dates, action] = labels[locale];
   return (
     <>
-      <button type="button" className={styles.notice} aria-haspopup="dialog" data-january-quote
+      {["landing", "full", "update"].includes(plan) && <button type="button" className={styles.notice} aria-haspopup="dialog" data-january-quote
+        title={offer.percent + "% " + benefit + " · " + action}
         onClick={() => { if (stillValid(offer)) open(offer); }}>
-        <span><b>{offer.percent}%</b> {benefit} <span className={styles.dates}>{period(offer, dates)}</span></span>
-        <span>{action}<ArrowUpRight size={17} aria-hidden /></span>
-      </button>
+        <b>{offer.percent}%</b>
+        <span className={styles.short}>{shortAction[locale]}</span>
+        <span className={styles.long}>{action}</span>
+        <span className={styles.info}>{period(offer, dates)}</span>
+        <ArrowUpRight size={16} aria-hidden />
+      </button>}
       {dialog === offer && <Detail locale={locale} original={plan} offer={offer} prepare={prepare}
         valid={stillValid} close={() => open(null)} />}
     </>

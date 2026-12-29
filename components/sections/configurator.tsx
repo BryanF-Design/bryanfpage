@@ -707,6 +707,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
           </h2>
         </div>
         <div className={styles.money}>
+          <JanuaryQuote locale={locale} plan={planId} />
           <span>{t.configurator.currencyLabel}</span>
           <div role="group" aria-label={t.configurator.currencyLabel} className={cn(styles.segmented, styles.currency)}>
             {(["MXN", "USD"] as Currency[]).map((c) => (
@@ -719,7 +720,6 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       </div>
       {currency === "USD" && <p className={styles.rate}>{t.configurator.currencyNote(String(USD_MXN_RATE))}</p>}
 
-      <JanuaryQuote locale={locale} plan={planId} />
       <div className={styles.layout}>
         <div className={styles.steps}>
           <fieldset>
