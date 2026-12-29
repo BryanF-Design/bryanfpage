@@ -3,7 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n/locales";
 import { winterFrameBudget, winterScale } from "@/lib/winter-motion";
-import { useWinter, winterOpacity } from "./winter-state";
+import { useWinter } from "./winter-state";
 import { drawCharacter, drawPine } from "./snow-characters";
 
 function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
@@ -30,6 +30,8 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
   let lastScroll = 0, wind = 0, ceiling = 0;
   let moving = false, inView = true;
   const budget = winterFrameBudget();
+  const lowPower = navigator.hardwareConcurrency <= 4 ||
+    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
   let fade = 0, detail = 1;
   let frame = 0, lastTime = 0, elapsed = 0;
   let left = 0, right = 0, size = 0;
@@ -269,11 +271,11 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
 
   const draw = (now: number) => {
     frame = 0;
-    if (!inView || !width || !height) return;
-    const stepBudget = budget(moving ? now - lastTime : 0);
+    if (!moving || !inView || !width || !height) return;
+    const stepBudget = budget(now - lastTime);
     const dt = stepBudget.dt;
     detail = stepBudget.detail;
-    fade = moving ? winterOpacity(now) : 0;
+    fade = clamp((elapsed + dt) / .16);
     lastTime = now;
     elapsed += dt;
     if (now - lastMove > 350) release();
@@ -390,7 +392,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     shots.length = 0;
     for (const p of players) p.throwAt = p.hitAt = -10;
     maxDepth = height * (newYear ? 0.065 : height < 80 ? 0.16 : 0.2);
-    const scale = winterScale(width, height, window.devicePixelRatio, 240_000);
+    const scale = winterScale(width, height, lowPower ? 1 : window.devicePixelRatio, lowPower ? 145_000 : 240_000);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -404,7 +406,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     peaks = depth.map((_, i) => maxDepth * (
       0.65 + 0.12 * Math.sin(i / 4.5) + 0.08 * Math.sin(i / 1.7) + Math.random() * 0.15
     ));
-    const count = Math.min(116, Math.ceil(width / (newYear ? 15 : 10)));
+    const count = Math.min(lowPower ? 72 : 116, Math.ceil(width / (newYear ? 15 : 10) * (lowPower ? .72 : 1)));
     flakes = Array.from({ length: count }, (_, i) => {
       // Conservar la trayectoria al girar la pantalla. El reloj de la secuencia no se reinicia.
       const old = oldWidth && oldHeight ? oldFlakes?.[i] : undefined;
@@ -422,7 +424,6 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     airborne = false;
     lastTime = performance.now();
     if (moving && inView) frame = requestAnimationFrame(draw);
-    else if (inView) draw(lastTime);
   });
   const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
     if (inView === entry.isIntersecting) return;
@@ -432,7 +433,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     release();
     lastScroll = window.scrollY;
     lastTime = performance.now();
-    if (inView && width && height) draw(lastTime);
+    if (moving && inView && width && height) frame = requestAnimationFrame(draw);
   });
   visibility?.observe(canvas);
   observer.observe(canvas);
@@ -467,13 +468,9 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     lastScroll = window.scrollY;
     lastTime = performance.now();
     if (!active) {
-      // Dejar solo el relieve y las figuras. Ningún copo queda suspendido al parar.
+      // En segundo plano no hay repintados ni avance de la simulación. Al volver,
+      // conservar posiciones y reiniciar solo el origen del delta evita saltos.
       release();
-      shots.length = spray.length = 0;
-      wind = ceiling = reaction = 0;
-      airborne = false;
-      elapsed = Math.max(.8, elapsed);
-      if (inView && width && height) draw(lastTime);
     } else if (inView && width && height) frame = requestAnimationFrame(draw);
   } };
 }
@@ -553,11 +550,11 @@ function StudioCalendar({ locale }: { locale: Locale }) {
 export function HeaderSnow({ locale }: { locale: Locale }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const engine = useRef<ReturnType<typeof mountSnow>>(undefined);
-  const { season, visible, playing } = useWinter();
+  const { season, visible, headerMounted } = useWinter();
   const showYear = Boolean(season?.year);
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !visible) return;
+    if (!canvas || !headerMounted) return;
     try { engine.current = mountSnow(canvas, showYear); }
     catch { return; }
     return () => {
@@ -565,17 +562,17 @@ export function HeaderSnow({ locale }: { locale: Locale }) {
       engine.current = undefined;
       canvas.width = canvas.width;
     };
-  }, [visible, showYear]);
-  useEffect(() => { engine.current?.run(playing); }, [visible, showYear, playing]);
+  }, [headerMounted, showYear]);
+  useEffect(() => { engine.current?.run(visible); }, [headerMounted, showYear, visible]);
 
   if (!season) return null;
   return (
     <>
       {showYear && <StudioCalendar locale={locale} />}
-      {visible && <>
-        <canvas ref={ref} className="bf-snow" aria-hidden />
+      {headerMounted && <>
+        <canvas ref={ref} className="bf-snow" data-resting={!visible || undefined} aria-hidden />
         {playLabels[locale].map((label, i) => (
-          <button key={i} type="button" className="bf-snow-play" hidden aria-label={label} />
+          <button key={i} type="button" className="bf-snow-play" hidden disabled={!visible} aria-label={label} />
         ))}
       </>}
     </>

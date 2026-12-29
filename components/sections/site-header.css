@@ -13,7 +13,10 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transition: opacity 150ms ease-out;
 }
+.bf-snow[data-resting] { opacity: 0; }
+.bf-head button.bf-snow-play:disabled { display: none; }
 .bf-head button.bf-snow-play {
   position: absolute;
   bottom: 1px;
@@ -77,10 +80,10 @@
 .a11y-contrast .bf-year > span { background: none; -webkit-text-fill-color: currentColor; color: #fff; }
 @media print { .bf-calendar, .bf-snow, .bf-head button.bf-snow-play { display: none; } }
 /* Al ocultarlo, ResizeObserver detiene el dibujo hasta que se vea la barra. */
-:is(.studio-show, .a11y-reduce-motion, .a11y-contrast) .bf-head :is(.bf-snow, button.bf-snow-play) {
+:is(.studio-show, .a11y-contrast) .bf-head :is(.bf-snow, button.bf-snow-play) {
   display: none;
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+@media (forced-colors: active) {
   .bf-head :is(.bf-snow, button.bf-snow-play) { display: none; }
 }
 .studio-header-inner, .studio-drawer {

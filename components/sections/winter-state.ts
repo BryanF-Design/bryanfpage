@@ -9,10 +9,11 @@ type State = {
   season: Winter | null;
   allowed: boolean;
   visible: boolean;
+  headerMounted: boolean;
   playing: boolean;
   sparkle: boolean;
 };
-const empty: State = { season: null, allowed: false, visible: false, playing: false, sparkle: false };
+const empty: State = { season: null, allowed: false, visible: false, headerMounted: false, playing: false, sparkle: false };
 const listeners = new Set<() => void>();
 let state = empty;
 let shutdown: (() => void) | undefined;
@@ -42,7 +43,7 @@ function start() {
   let firstFrame = 0;
   let timer = 0;
   let seen: Winter["phase"] | undefined;
-  let stopAt = 0;
+  let stopAt = 0, fadeUntil = 0;
   let sparkle = false;
   // Dejar que terminen la hidratación y el trabajo inicial de la placa 3D.
   // Esperar una cadencia estable solo en el primer arranque, con tope en equipos lentos.
@@ -80,7 +81,14 @@ function start() {
       pending = requestAnimationFrame(settle);
     }
     const visible = available && ready;
-    // Una secuencia corta al entrar o al cambiar de fase. El reloj y el scroll nunca la reinician.
+    // La cabecera se mueve mientras sea visible. En otra pestaña se conserva el mismo
+    // lienzo en reposo. Al desactivar el movimiento, solo se desvanece el último dibujo.
+    if (allowed || !season || entering || forced.matches) fadeUntil = 0;
+    else if (state.visible) fadeUntil = tick + 180;
+    const suspended = document.hidden && allowed && state.headerMounted && !entering;
+    const headerMounted = visible || suspended || fadeUntil > tick;
+
+    // Solo el destello alrededor del teléfono termina automáticamente. El scroll no lo reinicia.
     if (!visible) {
       // Si la apertura interrumpe el arranque, la primera ráfaga queda pendiente.
       // Cerrar el menú, volver de otra pestaña o hacer scroll no genera otra ráfaga.
@@ -96,13 +104,14 @@ function start() {
     }
     endsAt = stopAt;
     const playing = visible && stopAt > tick;
-    state = { season, allowed, visible, playing, sparkle: playing && sparkle };
+    state = { season, allowed, visible, headerMounted, playing, sparkle: playing && sparkle };
     listeners.forEach(listener => listener());
     const wait = nextWinterTick(now, allowed);
     if (wait === null) return detach();
     if (!document.hidden) {
       const remaining = Math.max(1, Math.ceil(stopAt - tick));
-      timer = window.setTimeout(refresh, playing ? Math.min(wait, remaining) : wait);
+      const next = playing ? Math.min(wait, remaining) : wait;
+      timer = window.setTimeout(refresh, fadeUntil > tick ? Math.min(next, Math.ceil(fadeUntil - tick)) : next);
     }
   };
   const stopMotion = subscribeReducedMotionPreference(() => refresh());
