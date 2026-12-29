@@ -1,3 +1,6 @@
+import { winterFrameBudget, winterScale } from "@/lib/winter-motion";
+import { winterOpacity } from "@/components/sections/winter-state";
+
 // Un lienzo detrás del teléfono. Las partículas se mueven en tres planos,
 // con deriva lateral y arrastre. No hay texturas, WebGL ni eventos de bloqueo.
 type Spark = {
@@ -15,6 +18,8 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
   let width = 0, height = 0, span = 0, count = 0, compact = false;
   let timestamp = 0, t = 0, frame = 0;
   let steer = 0, breeze = 0, lastBurst = -3;
+  let mouseX: number | null = null;
+  const budget = winterFrameBudget();
   const sparks: Spark[] = [];
   const grains = Array.from({ length: 74 }, (_, i) => ({
     x: Math.random(), y: Math.random(), phase: Math.random() * TAU,
@@ -49,12 +54,18 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
 
   const draw = (now: number) => {
     frame = requestAnimationFrame(draw);
-    if (now - timestamp < (compact ? 48 : 32)) return;
-    const dt = Math.min((now - timestamp) * .001, .07);
+    const { dt, detail } = budget(now - timestamp);
+    const fade = winterOpacity(now);
+    if (mouseX !== null) {
+      const box = stage.getBoundingClientRect();
+      if (box.width) steer = Math.max(-1, Math.min(1, (mouseX - box.left) * 2 / box.width - 1));
+      mouseX = null;
+    }
     timestamp = now;
     t += dt;
     breeze += (steer - breeze) * (1 - Math.exp(-dt * 3.2));
     ctx.clearRect(0, 0, width, height);
+    if (fade <= 0) return;
     // Sedimento luminoso en los bordes. La zona de lectura del proyecto queda libre.
     for (let i = 0; i < count; i++) {
       const p = grains[i];
@@ -63,7 +74,9 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
       p.x = (p.x + dt * k * (.014 * Math.cos(t + p.phase) + .068 * breeze) + 1) % 1;
       const edge = Math.min(1, Math.min(p.y, 1 - p.y, p.x, 1 - p.x) * 12);
       const middle = Math.min(1, Math.max(0, (Math.abs(p.x - .5) - .1) * 6));
-      ctx.globalAlpha = edge * middle * (.42 + .26 * Math.sin(t * 1.25 + p.phase)) * k;
+      const weight = p.layer === 0 ? Math.max(0, 2 * detail - 1) : 1;
+      if (weight < .025 || !middle) continue;
+      ctx.globalAlpha = fade * weight * edge * middle * (.42 + .26 * Math.sin(t * 1.25 + p.phase)) * k;
       ctx.fillStyle = p.tint;
       if (p.star) glint(p.x * width, p.y * height, k * 6);
       else {
@@ -80,16 +93,20 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
       const a = t * .31 + side;
       const rx = width * .47, ry = height * .34;
       const tint = side ? "#bc9aff" : "#caff5f";
-      ctx.strokeStyle = tint;
-      ctx.fillStyle = tint;
+      // Una curva con degradado por estela sustituye dieciocho trazos separados.
+      const start = a - 1.044;
+      const ramp = ctx.createLinearGradient(rx * Math.cos(start), ry * Math.sin(start), rx * Math.cos(a), ry * Math.sin(a));
+      ramp.addColorStop(0, tint + "00");
+      ramp.addColorStop(.5, tint + "42");
+      ramp.addColorStop(1, tint);
       ctx.lineWidth = compact ? .7 : 1;
-      for (let i = 0; i < 18; i++) {
-        ctx.globalAlpha = .54 * (1 - i / 18) ** 2;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, a - (i + 1) * .058, a - i * .058);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = .9;
+      ctx.strokeStyle = ramp;
+      ctx.globalAlpha = .54 * fade;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, start, a);
+      ctx.stroke();
+      ctx.fillStyle = tint;
+      ctx.globalAlpha = .9 * fade;
       glint(rx * Math.cos(a), ry * Math.sin(a), (compact ? 6 : 9) + Math.sin(t * 2));
     }
     ctx.restore();
@@ -106,7 +123,7 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
       p.y += p.vy * dt;
       p.vx *= attenuation;
       p.vy = p.vy * attenuation + span * .19 * dt;
-      ctx.globalAlpha = Math.max(0, 1 - (p.age / p.life) ** 2);
+      ctx.globalAlpha = fade * Math.max(0, 1 - (p.age / p.life) ** 2);
       ctx.strokeStyle = p.tint;
       ctx.lineWidth = p.size;
       ctx.lineCap = "round";
@@ -118,8 +135,8 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
     ctx.globalAlpha = 1;
   };
 
-  const resize = new ResizeObserver(() => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+  const resize = new ResizeObserver(([entry]) => {
+    const w = Math.round(entry.contentRect.width), h = Math.round(entry.contentRect.height);
     if (width === w && height === h) return;
     cancelAnimationFrame(frame);
     width = w;
@@ -129,7 +146,7 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
     if (!span) return;
     compact = width < 550;
     count = compact ? 36 : grains.length;
-    const ratio = Math.min(compact ? 1.25 : 1.5, devicePixelRatio || 1);
+    const ratio = Math.min(compact ? 1.25 : 1.5, winterScale(w, h, devicePixelRatio, 480_000));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -139,10 +156,9 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
   });
   const move = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
-    const box = stage.getBoundingClientRect();
-    steer = Math.max(-1, Math.min(1, (event.clientX - box.left) * 2 / box.width - 1));
+    mouseX = event.clientX;
   };
-  const leave = () => { steer = 0; };
+  const leave = () => { steer = 0; mouseX = null; };
   const key = (event: KeyboardEvent) => {
     if (["Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) burst();
   };

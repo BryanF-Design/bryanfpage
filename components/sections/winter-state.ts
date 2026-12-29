@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { isReducedMotionRequested, subscribeReducedMotionPreference } from "@/lib/motion-preference";
+import { winterFade } from "@/lib/winter-motion";
 import { nextWinterTick, winterAt, WINTER_END, WINTER_ENABLED, SNOW_MILLISECONDS, type Winter } from "@/lib/winter-edition";
 
 type State = {
@@ -16,6 +17,12 @@ const listeners = new Set<() => void>();
 let state = empty;
 let shutdown: (() => void) | undefined;
 let opening = false;
+let beginsAt = 0, endsAt = 0;
+
+// Tiempo de rAF y performance.now comparten origen. El reloj civil no marca la animación.
+export function winterOpacity(timestamp: number) {
+  return Math.min(1, Math.max(0, (timestamp - beginsAt) / 160)) * winterFade(endsAt - timestamp);
+}
 
 function canPaint() {
   if (typeof ResizeObserver === "undefined") return false;
@@ -37,6 +44,20 @@ function start() {
   let seen: Winter["phase"] | undefined;
   let stopAt = 0;
   let sparkle = false;
+  // Dejar que terminen la hidratación y el trabajo inicial de la placa 3D.
+  // Esperar una cadencia estable solo en el primer arranque, con tope en equipos lentos.
+  let ready = false, pending = 0, started = 0, stable = 0, previous = 0;
+  function settle(timestamp: number) {
+    if (!previous || timestamp - previous > 38) stable = timestamp;
+    previous = timestamp;
+    if (timestamp - stable < 280 && timestamp - started < 1000) {
+      pending = requestAnimationFrame(settle);
+      return;
+    }
+    pending = 0;
+    ready = true;
+    refresh();
+  }
   const refresh = (event?: Event) => {
     window.clearTimeout(timer);
     const now = Date.now();
@@ -46,9 +67,19 @@ function start() {
       !connection?.saveData && !root.contains("a11y-contrast"));
     const entering = waitingForReplay || opening || root.contains("studio-show") ||
       root.contains("bf3-start") || Boolean(document.querySelector(".bf-stage .bf3[data-open]"));
-    const visible = allowed && !entering && !document.hidden && !root.contains("menu-open");
+    const available = allowed && !entering && !document.hidden && !root.contains("menu-open");
     const tick = performance.now();
     const request = event?.type === "bfd:winter-burst";
+    if (available && request) ready = true;
+    if (!available || ready) {
+      cancelAnimationFrame(pending);
+      pending = 0;
+    } else if (!pending) {
+      started = tick;
+      previous = 0;
+      pending = requestAnimationFrame(settle);
+    }
+    const visible = available && ready;
     // Una secuencia corta al entrar o al cambiar de fase. El reloj y el scroll nunca la reinician.
     if (!visible) {
       // Si la apertura interrumpe el arranque, la primera ráfaga queda pendiente.
@@ -57,9 +88,13 @@ function start() {
       stopAt = 0;
     } else if (request || seen !== season?.phase) {
       seen = season?.phase;
-      if (tick >= stopAt || !request) sparkle = request;
+      if (tick >= stopAt || !request) {
+        beginsAt = tick;
+        sparkle = request;
+      }
       stopAt = tick + SNOW_MILLISECONDS;
     }
+    endsAt = stopAt;
     const playing = visible && stopAt > tick;
     state = { season, allowed, visible, playing, sparkle: playing && sparkle };
     listeners.forEach(listener => listener());
@@ -73,6 +108,7 @@ function start() {
   const stopMotion = subscribeReducedMotionPreference(() => refresh());
   const detach = () => {
     cancelAnimationFrame(firstFrame);
+    cancelAnimationFrame(pending);
     window.clearTimeout(timer);
     stopMotion();
     forced.removeEventListener("change", refresh);
@@ -105,6 +141,7 @@ function subscribe(notify: () => void) {
       shutdown?.();
       state = empty;
       opening = false;
+      beginsAt = endsAt = 0;
     }
   };
 }

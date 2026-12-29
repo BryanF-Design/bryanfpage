@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n/locales";
-import { useWinter } from "./winter-state";
+import { winterFrameBudget, winterScale } from "@/lib/winter-motion";
+import { useWinter, winterOpacity } from "./winter-state";
 import { drawCharacter, drawPine } from "./snow-characters";
 
 function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
@@ -27,7 +28,9 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
   let brush = 0, lastMove = 0;
   let pointer: number | null = null;
   let lastScroll = 0, wind = 0, ceiling = 0;
-  let moving = false;
+  let moving = false, inView = true;
+  const budget = winterFrameBudget();
+  let fade = 0, detail = 1;
   let frame = 0, lastTime = 0, elapsed = 0;
   let left = 0, right = 0, size = 0;
   let alternate = false, airborne = false;
@@ -81,17 +84,18 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
 
   // Barrer todo el trayecto evita huecos entre eventos rápidos del puntero.
   function brushSnow(event: PointerEvent) {
-    if (!moving || !width || event.clientY > height || event.clientY < 0) return release();
+    if (!moving || !inView || !width || event.clientY > height || event.clientY < 0) return release();
     if (event.target instanceof Element && event.target.closest("dialog")) return;
     const x = event.clientX;
     const from = pointer ?? x;
     const start = Math.min(from, x);
     const end = Math.max(from, x);
-    for (let i = 0; i < depth.length; i++) {
+    const limit = Math.min(depth.length, Math.ceil((end + brush) / step) + 1);
+    for (let i = Math.max(0, Math.floor((start - brush) / step)); i < limit; i++) {
       const distance = Math.max(start - i * step, i * step - end, 0);
       const next = (distance / brush) ** 2;
       if (next >= depth[i]) continue;
-      if (depth[i] - next > Math.random() * 0.3 && spray.length < 120) {
+      if (depth[i] - next > Math.random() * 0.3 && spray.length < 76 * detail) {
         const direction = Math.sign(x - from) || Math.sign(i * step - x);
         spray.push({
           x: i * step, y: height - peaks[i] * depth[i],
@@ -246,7 +250,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
         const x = shot.from + (shot.to - shot.from) * u;
         const y = y0 + (y1 - y0) * u - 4 * (Math.min(y0, y1) - 10) * u * (1 - u);
         const r = right ? 7 : 5.5;
-        ctx.globalAlpha = tail ? 0.39 * (1 - tail / 9) : 1;
+        ctx.globalAlpha = fade * (tail ? 0.39 * (1 - tail / 9) : 1);
         if (!tail) {
           const ice = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, r);
           ice.addColorStop(0, "#fff");
@@ -264,20 +268,21 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
   };
 
   const draw = (now: number) => {
-    if (moving && now - lastTime < (width < 760 ? 48 : 32)) {
-      frame = requestAnimationFrame(draw);
-      return;
-    }
-    const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+    frame = 0;
+    if (!inView || !width || !height) return;
+    const stepBudget = budget(moving ? now - lastTime : 0);
+    const dt = stepBudget.dt;
+    detail = stepBudget.detail;
+    fade = moving ? winterOpacity(now) : 0;
     lastTime = now;
     elapsed += dt;
     if (now - lastMove > 350) release();
     reaction += ((pointer === null ? 0 : 1) - reaction) * (1 - Math.exp(-12 * dt));
 
     const scroll = window.scrollY;
-    wind = clamp(wind * Math.exp(-3 * dt) + Math.max(0, scroll - lastScroll) / 135);
+    wind = clamp(wind * Math.exp(-3 * dt) + Math.max(0, scroll - lastScroll) / 135) * fade;
     lastScroll = scroll;
-    ceiling += (clamp(wind * 3) - ceiling) * (1 - Math.exp(-12 * dt));
+    ceiling = (ceiling + (clamp(wind * 3) - ceiling) * (1 - Math.exp(-12 * dt))) * fade;
     if (ceiling > 0.7 && !airborne) {
       airborne = true;
       for (let x = 42; x < width; x += 130 + Math.random() * 100) {
@@ -293,9 +298,9 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     }
 
     ctx.clearRect(0, 0, width, height);
-    for (const flake of flakes) {
+    if (fade > 0) for (const flake of flakes) {
       const { size, phase, speed } = flake;
-      const turn = phase + now * 0.001;
+      const turn = phase + elapsed;
       flake.x += Math.sin(turn * 1.7) * 9 * dt;
       flake.y += (speed - wind * (140 + 3 * speed)) * dt;
       if (pointer !== null) {
@@ -316,12 +321,14 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
       }
 
       // El contraste baja detrás de las etiquetas de navegación.
-      ctx.globalAlpha = clamp(0.07 + Math.abs(flake.y / height - 0.5) * 2.1);
+      const weight = flake.lane % 3 === 2 ? Math.max(0, 2 * detail - 1) : 1;
+      if (weight < .025) continue;
+      ctx.globalAlpha = fade * weight * clamp(0.07 + Math.abs(flake.y / height - 0.5) * 2.1);
       ctx.fillStyle = size > 1.2 ? "#ffffffeb" : "#e0efffb0";
       ctx.beginPath();
       ctx.arc(flake.x, flake.y, size, 0, 2 * Math.PI);
       ctx.fill();
-      if (size > 1.8) {
+      if (size > 1.8 && detail > .55) {
         ctx.fillStyle = "#ffffff3a";
         ctx.beginPath();
         ctx.arc(flake.x, flake.y, size * 1.8, 0, 2 * Math.PI);
@@ -331,7 +338,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
 
     ctx.globalAlpha = 1;
     drawPlayers(dt);
-    drawShots();
+    if (fade > 0) drawShots();
     for (let i = spray.length - 1; i >= 0; i--) {
       const ball = spray[i];
       ball.x += ball.vx * dt;
@@ -341,8 +348,8 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
         spray.splice(i, 1);
         continue;
       }
-      ctx.globalAlpha = clamp(0.15 + Math.abs(ball.y / height - 0.5) * 2.6);
-      if (ball.size >= 3) {
+      ctx.globalAlpha = fade * clamp(0.15 + Math.abs(ball.y / height - 0.5) * 2.6);
+      if (ball.size >= 3 && detail > .65) {
         const light = ctx.createRadialGradient(ball.x - 1, ball.y - 2, 0, ball.x, ball.y, ball.size);
         light.addColorStop(0, "#fff");
         light.addColorStop(1, "#bdc6dc");
@@ -363,13 +370,16 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
       drawBank(ceiling);
       ctx.restore();
     }
-    if (moving) frame = requestAnimationFrame(draw);
+    if (moving && inView) frame = requestAnimationFrame(draw);
   };
 
-  const observer = new ResizeObserver(() => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+  const observer = new ResizeObserver(entries => {
+    const box = entries.find(entry => entry.target === canvas)?.contentRect;
+    const w = box ? Math.round(box.width) : width, h = box ? Math.round(box.height) : height;
     if (width === w && height === h) return measureFigures();
     cancelAnimationFrame(frame);
+    frame = 0;
+    const oldWidth = width, oldHeight = height, oldDepth = depth, oldFlakes = flakes;
     width = w;
     height = h;
     if (!width || !height) {
@@ -380,35 +390,51 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     shots.length = 0;
     for (const p of players) p.throwAt = p.hitAt = -10;
     maxDepth = height * (newYear ? 0.065 : height < 80 ? 0.16 : 0.2);
-    const scale = Math.min(2, window.devicePixelRatio);
+    const scale = winterScale(width, height, window.devicePixelRatio, 240_000);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     shade = makeSnow();
     brush = Math.min(80, width * 0.14);
     pointer = null;
-    depth = new Float32Array(Math.ceil(width / step) + 1).fill(0.04);
+    depth = new Float32Array(Math.ceil(width / step) + 1);
+    for (let i = 0; i < depth.length; i++) {
+      depth[i] = oldDepth?.[Math.round(i * (oldDepth.length - 1) / (depth.length - 1))] ?? .04;
+    }
     peaks = depth.map((_, i) => maxDepth * (
       0.65 + 0.12 * Math.sin(i / 4.5) + 0.08 * Math.sin(i / 1.7) + Math.random() * 0.15
     ));
-    const count = Math.min(160, Math.ceil(width / (newYear ? 15 : 10)));
-    flakes = Array.from({ length: count }, (_, i) => ({
-      lane: i,
-      x: ((i + Math.random()) * width) / count,
-      y: Math.random() * (height - 4),
-      size: i % 12 === 3 ? 1.9 : 0.5 + Math.random() * 1.05,
-      phase: Math.random() * Math.PI * 2,
-      speed: 14 + Math.random() * 18,
-    }));
+    const count = Math.min(116, Math.ceil(width / (newYear ? 15 : 10)));
+    flakes = Array.from({ length: count }, (_, i) => {
+      // Conservar la trayectoria al girar la pantalla. El reloj de la secuencia no se reinicia.
+      const old = oldWidth && oldHeight ? oldFlakes?.[i] : undefined;
+      if (old) return { ...old, x: old.x * width / oldWidth, y: old.y * height / oldHeight };
+      return {
+        lane: i, x: ((i + Math.random()) * width) / count, y: Math.random() * (height - 4),
+        size: i % 12 === 3 ? 1.9 : .5 + Math.random() * 1.05,
+        phase: Math.random() * Math.PI * 2, speed: 14 + Math.random() * 18,
+      };
+    });
     spray.length = 0;
     lastScroll = window.scrollY;
-    wind = ceiling = elapsed = reaction = 0;
+    wind = ceiling = reaction = 0;
     changeAt = -1;
     airborne = false;
     lastTime = performance.now();
-    if (moving) frame = requestAnimationFrame(draw);
-    else draw(lastTime);
+    if (moving && inView) frame = requestAnimationFrame(draw);
+    else if (inView) draw(lastTime);
   });
+  const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+    if (inView === entry.isIntersecting) return;
+    inView = entry.isIntersecting;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    release();
+    lastScroll = window.scrollY;
+    lastTime = performance.now();
+    if (inView && width && height) draw(lastTime);
+  });
+  visibility?.observe(canvas);
   observer.observe(canvas);
   for (const p of players) p.button.addEventListener("click", launch);
   if (actions) observer.observe(actions);
@@ -421,6 +447,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
   bar.addEventListener("pointerleave", release);
   bar.addEventListener("pointercancel", release);
   const stop = () => {
+    visibility?.disconnect();
     observer.disconnect();
     for (const p of players) {
       p.button.removeEventListener("click", launch);
@@ -436,10 +463,18 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
     if (moving === active) return;
     moving = active;
     cancelAnimationFrame(frame);
-    if (active && width && height) {
-      lastTime = performance.now();
-      frame = requestAnimationFrame(draw);
-    }
+    frame = 0;
+    lastScroll = window.scrollY;
+    lastTime = performance.now();
+    if (!active) {
+      // Dejar solo el relieve y las figuras. Ningún copo queda suspendido al parar.
+      release();
+      shots.length = spray.length = 0;
+      wind = ceiling = reaction = 0;
+      airborne = false;
+      elapsed = Math.max(.8, elapsed);
+      if (inView && width && height) draw(lastTime);
+    } else if (inView && width && height) frame = requestAnimationFrame(draw);
   } };
 }
 
