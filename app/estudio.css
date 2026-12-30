@@ -304,6 +304,7 @@
 .bf-current > span { font: 500 13px/1 var(--font-mono); color: var(--acid); }
 .bf-current a { font-size: clamp(16px,1.25vw,20px); font-weight: 580; letter-spacing: -.02em; gap: 5px; }
 .bf-current a svg { flex: none; }
+.bf-current a small { display: block; margin-top: 3px; color: #c5c8bd; font: 500 12px/1.15 var(--font-sans); letter-spacing: 0; }
 .bf-switch { flex: none; gap: 8px; }
 .bf-switch button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ffffff54; display: grid; place-items: center; transition: background .24s, color .24s, transform .18s; }
 @media (hover: hover) {

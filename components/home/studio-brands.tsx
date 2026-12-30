@@ -7,7 +7,6 @@ import { projects } from "../../lib/projects";
 const cv = (id: string) => `/img/cv/logos/${id}.webp`;
 const featured = [
   { id: "koi-arquitectura-vercel-app", name: "Koi Arquitectura", src: cv("koi") },
-  { id: "gecomex-web-vercel-app", name: "Gecomex", src: cv("gecomex") },
   { id: "mcspine", name: "MC Spine", src: cv("mcspine") },
   { id: "cortmart", name: "CortMart", src: cv("cortmart") },
   { id: "efficientplasticolors-com", name: "Efficient Plasticolors", src: cv("efficient-plastic-colors") },
@@ -36,9 +35,9 @@ const brands = [
 // Las tintas oscuras necesitan un fondo claro al recuperar su color.
 const light = new Set([
   "koi-arquitectura-vercel-app", "mcspine", "efficientplasticolors-com", "bioslaboratorios-com",
-  "goldenrepublic-com-mx", "gruposum-com", "kafi-com-mx", "mielyabejas-mx", "ndt360-com-mx",
-  "prefabricadosmx-com", "proshieldmexico-com", "repissa-vercel-app", "distribuidorajemar-com",
-  "verticlean-com-mx", "grupo-ad", "gemevi-vercel-app",
+  "goldenrepublic-com-mx", "mielyabejas-mx", "ndt360-com-mx",
+  "prefabricadosmx-com", "repissa-vercel-app",
+  "grupo-ad", "gemevi-vercel-app",
 ]);
 
 interface Props {

@@ -8,6 +8,7 @@ import { SITE_URL, servicePages } from "@/lib/seo/service-pages";
 // Solo páginas canónicas e indexables. /gracias y /suscripcion tienen noindex.
 // Actualización de los datos estructurados del sitio y de las páginas legales.
 const SCHEMA_UPDATE = new Date("2026-12-27T20:35:00Z");
+const PORTFOLIO_UPDATE = new Date("2026-12-30T09:27:00Z");
 const STUDIO_RELEASE = new Date("2026-12-27T21:07:00Z");
 
 // XML explícito para conservar las imágenes de cada caso de estudio.
@@ -23,7 +24,7 @@ type Page = {
 
 function entries(): Page[] {
   return [
-    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url, SITE_URL + "/img/brand/monograma.webp", SITE_URL + "/img/brand/orbita.webp"], lastModified: STUDIO_RELEASE, changeFrequency: "weekly", priority: 1 },
+    { url: SITE_URL, images: [STUDIO_THUMBNAIL.url, STUDIO_IMAGE.url, SITE_URL + "/img/brand/monograma.webp", SITE_URL + "/img/brand/orbita.webp"], lastModified: PORTFOLIO_UPDATE, changeFrequency: "weekly", priority: 1 },
     // Cotizador con URL propia: arma y paga tu web.
     {
       url: `${SITE_URL}/crear-web`,
@@ -34,14 +35,14 @@ function entries(): Page[] {
     // Landings de servicio (lib/seo/service-pages.ts).
     ...servicePages.map((page) => ({
       url: `${SITE_URL}/${page.slug}`,
-      lastModified: SCHEMA_UPDATE,
+      lastModified: PORTFOLIO_UPDATE,
       changeFrequency: "monthly" as const,
       priority: page.priority,
     })),
     // Barber OS: sistema de reservas y lealtad para barberías.
     {
       url: `${SITE_URL}/sistema-para-barberias`,
-      lastModified: SCHEMA_UPDATE,
+      lastModified: PORTFOLIO_UPDATE,
       changeFrequency: "monthly",
       priority: 0.85,
     },
@@ -50,10 +51,10 @@ function entries(): Page[] {
     { url: `${SITE_URL}/contacto`, lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/casos`,
       images: [...projects.map((project) => SITE_URL + projectCover(project)), SITE_URL + "/img/cv/shots/cortmart.webp"],
-      lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: PORTFOLIO_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/conoceme`,
       images: ["/img/brand/bryan-cutout.webp", "/img/me/about-photo.png", "/img/brand/globe.webp"].map(path => SITE_URL + path),
-      lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.7 },
+      lastModified: PORTFOLIO_UPDATE, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/beth`,
       images: [SITE_URL + "/img/beth/v2/cutout/normal.webp"],
       lastModified: STUDIO_RELEASE, changeFrequency: "monthly", priority: 0.7 },

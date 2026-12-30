@@ -31,7 +31,7 @@ const shareAlt: Record<string, string> = {
   "/sistema-para-barberias": "BryanF Design · Sistema para barberías con reservas, lealtad y caja",
   "/diseno-ux-ui-mexico": "BryanF Design · Diseño UX/UI y ejemplo de una interfaz adaptable a computadora y teléfono",
   "/desarrollo-web-mexico": "BryanF Design · Desarrollo web a medida en México, con el emblema del estudio",
-  "/diseno-web-mexico": "BryanF Design · Diseño web en CDMX con una vista de Element Experiences en dos pantallas",
+  "/diseno-web-mexico": "BryanF Design · Diseño web en CDMX con una vista de Mixteca Foods en dos pantallas",
   "/mantenimiento-web-mexico": "BryanF Design · Mantenimiento web para sitios rápidos y actualizados",
   "/paginas-web-para-negocios": "BryanF Design · Páginas web para negocios que buscan nuevos contactos",
   "/software-a-medida-mexico": "BryanF Design · Software a medida para organizar procesos de negocio",
@@ -41,7 +41,8 @@ function socialPreview(path: string, fallback: typeof STUDIO_IMAGE): typeof STUD
   const alt = shareAlt[path];
   if (!Object.prototype.hasOwnProperty.call(shareAlt, path) || !alt) return fallback;
   const file = path === "/" ? "inicio" : path.slice(1);
-  return { url: CANONICAL_SITE_URL + "/img/compartir/dic26/" + file + ".jpg", width: 1200, height: 630, alt };
+  const version = ["/", "/casos", "/diseno-web-mexico", "/diseno-ux-ui-mexico"].includes(path) ? "-30" : "";
+  return { url: CANONICAL_SITE_URL + "/img/compartir/dic26/" + file + version + ".jpg", width: 1200, height: 630, alt };
 }
 
 /**

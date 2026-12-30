@@ -1,6 +1,8 @@
 import { CasosPage } from "@/components/pages/casos-page";
 import es from "@/lib/i18n/dictionaries/es";
 import { projectCover, projects } from "@/lib/projects";
+import { portfolioCredits } from "@/lib/portfolio-credits";
+import { participationLinks } from "@/lib/portfolio-directory";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { SITE_URL } from "@/lib/seo/service-pages";
 
@@ -15,7 +17,7 @@ export const metadata = createPageMetadata({
   path: "/casos",
   title: "Portafolio web y casos de estudio | BryanF Design",
   description:
-    "Explora los proyectos de Gemevi, Duraza y Haften. Conoce las decisiones de diseño web detrás de Koi Arquitectura y Efficient Plasticolors.",
+    "Explora propuestas de BryanF, la vista pública de Haften y proyectos en los que participé en Partum Design, como Gemevi, Duraza y Koi Arquitectura.",
   image: socialImage,
 });
 
@@ -30,19 +32,26 @@ const caseStudies = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   url: `${SITE_URL}/casos`,
-  name: es.projects.casesTitle,
+  name: "Portafolio web y casos de estudio",
   image: socialImage.url,
   inLanguage: "es-MX",
   isPartOf: { "@id": `${SITE_URL}/#website` },
   publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntity: {
     "@type": "ItemList",
-    itemListElement: [...highlights, ...stories].map((project, index) => ({
+    name: "Selección de proyectos y participaciones",
+    itemListElement: [
+      ...[...highlights, ...stories].map((project) => ({
+        name: project.name,
+        description: project.participation ? portfolioCredits.es.credit : portfolioCredits.es.preview,
+        image: `${SITE_URL}${projectCover(project)}`,
+        url: `${SITE_URL}/casos#${project.featured ? "proyecto-" : ""}${project.slug}`,
+      })),
+      ...participationLinks.map(({ name, url }) => ({ name, url, description: portfolioCredits.es.credit })),
+    ].map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: project.name,
-      image: `${SITE_URL}${projectCover(project)}`,
-      url: `${SITE_URL}/casos#${project.featured ? "proyecto-" : ""}${project.slug}`,
+      ...item,
     })),
   },
 };

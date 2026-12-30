@@ -161,7 +161,7 @@ export const servicePages: ServicePage[] = [
       "diseno-ux-ui-mexico",
       "paginas-web-para-negocios",
     ],
-    relatedCases: ["Element Experiences", "Koi Arquitectura", "Golden Republic"],
+    relatedCases: ["Mixteca Foods", "Koi Arquitectura", "Golden Republic"],
   },
   {
     slug: "diseno-ux-ui-mexico",
@@ -222,7 +222,7 @@ export const servicePages: ServicePage[] = [
       "software-a-medida-mexico",
       "desarrollo-web-mexico",
     ],
-    relatedCases: ["HomeFlow", "Element Experiences", "Repissa"],
+    relatedCases: ["Koi Arquitectura", "NEZGA Arquitectos", "Repissa"],
   },
   {
     slug: "paginas-web-para-negocios",
@@ -344,7 +344,7 @@ export const servicePages: ServicePage[] = [
       "diseno-ux-ui-mexico",
       "mantenimiento-web-mexico",
     ],
-    relatedCases: ["HomeFlow", "Efficient Plasticolors", "Bravologix"],
+    relatedCases: ["Urban Flip", "Efficient Plasticolors", "Bravologix"],
   },
   {
     slug: "mantenimiento-web-mexico",
@@ -405,7 +405,7 @@ export const servicePages: ServicePage[] = [
       "desarrollo-web-mexico",
       "software-a-medida-mexico",
     ],
-    relatedCases: ["Servicios ECEM", "Industrias Tritton", "NDT 360"],
+    relatedCases: ["Servicios ECEM", "CEAH Estructural", "NDT 360"],
   },
 ];
 

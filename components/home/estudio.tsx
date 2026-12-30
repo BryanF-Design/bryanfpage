@@ -17,6 +17,7 @@ import { CONFIGURATOR_PLANS, SOFTWARE_FROM_MXN, STUDIO_FACTS } from "@/lib/catal
 import { formatMoney } from "@/lib/currency";
 import { useLanguage } from "@/lib/i18n/context";
 import { useReducedMotionPreference } from "@/lib/motion-preference";
+import { portfolioCredits } from "@/lib/portfolio-credits";
 import { StudioBrands } from "./studio-brands";
 import { JanuaryLink } from "@/components/january/offer";
 import { WinterMoment, WinterOrbit } from "./winter-orbit";
@@ -37,8 +38,8 @@ const priceFor = (plan: string) => {
   return option ? formatMoney(option.price, "MXN") : "Consultar";
 };
 const previews = [
-  "element-experiences-com", "nkmohcafe-com", "efficientplasticolors-com", "koi-arquitectura-vercel-app",
-  "haften-lyart-vercel-app", "mixteca-web-vercel-app",
+  "haften-lyart-vercel-app", "nkmohcafe-com", "efficientplasticolors-com", "koi-arquitectura-vercel-app",
+  "mixteca-web-vercel-app",
 ].flatMap((slug) => projects.filter((p) => p.slug === slug && p.shots !== false));
 const PROJECT_MS = 7200;
 
@@ -193,7 +194,7 @@ function Showcase() {
           <Link
             prefetch={false}
             href={"/casos#proyecto-" + current.slug}
-            aria-label={words[8] + " · " + current.name}
+            aria-label={[words[8], current.name, current.participation ? portfolioCredits[locale].credit : portfolioCredits[locale].preview].join(" · ")}
             aria-live={still ? "polite" : "off"}
             onFocus={() => setReading(true)}
             onBlur={() => setReading(false)}
@@ -202,6 +203,7 @@ function Showcase() {
           >
             <span key={current.slug} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-300">
               {current.name}
+              <small>{current.participation ? "Partum Design" : portfolioCredits[locale].preview}</small>
             </span>
             <ArrowUpRight size={17} aria-hidden />
           </Link>
@@ -240,7 +242,7 @@ function Services() {
     {
       plan: site, name: site.name, price: priceFor("full"),
       note: "Un sitio con espacio para tus servicios, tus proyectos y las personas que hay detrás.",
-      image: desktopShot("element-experiences-com"),
+      image: desktopShot("koi-arquitectura-vercel-app"),
       link: "/?plan=full&currency=MXN#configurador",
     },
     {

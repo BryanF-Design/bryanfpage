@@ -171,7 +171,7 @@ export function BarberOsPage() {
         subhead="Reservas, lealtad y caja en un solo lugar"
         visual={
           <ProjectSpread desktop="/img/cv/shots/cortmart.webp" name={LIVE_CASE.name}
-            detail="Ver el sistema en vivo" href={LIVE_CASE.url}><LoyaltyPass /></ProjectSpread>
+            detail="Participación en Partum Design" href={LIVE_CASE.url}><LoyaltyPass /></ProjectSpread>
         }
       >
         <div className="barber-price">
@@ -184,7 +184,7 @@ export function BarberOsPage() {
 
       <section id="cortmart" aria-labelledby="cortmart-title" className="ed-section ed-split">
         <div className="ed-stack">
-          <Chapter id="cortmart" index={1} label="Caso en vivo">Así funciona en {LIVE_CASE.name}</Chapter>
+          <Chapter id="cortmart" index={1} label="Caso en vivo · Partum Design">Así funciona en {LIVE_CASE.name}</Chapter>
           <div>Ingresos registrados en el sistema
             <StatCounter value={LIVE_CASE.revenue} prefix="$" className="barber-total" />
             <p className="ed-mono">MXN · {LIVE_CASE.cutoff}</p>

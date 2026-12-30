@@ -99,7 +99,7 @@ export function ServiceLandingPage({ page }: { page: ServicePage }) {
         subhead={page.title.slice(page.serviceType.length).trim()}
         note="150+ proyectos, desde 2018"
         visual={example && (
-          <ProjectSpread name={example.name} href={example.url} detail={example.desc || "Caso de referencia"}
+          <ProjectSpread name={example.name} href={example.url} detail={example.participation ? "Participación en Partum Design" : example.desc || "Caso de referencia"}
             desktop={desktopShot(example.slug)} mobile={mobileShot(example.slug)} />
         )}
       >
@@ -166,7 +166,7 @@ export function ServiceLandingPage({ page }: { page: ServicePage }) {
       <section id="casos" className="ed-section ed-cases" aria-labelledby="casos-title">
         <div className="ed-split">
           <Chapter id="casos" index={6} label="Proyectos reales">Trabajo que puedes abrir y revisar</Chapter>
-          <p>Estos proyectos están en línea y son parte de mi portafolio. Ábrelos para ver cómo resolví casos parecidos al tuyo.</p>
+          <p>Proyectos en los que participé durante mi etapa en Partum Design. Abre cada sitio para conocer el trabajo del equipo.</p>
         </div>
         <ul>
           {cases.map(({ name, project }) => (

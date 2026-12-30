@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { useLanguage } from "@/lib/i18n/context";
+import { portfolioCredits } from "@/lib/portfolio-credits";
 import { STUDIO_FACTS } from "@/lib/catalog";
 import { useStudioYear } from "./studio-year";
 import styles from "./profile.module.css";
@@ -61,7 +62,8 @@ export function MeetBryan() {
           <span className={styles.kicker}>01 / {about.eyebrow}</span>
           <h2 id="story-title">{locale === "es" ? "Del boceto al código." : about.title}</h2>
           <p>{locale === "es" ? "Me gustan los autos bien hechos y las redes bien armadas. En ambos, lo que más me interesa es cómo encaja una pieza con la siguiente. Con una web me pasa igual." : about.subtitle}</p>
-          <p>{locale === "es" ? "En Efficient Plasticolors, por ejemplo, un cliente necesitaba encontrar un tono entre cientos. Convertí el catálogo en un buscador Pantone®. Ahora puede subir una foto, comparar tres tonos y pedir una cotización por WhatsApp." : about.inspiration}</p>
+          <p>{locale === "es" ? "En Partum Design participé en el buscador Pantone® de Efficient Plasticolors. Quien necesita encontrar un color entre cientos de opciones puede subir una foto, comparar tres tonos y pedir una cotización por WhatsApp." : about.inspiration}</p>
+          {locale !== "es" && <p><strong>{portfolioCredits[locale].credit}</strong></p>}
           <Link className={styles.case} href="/casos#efficientplasticolors-com">
             Efficient Plasticolors <ArrowUpRight size={18} aria-hidden />
           </Link>
