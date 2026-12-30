@@ -203,7 +203,7 @@ function Showcase() {
           >
             <span key={current.slug} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-300">
               {current.name}
-              <small>{current.participation ? "Partum Design" : portfolioCredits[locale].preview}</small>
+              <small>{current.participation ? portfolioCredits[locale].team : portfolioCredits[locale].preview}</small>
             </span>
             <ArrowUpRight size={17} aria-hidden />
           </Link>

@@ -13,7 +13,8 @@ import { LIVE_CASE } from "@/lib/barber-os";
 import { cardLoader, heroLoader, thumbLoader } from "@/lib/image-loaders";
 import { mobileShot, projects, type Project } from "@/lib/projects";
 import { portfolioCredits } from "@/lib/portfolio-credits";
-import { participationLinks } from "@/lib/portfolio-directory";
+import { galleryOrder, GALLERY_SIZE, participationLinks } from "@/lib/portfolio-directory";
+import { studioProjects, studioShot } from "@/lib/studio-projects";
 import { projectMedia } from "@/lib/project-media";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,6 @@ const views = [
 const types = ["all", "web", "sistemas", "branding"] as const;
 type View = (typeof views)[number]["id"];
 type Filter = (typeof types)[number];
-const GALLERY_SIZE = 5;
 const VIDEO_SIZE = 4;
 const PROJECT_HASH = "#proyecto-";
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -48,7 +48,8 @@ interface Item {
   name: string;
   desc: string;
   url: string;
-  image: string;
+  image?: string;
+  studio?: (typeof studioProjects)[number];
   types: Filter[];
   story?: CaseSlug;
   team?: boolean;
@@ -73,7 +74,6 @@ export function CasosIndex() {
   const [title, accent, gallery, video, storiesLabel, previous, next] = copy[locale];
   const viewLabels = [gallery, video, storiesLabel];
   const credit = portfolioCredits[locale];
-  const [beforeCredit, afterCredit] = credit.heading.split("Partum Design");
   const c = t.v2.casesIndex;
   const [view, setView] = useState<View>("indice");
   const [filter, setFilter] = useState<Filter>("all");
@@ -117,33 +117,38 @@ export function CasosIndex() {
       types: ["web"],
       work,
     }));
+    const studio: Item[] = studioProjects.map((project) => ({
+      id: project.id, name: project.name, url: project.url, studio: project,
+      desc: project.description[locale], image: studioShot(project, "escritorio"), types: ["web"],
+    }));
+    const links: Item[] = participationLinks.map(({ name, url }) => {
+      const host = new URL(url).hostname.replace(/^www\./, "");
+      return { id: "sitio-" + host.replaceAll(".", "-"), name, url, desc: host, team: true, types: ["web"] };
+    });
     return [
+      ...studio,
       ...recent,
       ...featured,
       cort,
       ...stories.filter(({ project }) => !project.featured).map(({ project }) => toItem(project)),
       ...available.filter((p) => !p.featured && !stories.some(({ slug }) => p.slug === slug)).map(toItem),
+      ...links,
     ];
   }, [locale, t]);
 
   const clips = useMemo(() => items.filter((p) => SHOWREEL_SLUGS.has(p.id)), [items]);
   const showingVideos = view === "showreel";
   const showingStories = view === "casos-de-estudio";
-  const galleryItems = filterItems(items, filter);
-  const independent = galleryItems.filter((item) => !item.team);
-  const team = galleryItems.filter((item) => item.team);
-  const directory = filter === "all" || filter === "web" ? participationLinks : [];
-  const collection = showingVideos ? clips : team;
-  const browseItems = showingVideos ? clips : [...independent, ...team];
-  const totalFor = (type: Filter) => filterItems(items, type).length +
-    (type === "web" || type === "all" ? participationLinks.length : 0);
+  const galleryItems = galleryOrder(filterItems(items, filter));
+  const collection = showingVideos ? clips : galleryItems;
+  const totalFor = (type: Filter) => filterItems(items, type).length;
   const size = showingVideos ? VIDEO_SIZE : GALLERY_SIZE;
   const start = page * size;
   const total = showingStories ? stories.length : collection.length;
   const first = showingStories ? story + 1 : start + 1;
   const last = showingStories ? first : Math.min(start + size, total);
-  const current = browseItems.findIndex((item) => item.id === openId);
-  const open = browseItems[current];
+  const current = collection.findIndex((item) => item.id === openId);
+  const open = collection[current];
 
   // Los enlaces compartidos seleccionan también la página que contiene la obra.
   // Los enlaces anteriores ?tipo=motion conducen a la colección de videos.
@@ -158,11 +163,20 @@ export function CasosIndex() {
       const selected = stories.findIndex((s) => s.slug === hash);
       const requested = types.find((v) => v === type) ?? "all";
       const category = item && requested !== "all" && !item.types.includes(requested) ? "all" : requested;
-      const matches = filterItems(items, category).filter((entry) => entry.team);
+      const legacy = hash === "participaciones" || hash === "sitios";
+      const matches = galleryOrder(filterItems(items, category));
       const nextView = views.find((v) => v.id === hash)?.id;
       setFilter(category);
-      setView(item || hash === "participaciones" || hash === "sitios" ? "indice" : selected >= 0 ? "casos-de-estudio" : nextView ?? (type === "motion" ? "showreel" : "indice"));
-      setPage(item?.team ? Math.floor(matches.indexOf(item) / GALLERY_SIZE) : 0);
+      setView(item || legacy ? "indice" : selected >= 0 ? "casos-de-estudio" : nextView ?? (type === "motion" ? "showreel" : "indice"));
+      setPage(item ? Math.floor(matches.indexOf(item) / GALLERY_SIZE) : 0);
+      if (legacy) {
+        writeUrl("indice", category);
+        requestAnimationFrame(() => {
+          const section = document.getElementById("indice");
+          section?.focus({ preventScroll: true });
+          section?.scrollIntoView({ block: "start", behavior: "instant" });
+        });
+      }
       setStory(Math.max(0, selected));
       setOpenId(item?.id ?? null);
     };
@@ -206,9 +220,9 @@ export function CasosIndex() {
   }
 
   function browse(direction: number) {
-    const index = (current + direction + browseItems.length) % browseItems.length;
-    const target = browseItems[index];
-    if (showingVideos || target.team) setPage(Math.floor(collection.indexOf(target) / size));
+    const index = (current + direction + collection.length) % collection.length;
+    const target = collection[index];
+    setPage(Math.floor(index / size));
     preview(target);
   }
 
@@ -228,52 +242,58 @@ export function CasosIndex() {
     });
   }
 
-  function cards(galleryItems: Item[], own: boolean) {
-    const offset = own ? 0 : start;
+  function cards() {
+    const remaining = galleryItems.length - start;
     return (
-      <ul className={cn(
-        styles.grid, own && styles.selection,
-        galleryItems.length - offset <= 2 && styles.short,
-        galleryItems.length - offset === 1 && styles.single,
-      )}>
+      <ul className={cn(styles.grid, remaining <= 2 && styles.short, remaining === 1 && styles.single,
+        remaining === 4 && styles.four)}>
         {galleryItems.map((item, i) => {
-          const visible = own || (i >= offset && i < offset + size);
+          const visible = i >= start && i < start + size;
+          const id = "proyecto-" + item.id;
+          const badge = item.work ? conceptText(item.work.id, locale)[0]
+            : item.studio?.credit ?? (item.team ? credit.team : credit.preview);
+          const caption = (
+            <span className={styles.caption}>
+              <span className={styles.ordinal} aria-hidden data-folio={pad(i + 1)} />
+              <span>
+                <strong>{item.name}</strong>
+                <span className={styles.disclosure}>{badge}</span>
+                <span className={styles.description}>{item.desc}</span>
+              </span>
+              <span className={styles.arrow}><ArrowUpRight size={19} aria-hidden /></span>
+            </span>
+          );
           return (
-            <li key={item.id} hidden={!visible} className={cn(i === offset && styles.mainTile)}>
-              <button
-                id={"proyecto-" + item.id}
-                type="button"
-                className={cn("case-card", styles.card)}
-                aria-haspopup="dialog"
-                data-concept={item.work?.id}
-                data-team={item.team || undefined}
-                onClick={() => preview(item)}
-              >
-                <span className={styles.media}>
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    loader={i === offset ? heroLoader : cardLoader}
-                    sizes={i === offset ? "(min-width: 960px) 44vw, 90vw" : "(min-width: 960px) 25vw, 44vw"}
-                    className={styles.art}
-                    priority={i === 0 && (own || !independent.length)}
-                    fetchPriority={!own && independent.length ? "low" : undefined}
-                  />
-                  {(item.story || item.id === "cortmart") && <span className={styles.badge}>{c.caseBadge}</span>}
-                </span>
-                <span className={styles.caption}>
-                  <span className={styles.ordinal} aria-hidden data-folio={pad(i + 1)} />
-                  <span>
-                    <strong>{item.name}</strong>
-                    {item.work && <span className={styles.disclosure}>{conceptText(item.work.id, locale)[0]}</span>}
-                    {item.team && <span className={styles.disclosure}>Partum Design</span>}
-                    {own && !item.work && <span className={styles.disclosure}>{credit.preview}</span>}
-                    <span className={styles.description}>{item.desc}</span>
+            <li key={item.id} hidden={!visible} className={cn(i === start && styles.mainTile)}>
+              {item.image ? (
+                <button
+                  id={id} type="button" className={cn("case-card", styles.card)}
+                  aria-haspopup="dialog" data-concept={item.work?.id} data-team={item.team || undefined}
+                  onClick={() => preview(item)}
+                >
+                  <span className={styles.media}>
+                    <Image
+                      src={item.image} alt="" fill
+                      loader={i === start ? heroLoader : cardLoader}
+                      sizes={i === start ? "(min-width: 1024px) 44vw, 95vw" : "(min-width: 760px) 25vw, 44vw"}
+                      className={styles.art}
+                      priority={i === 0 && visible}
+                    />
+                    {(item.story || item.id === "cortmart") && <span className={styles.badge}>{c.caseBadge}</span>}
                   </span>
-                  <span className={styles.arrow}><ArrowUpRight size={19} aria-hidden /></span>
-                </span>
-              </button>
+                  {caption}
+                </button>
+              ) : (
+                <a id={id} className={cn(styles.card, styles.site)} href={item.url} target="_blank"
+                  rel="noopener noreferrer" title={credit.credit} data-team>
+                  <span className={styles.address}>
+                    <span>{item.desc.endsWith(".vercel.app") ? credit.preview : credit.website}</span>
+                    <span>{item.desc}</span>
+                  </span>
+                  {caption}
+                  <span className="sr-only"> · {credit.credit} · {c.visit}</span>
+                </a>
+              )}
             </li>
           );
         })}
@@ -400,51 +420,12 @@ export function CasosIndex() {
             </button>
           ))}
         </div>
-        {view !== "indice" && pager}
+        {pager}
       </div>
 
-      <section id="indice" aria-label={gallery} hidden={view !== "indice"}>
-        {independent.length > 0 && (
-          <>
-            <div className={styles.sectionHead}>
-              <h2>{credit.selected}</h2>
-              <a className={styles.jump} href="#participaciones">
-                Partum Design <sup>{team.length + directory.length}</sup><ChevronDown aria-hidden size={16} />
-              </a>
-            </div>
-            {cards(independent, true)}
-          </>
-        )}
-        <section id="participaciones" className={styles.participation} aria-labelledby="participaciones-heading">
-          <div className={styles.teamHead}>
-            <h2 id="participaciones-heading">{beforeCredit}<em>Partum Design</em>{afterCredit}</h2>
-            <div>
-              <p>{credit.note}</p>
-              {directory.length > 0 && (
-                <a className={styles.jump} href="#sitios">{credit.more} <sup>{directory.length}</sup><ChevronDown aria-hidden size={16} /></a>
-              )}
-            </div>
-          </div>
-          {team.length > GALLERY_SIZE && <div className={styles.turns}><span>{gallery}</span>{pager}</div>}
-          {cards(team, false)}
-          {directory.length > 0 && (
-            <div id="sitios" className={styles.directory}>
-              <h3>{credit.more}<span className={styles.byline}>{credit.credit}</span></h3>
-              <ul>
-                {directory.map(({ name, url }, i) => (
-                  <li key={url}>
-                    <a href={url} rel="noopener noreferrer" target="_blank">
-                      <span aria-hidden>{pad(i + 1)}</span>
-                      <strong>{name}</strong>
-                      <small>{new URL(url).hostname.endsWith(".vercel.app") ? credit.preview : credit.website}</small>
-                      <ArrowUpRight aria-hidden size={20} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
+      <section id="indice" tabIndex={-1} className={styles.index} aria-labelledby="portfolio-title" hidden={view !== "indice"}>
+        <h2 id="portfolio-title">{credit.heading}</h2>
+        {cards()}
       </section>
 
       <section id="showreel" aria-label={video} hidden={!showingVideos}>
@@ -476,7 +457,7 @@ export function CasosIndex() {
       {open && (
         <CasoModal
           item={open} close={close} onStory={readStory}
-          index={current} total={browseItems.length} browse={browse}
+          index={current} total={collection.length} browse={browse}
           source={showingVideos ? "video-" : "proyecto-"}
         />
       )}
@@ -497,8 +478,12 @@ const viewLabels = {
 function ProjectScreen({ item }: { item: Item }) {
   const { locale } = useLanguage();
   const [mobile, changeView] = useState(false);
-  const record = projectMedia(item.id);
+  const record = item.studio
+    ? { kind: "capture", day: item.studio.captured, phone: item.studio.captured }
+    : projectMedia(item.id);
+  const phoneImage = item.studio ? studioShot(item.studio, "movil") : mobileShot(item.id);
   const [capture, archive, editorial, web, phone] = viewLabels[locale];
+  if (!item.image) return null;
   const day = mobile ? record?.phone : record?.day;
   const kind = record?.kind === "cover" ? editorial : record?.kind === "archive" ? archive : capture;
   const date = day && new Intl.DateTimeFormat(locale, {
@@ -508,7 +493,7 @@ function ProjectScreen({ item }: { item: Item }) {
   return (
     <figure className={styles.modalMedia} data-project-view={mobile ? "mobile" : "wide"} data-capture={item.id}>
       <div className={styles.captureFrame}>
-        <Image src={mobile ? mobileShot(item.id) : item.image} alt={[item.name, kind, mobile ? phone : web].join(" · ")}
+        <Image src={mobile ? phoneImage : item.image} alt={[item.name, kind, mobile ? phone : web].join(" · ")}
           fill loader={mobile ? undefined : heroLoader} unoptimized={mobile} sizes={mobile ? "390px" : "(min-width: 980px) 760px, 96vw"}
           className={styles.art} />
       </div>
@@ -566,7 +551,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       const card = document.getElementById(origin.current);
       if (!card || !card.getClientRects().length) return;
       card.focus({ preventScroll: true });
-      // Las flechas pueden llevar de un grupo a otro fuera del área visible.
+      // Las flechas pueden llevar a una página distinta de la galería.
       const bounds = card.getBoundingClientRect();
       if (bounds.bottom < 96 || bounds.top >= window.innerHeight) {
         card.scrollIntoView({ block: "center", behavior: "instant" });
@@ -620,7 +605,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       <div className={cn(styles.detail, withVideo && styles.withVideo)} data-video={source === "video-"}>
         <h2 id="caso-modal-title" aria-live="polite">
           {item.name}
-          {!item.work && <span className={styles.byline}>{item.team ? portfolioCredits[locale].credit : portfolioCredits[locale].preview}</span>}
+          {!item.work && <span className={styles.byline}>{item.studio?.credit ?? (item.team ? portfolioCredits[locale].credit : portfolioCredits[locale].preview)}</span>}
         </h2>
         {item.work ? <ConceptDetail key={item.id} work={item.work} locale={locale} /> : <>
         <ProjectScreen key={item.id} item={item} />
@@ -654,7 +639,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
               <Link href={item.url} className={styles.cta}>{c.fullCase}<ArrowRight size={19} aria-hidden /></Link>
             ) : (
               <a href={item.url} target="_blank" rel="noopener noreferrer" className={story ? styles.link : styles.cta}>
-                {new URL(item.url).hostname.endsWith(".vercel.app") ? portfolioCredits[locale].preview : c.visit}<ArrowUpRight size={19} aria-hidden />
+                {!item.studio && new URL(item.url).hostname.endsWith(".vercel.app") ? portfolioCredits[locale].preview : c.visit}<ArrowUpRight size={19} aria-hidden />
               </a>
             )}
           </div>

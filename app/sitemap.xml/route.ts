@@ -1,4 +1,5 @@
 import { CARD } from "@/lib/contact-card";
+import { studioProjects, studioShot } from "@/lib/studio-projects";
 import { projectCover, projects } from "@/lib/projects";
 
 import { STUDIO_IMAGE, STUDIO_THUMBNAIL } from "@/lib/seo/page-metadata";
@@ -50,8 +51,12 @@ function entries(): Page[] {
     // frecuentes), casos completos, Bryan y Beth.
     { url: `${SITE_URL}/contacto`, lastModified: SCHEMA_UPDATE, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/casos`,
-      images: [...projects.map((project) => SITE_URL + projectCover(project)), SITE_URL + "/img/cv/shots/cortmart.webp"],
-      lastModified: PORTFOLIO_UPDATE, changeFrequency: "monthly", priority: 0.7 },
+      images: [
+        ...studioProjects.map((project) => SITE_URL + studioShot(project, "escritorio")),
+        ...projects.map((project) => SITE_URL + projectCover(project)),
+        SITE_URL + "/img/cv/shots/cortmart.webp",
+      ],
+      lastModified: new Date("2026-12-30T16:10:00Z"), changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/conoceme`,
       images: ["/img/brand/bryan-cutout.webp", "/img/me/about-photo.png", "/img/brand/globe.webp"].map(path => SITE_URL + path),
       lastModified: PORTFOLIO_UPDATE, changeFrequency: "monthly", priority: 0.7 },

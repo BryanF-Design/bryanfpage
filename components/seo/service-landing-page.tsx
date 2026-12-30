@@ -166,7 +166,7 @@ export function ServiceLandingPage({ page }: { page: ServicePage }) {
       <section id="casos" className="ed-section ed-cases" aria-labelledby="casos-title">
         <div className="ed-split">
           <Chapter id="casos" index={6} label="Proyectos reales">Trabajo que puedes abrir y revisar</Chapter>
-          <p>Proyectos en los que participé durante mi etapa en Partum Design. Abre cada sitio para conocer el trabajo del equipo.</p>
+          <p>Estos son algunos de los proyectos en los que he trabajado. Puedes visitar cada sitio para conocerlo de primera mano.</p>
         </div>
         <ul>
           {cases.map(({ name, project }) => (
@@ -179,7 +179,7 @@ export function ServiceLandingPage({ page }: { page: ServicePage }) {
                       style={{ objectPosition: project.name === "Koi Arquitectura" ? "50% 62%" : "top" }} />
                   </span>
                   <span className="ed-caption">
-                    <span><strong>{name}</strong><span>{project.desc || new URL(project.url).hostname}</span></span>
+                    <span><strong>{name}</strong><span>{project.desc || new URL(project.url).hostname}{project.participation && <small className="block">Participación en Partum Design</small>}</span></span>
                     <ArrowUpRight aria-hidden />
                   </span>
                 </a>

@@ -2,6 +2,7 @@ import { CasosPage } from "@/components/pages/casos-page";
 import es from "@/lib/i18n/dictionaries/es";
 import { projectCover, projects } from "@/lib/projects";
 import { portfolioCredits } from "@/lib/portfolio-credits";
+import { studioProjects, studioShot } from "@/lib/studio-projects";
 import { participationLinks } from "@/lib/portfolio-directory";
 import { createPageMetadata } from "@/lib/seo/page-metadata";
 import { SITE_URL } from "@/lib/seo/service-pages";
@@ -17,7 +18,7 @@ export const metadata = createPageMetadata({
   path: "/casos",
   title: "Portafolio web y casos de estudio | BryanF Design",
   description:
-    "Explora propuestas de BryanF, la vista pública de Haften y proyectos en los que participé en Partum Design, como Gemevi, Duraza y Koi Arquitectura.",
+    "Explora proyectos en los que ha trabajado Bryan Fernando. Sitios web, sistemas y propuestas de diseño con capturas, videos y casos de estudio.",
   image: socialImage,
 });
 
@@ -39,8 +40,14 @@ const caseStudies = {
   publisher: { "@id": `${SITE_URL}/#organization` },
   mainEntity: {
     "@type": "ItemList",
-    name: "Selección de proyectos y participaciones",
+    name: "Selección de proyectos de Bryan Fernando",
     itemListElement: [
+      ...studioProjects.map((project) => ({
+        name: project.name,
+        description: `${project.description.es} ${project.credit}`,
+        image: `${SITE_URL}${studioShot(project, "escritorio")}`,
+        url: `${SITE_URL}/casos#proyecto-${project.id}`,
+      })),
       ...[...highlights, ...stories].map((project) => ({
         name: project.name,
         description: project.participation ? portfolioCredits.es.credit : portfolioCredits.es.preview,
