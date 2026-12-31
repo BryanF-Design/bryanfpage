@@ -3,13 +3,11 @@ import crypto from "crypto";
 import { getClientIp, rateLimit, readText, tooManyRequests, unavailable } from "@/lib/api-guard";
 import { MercadoPagoConfig, Payment } from "mercadopago";
 
+import { mercadoRecord } from "@/lib/payment-record";
 import { sendOrderConfirmation } from "@/lib/notify";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-// Idempotencia best-effort dentro de una instancia caliente (ver stripe-webhook).
-const processed = new Set<string>();
 
 /**
  * Verificación de firma de Mercado Pago (opcional, si MP_WEBHOOK_SECRET está
@@ -92,44 +90,18 @@ export async function POST(req: NextRequest) {
     const guard = rateLimit("mp:hook:" + getClientIp(req), { limit: 45, windowMs: 60_000 });
     if (!guard.ok) return tooManyRequests(guard.retryAfter);
   }
-  if (processed.has(dataId)) {
-    return NextResponse.json({ received: true, duplicate: true });
-  }
-
   try {
-    const client = new MercadoPagoConfig({ accessToken: token });
+    const client = new MercadoPagoConfig({ accessToken: token, options: { timeout: 9000 } });
     const payment = await new Payment(client).get({ id: dataId });
-
-    if (payment.status === "approved" && String(payment.id) === dataId &&
-        /^bf-[0-9a-f-]{36}$/i.test(payment.external_reference ?? "")) {
-      if (processed.has(dataId)) return NextResponse.json({ received: true, duplicate: true });
-      if (processed.size >= 4096) processed.delete(processed.values().next().value!);
-      processed.add(dataId);
-      await sendOrderConfirmation({
-        provider: "mercadopago",
-        amount: Number(payment.transaction_amount ?? 0),
-        currency: (payment.currency_id || "MXN").toUpperCase(),
-        reference: String(payment.id ?? dataId),
-        description: payment.description || "Proyecto web",
-        customerEmail: payment.payer?.email ?? null,
-        customerName:
-          [payment.payer?.first_name, payment.payer?.last_name]
-            .filter(Boolean)
-            .join(" ") || null,
-        customerPhone:
-          payment.payer?.phone?.number
-            ? [payment.payer.phone.area_code, payment.payer.phone.number].filter(Boolean).join(" ")
-            : null,
-        modalidad:
-          (payment.metadata as Record<string, unknown> | undefined)?.modalidad?.toString() ??
-          null,
-      });
-    }
-  } catch (err) {
-    // No forzamos reintentos por un fallo de correo/consulta transitorio: MP
-    // reintrega igualmente si respondemos != 2xx, pero preferimos registrar.
-    console.error("Mercado Pago webhook error:");
+    if (String(payment.id) !== dataId) return NextResponse.json({ received: true, ignored: true });
+    const { order } = mercadoRecord(payment);
+    if (!order) return NextResponse.json({ received: true, ignored: true });
+    const result = await sendOrderConfirmation(order);
+    if (!result.ok) return unavailable();
+    return NextResponse.json({ received: true, duplicate: result.duplicate });
+  } catch {
+    // Error transitorio de consulta o envío. El proveedor debe poder reintentar.
+    console.error("No se pudo completar el aviso de Mercado Pago.");
+    return unavailable();
   }
-
-  return NextResponse.json({ received: true });
 }

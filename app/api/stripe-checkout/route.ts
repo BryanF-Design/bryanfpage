@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       metadata: {
+        concepto: quote.concepto,
         modalidad,
         montoProyecto: String(projectTotal),
         montoCliente: String(projectTotal),

@@ -1,124 +1,85 @@
-/**
- * NOTIFICACIONES DE PEDIDO (correo transaccional).
- *
- * Se usa desde los webhooks de pago cuando una transacción se confirma del lado
- * del servidor: avisa al equipo (venta nueva) y, si tenemos el correo del
- * cliente, le manda su comprobante con folio y próximos pasos.
- *
- * El folio se deriva de la referencia del pago (id de sesión/pago), así que es
- * estable: si el webhook se reintrega, el mismo pago produce el mismo folio.
- */
-
 import { getSiteUrl } from "./site-url";
-
-import { notificationEmail, sendMail } from "./mailer";
+import { notificationEmails, senderEmail, validEmail } from "./mailer";
+import { deliver, modeLabel, money, renderNotice, type Rows } from "./notice";
 
 export interface OrderConfirmation {
   provider: "stripe" | "mercadopago";
-  /** Monto cobrado ahora, en la moneda de `currency`. */
   amount: number;
   currency: string;
-  /** Referencia del proveedor (checkout session id / payment id). */
+  /** ID de la sesión de Stripe o del pago de Mercado Pago. Nunca se publica la sesión. */
   reference: string;
+  providerId?: string | null;
   description?: string;
+  method?: string;
   customerEmail?: string | null;
   customerName?: string | null;
+  customerPhone?: string | null;
   modalidad?: string | null;
+  projectTotal?: number;
+  paidAt?: string;
 }
 
-function formatMoney(amount: number, currency: string) {
-  try {
-    return new Intl.NumberFormat(currency === "USD" ? "en-US" : "es-MX", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount || 0);
-  } catch {
-    return `${amount} ${currency}`;
-  }
+export function makeFolio(reference: string) {
+  return "BF-" + reference.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase();
 }
 
-function escapeHtml(text: unknown) {
-  return String(text ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+export function mercadoMethod(type?: string, method?: string) {
+  const labels = new Map([
+    ["credit_card", "Tarjeta de crédito"], ["debit_card", "Tarjeta de débito"],
+    ["prepaid_card", "Tarjeta de prepago"], ["bank_transfer", "Transferencia bancaria"],
+    ["account_money", "Saldo"], ["ticket", "Pago en efectivo"],
+  ]);
+  return ["Mercado Pago", labels.get(type ?? ""), method?.replaceAll("_", " ").toUpperCase()]
+    .filter(Boolean).join(" · ");
 }
 
-/** Folio estable a partir de la referencia del proveedor. */
-export function makeFolio(reference: string): string {
-  const tail = reference.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase();
-  return `BF-${tail || Date.now().toString(36).toUpperCase()}`;
-}
-
-function sendEmail(to: string, subject: string, html: string) {
-  return sendMail({ to, subject, html });
-}
-
-const PROVIDER_LABEL: Record<OrderConfirmation["provider"], string> = {
-  stripe: "Tarjeta (Stripe)",
-  mercadopago: "Mercado Pago",
-};
-
-/**
- * Envía el aviso interno (siempre) y, si hay correo del cliente, su comprobante.
- * No lanza: devuelve el estado para que el webhook responda 200 igualmente.
- */
-export async function sendOrderConfirmation(
-  order: OrderConfirmation
-): Promise<{ folio: string; internal: boolean; customer: boolean }> {
+export async function sendOrderConfirmation(order: OrderConfirmation) {
   const folio = makeFolio(order.reference);
-  const amount = formatMoney(order.amount, order.currency);
-  const method = PROVIDER_LABEL[order.provider];
-  const brief = `${getSiteUrl()}/gracias`;
-
-  const internalHtml = `
-    <div style="font-family:Inter,Arial,sans-serif;max-width:640px;margin:0 auto;color:#171717;">
-      <h2 style="margin:0 0 8px;">Pago confirmado ✅</h2>
-      <p style="margin:0 0 16px;">Se confirmó un pago desde el cotizador.</p>
-      <ul style="margin:0 0 14px;padding-left:18px;">
-        <li><strong>Folio:</strong> ${folio}</li>
-        <li><strong>Monto cobrado:</strong> ${amount}</li>
-        <li><strong>Método:</strong> ${escapeHtml(method)}</li>
-        <li><strong>Modalidad:</strong> ${escapeHtml(order.modalidad || "Sin dato")}</li>
-        <li><strong>Concepto:</strong> ${escapeHtml(order.description || "Proyecto web")}</li>
-        <li><strong>Cliente:</strong> ${escapeHtml(order.customerName || "Sin dato")} ${
-    order.customerEmail ? `(${escapeHtml(order.customerEmail)})` : ""
-  }</li>
-        <li><strong>Referencia:</strong> ${escapeHtml(order.reference)}</li>
-      </ul>
-    </div>`;
-
-  const internalRes = await sendEmail(
-    notificationEmail(),
-    `Pago confirmado ${folio} · ${amount}`,
-    internalHtml
-  );
-
-  let customerOk = false;
-  if (order.customerEmail) {
-    const customerHtml = `
-      <div style="font-family:Inter,Arial,sans-serif;max-width:640px;margin:0 auto;color:#171717;">
-        <h2 style="margin:0 0 8px;">¡Gracias por tu compra!</h2>
-        <p style="margin:0 0 16px;">Recibimos tu pago. Este es tu comprobante.</p>
-        <ul style="margin:0 0 14px;padding-left:18px;">
-          <li><strong>Folio:</strong> ${folio}</li>
-          <li><strong>Monto pagado:</strong> ${amount}</li>
-          <li><strong>Concepto:</strong> ${escapeHtml(order.description || "Proyecto web")}</li>
-        </ul>
-        <p style="margin:0 0 16px;">Siguiente paso: completa tu briefing para arrancar tu
-          proyecto en <a href="${brief}" style="color:#5b8a00;">${brief}</a>.</p>
-        <p style="margin:0;color:#666;">¿Dudas? Escríbenos por WhatsApp al +52 56 6301 2505.</p>
-      </div>`;
-    const customerRes = await sendEmail(
-      order.customerEmail,
-      `Tu comprobante ${folio} · BryanF Design`,
-      customerHtml
-    );
-    customerOk = customerRes.ok;
+  const amount = money(order.amount, order.currency);
+  const provider = order.provider === "stripe" ? "Tarjeta · Stripe" : "Mercado Pago";
+  const email = order.customerEmail?.trim();
+  const hasEmail = Boolean(email && validEmail(email));
+  const total = order.projectTotal;
+  const payment: Rows = [
+    ["Importe cobrado", amount],
+    ["Método", order.method || provider],
+    ["Modalidad", modeLabel(order.modalidad)],
+    ["Concepto", order.description || "Proyecto web"],
+    ["Total cotizado", total && total >= order.amount ? money(total, order.currency) : undefined],
+    ["Saldo del proyecto", total && total >= order.amount ? money(total - order.amount, order.currency) : undefined],
+    ["Confirmación · CDMX", order.paidAt && Number.isFinite(Date.parse(order.paidAt))
+      ? new Date(order.paidAt).toLocaleString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "medium", timeStyle: "short" })
+      : undefined],
+    ["Referencia del proveedor", order.providerId],
+  ];
+  const contact: Rows = [
+    ["Nombre", order.customerName || "No proporcionado por la pasarela"],
+    ["Correo", hasEmail ? email : "Sin correo válido. Contactar al cliente para compartir su comprobante."],
+    ["Teléfono", order.customerPhone || "No proporcionado por la pasarela"],
+  ];
+  const key = order.provider + ":" + order.reference;
+  const params = new URLSearchParams({ provider: order.provider, folio });
+  const internal = renderNotice({
+    title: "Pago confirmado", summary: amount, folio, sections: [["Pago recibido", payment], ["Cliente", contact]],
+    next: "Registra este pago una sola vez en el panel. Usa el folio para relacionarlo con el brief del cliente.",
+  });
+  const messages = notificationEmails().map(to => deliver(key + ":team", {
+    to, subject: `Pago confirmado · ${folio} · ${amount}`, ...internal, replyTo: hasEmail ? email : undefined,
+  }));
+  if (email && hasEmail) {
+    const receipt = renderNotice({
+      title: "Recibimos tu pago", summary: amount, folio, sections: [["Tu comprobante", payment], ["Tus datos", contact]],
+      next: "Gracias por confiar en BryanF Design. Completa tu brief para contarnos sobre el proyecto. Si ya lo enviaste, conserva este comprobante y tu folio.",
+      link: { text: "Completar mi brief", href: getSiteUrl() + "/gracias?" + params + "#briefing" },
+    });
+    messages.push(deliver(key + ":customer", {
+      to: email, subject: `Tu comprobante · ${folio} · BryanF Design`, ...receipt, replyTo: senderEmail(),
+    }));
   }
-
-  return { folio, internal: internalRes.ok, customer: customerOk };
+  const results = await Promise.all(messages);
+  return {
+    folio,
+    ok: results.length > 0 && results.every(r => r.ok),
+    duplicate: results.every(r => r.duplicate),
+  };
 }

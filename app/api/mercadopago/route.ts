@@ -64,7 +64,11 @@ export async function POST(req: NextRequest) {
           // correo). external_reference correlaciona la preferencia con el pago.
           notification_url: `${siteUrl}/api/mercadopago-webhook`,
           external_reference: externalReference,
-          metadata: { modalidad, moneda: currency },
+          metadata: {
+            modalidad, concepto: quote.concepto, moneda: currencyId,
+            total_proyecto: currencyId === currency ? quote.projectTotal
+              : usdToMxn(quote.projectTotal, getUsdMxnRate(process.env.USD_MXN_RATE)),
+          },
         },
       });
 
