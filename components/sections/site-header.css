@@ -42,6 +42,10 @@
   background-color: color-mix(in srgb, var(--night) 90%, transparent);
 }
 .bf-calendar[hidden], .bf3-start .bf-calendar, .studio-show .bf-calendar { display: none; }
+/* El reinicio global de movimiento reducido aún crea transiciones de 0.001 ms
+   en WebKit. El color del año debe ser instantáneo. El giro usa Web Animations
+   y se habilita por separado, solo si la persona permite el movimiento. */
+.bf-calendar, .bf-calendar * { transition-property: none; }
 .bf-year {
   display: grid;
   grid-template-columns: 1fr;

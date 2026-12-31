@@ -38,6 +38,10 @@ async function open(width, height, at, options = {}) {
     // Medir dibujo real, además de la presencia de los lienzos.
     const original = CanvasRenderingContext2D.prototype.clearRect;
     window.framesDrawn = { header: 0, orbit: 0 };
+    window.yearTransitions = [];
+    document.addEventListener("transitionrun", event => {
+      if (event.target.closest(".bf-year")) window.yearTransitions.push(event.propertyName);
+    });
     CanvasRenderingContext2D.prototype.clearRect = function (...args) {
       if (this.canvas.className === "bf-snow") window.framesDrawn.header++;
       if (this.canvas.className === "bf-winter-orbit") window.framesDrawn.orbit++;
@@ -234,7 +238,9 @@ try {
     await page.locator('.bf-calendar[data-year="2027"]').waitFor();
     assert.equal(await page.locator(".bf-moment strong").textContent(), "¡Feliz 2027!");
     assert.equal(await decorations.count(), 0);
+    assert.equal(await page.locator(".bf-year b").evaluate(el => getComputedStyle(el).transitionProperty), "none");
     assert.equal(await page.locator(".bf-year b").evaluate(el => el.getAnimations().length), 0);
+    assert.deepEqual(await page.evaluate(() => window.yearTransitions), []);
     assert.deepEqual(await drawn(page), { header: 0, orbit: 0 });
     await capture(page, Object.keys(options)[0]);
     await page.close();
