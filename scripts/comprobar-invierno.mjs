@@ -170,10 +170,56 @@ async function cross(width, height, timezoneId) {
   await page.close();
 }
 
+async function simultaneous() {
+  // Una ráfaga manual a las 23:59:59 no debe consumir la automática de Año Nuevo.
+  const page = await open(390, 844, midnight - 6000, { lowPower: true });
+  await page.clock.runFor(5000);
+  const orbit = page.locator(".bf-winter-orbit");
+  assert.equal(await orbit.count(), 0);
+  await page.getByRole("button", { name: /Lanzar destellos/ }).press("Space");
+  await orbit.waitFor();
+  const manual = await orbit.elementHandle();
+  const top = (await page.locator("#bf-title").boundingBox()).y;
+  await page.clock.runFor(1000);
+  await page.locator('.bf-moment[data-phase="celebration"]').waitFor();
+  await orbit.waitFor();
+  assert.equal(await manual.evaluate(c => c.isConnected), false);
+  // La oferta viene de un reloj independiente. El porcentaje es ficticio.
+  await page.route("**/api/enero", route => route.fulfill({ json: {
+    active: true, now: midnight, until: midnight + 3600000, end: midnight + 7 * 86400000, percent: 17,
+  } }));
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  const link = page.locator("[data-january-link]");
+  await link.waitFor();
+  assert.equal((await page.locator("#bf-title").boundingBox()).y, top);
+  const greeting = await page.locator(".bf-moment").boundingBox();
+  assert((await link.boundingBox()).x >= greeting.x + greeting.width - 1);
+  await page.clock.runFor(3500);
+  assert.equal(await orbit.count(), 1);
+  await page.clock.runFor(701);
+  assert.equal(await orbit.count(), 0);
+  await page.close();
+
+  const hidden = await open(390, 844, midnight - 1600);
+  await hidden.clock.runFor(650);
+  await hidden.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await hidden.clock.fastForward(4000);
+  await hidden.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); });
+  await hidden.locator('.bf-calendar[data-year="2027"]').waitFor();
+  assert.equal(await hidden.locator(".bf-moment strong").textContent(), "¡Feliz 2027!");
+  assert.equal(await hidden.getByRole("timer").count(), 0);
+  await hidden.close();
+  console.log("Ráfaga previa, anuncio de enero y pestaña reactivada tras medianoche correctos.");
+}
+
 try {
   for (const device of [[390, 844, "America/Mexico_City"], [320, 568, "Asia/Tokyo"], [1440, 900, "America/Los_Angeles"]]) {
     await cross(...device);
   }
+  await simultaneous();
   for (const options of [{ reducedMotion: "reduce" }, { forcedColors: "active" }, { saveData: true }]) {
     const page = await open(390, 844, midnight - 2000, options);
     await page.clock.runFor(1500);

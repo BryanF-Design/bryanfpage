@@ -38,6 +38,8 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: #d4c9ff;
+  /* Proteger la fecha incluso si un copo blanco cruza por detrás. */
+  background-color: color-mix(in srgb, var(--night) 90%, transparent);
 }
 .bf-calendar[hidden], .bf3-start .bf-calendar, .studio-show .bf-calendar { display: none; }
 .bf-year {
@@ -94,6 +96,9 @@
 }
 @media (forced-colors: active) {
   .bf-head :is(.bf-snow, button.bf-snow-play) { display: none; }
+  /* La marca es un PNG blanco transparente. Conservar su fondo sin fijar los colores del resto. */
+  .bf-head .bf-logo { forced-color-adjust: none; background: #0e0e12; box-shadow: 0 0 0 3px #0e0e12; }
+  .bf-head .studio-contact svg { color: LinkText; fill: LinkText; }
 }
 .studio-header-inner, .studio-drawer {
   width: min(88%, 1360px);
