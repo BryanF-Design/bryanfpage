@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { forbidden, getClientIp, isSameOrigin, rateLimit, readJson, tooManyRequests } from "@/lib/api-guard";
 
-import { sendMail, notificationEmail } from "@/lib/mailer";
+import { sendMail, notificationEmails } from "@/lib/mailer";
 
 export const runtime = "nodejs";
 
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const to = notificationEmail();
+    const internalRecipients = notificationEmails();
 
     const summaryHtml = summaryItems
       .map(
@@ -138,6 +138,7 @@ export async function POST(req: NextRequest) {
           <li><strong>Total proyecto:</strong> ${formatMoney(totals.projectTotal || 0)}</li>
           <li><strong>Pago ahora:</strong> ${formatMoney(totals.payableNow || 0)}</li>
           <li><strong>Método:</strong> ${escapeHtml(payment.method || "pendiente")}</li>
+          <li><strong>Estado reportado:</strong> ${escapeHtml(payment.status || "No indicado; verificar con el proveedor")}</li>
           <li><strong>Cupón:</strong> ${escapeHtml(coupon.code || "Sin cupón")}</li>
         </ul>
         <h3 style="margin:18px 0 8px;">Servicios seleccionados</h3>
@@ -167,7 +168,7 @@ export async function POST(req: NextRequest) {
       });
     }
     const result = await sendMail({
-      to, html,
+      to: internalRecipients, html,
       subject: "Briefing BryanF Design · " + form.businessName.replace(/[\r\n]/g, " ").slice(0, 90),
       attachments: files,
       replyTo: form.contactEmail || undefined,
@@ -179,7 +180,36 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ ok: true });
+    if (form.contactEmail) {
+      const customerHtml = `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:720px;margin:0 auto;color:#171717;">
+          <h2 style="margin:0 0 12px;">Recibimos el brief de ${escapeHtml(form.businessName)}</h2>
+          <p style="margin:0 0 16px;">Te enviamos una copia para que tengas a la mano la información que compartiste.</p>
+          <h3>Datos del proyecto</h3>
+          <ul>
+            <li><strong>Nombre:</strong> ${escapeHtml(form.fullName)}</li>
+            <li><strong>Negocio:</strong> ${escapeHtml(form.businessName)}</li>
+            <li><strong>WhatsApp:</strong> ${escapeHtml(form.contactPhone)}</li>
+            <li><strong>Correo:</strong> ${escapeHtml(form.contactEmail)}</li>
+            <li><strong>Servicios:</strong> ${escapeHtml(form.services || "No especificado")}</li>
+            <li><strong>Descripción:</strong> ${escapeHtml(form.projectBrief || "No especificado")}</li>
+            <li><strong>Objetivos:</strong> ${escapeHtml(form.mainGoal || "No especificado")}</li>
+            <li><strong>Referencias:</strong> ${escapeHtml(form.references || "No especificado")}</li>
+          </ul>
+          ${payment.method ? `<h3>Pago reportado</h3><p>${escapeHtml(payment.method)} · ${formatMoney(totals.payableNow || 0)} · ${escapeHtml(payment.status || "pendiente de revisión")}. Esta copia no confirma el pago.</p>` : ""}
+          <p>Gracias por confiar en BryanF Design. Te contactaré para revisar los siguientes pasos.</p>
+        </div>`;
+      const customerResult = await sendMail({
+        to: form.contactEmail,
+        html: customerHtml,
+        subject: "Copia de tu brief · BryanF Design",
+      });
+      if (!customerResult.ok) {
+        return NextResponse.json({ error: "Recibimos el brief, pero no pudimos enviarte la copia. Escríbenos por WhatsApp." }, { status: 502 });
+      }
+    }
+
+    return NextResponse.json({ ok: true, customerCopy: Boolean(form.contactEmail) });
   } catch (error) {
     console.error("Onboarding submit error:");
     return NextResponse.json(
