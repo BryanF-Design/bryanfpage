@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
               : "Proyecto web",
           customerEmail: session.customer_details?.email ?? null,
           customerName: session.customer_details?.name ?? null,
+          customerPhone: session.customer_details?.phone ?? null,
           modalidad: session.metadata?.modalidad ?? null,
         });
       }
