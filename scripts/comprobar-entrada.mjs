@@ -19,6 +19,7 @@ const makePage = async (width, height, options = {}) => {
     const req = route.request();
     const url = new URL(req.url());
     if (url.origin !== origin) return route.fulfill({ status: 204 });
+    if (req.method() === "GET" && url.pathname === "/api/enero") return route.fulfill({ json: null });
     if (req.method() !== "GET" || url.pathname.startsWith("/api/")) {
       errors.push(req.method() + " " + url.pathname);
       return route.abort();
@@ -28,37 +29,37 @@ const makePage = async (width, height, options = {}) => {
   return page;
 };
 
-const visible = () => document.documentElement.classList.contains("studio-show");
+const visible = () => Boolean(document.querySelector(".bf3-start, .bf3[data-open]"));
 const go = (page, path) => page.goto(origin + path, { waitUntil: "domcontentloaded" });
 const skipped = async (page, path) => {
   await go(page, path);
   assert.equal(await page.evaluate(visible), false, path);
-  assert.equal(await page.locator(".studio-entry").isVisible(), false);
+  assert.equal(await page.locator(".bf3-gate").isVisible(), false);
 };
 
 async function firstVisit(width, height) {
   const page = await makePage(width, height);
   await go(page, "/");
-  await page.locator(".studio-entry").waitFor();
+  // La entrada actual ocurre dentro del teléfono. No tapa navegación ni captura el foco.
+  await page.locator(".bf3-gate").waitFor();
   const fits = await page.evaluate(() => {
-    const bounds = selector => document.querySelector(selector).getBoundingClientRect();
-    const art = bounds(".studio-loop img");
-    const line = bounds(".studio-track");
-    const skip = bounds(".studio-skip");
-    return art.bottom < line.top && line.bottom <= innerHeight &&
-      skip.right <= innerWidth && line.left >= 0 && skip.height >= 44 &&
+    const phone = document.querySelector(".bf3");
+    const gate = phone.querySelector(".bf3-gate");
+    const title = document.querySelector("#bf-title");
+    return getComputedStyle(phone).pointerEvents === "none" &&
+      gate.getBoundingClientRect().width > 0 && title.getBoundingClientRect().width > 0 &&
       document.documentElement.scrollWidth === innerWidth;
   });
   assert(fits, "Composición de entrada a " + width);
-  await page.locator(".studio-entry[data-exit]").waitFor();
-  await page.locator(".studio-entry").waitFor({ state: "hidden" });
+  await page.locator(".bf3-gate").waitFor({ state: "hidden" });
   assert.equal(await page.evaluate(visible), false);
   await page.locator("#bf-title").waitFor();
   assert.equal(await page.evaluate(() => performance.getEntriesByType("resource")
-    .filter(r => /\/brand\/orbita(-m)?\.webp$/.test(r.name)).length), 1);
+    .filter(r => /\/bf3\/a-(768|1440)\.webp$/.test(r.name)).length), 1);
   await skipped(page, "/");
   await go(page, "/?intro=1");
-  await page.locator(".studio-skip").click();
+  await page.locator(".bf3[data-open]").waitFor();
+  await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(visible), false);
   await page.close();
 }
@@ -87,13 +88,13 @@ try {
   await plain.close();
 
   const delayed = await makePage(390, 844);
-  await delayed.route("**/*.js*", route => route.abort());
+  await delayed.route("**/*", route => route.request().resourceType() === "script" ? route.abort() : route.fallback());
   await go(delayed, "/");
-  await delayed.locator(".studio-skip").click();
+  await delayed.locator(".bf3-gate").waitFor();
+  await delayed.keyboard.press("Tab");
   assert.equal(await delayed.evaluate(visible), false);
-  await go(delayed, "/?intro=1");
-  await delayed.locator(".studio-entry").waitFor();
-  await delayed.locator(".studio-entry").waitFor({ state: "hidden", timeout: 5500 });
+  await skipped(delayed, "/?intro=1");
+  await delayed.locator("#bf-title").waitFor();
   await delayed.close();
   assert.deepEqual(errors, []);
   console.log("Entrada, salto, repetición, accesibilidad, accesos directos y tarjeta desde Beth verificados.");

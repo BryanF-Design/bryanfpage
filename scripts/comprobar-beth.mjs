@@ -19,6 +19,7 @@ await page.route("**/*", route => {
   const request = route.request();
   const url = new URL(request.url());
   if (url.origin !== origin) return route.fulfill({ status: 204 });
+  if (request.method() === "GET" && url.pathname === "/api/enero") return route.fulfill({ json: null });
   if (request.method() === "GET" && !url.pathname.startsWith("/api/")) return route.continue();
   calls.push(url.pathname);
   if (url.pathname === "/api/openai-chat") {

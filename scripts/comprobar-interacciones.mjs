@@ -26,6 +26,7 @@ async function visit(width, reducedMotion) {
     const req = route.request();
     const url = new URL(req.url());
     if (url.origin !== origin) return route.fulfill({ status: 204 });
+    if (req.method() === "GET" && url.pathname === "/api/enero") return route.fulfill({ json: null });
     if (url.pathname === "/api/openai-chat") {
       return route.fulfill({ json: { mode: "guide" } });
     }
@@ -43,11 +44,11 @@ async function checkCarousel() {
   const page = await visit(390, "no-preference");
   const stage = page.locator(".bf-stage");
   const link = page.locator(".bf-current a");
-  const active = page.locator('.bf-glass img[data-active="true"]');
+  const active = page.locator('.bf3-glass img[data-active="true"]');
   const first = await active.getAttribute("src");
   await stage.scrollIntoViewIfNeeded();
   await page.waitForFunction((src) =>
-    document.querySelector('.bf-glass img[data-active="true"]').getAttribute("src") !== src,
+    document.querySelector('.bf3-glass img[data-active="true"]').getAttribute("src") !== src,
     first
   );
   const pause = page.locator(".bf-pause");
@@ -58,7 +59,7 @@ async function checkCarousel() {
   assert.match(href, /^\/casos#proyecto-/);
   assert(selected.includes(href.split("#proyecto-")[1]));
   // Un ciclo completo para distinguir una pausa real de un cambio visual.
-  await page.waitForTimeout(5300);
+  await page.waitForTimeout(7500);
   assert.equal(await active.getAttribute("src"), selected);
   await stage.tap();
   assert.notEqual(await active.getAttribute("src"), selected);
@@ -71,7 +72,8 @@ async function checkCarousel() {
   await pause.click();
   await page.locator(".bf-stage:not(.bf-still)").waitFor();
   await pause.click();
-  const project = (await link.innerText()).trim();
+  const project = await link.locator("span").evaluate(el => el.firstChild.textContent.trim());
+  assert(project.length > 0);
   await link.click();
   await page.waitForURL(origin + href);
   const dialog = page.getByRole("dialog", { name: project });
