@@ -116,6 +116,10 @@ export async function POST(req: NextRequest) {
           [payment.payer?.first_name, payment.payer?.last_name]
             .filter(Boolean)
             .join(" ") || null,
+        customerPhone:
+          payment.payer?.phone?.number
+            ? [payment.payer.phone.area_code, payment.payer.phone.number].filter(Boolean).join(" ")
+            : null,
         modalidad:
           (payment.metadata as Record<string, unknown> | undefined)?.modalidad?.toString() ??
           null,
