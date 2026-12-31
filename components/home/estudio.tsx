@@ -194,7 +194,10 @@ function Showcase() {
           <Link
             prefetch={false}
             href={"/casos#proyecto-" + current.slug}
-            aria-label={[words[8], current.name, current.participation ? portfolioCredits[locale].credit : portfolioCredits[locale].preview].join(" · ")}
+            aria-label={[
+              current.name + " " + (current.participation ? portfolioCredits[locale].team : portfolioCredits[locale].preview),
+              words[8], current.participation && portfolioCredits[locale].credit,
+            ].filter(Boolean).join(" · ")}
             aria-live={still ? "polite" : "off"}
             onFocus={() => setReading(true)}
             onBlur={() => setReading(false)}
@@ -202,7 +205,7 @@ function Showcase() {
             onPointerLeave={() => setReading(false)}
           >
             <span key={current.slug} className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 duration-300">
-              {current.name}
+              {current.name}{" "}
               <small>{current.participation ? portfolioCredits[locale].team : portfolioCredits[locale].preview}</small>
             </span>
             <ArrowUpRight size={17} aria-hidden />

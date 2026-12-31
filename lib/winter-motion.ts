@@ -1,3 +1,8 @@
+// Cabecera y órbita comparten el mismo presupuesto en teléfonos modestos.
+export function winterLowPower(device: Pick<Navigator, "hardwareConcurrency"> & { deviceMemory?: number }) {
+  return device.hardwareConcurrency <= 4 || (device.deviceMemory ?? 8) <= 4;
+}
+
 // La posición sigue el tiempo transcurrido. Ajustar detalle nunca salta un repintado.
 export function winterFrameBudget() {
   let pressure = 0;

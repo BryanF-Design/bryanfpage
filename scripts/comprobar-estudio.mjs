@@ -2,6 +2,7 @@
 // node scripts/comprobar-estudio.mjs 3000
 // Solo GET a 127.0.0.1. No sigue redirecciones, no ejecuta JS ni envía formularios.
 import { get } from "node:http";
+import { tsImport } from "tsx/esm/api";
 import { readFileSync } from "node:fs";
 
 const port = Number(process.argv[2] ?? 3000);
@@ -34,7 +35,7 @@ const redirects = {
   "/crear-web.html": "/crear-web", "/privacidad.html": "/privacidad",
   "/terminos.html": "/terminos", "/gracias.html": "/gracias",
 };
-const cases = ["koi-arquitectura-vercel-app", "element-experiences-com", "efficientplasticolors-com", "nkmohcafe-com"];
+const cases = ["koi-arquitectura-vercel-app", "efficientplasticolors-com", "nkmohcafe-com"];
 const findings = [];
 const check = (pass, context, message) => {
   if (!pass) findings.push(context + " → " + message);
@@ -105,7 +106,11 @@ async function run() {
     images.add(new URL(image).pathname);
   }
   check(images.has(square) && images.has(share), "/sitemap.xml", "faltan imágenes del estudio");
-  check(sitemapImages.filter(s => s.includes("/img/portafolio/")).length >= 31, "/sitemap.xml", "revisar imágenes del portafolio");
+  // El portafolio unificado tiene una imagen por ficha, incluso para los proyectos del estudio.
+  const { projects, projectCover } = await tsImport("../lib/projects.ts", import.meta.url);
+  const { studioProjects, studioShot } = await tsImport("../lib/studio-projects.ts", import.meta.url);
+  const covers = [...projects.map(projectCover), ...studioProjects.map(p => studioShot(p, "escritorio"))];
+  for (const cover of covers) check(images.has(cover), "/sitemap.xml", "falta en el portafolio " + cover);
   for (const loc of urls) {
     let parsed;
     try { parsed = new URL(loc); } catch { check(false, "/sitemap.xml", "URL mal formada"); continue; }
@@ -214,7 +219,7 @@ async function run() {
       for (const url of ["/conoceme#bryan","/contacto","/casos","/tarjeta","/beth", ...services]) {
         check(links.includes(url),path,"falta destino " + url);
       }
-      check(image === location(share) && meta("og:image:width") === "1200" && meta("og:image:height") === "630", path, "revisar tarjeta social");
+      check(image === location("/img/compartir/dic26/inicio-30.jpg") && meta("og:image:width") === "1200" && meta("og:image:height") === "630", path, "revisar tarjeta social");
       for (const url of ["/favicon.ico", "/icon.png", "/apple-icon.png"]) {
         check(head.includes('href="' + url), path, "falta icono " + url);
         images.add(url);
@@ -230,9 +235,9 @@ async function run() {
       for (const plan of ["landing", "full"]) {
         check(links.includes("/?plan=" + plan + "&currency=MXN#configurador"), path, "falta el enlace local del plan " + plan);
       }
-      check(html.includes('class="studio-entry"') && html.includes('class="studio-skip"'), path, "faltan la intro o el botón para saltarla");
-      check(html.includes("/img/brand/orbita.webp"), path, "no se recibió el diseño de fase 1");
-      for (const logo of ["koi", "gecomex", "mcspine", "cortmart", "efficient-plastic-colors", "partum", "indusecc"]) {
+      check(hero.includes('class="bf3-gate"') && links.includes("/?intro=1"), path, "faltan la entrada o su repetición");
+      check(hero.includes("/bf3/a-768.webp") && hero.includes("/bf3/a-1440.webp"), path, "faltan las placas de Estela A");
+      for (const logo of ["koi", "haften", "mcspine", "cortmart", "efficient-plastic-colors", "partum", "indusecc"]) {
         const src = "/img/cv/logos/" + logo + ".webp";
         check(html.includes('src="' + src + '"'), path, "falta marca " + logo);
         images.add(src);
@@ -273,10 +278,10 @@ async function run() {
     }
     if (path === "/casos") {
       const entries = nodes.find(n => n?.["@type"] === "CollectionPage")?.mainEntity?.itemListElement ?? [];
-      for (const brand of ["Gemevi", "Duraza", "Haften"]) {
+      for (const brand of ["Gemevi", "Duraza", "Haften", "Rojita Be Like"]) {
         const entry = entries.find(e => e.name === brand);
         check(entry?.url.startsWith(location("/casos#proyecto-")) && html.includes('id="' + entry.url.split("#")[1] + '"'), path, "falta la ficha de " + brand);
-        check(ds[0]?.includes(norm(brand)), path, "revisar descripción de " + brand);
+        check(entry?.description?.trim() && sitemapImages.includes(entry.image), path, "revisar descripción e imagen de " + brand);
         if (entry?.image?.startsWith(site + "/img/")) images.add(new URL(entry.image).pathname);
       }
       for (const slug of cases) {

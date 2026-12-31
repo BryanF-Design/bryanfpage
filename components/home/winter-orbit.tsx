@@ -27,9 +27,9 @@ export function WinterMoment({ locale }: { locale: Locale }) {
   return (
     <span className="bf-moment" data-phase={season.phase}>
       <span className="bf-city">CDMX</span>
-      <strong>{soon ? (interactive ? before : ({es:"Fin de año",en:"Year’s end",pt:"Fim de ano",fr:"Fin d’année",de:"Jahresende",ja:"年末",zh:"岁末"})[locale]) : after}</strong>
+      <strong aria-live="polite" aria-atomic="true">{soon ? (interactive ? before : ({es:"Fin de año",en:"Year’s end",pt:"Fim de ano",fr:"Fin d’année",de:"Jahresende",ja:"年末",zh:"岁末"})[locale]) : after}</strong>
       {soon && interactive && (
-        <time dateTime="2027-01-01T00:00:00-06:00" aria-live="off" dir="ltr">
+        <time role="timer" dateTime="2027-01-01T00:00:00-06:00" aria-live="off" dir="ltr">
           {locale === "ja" ? left.replace(" d","日").replace(" h","時間").replace(" min","分").replace(" s","秒")
             : locale === "zh" ? left.replace(" d","天").replace(" h","时").replace(" min","分").replace(" s","秒")
             : locale === "fr" ? left.replace(" d"," j") : left}
@@ -57,6 +57,7 @@ export function WinterMoment({ locale }: { locale: Locale }) {
 export function WinterOrbit({ stageRef }: { stageRef: RefObject<HTMLDivElement | null> }) {
   const { season, playing, sparkle } = useWinter();
   const active = playing && Boolean(season?.year);
+  // El efecto también depende de la fase para no perder la celebración tras una ráfaga manual.
   const celebrate = sparkle || season?.phase === "celebration";
   const enabled = Boolean(season?.year);
   useEffect(() => {
@@ -98,6 +99,6 @@ export function WinterOrbit({ stageRef }: { stageRef: RefObject<HTMLDivElement |
       stop?.();
       canvas.remove();
     };
-  }, [active, celebrate, stageRef]);
+  }, [active, celebrate, season?.phase, stageRef]);
   return null;
 }

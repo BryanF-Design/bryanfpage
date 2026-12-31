@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import type { Locale } from "@/lib/i18n/locales";
-import { winterFrameBudget, winterScale } from "@/lib/winter-motion";
+import { winterFrameBudget, winterLowPower, winterScale } from "@/lib/winter-motion";
 import { useWinter } from "./winter-state";
 import { drawCharacter, drawPine } from "./snow-characters";
 
@@ -30,8 +30,7 @@ function mountSnow(canvas: HTMLCanvasElement, newYear: boolean) {
   let lastScroll = 0, wind = 0, ceiling = 0;
   let moving = false, inView = true;
   const budget = winterFrameBudget();
-  const lowPower = navigator.hardwareConcurrency <= 4 ||
-    ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
+  const lowPower = winterLowPower(navigator);
   let fade = 0, detail = 1;
   let frame = 0, lastTime = 0, elapsed = 0;
   let left = 0, right = 0, size = 0;
@@ -521,7 +520,7 @@ function StudioCalendar({ locale }: { locale: Locale }) {
     const digit = ref.current?.querySelector("b");
     if (previous.current === 2026 && year === 2027 && visible && digit?.animate) {
       const swap = digit.animate([
-        { transform: "translateY(.28em) rotate(9deg)", opacity: .3 },
+        { transform: "translateY(.2em) rotate(7deg)", opacity: .8 },
         { transform: "translateY(-.05em) rotate(-2deg)", opacity: 1, offset: .7 },
         { transform: "translateY(0) rotate(0)", opacity: 1 },
       ], { duration: 560, easing: "cubic-bezier(.22,.76,.22,1)" });
@@ -537,8 +536,9 @@ function StudioCalendar({ locale }: { locale: Locale }) {
   const fraction = (100 * season.progress).toFixed(4) + "%";
   return (
     <time ref={ref} className="bf-calendar" dateTime={season.localDate} hidden
-      data-hours={season.completedHours} data-year={year} aria-label={label} title={label}
+      data-hours={season.completedHours} data-year={year} title={label}
       style={{ "--year-fill": fraction } as CSSProperties}>
+      <span className="sr-only">{label}</span>
       <span className="bf-year" aria-hidden="true">
         <span>202<b>{year % 10}</b></span><i />
       </span>

@@ -22,8 +22,11 @@ export function checkout(body: Record<string, unknown>) {
   const names: Record<string, string> = {
     landing: "Landing page", full: "Sitio web", update: "Actualización web", maintenance: "Mantenimiento web",
   };
+  const modules = new Map([["ecommerce", "Tienda en línea"], ["payments", "Pagos"], ["maintenance", "Mantenimiento"]]);
+  const concepto = [names[selection.planId], ...selection.moduleIds.map(id => modules.get(id)),
+    selection.sections ? "Secciones adicionales × " + selection.sections : undefined].filter(Boolean).join(" · ");
   return {
-    selection, currency, modalidad, projectTotal,
+    concepto, selection, currency, modalidad, projectTotal,
     descripcion: `BryanF Design · ${names[selection.planId]} · ${modalidad === "anticipo" ? "Anticipo" : "Pago completo"}`,
     payable: quotePayableNow(projectTotal, modalidad),
   };

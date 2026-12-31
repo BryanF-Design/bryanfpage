@@ -4,7 +4,7 @@
  * Con GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN los
  * correos salen desde la cuenta de Google Workspace / Gmail de
  * GOOGLE_SENDER_EMAIL (Gmail API, `users.messages.send`). Si faltan, se usa
- * Resend (RESEND_API_KEY) como antes. Ver CORREOS_SETUP.md.
+ * Resend (RESEND_API_KEY) como antes. Ver README.md.
  *
  * Sin dependencias: el token se renueva con fetch y el mensaje MIME se arma
  * aquí (texto + HTML y, si hay, adjuntos).
@@ -25,6 +25,8 @@ export interface MailMessage {
   text?: string;
   replyTo?: string;
   attachments?: MailAttachment[];
+  /** Identificador opaco de entrega. Resend lo conserva entre reintentos. */
+  idempotencyKey?: string;
 }
 
 export interface MailResult {
@@ -39,12 +41,26 @@ const SENDER_NAME = "BryanF Design";
 
 /** Buzón del que salen los correos. */
 export function senderEmail() {
-  return (process.env.GOOGLE_SENDER_EMAIL || DEFAULT_SENDER).trim();
+  return process.env.GOOGLE_SENDER_EMAIL?.trim() || DEFAULT_SENDER;
 }
 
 /** Buzón que recibe los avisos internos (ventas, cobros, briefings). */
 export function notificationEmail() {
-  return (process.env.GOOGLE_NOTIFICATION_EMAIL || process.env.GOOGLE_SENDER_EMAIL || DEFAULT_SENDER).trim();
+  return process.env.GOOGLE_NOTIFICATION_EMAIL?.trim() || senderEmail();
+}
+
+/** Cada destinatario recibe su propio mensaje. Nunca exponer el equipo al cliente. */
+export function notificationEmails(): string[] {
+  const addresses = [notificationEmail(), process.env.BETH_NOTIFICATION_EMAIL?.trim()];
+  return [...new Set(addresses.filter((s): s is string => Boolean(s)).map(s => s.toLowerCase()))];
+}
+
+export function validEmail(address: string) {
+  if (address.length > 254 || /[\s<>",;:()[\]\\]/.test(address) || address.includes("..")) return false;
+  const [local, domain, ...more] = address.split("@");
+  return more.length === 0 && Boolean(local && domain) && local.length <= 64 &&
+    /^[!-~]+$/.test(local) && !local.startsWith(".") && !local.endsWith(".") &&
+    domain.includes(".") && domain.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
 }
 
 export function googleMailConfigured() {
@@ -64,6 +80,7 @@ let cachedToken: { value: string; expiresAt: number } | null = null;
 async function googleAccessToken(): Promise<string> {
   if (cachedToken && cachedToken.expiresAt > Date.now() + 60_000) return cachedToken.value;
   const res = await fetch("https://oauth2.googleapis.com/token", {
+    signal: AbortSignal.timeout(7000),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -132,6 +149,10 @@ export function buildMime(message: MailMessage, from: string): string {
 
   const headers = [
     `From: ${encodeHeader(SENDER_NAME)} <${from}>`,
+    // Un reintento conserva el ID incluso en otra instancia. Gmail puede
+    // agruparlo, sin que esto sustituya un registro persistente de entregas.
+    ...(message.idempotencyKey && /^[a-f0-9]{64}$/.test(message.idempotencyKey)
+      ? ["Message-ID: <" + message.idempotencyKey + "@" + from.split("@")[1] + ">"] : []),
     `To: ${to.join(", ")}`,
     `Subject: ${encodeHeader(message.subject)}`,
     ...(message.replyTo ? [`Reply-To: ${message.replyTo}`] : []),
@@ -184,10 +205,13 @@ async function sendWithGoogle(message: MailMessage): Promise<MailResult> {
   const token = await googleAccessToken();
   const raw = Buffer.from(buildMime(message, senderEmail()), "utf8").toString("base64url");
   const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    signal: AbortSignal.timeout(9000),
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ raw }),
-  });
+  }).catch(() => null);
+  // La conexión pudo interrumpirse después de la aceptación por Gmail.
+  if (!res) return { ok: false, provider: "google", error: "google_delivery_unknown" };
   const data = (await res.json().catch(() => ({}))) as { id?: string; error?: { message?: string } };
   if (!res.ok) return { ok: false, provider: "google", error: data.error?.message || String(res.status) };
   return { ok: true, provider: "google", id: data.id };
@@ -197,7 +221,11 @@ async function sendWithResend(message: MailMessage): Promise<MailResult> {
   const from = process.env.MAIL_FROM || `${SENDER_NAME} <${senderEmail()}>`;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(9000),
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json",
+      ...(message.idempotencyKey ? { "Idempotency-Key": message.idempotencyKey } : {}),
+    },
     body: JSON.stringify({
       from,
       to: message.to,
@@ -218,15 +246,14 @@ export async function sendMail(message: MailMessage): Promise<MailResult> {
   if (process.env.VERCEL_ENV === "preview") return { ok: false, error: "preview" };
   const recipients = Array.isArray(message.to) ? [...message.to] : [message.to];
   if (message.replyTo) recipients.push(message.replyTo);
-  if (/[\r\n]/.test(message.subject) || recipients.some(s =>
-    s.length > 254 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/.test(s))) {
+  if (!recipients.length || !validEmail(senderEmail()) || /[\r\n]/.test(message.subject) || recipients.some(s => !validEmail(s))) {
     return { ok: false, error: "invalid_message" };
   }
   try {
     if (googleMailConfigured()) {
-      const result = await sendWithGoogle(message);
-      // Si Google falla y hay Resend, el correo sale igual.
-      if (result.ok || !process.env.RESEND_API_KEY) return result;
+      const result = await sendWithGoogle(message).catch(() => ({ ok: false, error: "google_unavailable" }));
+      // Usar el respaldo solo ante un rechazo o un fallo antes de enviar.
+      if (result.ok || result.error === "google_delivery_unknown" || !process.env.RESEND_API_KEY) return result;
       console.error("El envío por Gmail falló. Se intenta con Resend.");
     }
     if (process.env.RESEND_API_KEY) return await sendWithResend(message);

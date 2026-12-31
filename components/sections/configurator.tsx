@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
   ChevronDown,
+  Landmark,
   LayoutTemplate,
   PanelsTopLeft,
   Pencil,
@@ -48,8 +49,6 @@ import {
 } from "@/lib/catalog";
 import styles from "./configurator.module.css";
 
-const MERCADOPAGO_BRAND = "#00B1EA";
-
 /**
  * Tope de secciones adicionales: el mismo que aplica el servidor al recomponer
  * el precio (lib/quote.ts → normalizeSelection), para que el total mostrado
@@ -74,56 +73,12 @@ function StepHeader({ n, label }: { n: number; label: string }) {
 // Mostrar el método SPEI. La cuenta solo se consulta al solicitar las instrucciones.
 type PayProvider = "stripe" | "mercadopago" | "transfer";
 
-const PAY_LOGOS: Record<
-  Exclude<PayProvider, "transfer">,
-  { src: string; alt: string; width: number; height: number; img: string; chip: string; chipStyle?: CSSProperties }
-> = {
-  stripe: {
-    src: "/img/pagos/stripe.svg",
-    alt: "Stripe",
-    width: 512,
-    height: 214,
-    img: "h-[22px]",
-    chip: "bg-white",
-  },
-  mercadopago: {
-    src: "/img/pagos/mercadopago-blanco.png",
-    alt: "Mercado Pago",
-    width: 789,
-    height: 200,
-    img: "h-[19px]",
-    chip: "",
-    chipStyle: { backgroundColor: MERCADOPAGO_BRAND },
-  },
+// Arte de Stripe Press y la versión blanca de Mercado Pago del kit del estudio.
+// SPEI es el sistema de transferencia. No asumir qué banco usa el cliente.
+const PAY_LOGOS = {
+  stripe: { src: "/img/pagos/stripe.svg", alt: "Stripe", width: 360, height: 150 },
+  mercadopago: { src: "/img/pagos/mercadopago-blanco.png", alt: "Mercado Pago", width: 789, height: 200 },
 };
-
-function PayLogoChip({ provider, size = "md" }: { provider: PayProvider; size?: "sm" | "md" }) {
-  if (provider === "transfer") return (
-    <span className="grid h-10 w-[6.5rem] place-items-center rounded-full bg-white text-base font-bold tracking-tight text-ink">
-      SPEI
-    </span>
-  );
-  const logo = PAY_LOGOS[provider];
-  return (
-    <span
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full",
-        size === "md" ? "h-10 w-[6.5rem]" : "h-7 w-[4.75rem] [&>img]:scale-[0.72]",
-        logo.chip
-      )}
-      style={logo.chipStyle}
-    >
-      <Image
-        src={logo.src}
-        alt={logo.alt}
-        width={logo.width}
-        height={logo.height}
-        unoptimized
-        className={cn("block w-auto", logo.img)}
-      />
-    </span>
-  );
-}
 
 interface PayOptionButtonProps {
   provider: PayProvider;
@@ -138,7 +93,7 @@ interface PayOptionButtonProps {
   "aria-controls"?: string;
 }
 
-/** Las tres formas de pago comparten este botón: mismo tamaño, mismo estilo. */
+/** La acción, el nombre de la marca y la ayuda siguen presentes para lectores de pantalla. */
 function PayOptionButton({
   provider,
   label,
@@ -149,25 +104,37 @@ function PayOptionButton({
   size = "md",
   ...aria
 }: PayOptionButtonProps) {
+  const logo = provider === "transfer" ? null : PAY_LOGOS[provider];
+  const { locale } = useLanguage();
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       {...aria}
+      aria-busy={loading || undefined}
       data-pay-option={provider}
+      data-size={size}
       className={styles.payOption}
     >
-      <span className="flex items-center gap-2">
-        {loading && <Loader2 aria-hidden className="h-4 w-4 animate-spin text-forest" />}
+      <span className={styles.payLabel}>
         {label}
+        {size === "md" && locale === "es" && (
+          <small aria-hidden>{provider === "transfer" ? "Desde tu banco · MXN" :
+            provider === "stripe" ? "Crédito o débito" : "Saldo o tarjeta"}</small>
+        )}
       </span>
       <span className={styles.payMark}>
-        <span aria-hidden={provider !== "transfer" && label === PAY_LOGOS[provider].alt || undefined}>
-          <PayLogoChip provider={provider} size={size} />
-        </span>
-        {srHint && srHint.toLowerCase() !== label.toLowerCase() && <span className="sr-only"> ({srHint})</span>}
-        {provider === "transfer" ? <ChevronDown aria-hidden size={18} /> : <ArrowUpRight aria-hidden size={18} />}
+        {logo ? (
+          <Image {...logo} alt={label === logo.alt ? "" : logo.alt} unoptimized />
+        ) : (
+          <><Landmark aria-hidden size={19} strokeWidth={1.75} /> SPEI</>
+        )}
+      </span>
+      {srHint && srHint.toLowerCase() !== label.toLowerCase() && <span className="sr-only"> ({srHint})</span>}
+      <span className={styles.payArrow} aria-hidden>
+        {loading ? <Loader2 className="animate-spin" size={18} /> :
+          provider === "transfer" ? <ChevronDown size={19} /> : <ArrowUpRight size={19} />}
       </span>
     </button>
   );
@@ -247,6 +214,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
   const [sections, setSections] = useState(0);
   const [mode, setMode] = useState<"liquidacion" | "anticipo">("liquidacion");
   const [currency, setCurrency] = useState<Currency>("MXN");
+  const [hasBrief, setHasBrief] = useState(false);
   const [restored, setRestored] = useState(false);
   const [loading, setLoading] = useState<string | null>(null);
   // Pago abierto en otra pestaña: su estado y la referencia para verificarlo.
@@ -364,11 +332,30 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
       return true;
     }
 
+    // Mostrar solo un acceso al formulario. Las respuestas se recuperan en /gracias.
+    function checkBrief(event?: Event) {
+      if (event instanceof StorageEvent && event.key && !event.key.startsWith("bfd-brief-v1:")) return;
+      try {
+        const now = Date.now();
+        setHasBrief(Object.keys(localStorage).some(key => {
+          if (!key.startsWith("bfd-brief-v1:")) return false;
+          try {
+            const saved = JSON.parse(localStorage.getItem(key) || "null");
+            return Number.isFinite(saved?.time) && now - saved.time < 7 * 86400000;
+          } catch { return false; }
+        }));
+      } catch { /* Navegación privada. */ }
+    }
+    checkBrief();
+    window.addEventListener("storage", checkBrief);
+    window.addEventListener("pageshow", checkBrief);
     window.addEventListener(OFFER_EVENT, readOffer);
     window.addEventListener("popstate", readOffer);
     if (!readOffer()) restoreSaved();
     setRestored(true);
     return () => {
+      window.removeEventListener("storage", checkBrief);
+      window.removeEventListener("pageshow", checkBrief);
       window.removeEventListener(OFFER_EVENT, readOffer);
       window.removeEventListener("popstate", readOffer);
     };
@@ -679,6 +666,10 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
   const remaining = Math.max(0, projectTotal - payableNow);
 
   // La transferencia siempre es a cuenta mexicana: montos en MXN.
+  // El brief lleva solo identificadores del catálogo. Nunca incluye datos bancarios ni precios.
+  const transferBrief = new URLSearchParams({
+    provider: "transfer", plan: planId, modules: moduleIds.join(","), sections: String(sections), mode,
+  });
   const transferMsg = encodeURIComponent(
     bank ? t.configurator.whatsappTransferMsg({
       plan: plan.name,
@@ -896,6 +887,11 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
             </div>
 
             <div className="relative flex min-w-0 flex-col gap-3">
+              {hasBrief && (
+                <a href="/gracias#briefing" data-no-marketing className={styles.resumeBrief}>
+                  <Pencil aria-hidden size={16} /> {t.configurator.resumeBrief} <ArrowUpRight aria-hidden size={17} />
+                </a>
+              )}
               <div className="relative flex flex-col gap-2.5" role="group" aria-label={t.configurator.payNow}>
                 <PayOptionButton
                   provider="stripe"
@@ -907,7 +903,7 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                 />
                 <PayOptionButton
                   provider="mercadopago"
-                  label={locale === "es" ? "Mercado Pago" : t.configurator.payWith}
+                  label={t.configurator.payWith}
                   onClick={() => pay("mercadopago")}
                   disabled={!!loading || projectTotal <= 0}
                   loading={loading === "Mercado Pago"}
@@ -1048,6 +1044,12 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                   ))}
                   <div className="mt-3 flex flex-col gap-2">
                     <Button asChild className="h-auto min-h-12 w-full whitespace-normal py-2 text-center leading-tight">
+                      <a href={`/gracias?${transferBrief}#briefing`}>
+                        <ReceiptText aria-hidden className="h-4 w-4" />
+                        {t.configurator.transferBrief}
+                      </a>
+                    </Button>
+                    <Button asChild variant="outline" className="h-auto min-h-12 w-full whitespace-normal py-2 text-center leading-tight">
                       <a
                         href={`https://wa.me/${WA_PHONE}?text=${transferMsg}`}
                         target="_blank"

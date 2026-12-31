@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       payment_method_types: ["card"],
+      phone_number_collection: { enabled: true },
       line_items: [
         {
           quantity: 1,
@@ -47,6 +48,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       metadata: {
+        concepto: quote.concepto,
         modalidad,
         montoProyecto: String(projectTotal),
         montoCliente: String(projectTotal),

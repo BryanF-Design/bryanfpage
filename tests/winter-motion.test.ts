@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { winterFrameBudget, winterFade, winterScale } from "../lib/winter-motion";
+import { winterFrameBudget, winterFade, winterLowPower, winterScale } from "../lib/winter-motion";
 
 test("La nieve sigue cada refresco y acota saltos tras suspensión", () => {
   const step = winterFrameBudget();
@@ -14,6 +14,9 @@ test("La nieve sigue cada refresco y acota saltos tras suspensión", () => {
 });
 
 test("El presupuesto protege DPR alto y recupera el detalle sin saltar cuadros", () => {
+  assert(winterLowPower({ hardwareConcurrency: 4 }));
+  assert(winterLowPower({ hardwareConcurrency: 8, deviceMemory: 4 }));
+  assert(!winterLowPower({ hardwareConcurrency: 8 }));
   assert.equal(winterScale(390, 72, 3, 240000), 1.35);
   assert.equal(winterScale(1440, 84, 1, 240000), 1);
   assert.ok(winterScale(2000, 1200, 4, 500000) ** 2 * 2400000 < 500001);

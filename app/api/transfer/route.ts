@@ -10,6 +10,11 @@ export async function POST(req: NextRequest) {
   if (body instanceof NextResponse) return body;
   const quote = checkout(body);
   if (!quote || quote.currency !== "MXN") return NextResponse.json({ error: "Cotización no válida." }, { status: 400 });
+  // Recuperar solo la cotización del brief sin consultar ni exponer la cuenta.
+  if (body.summaryOnly === true) {
+    const { concepto, modalidad, projectTotal, payable } = quote;
+    return NextResponse.json({ concepto, modalidad, projectTotal, payable }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const raw = process.env.BFD_TRANSFER_DETAILS;
   if (!raw || process.env.VERCEL_ENV === "preview") return unavailable();
   try {

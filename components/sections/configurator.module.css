@@ -612,28 +612,101 @@ label.extra {
   font-weight: 520;
   text-wrap: pretty;
 }
-.payOption {
-  justify-content: space-between;
-  text-align: left;
-  gap: .5rem;
-  padding: .5rem .85rem .5rem 1rem;
-  width: 100%;
-  font-size: .94rem;
-  font-weight: 640;
-  color: var(--black);
-  line-height: 1.25;
-  min-height: 3.6rem;
-  background: white;
-  border: 1px solid #d9dbd2;
-  border-radius: 1.125rem;
-  transition: border-color .2s, background .2s;
+.resumeBrief {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  min-height: 3rem; color: #432375; background: #ece5ff; border-radius: 1rem;
+  font-size: .96rem; font-weight: 630;
 }
-.payOption:disabled { cursor: wait; opacity: .65; }
-.payOption:enabled:is(:hover,[aria-expanded=true]) { border-color: #7e9e37; background: #f6ffe2; }
-.payOption[aria-expanded=true] .payMark > svg { transform: rotate(180deg); }
-.payMark { flex: none; gap: .45rem; }
-.payMark > span { width: 5.25rem; height: 2rem; }
-.payMark img { max-width: 82%; object-fit: contain; }
+.resumeBrief:hover { text-decoration: underline; text-underline-offset: .2em; }
+.payOption {
+  --brand: #4223ce;
+  --edge: #311893;
+  --shine: #6953fa;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: left;
+  gap: .7rem;
+  padding: .75rem .9rem .75rem 1.1rem;
+  width: 100%;
+  font-size: 1.02rem;
+  font-weight: 680;
+  line-height: 1.18;
+  color: #fff;
+  min-height: 4.75rem;
+  background: linear-gradient(115deg, var(--brand) 38%, var(--shine) 120%);
+  border: 1px solid var(--edge);
+  border-radius: 1.25rem;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 2px 0 var(--edge);
+  transition: transform .24s ease, box-shadow .24s ease;
+}
+.payOption[data-pay-option="mercadopago"] {
+  --brand: #073779;
+  --edge: #002d6c;
+  --shine: #006eb9;
+}
+.payOption[data-pay-option="transfer"] {
+  --brand: #e6fdba;
+  --edge: #789b30;
+  --shine: #c2f961;
+  color: #122003;
+}
+.payOption[aria-expanded=true] { --brand: #c7f872; --shine: #bafb36; }
+.payLabel { flex: 1 1 0; min-width: 0; text-wrap: balance; overflow-wrap: anywhere; }
+.payLabel small { display: block; margin-top: .2rem; font-size: .8rem; font-weight: 470; }
+.payMark {
+  justify-content: center;
+  flex: 0 0 6rem;
+  gap: .3rem;
+  height: 2.65rem;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.payMark img { display: block; height: auto; width: 100%; }
+.payOption[data-pay-option="stripe"] .payMark { background: white; border-radius: .75rem; }
+.payOption[data-pay-option="stripe"] img { width: 65%; }
+.payArrow {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: transform .26s ease, color .2s, background-color .2s;
+}
+.payOption:disabled { cursor: wait; opacity: .75; }
+.payOption:enabled:is(:hover,:focus-visible) { transform: translateY(-2px); box-shadow: 0 3px 0 var(--edge), 0 7px 13px #15123d25; }
+.payOption:enabled:is(:hover,:focus-visible) .payArrow { color: var(--brand); background-color: white; transform: translate(2px,-2px); }
+.payOption[data-pay-option="transfer"]:is(:hover,:focus-visible,[aria-expanded=true]) .payArrow { background: #142005; color: white; transform: translateY(2px); }
+.payOption[aria-expanded=true] .payArrow svg { transform: rotate(180deg); }
+.payOption:enabled:active { transform: translateY(1px); box-shadow: none; }
+.payOption::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(106deg,transparent 38%, #ffffff22 50%, transparent 62%);
+  transform: translateX(-110%);
+}
+.payOption:enabled:is(:hover,:focus-visible)::before { transform: translateX(110%); transition: transform .62s ease; }
+.payOption[data-size="sm"] { min-height: 3.5rem; padding: .5rem .7rem; gap: .45rem; border-radius: 1rem; font-size: .9rem; }
+.payOption[data-size="sm"] .payMark { flex-basis: 4.5rem; height: 2rem; }
+.payOption[data-size="sm"] .payArrow { width: 1.65rem; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .payOption, .payOption .payArrow, .payOption svg { transition: none; animation: none; }
+  .payOption:enabled:is(:hover,:focus-visible,:active), .payOption:enabled:is(:hover,:focus-visible) .payArrow { transform: none; }
+  .payOption::before { display: none; }
+}
+@media (forced-colors: active) {
+  .payMark { forced-color-adjust: none; }
+  .payOption[data-pay-option="mercadopago"] .payMark { background: #073779; }
+  .payOption[data-pay-option="transfer"] .payMark { color: CanvasText; }
+}
+:global(.a11y-reduce-motion) .payOption::before { display: none; }
+:global(.a11y-reduce-motion) .payOption, :global(.a11y-reduce-motion) .payOption .payArrow { transform: none !important; transition: none !important; }
 .help {
   display: flex;
   align-items: center;
@@ -735,8 +808,9 @@ label.extra {
   .plan { gap: .4rem; padding-inline: .6rem; }
   .planName { font-size: .925rem; }
   .price { font-size: 1.25rem; }
-  .payMark { gap: .12rem; }
-  .payMark > span { width: 4.55rem; }
+  .payOption { gap: .45rem; font-size: .94rem; }
+  .payMark { flex-basis: 4.6rem; height: 2.3rem; }
+  .payArrow { width: 1.75rem; }
   .counter button { width: 2.5rem; }
   .extra:has(.counter) { flex-wrap: wrap; }
   .counter { margin-left: auto; gap: 0; }

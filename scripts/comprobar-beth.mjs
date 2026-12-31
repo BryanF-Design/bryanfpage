@@ -1,5 +1,7 @@
 // Recorrido comercial sin solicitudes externas, incluso si hay claves locales.
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { chromium } from "playwright";
 
 const port = Number(process.argv[2] ?? 3200);
@@ -19,8 +21,13 @@ await page.route("**/*", route => {
   const request = route.request();
   const url = new URL(request.url());
   if (url.origin !== origin) return route.fulfill({ status: 204 });
+  if (request.method() === "GET" && url.pathname === "/api/enero") return route.fulfill({ json: null });
   if (request.method() === "GET" && !url.pathname.startsWith("/api/")) return route.continue();
   calls.push(url.pathname);
+  if (url.pathname === "/api/transfer" && request.postDataJSON()?.summaryOnly === true) {
+    assert.deepEqual(request.postDataJSON().selection, { planId: "full", moduleIds: ["ecommerce"], sections: 0 });
+    return route.fulfill({ json: { modalidad: "liquidacion", payable: 7000, concepto: "Sitio web · Tienda en línea" } });
+  }
   if (url.pathname === "/api/openai-chat") {
     turns.push(request.postDataJSON());
     if (turns.length === 1) {
@@ -58,13 +65,46 @@ try {
   assert.equal(url.searchParams.get("modules"), "ecommerce");
   const summary = page.locator("#cotizador-resumen");
   await summary.getByText(/7,000/).first().waitFor();
+  if (process.env.BFD_CAPTURES) {
+    await mkdir(process.env.BFD_CAPTURES, { recursive: true });
+    await summary.locator("[data-pay-option=mercadopago]").first().evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(process.env.BFD_CAPTURES, "08-metodos.png") });
+  }
   await summary.getByRole("button", { name: /SPEI/ }).click();
   const instructions = page.locator("#bank-transfer-details");
   await instructions.getByText(/Pide los datos de transferencia/).waitFor();
   assert.deepEqual(calls, ["/api/transfer"]);
+  const brief = new URL(await instructions.getByRole("link", { name: /Llenar brief con SPEI/ }).getAttribute("href"), origin);
+  assert.equal(brief.origin + brief.pathname + brief.hash, origin + "/gracias#briefing");
+  assert.deepEqual(Object.fromEntries(brief.searchParams), {
+    provider: "transfer", plan: "full", modules: "ecommerce", sections: "0", mode: "liquidacion",
+  }, "El enlace lleva la selección, sin datos bancarios, personales ni precios");
   const fallback = new URL(await instructions.getByRole("link", { name: /WhatsApp/ }).getAttribute("href"));
   assert.equal(fallback.hostname, "wa.me");
   assert.match(fallback.searchParams.get("text"), /7,000/);
+  if (process.env.BFD_CAPTURES) {
+    await mkdir(process.env.BFD_CAPTURES, { recursive: true });
+    await instructions.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.screenshot({ path: join(process.env.BFD_CAPTURES, "03-entrada-spei.png") });
+  }
+  await instructions.getByRole("link", { name: /Llenar brief con SPEI/ }).click();
+  await page.locator("#gb-details").filter({ hasText: "$7,000.00 MXN" }).waitFor();
+  assert.equal(await page.locator("#gb-method").inputValue(), "transfer");
+  assert.equal(await page.locator("#gb-payment").getAttribute("data-paid"), "false");
+  assert.equal(page.url(), origin + "/gracias#briefing");
+  await page.locator("#gb-idea").fill("Una tienda de café · borrador privado");
+  await page.locator("#gb-saved").filter({ hasText: /Avance guardado/ }).waitFor();
+  await page.goto(origin + "/crear-web#configurador");
+  const resume = summary.getByRole("link", { name: "Retomar mi brief" });
+  await resume.waitFor();
+  assert.equal(await resume.getAttribute("href"), "/gracias#briefing");
+  assert.doesNotMatch(await summary.innerText(), /borrador privado/);
+  await resume.click();
+  await page.getByRole("button", { name: "Retomar mi brief" }).click();
+  await page.locator("#gb-details").filter({ hasText: "$7,000.00 MXN" }).waitFor();
+  assert.equal(await page.locator("#gb-idea").inputValue(), "Una tienda de café · borrador privado");
+  assert.equal(await page.locator("#gb-payment").getAttribute("data-paid"), "false");
   await page.goto(origin + "/beth");
   await reply.getByText(/Un solo pago/).waitFor();
   page.once("dialog", dialog => dialog.accept());
@@ -87,9 +127,9 @@ try {
   assert.equal(new URL(page.url()).pathname, "/beth");
   await ask("¿Qué tonos elegirías para el catálogo floral?", /Puedo ayudarte a definir el alcance/);
   await ask("¿Qué tipografía usarías en el encabezado?", /Puedo ayudarte a definir el alcance/);
-  assert.deepEqual(calls, ["/api/transfer", "/api/openai-chat", "/api/openai-chat"]);
+  assert.deepEqual(calls, ["/api/transfer", "/api/transfer", "/api/transfer", "/api/openai-chat", "/api/openai-chat"]);
   assert.deepEqual(errors, []);
-  console.log("Beth ajustó el alcance, protegió los datos y pasó del chat simulado a la guía. Cotización, SPEI y borrado verificados.");
+  console.log("Beth ajustó el alcance, protegió los datos y pasó del chat simulado a la guía. Cotización, SPEI, acceso al borrador y borrado verificados.");
 } finally {
   await browser.close();
 }
