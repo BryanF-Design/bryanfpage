@@ -679,6 +679,10 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
   const remaining = Math.max(0, projectTotal - payableNow);
 
   // La transferencia siempre es a cuenta mexicana: montos en MXN.
+  // El brief lleva solo identificadores del catálogo. Nunca incluye datos bancarios ni precios.
+  const transferBrief = new URLSearchParams({
+    provider: "transfer", plan: planId, modules: moduleIds.join(","), sections: String(sections), mode,
+  });
   const transferMsg = encodeURIComponent(
     bank ? t.configurator.whatsappTransferMsg({
       plan: plan.name,
@@ -1048,6 +1052,12 @@ export function Configurator({ home = false, nextLabel }: { home?: boolean; next
                   ))}
                   <div className="mt-3 flex flex-col gap-2">
                     <Button asChild className="h-auto min-h-12 w-full whitespace-normal py-2 text-center leading-tight">
+                      <a href={`/gracias?${transferBrief}#briefing`}>
+                        <ReceiptText aria-hidden className="h-4 w-4" />
+                        {t.configurator.transferBrief}
+                      </a>
+                    </Button>
+                    <Button asChild variant="outline" className="h-auto min-h-12 w-full whitespace-normal py-2 text-center leading-tight">
                       <a
                         href={`https://wa.me/${WA_PHONE}?text=${transferMsg}`}
                         target="_blank"

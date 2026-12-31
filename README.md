@@ -23,7 +23,22 @@ node scripts/comprobar-estudio.mjs 3200
 node scripts/comprobar-interacciones.mjs 3200
 node scripts/comprobar-beth.mjs 3200
 node scripts/comprobar-entrada.mjs 3200
+node scripts/comprobar-invierno.mjs 3200
+node scripts/medir-invierno.mjs 3200
+node --import tsx scripts/comprobar-brief.mjs 3200
 ```
+
+`BFD_CAPTURES` activa la escritura de capturas. Usa una ruta fuera del repositorio. El recorrido de Beth comprueba el enlace de SPEI desde el cotizador. El del brief arranca con la respuesta de los proveedores simulados y prueba el regreso, el archivo, los mensajes MIME y los reintentos. Solo usa direcciones de ejemplo. No requiere credenciales.
+
+```sh
+BFD_CAPTURES=/tmp/bfd/brief node scripts/comprobar-beth.mjs 3200
+BFD_CAPTURES=/tmp/bfd node --import tsx scripts/comprobar-brief.mjs 3200
+BFD_CAPTURES=/tmp/bfd/invierno node scripts/comprobar-invierno.mjs 3200
+```
+
+El reloj virtual cruza el 1 de enero de 2027 a las 06:00 UTC en tres zonas horarias. Comprueba la pintura del 7 a los 220 ms, la cabecera, los destellos, el teclado, la suspensión y la retirada del 7 de enero. La medición móvil conserva el reloj de animación real. Ejecuta varias pasadas sin otras compilaciones en curso. Los resultados corresponden a Chromium emulado.
+
+La prueba de privacidad `BFD_TEST_PORT=3200 node tests/meta-pixel.mjs` necesita una compilación local **sin** `VERCEL_ENV=preview` y sin credenciales de servicios. Intercepta las solicitudes y sirve la aplicación desde el puerto local. La compilación de Preview deshabilita el aviso de marketing que esta prueba verifica.
 
 ## Experiencia
 
@@ -61,3 +76,12 @@ En producción, usa una variable sensible `BFD_TRANSFER_DETAILS` con un objeto J
 La ruta `/api/openai-chat` restringe modelo, longitud, roles y respuesta a 320 tokens. Aplica seis intentos por IP cada cinco minutos. En Vercel, la regla programática `beth-openai-v1` limita a 20 por IP por hora. La aplicación aplica también 120 solicitudes en 24 horas por proceso. Este último límite se reinicia con la instancia y no equivale a un presupuesto global. Si falta la regla, el proveedor falla o se agota la cuota, sigue disponible la guía local. Para desactivar el uso del proveedor, configura `BETH_GUIDE_ONLY=1` y vuelve a desplegar.
 
 Antes de publicar, verifica en las consolas de pago los destinos firmados `/api/stripe-webhook` y `/api/mercadopago-webhook`. Stripe requiere su secreto de firma. Mercado Pago comprueba el pago directamente con el proveedor y valida la firma cuando está configurada. Las notificaciones usan Gmail o Resend. La deduplicación de avisos en memoria está limitada a cada instancia.
+
+## Brief, comprobantes y panel
+
+1. Configura en el servidor `GOOGLE_SENDER_EMAIL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REFRESH_TOKEN` con permiso de envío. `GOOGLE_NOTIFICATION_EMAIL` es el buzón principal del estudio y por defecto coincide con el remitente. `BETH_NOTIFICATION_EMAIL` añade el segundo buzón del panel. Se envían correos separados. Sin esta última variable, Beth no recibe avisos. Mantén las direcciones privadas fuera del código y de las variables públicas.
+2. En Stripe configura `STRIPE_SECRET` y el `STRIPE_WEBHOOK_SECRET` propio del destino. Suscribe `checkout.session.completed` y `checkout.session.async_payment_succeeded`. La ruta requiere la firma válida y un pago positivo confirmado del flujo del sitio. En Mercado Pago usa `MP_ACCESS_TOKEN` y configura preferentemente `MP_WEBHOOK_SECRET`. La aplicación consulta el pago por su ID y exige estado aprobado y referencia del sitio. Comprueba el dominio de `SITE_URL` y que las claves correspondan al mismo entorno.
+3. La pasarela dispara el aviso de cobro aunque el comprador cierre el navegador. El estudio y Beth reciben importe, moneda, método, modalidad, saldo, folio y datos disponibles del pagador. El cliente recibe su comprobante si la pasarela proporciona correo válido. Si falta, el aviso interno indica que hay que atenderlo manualmente. La página de regreso y los enlaces por correo nunca originan comprobantes.
+4. En `/gracias#briefing` el cliente completa el proyecto y su contacto. El formulario requiere nombre, negocio, teléfono, correo y descripción. El estudio recibe el brief, Beth recibe el mismo aviso y el contacto recibe sus respuestas con folio. Si el correo difiere del pagador, el estudio coteja los folios y la copia del contacto omite los datos del cobro. Un folio escrito en un enlace se muestra solo como referencia indicada.
+5. En SPEI se conserva la selección del cotizador y el servidor vuelve a calcular el importe en MXN. El cliente puede adjuntar un comprobante de hasta 3 MiB en PDF, PNG, JPEG o WebP. Solo el equipo recibe el archivo. Mantén la transferencia pendiente en el panel hasta cotejar el abono en el banco. La carga de un archivo nunca acredita el pago. El seguimiento de la transferencia y la actualización del panel son manuales.
+6. Si falla el envío al estudio, el formulario conserva los datos para reintentar. Si el estudio ya recibió el brief y falta otra copia, conserva el folio y ofrece reintentar las copias desde la misma página. Un webhook con un fallo de correo devuelve 503 para permitir el reintento del proveedor. Se comparte el envío en curso y se conserva una clave por destinatario, también como Message-ID de Gmail o clave de idempotencia de Resend. Tras cambiar de instancia, comprueba el folio antes de registrar otra venta. Gmail no garantiza la deduplicación entre instancias.

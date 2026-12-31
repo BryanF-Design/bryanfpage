@@ -6,30 +6,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#101111" />
   <meta name="color-scheme" content="dark" />
-  <title>¡Gracias por tu compra! – BryanF Design</title>
-  <meta name="description" content="Gracias por contratar BryanF Design. Completa tu briefing para arrancar tu proyecto web." />
+  <title>Brief de proyecto – BryanF Design</title>
+  <meta name="description" content="Comparte los detalles de tu proyecto web y recibe una copia de tu brief por correo." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://www.bryanfdesign.com/gracias" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:site_name" content="BryanF Design" />
   <meta property="og:url" content="https://www.bryanfdesign.com/gracias" />
-  <meta property="og:title" content="¡Gracias por tu compra! – BryanF Design" />
-  <meta property="og:description" content="Gracias por contratar BryanF Design. Completa tu briefing para arrancar tu proyecto web." />
+  <meta property="og:title" content="Brief de proyecto – BryanF Design" />
+  <meta property="og:description" content="Comparte los detalles de tu proyecto web y recibe una copia de tu brief por correo." />
   <meta property="og:image" content="https://www.bryanfdesign.com/img/brand/bryanf-design-web.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="BryanF Design · Diseño y desarrollo web" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="¡Gracias por tu compra! – BryanF Design" />
-  <meta name="twitter:description" content="Gracias por contratar BryanF Design. Completa tu briefing para arrancar tu proyecto web." />
+  <meta name="twitter:title" content="Brief de proyecto – BryanF Design" />
+  <meta name="twitter:description" content="Comparte los detalles de tu proyecto web y recibe una copia de tu brief por correo." />
   <meta name="twitter:image:alt" content="BryanF Design · Diseño y desarrollo web" />
   <meta name="twitter:image" content="https://www.bryanfdesign.com/img/brand/bryanf-design-web.jpg" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="icon" sizes="192x192" type="image/png" href="/img/brand/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
-  <link rel="stylesheet" href="/rebrand-shell.css?v=4" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=6" />
   <script src="/rebrand-shell.js?v=3" defer></script>
   <!-- Google tag (gtag.js) -->
   <script>
@@ -39,16 +39,22 @@
     // Guardar solo los datos del retorno que necesita el briefing al recargar.
     // Quitar las referencias de la URL antes de iniciar GA4 y Clarity.
     const paymentReturn = new URLSearchParams(location.search || history.state?.paymentReturn);
-    if (location.search) {
-      const fields = ['session_id', 'payment_intent', 'payment_id', 'preference_id', 'collection_id',
-        'external_reference', 'provider', 'source', 'status', 'collection_status'];
+    if (location.search || history.state?.paymentReturn) {
+      const fields = ['session_id', 'external_reference', 'provider', 'source', 'status', 'folio',
+        'plan', 'modules', 'sections', 'mode'];
       const saved = new URLSearchParams();
       for (const key of fields) if (paymentReturn.has(key)) saved.set(key, paymentReturn.get(key));
-      try {
-        history.replaceState({ paymentReturn: saved.toString() }, '', location.pathname + location.hash);
-      } catch (_) {
-        window.__bfdNoTrack = window['ga-disable-G-4GLGP6X573'] = true;
+      function keepReturn() {
+        try {
+          history.replaceState({ paymentReturn: saved.toString() }, '', location.pathname + location.hash);
+        } catch (_) {
+          window.__bfdNoTrack = window['ga-disable-G-4GLGP6X573'] = true;
+        }
       }
+      keepReturn();
+      // Los enlaces a #briefing, #main-content o #inicio crean una entrada sin estado.
+      // Una recarga debe poder consultar de nuevo el pago sin reponerlo en la URL.
+      if (saved.size) window.addEventListener('hashchange', keepReturn);
     }
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -59,7 +65,7 @@
       page_referrer: document.referrer ? new URL(document.referrer).origin : ''
     });
   </script>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573"></script>
+  <script async referrerpolicy="no-referrer" src="https://www.googletagmanager.com/gtag/js?id=G-4GLGP6X573"></script>
   <script type="text/javascript">
     if (!window.__bfdNoTrack) (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
@@ -127,7 +133,7 @@
         <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Briefing</span></nav>
         <div class="studio-copy">
           <h1>¡Gracias por tu <em>confianza!</em></h1>
-          <p class="gracias-hero__sub">Cuéntame de tu proyecto para preparar el arranque. La confirmación de pago llega por separado.</p>
+          <p class="gracias-hero__sub" data-clarity-mask="true">Cuéntame de tu proyecto para preparar el arranque. La confirmación de pago llega por separado.</p>
           <a class="gracias-start" href="#briefing">Ir al briefing <span aria-hidden="true">↓</span></a>
         </div>
         <div class="gracias-cover">
@@ -137,9 +143,9 @@
       </div>
     </section>
   <!-- Progress steps -->
-  <div class="gracias-steps" aria-label="Progreso del proceso">
-    <div class="gracias-step done">
-      <div class="gracias-step__dot">✓</div>
+  <div class="gracias-steps" role="group" aria-label="Progreso del proceso">
+    <div id="paymentStep" class="gracias-step">
+      <div class="gracias-step__dot">1</div>
       <span class="gracias-step__label">Pago</span>
     </div>
     <div class="gracias-step active" aria-current="step">
@@ -161,29 +167,48 @@
     <div class="gracias-form-wrap">
       <header>
         <h2>Cuéntame de tu proyecto</h2>
-        <p>Con esto armo tu sitio a tu medida y te entrego justo lo que necesitas. Te toma menos de 3 minutos.</p>
+        <p>Completa los campos con asterisco. El equipo de BryanF Design recibirá tu brief y te enviaremos una copia al correo que indiques.</p>
       </header>
-      <form id="graciasBriefForm" data-clarity-mask="true" novalidate>
+      <form id="graciasBriefForm" data-clarity-mask="true" method="post" action="/api/onboarding-submit">
+        <noscript>Activa JavaScript para enviar el brief o contáctanos por WhatsApp.</noscript>
         <div class="gf-grid">
+          <div class="gf-field gf-field--full">
+            <label for="gb-method">Método de pago</label>
+            <select id="gb-method" name="method" aria-describedby="gb-payment">
+              <option value="">Por definir</option>
+              <option value="stripe">Tarjeta · Stripe</option>
+              <option value="mercadopago">Mercado Pago</option>
+              <option value="transfer">Transferencia bancaria · SPEI</option>
+            </select>
+          </div>
+          <div id="gb-payment" class="gf-field--full" role="status" aria-live="polite">
+            <strong id="gb-state">Pago sin verificar</strong>
+            <span id="gb-details">Puedes enviar el brief antes de pagar.</span>
+          </div>
+          <div class="gf-field gf-field--full" id="gb-receipt-field" hidden>
+            <label for="gb-receipt">Comprobante de transferencia (opcional)</label>
+            <input id="gb-receipt" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" aria-describedby="gb-file-help" />
+            <small id="gb-file-help">PDF, JPG, PNG o WebP de hasta 3 MB. Oculta saldos y datos bancarios innecesarios. Solo el equipo recibirá el archivo.</small>
+          </div>
           <!-- Nombre -->
           <div class="gf-field">
             <label for="gb-name">Nombre completo *</label>
-            <input type="text" id="gb-name" name="fullName" placeholder="Tu nombre" autocomplete="name" required />
+            <input type="text" id="gb-name" name="fullName" maxlength="500" placeholder="Tu nombre" autocomplete="name" required />
           </div>
           <!-- Negocio -->
           <div class="gf-field">
             <label for="gb-business">Nombre del negocio *</label>
-            <input type="text" id="gb-business" name="businessName" placeholder="Nombre comercial" required />
+            <input type="text" id="gb-business" name="businessName" maxlength="500" autocomplete="organization" placeholder="Nombre comercial" required />
           </div>
           <!-- WhatsApp -->
           <div class="gf-field">
             <label for="gb-phone">WhatsApp *</label>
-            <input type="tel" id="gb-phone" name="phone" placeholder="+52 55 1234 5678" autocomplete="tel" required />
+            <input type="tel" id="gb-phone" name="phone" maxlength="500" placeholder="+52 55 1234 5678" autocomplete="tel" required />
           </div>
           <!-- Email -->
           <div class="gf-field">
-            <label for="gb-email">Correo electrónico</label>
-            <input type="email" id="gb-email" name="email" placeholder="tu@correo.com" autocomplete="email" />
+            <label for="gb-email">Correo para tu copia *</label>
+            <input type="email" id="gb-email" name="email" placeholder="tu@correo.com" autocomplete="email" maxlength="254" required />
           </div>
           <!-- Tipo de proyecto -->
           <div class="gf-field gf-field--full">
@@ -201,12 +226,16 @@
           <!-- Idea del proyecto -->
           <div class="gf-field gf-field--full">
             <label for="gb-idea">Descripción del proyecto *</label>
-            <textarea id="gb-idea" name="projectIdea" rows="4" placeholder="Cuéntame qué hace tu negocio, qué quieres lograr con tu sitio, a quién va dirigido y cualquier referencia visual que te guste." required></textarea>
+            <textarea id="gb-idea" name="projectIdea" maxlength="4000" rows="4" placeholder="Cuéntame qué hace tu negocio, qué quieres lograr con tu sitio, a quién va dirigido y cualquier referencia visual que te guste." required></textarea>
+          </div>
+          <div class="gf-field gf-field--full">
+            <label for="gb-goal">Objetivo principal</label>
+            <input type="text" id="gb-goal" name="goal" maxlength="500" placeholder="Ej. Recibir pedidos por WhatsApp" />
           </div>
           <!-- Secciones -->
           <div class="gf-field gf-field--full">
             <label for="gb-sections">Secciones que quieres incluir</label>
-            <input type="text" id="gb-sections" name="sections" placeholder="Ej. Inicio, Servicios, Portafolio, Contacto, Blog…" />
+            <input type="text" id="gb-sections" name="sections" maxlength="500" placeholder="Ej. Inicio, Servicios, Portafolio, Contacto, Blog…" />
           </div>
           <!-- Colores / estilo -->
           <div class="gf-field">
@@ -234,45 +263,35 @@
           <!-- Referencias -->
           <div class="gf-field gf-field--full">
             <label for="gb-refs">URLs de referencia (opcional)</label>
-            <input type="text" id="gb-refs" name="references" placeholder="Pega aquí links de sitios que te gusten como referencia visual" />
+            <input type="text" id="gb-refs" name="references" maxlength="4000" placeholder="Pega aquí links de sitios que te gusten como referencia visual" />
           </div>
           <!-- Materiales -->
           <div class="gf-field gf-field--full">
             <label for="gb-materials">¿Tienes materiales listos?</label>
             <select id="gb-materials" name="materials">
               <option value="">Selecciona una opción…</option>
-              <option value="all">Sí, tengo logo, textos e imágenes listas</option>
-              <option value="partial">Tengo algunas cosas, necesito ayuda con otras</option>
-              <option value="none">Aún no tengo nada, necesito orientación completa</option>
+              <option value="all">Tengo todo listo</option>
+              <option value="partial">Tengo parte del material</option>
+              <option value="none">Aún necesito orientación</option>
             </select>
           </div>
           <!-- Notas adicionales -->
           <div class="gf-field gf-field--full">
             <label for="gb-notes">Notas adicionales (opcional)</label>
-            <textarea id="gb-notes" name="notes" rows="3" placeholder="Cualquier detalle extra, restricción técnica, integraciones necesarias, etc."></textarea>
+            <textarea id="gb-notes" name="notes" maxlength="4000" rows="3" placeholder="Cualquier detalle extra, restricción técnica, integraciones necesarias, etc."></textarea>
           </div>
         </div>
 
-        <!-- Payment badge -->
-        <div class="gracias-payment-badge">
-          <span>Pago verificado por</span>
-          <img src="img/MP_RGB_HANDSHAKE_pluma_horizontal.png" alt="Mercado Pago" class="pay-logo" />
-          <span class="pay-logo-stripe">Stripe</span>
-          <strong>SPEI</strong>
-        </div>
+        <p class="gf-privacy">Usaremos estos datos para atender tu proyecto y enviarte una copia. Evita incluir contraseñas o datos de tarjetas. <a href="/privacidad" target="_blank" rel="noopener noreferrer">Aviso de privacidad</a></p>
+        <p id="graciasStatus" role="status" aria-live="polite" tabindex="-1"></p>
+        <button type="submit" class="gracias-submit" id="graciasSubmitBtn">Enviar brief y recibir copia</button>
 
-        <p id="graciasStatus" role="status" aria-live="polite"></p>
-
-        <button type="submit" class="gracias-submit" id="graciasSubmitBtn">
-          Enviar briefing y comenzar proyecto
-        </button>
-
-        <a href="https://wa.me/525663012505?text=¡Hola!%20Acabo%20de%20realizar%20mi%20pago%20y%20ya%20envié%20mi%20briefing.%20¿Puedo%20hablar%20con%20el%20equipo?"
+        <a href="https://wa.me/525663012505?text=Hola%2C%20tengo%20una%20duda%20sobre%20mi%20brief."
           class="gracias-wa-btn"
           target="_blank"
           rel="noopener noreferrer">
           <svg viewBox="0 0 448 512" width="22" height="22" fill="currentColor" aria-hidden="true"><use href="/img/icons/sprite.svg#wa" /></svg>
-          También puedes contactarnos directo por WhatsApp
+          Preguntar por WhatsApp
         </a>
       </form>
 
@@ -350,177 +369,6 @@
     </div>
   </footer>
 
-  <script>
-    (function() {
-      var WA_PHONE = '525663012505';
-      var form = document.getElementById('graciasBriefForm');
-      var statusEl = document.getElementById('graciasStatus');
-      var submitBtn = document.getElementById('graciasSubmitBtn');
-
-      // Pre-fill from URL params (Stripe/MP redirect)
-      var params = paymentReturn;
-      var paymentRef = params.get('session_id') || params.get('payment_intent') || params.get('payment_id') || params.get('preference_id') || params.get('collection_id') || params.get('external_reference') || '';
-      var paymentMethod = params.get('provider') || params.get('source') || (params.has('session_id') || params.has('payment_intent') ? 'stripe' : (params.has('collection_id') || params.has('external_reference') ? 'mercadopago' : ''));
-      var payStatus = params.get('status') || '';
-      var provider = ['stripe', 'mercadopago'].includes(paymentMethod) ? paymentMethod : 'sin_dato';
-
-      // Eventos clave de GA4 (marcarlos como "evento clave" en GA4 >
-      // Administrar > Eventos): visita a /gracias y compra con su monto.
-      function track(name, data) {
-        try { if (typeof gtag === 'function') gtag('event', name, data || {}); } catch (_) {}
-        try { if (!window.__bfdNoTrack && typeof window.clarity === 'function') window.clarity('event', name); } catch (_) {}
-      }
-      track('thank_you_view', {
-        payment_status: ['success', 'approved', 'pending', 'cancel', 'failure'].includes(payStatus) ? payStatus : 'sin_estado',
-        payment_provider: provider
-      });
-
-      async function trackConfirmedPurchase() {
-        if (window.__bfdNoTrack || provider === 'sin_dato') return;
-        if (payStatus !== 'success' && payStatus !== 'approved' && params.get('collection_status') !== 'approved') return;
-        const ref = params.get(provider === 'stripe' ? 'session_id' : 'external_reference');
-        if (!ref || !/^[A-Za-z0-9_-]{1,200}$/.test(ref)) return;
-
-        // GA4 deduplica también entre pestañas. Nunca enviar la sesión de pago.
-        const bytes = new TextEncoder().encode(provider + ':' + ref);
-        const digest = await crypto.subtle.digest('SHA-256', bytes);
-        const txId = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
-        const seenKey = 'bfd-purchase-' + txId;
-        try { if (localStorage.getItem(seenKey) === '1') return; } catch (_) {}
-
-        // El estado, el monto y la moneda de la URL no prueban una compra.
-        const response = await fetch('/api/payment-status', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider, ref })
-        });
-        if (!response.ok) return;
-        const { state, amount, currency } = await response.json();
-        if (state !== 'paid' || !Number.isFinite(amount) || amount <= 0 || !['MXN', 'USD'].includes(currency)) return;
-        try { if (localStorage.getItem(seenKey) === '1') return; } catch (_) {}
-        if (heroSub) heroSub.textContent = 'Pago confirmado. Cuéntame de tu proyecto para preparar el arranque.';
-        track('purchase', {
-          transaction_id: txId, currency, value: amount, payment_type: provider,
-          items: [{ item_id: 'proyecto-web', item_name: 'Proyecto web BryanF Design', quantity: 1, price: amount }]
-        });
-        try { localStorage.setItem(seenKey, '1'); } catch (_) {}
-      }
-      // Si falla la consulta, el briefing y WhatsApp siguen disponibles.
-      trackConfirmedPurchase().catch(function() {});
-
-      // El texto del encabezado según cómo terminó el pago (antes siempre
-      // decía que se había registrado, aunque se hubiera cancelado).
-      var heroSub = document.querySelector('.gracias-hero__sub');
-      if (heroSub) {
-        if (payStatus === 'cancel' || payStatus === 'failure') {
-          heroSub.textContent = 'Tu pago no se completó. Puedes intentarlo de nuevo desde el cotizador o escribirme por WhatsApp y lo resolvemos juntos.';
-        } else if (payStatus === 'pending') {
-          heroSub.textContent = 'Tu pago está en proceso. En cuanto se confirme te aviso; mientras, cuéntame de tu proyecto en este briefing.';
-        }
-      }
-
-      if (['failure', 'cancel', 'pending'].includes(payStatus)) {
-        var step = document.querySelector('.gracias-step.done');
-        step.classList.remove('done');
-        step.querySelector('.gracias-step__dot').textContent = '1';
-        document.querySelector('.gracias-payment-badge').hidden = true;
-      }
-
-      function setStatus(msg, state) {
-        statusEl.dataset.state = state;
-        statusEl.textContent = msg;
-      }
-
-      function buildWAText(data) {
-        return [
-          '*🎉 NUEVO BRIEFING - BRYANF DESIGN*',
-          '',
-          '*Nombre:* ' + (data.fullName || 'Sin dato'),
-          '*Negocio:* ' + (data.businessName || 'Sin dato'),
-          '*WhatsApp:* ' + (data.phone || 'Sin dato'),
-          '*Correo:* ' + (data.email || 'Sin dato'),
-          '*Tipo de proyecto:* ' + (data.projectType || 'Sin dato'),
-          '*Estilo:* ' + (data.style || 'Sin dato'),
-          '*Plazo:* ' + (data.deadline || 'Sin dato'),
-          '*Materiales:* ' + (data.materials || 'Sin dato'),
-          '',
-          '*Descripción:*',
-          data.projectIdea || 'Sin dato',
-          '',
-          '*Secciones:* ' + (data.sections || 'Sin dato'),
-          '*Referencias:* ' + (data.references || 'Sin referencias'),
-          '*Notas:* ' + (data.notes || 'Sin notas'),
-          '',
-          paymentRef ? ('*Ref. pago:* ' + paymentRef) : '',
-          paymentMethod ? ('*Plataforma pago:* ' + paymentMethod) : ''
-        ].filter(function(l) { return l !== undefined; }).join('\n');
-      }
-
-      // El mensaje privado no debe aparecer en el DOM ni en link_url de GA4.
-      var waURL;
-      form.querySelector('.gracias-wa-btn').addEventListener('click', function(e) {
-        if (!waURL) return;
-        e.preventDefault();
-        window.open(waURL, '_blank', 'noopener,noreferrer');
-      });
-
-      form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        var data = Object.fromEntries(new FormData(form));
-
-        if (submitBtn.disabled) return;
-        if (!form.reportValidity()) return;
-        if (!data.fullName.trim() || !data.businessName.trim() || !data.phone.trim() || !data.projectIdea.trim()) {
-          setStatus('Completa tu nombre, negocio, WhatsApp y descripción del proyecto.', 'error');
-          return;
-        }
-
-        submitBtn.disabled = true;
-        setStatus('Enviando tu briefing…', 'sending');
-        waURL = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(buildWAText(data));
-
-        try {
-          var response = await fetch('/api/onboarding-submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'gracias-briefing',
-              source: 'gracias-page',
-              paymentRef: paymentRef,
-              paymentMethod: paymentMethod,
-              payment: { method: paymentMethod },
-              form: {
-                fullName: data.fullName,
-                businessName: data.businessName,
-                contactPhone: data.phone,
-                contactEmail: data.email,
-                projectBrief: data.projectIdea,
-                services: [data.projectType, data.sections].filter(Boolean).join(' · '),
-                references: data.references,
-                mainGoal: [data.style, data.deadline, data.materials, data.notes].filter(Boolean).join(' · ')
-              }
-            })
-          });
-          if (!response.ok || !(await response.json()).ok) throw new Error('briefing');
-        } catch (_) {
-          setStatus('No se confirmó el envío. Puedes reintentar o enviar el briefing por WhatsApp con el enlace de abajo.', 'error');
-          submitBtn.disabled = false;
-          return;
-        }
-
-        setStatus('¡Listo, recibí tu briefing! Te abro WhatsApp para confirmar.', 'success');
-        track('brief_submit', {
-          project_type: data.projectType || 'sin_dato',
-          payment_provider: provider,
-          method: 'gracias_form'
-        });
-
-        setTimeout(function() {
-          window.open(waURL, '_blank', 'noopener,noreferrer');
-          submitBtn.disabled = false;
-        }, 800);
-      });
-    })();
-  </script>
+  <script src="/brief.js?v=1"></script>
 </body>
 </html>

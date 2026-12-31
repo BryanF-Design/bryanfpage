@@ -414,6 +414,10 @@ html:has(.studio-document) { scroll-padding-top: calc(var(--bf-head) + 16px); }
   font-weight: 650;
 }
 .studio-contact svg { color: var(--bf-lime); }
+@media (forced-colors: active) {
+  .bf-head .bf-logo { forced-color-adjust: none; background: #0e0e12; box-shadow: 0 0 0 3px #0e0e12; }
+  .bf-head .studio-contact svg { color: LinkText; fill: LinkText; }
+}
 .bf-head .studio-contact:hover { background: var(--bf-lime); color: var(--bf-ink); }
 .studio-contact:hover svg { color: inherit; }
 .studio-desktop .studio-services a:first-child { background: #383939; font-weight: 650; }
@@ -641,7 +645,7 @@ html.menu-open { overflow: hidden; }
 .gracias-cover img { width: 86%; border-bottom-left-radius: 30px; }
 .gracias-cover a { position: absolute; right: 5%; bottom: 5%; background: var(--bf-bone); }
 .gracias-cover a span { transform: rotate(-45deg); }
-.gracias-cover a:hover { background: var(--bf-ink); }
+.gracias-cover a:hover { background: var(--bf-ink); color: var(--bf-bone); }
 .gracias-steps, .gracias-card { width: min(88%, 1360px); margin-inline: auto; }
 .gracias-form-wrap { display: grid; grid-template-columns: 32% minmax(0,1fr); align-items: start; column-gap: 8%; }
 #graciasBriefForm .gf-grid { margin-top: 0; }
@@ -683,21 +687,39 @@ html.menu-open { overflow: hidden; }
   background: white;
   color: var(--bf-ink);
   font: 450 1rem/1.45 var(--bf-sans);
-  border: 1px solid #131a1145;
+  border: 1px solid #767b70;
   border-radius: 12px;
   resize: vertical;
 }
 .gf-field ::placeholder { color: #63655f; }
-.gracias-payment-badge, .gracias-submit, .gracias-wa-btn {
+.gracias-submit, .gracias-wa-btn {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 10px;
   font: 650 16px/1.4 var(--bf-sans);
 }
-.gracias-payment-badge[hidden] { display: none; }
-.gracias-payment-badge { flex-wrap: wrap; margin-block: 18px; font-size: 14px; }
-.pay-logo { width: auto; max-height: 24px; }
+#briefing, #graciasStatus, #graciasBriefForm :is(input,select,textarea) { scroll-margin-top: 105px; }
+.gf-field[hidden] { display: none; }
+#gb-payment {
+  border-left: 4px solid #9a6311;
+  background: #fff5dc;
+  color: #4c320a;
+  padding: 14px 18px;
+  border-radius: 0 12px 12px 0;
+  font-size: 16px;
+}
+#gb-payment[data-paid="true"] { border-color: #446409; background: #e6f7c7; color: #21350e; }
+#gb-state { display: block; font-weight: 700; }
+#gb-file-help, .gf-privacy { font-size: 15px; line-height: 1.5; }
+.gf-privacy { margin-bottom: 16px; }
+.gf-privacy a { text-decoration: underline; text-underline-offset: 3px; color: #355100; }
+#gb-receipt { font-size: 15px; padding: 12px; }
+#gb-receipt::file-selector-button {
+  border: 0; background: var(--bf-ink); color: white; border-radius: 24px; padding: 12px; cursor: pointer;
+}
+#graciasStatus { overflow-wrap: anywhere; }
+#graciasStatus[data-state="success"] + .gracias-submit:disabled { opacity: 1; cursor: default; }
 .gracias-card .gracias-submit, .gracias-card .gracias-wa-btn {
   width: 100%;
   min-height: 56px;
@@ -713,6 +735,7 @@ html.menu-open { overflow: hidden; }
 .gracias-wa-btn svg { flex: none; }
 #graciasStatus:not(:empty) { padding: 16px; background: var(--bf-ink); color: var(--bf-bone); border-radius: 14px; }
 #graciasStatus[data-state="error"] { color: #ff9b9b; }
+#graciasStatus[data-state="pending"] { color: #ffe092; }
 #graciasStatus[data-state="success"] { color: var(--bf-lime); }
 .gracias-next { grid-column: 1 / -1; margin-top: 48px; border-top: 1px solid #131a113b; padding-top: 40px; }
 .gracias-next-list { grid-template-columns: repeat(3, 1fr); font-size: 16px; }

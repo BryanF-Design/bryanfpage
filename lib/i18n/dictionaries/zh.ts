@@ -343,6 +343,7 @@ const zh: Dictionary = {
     noPaymentLink: "未获取到支付链接，请重试。",
     connectionError: "连接错误，请重试或使用WhatsApp联系我们。",
     transferRequest: "通过 WhatsApp 索取转账信息。消息会包含你的报价。",
+    transferBrief: "填写 SPEI 转账项目需求",
     transferInstructions: (amount) => `请转账${amount}并发送付款凭证给我们。`,
     bank: {
       banco: "银行",

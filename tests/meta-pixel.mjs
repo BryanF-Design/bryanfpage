@@ -27,7 +27,10 @@ const sdk = '(' + function () {
   for (const args of q.queue) q.callMethod(...args);
 } + ')()';
 
-const browser = await chromium.launch({ headless: true, channel: process.env.BFD_TEST_BROWSER || "chrome" });
+const browser = await chromium.launch({
+  headless: true, ...(process.env.CHROMIUM_PATH
+    ? { executablePath: process.env.CHROMIUM_PATH } : { channel: process.env.BFD_TEST_BROWSER || "chrome" }),
+});
 const context = await browser.newContext({ locale: "es-MX", reducedMotion: "reduce", serviceWorkers: "block" });
 const events = [], calls = [], exposure = [], meta = [], problems = [];
 let quotes = 0, outcome = "fail", resume;
