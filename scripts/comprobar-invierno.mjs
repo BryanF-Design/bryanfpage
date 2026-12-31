@@ -2,15 +2,15 @@
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { chromium } from "playwright";
+import { localTest } from "./navegador-local.mjs";
 
 const port = Number(process.argv[2] ?? 3200);
-assert(Number.isInteger(port) && port > 0 && port < 65536);
-const origin = "http://127.0.0.1:" + port;
+const test = localTest(port);
+const { origin } = test;
 const folder = process.env.BFD_CAPTURES;
 if (folder) await mkdir(folder, { recursive: true });
 const midnight = Date.parse("2027-01-01T00:00:00-06:00");
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+const browser = await test.launch();
 const errors = [];
 const capture = (page, name) => folder && page.screenshot({ path: join(folder, name + ".png"), scale: "css" });
 
@@ -27,7 +27,7 @@ async function open(width, height, at, options = {}) {
     if (url.origin !== origin) return route.fulfill({ status: 204 });
     if (route.request().method() === "GET") {
       if (url.pathname === "/api/enero") return route.fulfill({ json: null });
-      if (!url.pathname.startsWith("/api/")) return route.continue();
+      if (!url.pathname.startsWith("/api/")) return test.asset(route);
     }
     errors.push(url.pathname);
     return route.abort();
@@ -93,6 +93,9 @@ async function cross(width, height, timezoneId) {
   assert.equal(await clockText(page), "02 min");
   await page.clock.runFor(1000);
   assert.equal(await clockText(page), "60 s");
+  // ResizeObserver asigna las dimensiones tras el primer diseño. En WebKit
+  // puede demorarse respecto al reloj virtual y el tamaño inicial es 300 × 150.
+  await page.locator(".bf-snow[width][height]").waitFor();
   await page.clock.runFor(1000);
   assert.equal(await clockText(page), "59 s");
   await page.clock.fastForward(54000);
@@ -128,6 +131,7 @@ async function cross(width, height, timezoneId) {
   const green = await checkDigit(page, width);
   const orbit = page.locator(".bf-winter-orbit");
   await orbit.waitFor();
+  await page.locator(".bf-winter-orbit[width][height]").waitFor();
   await page.clock.runFor(520);
   assert.equal(await orbit.getAttribute("aria-hidden"), "true");
   assert(await orbit.evaluate(c => c.width * c.height <= 481000 && c.getContext("2d")

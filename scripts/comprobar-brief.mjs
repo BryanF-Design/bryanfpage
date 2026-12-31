@@ -2,14 +2,14 @@
 // El navegador solo obtiene recursos estáticos locales. Ejecutamos las rutas
 // reales en este proceso con SDK, pagos y buzones aislados, incluso con .env.local.
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { chromium } from "playwright";
+import { localTest } from "./navegador-local.mjs";
 
 const port = Number(process.argv[2] ?? 3200);
-assert(Number.isInteger(port) && port > 0 && port < 65536);
-const origin = "http://127.0.0.1:" + port;
+const test = localTest(port);
+const { origin } = test;
 const captures = process.env.BFD_CAPTURES;
 if (captures) for (const name of ["brief", "correos"]) await mkdir(join(captures, name), { recursive: true });
 
@@ -100,7 +100,7 @@ function post(path, body, extra = {}) {
   }));
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+const browser = await test.launch();
 const context = await browser.newContext({
   locale: "es-MX", timezoneId: "America/Mexico_City", viewport: { width: 390, height: 844 },
   reducedMotion: "reduce", serviceWorkers: "block", isMobile: true, hasTouch: true,
@@ -110,7 +110,7 @@ await context.route("**/*", async route => {
   const request = route.request();
   const url = new URL(request.url());
   if (url.origin !== origin) return route.fulfill({ status: 204 });
-  if (request.method() === "GET" && !url.pathname.startsWith("/api/")) return route.continue();
+  if (request.method() === "GET" && !url.pathname.startsWith("/api/")) return test.asset(route);
   if (request.method() !== "POST" || !["/api/payment-status", "/api/onboarding-submit", "/api/transfer"].includes(url.pathname)) {
     problems.push(url.pathname);
     return route.fulfill({ status: 400 });
@@ -131,6 +131,9 @@ const form = page.locator("#graciasBriefForm");
 const submit = page.locator("#graciasSubmitBtn");
 const status = page.locator("#graciasStatus");
 const method = page.locator("#gb-method");
+const drafts = () => page.evaluate(() => Object.keys(localStorage)
+  .filter(key => key.startsWith("bfd-brief-v1:")).map(key => JSON.parse(localStorage.getItem(key))));
+const resume = page.getByRole("button", { name: "Retomar mi brief" });
 const waitState = async value => page.locator("#graciasStatus[data-state=" + value + "]").waitFor();
 const go = async params => {
   await page.goto(origin + "/gracias?" + params + "#briefing", { waitUntil: "load" });
@@ -172,19 +175,36 @@ async function verifyCopies(name, expected, receipt = false) {
     assert.doesNotMatch(m.html + m.text, /cs_test|bryan@|beth@/i);
   }
   assert.doesNotMatch(copy.raw + copy.html, /bryan@|beth@|Registra (este|el)|Actualiza el panel/i);
+  for (const target of ["https://wa.me/525663012505", "bryanf@bryanfdesign.com", "Gracias, Lucía."]) {
+    assert(copy.html.includes(target) && copy.text.includes(target), target);
+  }
+  assert.match(copy.html, /alt="BryanF Design"/);
+  assert.match(team.html, /Para el equipo/);
   assert.match(team.raw, /^Reply-To: cliente@example.test$/m);
   assert.match(copy.raw, /^Reply-To: estudio@example.test$/m);
   if (captures) {
     const preview = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    const assets = new Map();
+    for (const file of ["logo-light.png", "firma/v03/orbita.png"]) {
+      assets.set("https://www.bryanfdesign.com/img/brand/" + file, await readFile(new URL("../public/img/brand/" + file, import.meta.url)));
+    }
     await preview.route("**/*", r => r.abort());
     for (const [role, mail] of [["equipo", team], ["cliente", copy]]) {
       const file = join(captures, "correos", name + "-" + role);
       // En los ejemplos el botón conserva su aspecto, sin abrir la página real.
       const html = mail.html.replace(/ href="[^"]*"/g, "");
-      await writeFile(file + ".html", html);
+      // Muestras autónomas, sin rastreadores ni imágenes solicitadas a producción.
+      let offline = html;
+      for (const [url, image] of assets) offline = offline.replace(url, "data:image/png;base64," + image.toString("base64"));
+      await writeFile(file + ".html", offline);
       await writeFile(file + ".txt", mail.text.replace(/https:\/\/www\.bryanfdesign\.com\/gracias\S+/g, "[enlace desactivado]"));
-      await preview.setContent(html);
-      assert.equal(await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      for (const width of [320, 600, 390]) {
+        await preview.setViewportSize({ width, height: 844 });
+        await preview.setContent(width === 320 ? html : offline);
+        assert.equal(await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        assert.equal(await preview.evaluate(() => [...document.images].every(img => img.naturalWidth > 0)), width !== 320);
+        if (role === "cliente") assert.match(await preview.locator("body").innerText(), /bryanf@bryanfdesign.com/);
+      }
       await preview.screenshot({ path: file + ".png", fullPage: true });
     }
     await preview.close();
@@ -211,13 +231,38 @@ try {
 
   stripeReturn.searchParams.set("value", "1");
   await page.goto(origin + stripeReturn.pathname + stripeReturn.search);
+  await page.locator("#gb-payment[data-paid=true]").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.match(await page.locator("h1").innerText(), /confiar en nosotros/i);
+  await page.locator('.welcome-chat[href^="https://wa.me/525663012505"]').waitFor();
+  if (captures) await page.screenshot({ path: join(captures, "brief", "00-gracias.png") });
   await page.getByRole("link", { name: /Ir al briefing/ }).click();
   assert.equal(page.url(), origin + "/gracias#briefing");
   await page.locator("#gb-details").filter({ hasText: "$3,500.00 MXN" }).waitFor();
   assert.equal(await method.isDisabled(), true);
   assert.equal(await page.locator("#paymentStep").innerText(), "✓\nPagado");
+  await page.locator("#gb-name").fill(answers.name);
+  await page.locator("#gb-business").fill(answers.business);
+  await page.locator("#gb-idea").fill(answers.idea);
+  await page.waitForFunction(() => document.getElementById("gb-progress").value === 3);
+  await page.locator("#gb-idea").evaluate(el => el.setSelectionRange(12, 12));
   await page.reload();
   await page.locator("#gb-payment[data-paid=true]").waitFor();
+  assert.equal((await drafts()).length, 1);
+  assert.doesNotMatch(JSON.stringify(await drafts()), /cs_test|paymentRef|payment_status|amount|3,500|session_id|paid/i);
+  await resume.waitFor();
+  assert.equal(await page.locator("#gb-name").inputValue(), "", "El borrador no se revela hasta retomarlo");
+  if (captures) {
+    await page.locator("#briefing").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await page.screenshot({ path: join(captures, "brief", "06-retomar.png") });
+  }
+  await resume.press("Enter");
+  assert.equal(await page.locator("#gb-idea").inputValue(), answers.idea);
+  assert.equal(await page.locator("#gb-name").inputValue(), answers.name);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "gb-idea");
+  assert.equal(await page.locator("#gb-idea").evaluate(el => el.selectionStart), 12);
+  assert.equal(await page.locator("#gb-progress").evaluate(el => el.value), 3);
+  if (captures) await page.screenshot({ path: join(captures, "brief", "07-recuperado.png") });
   await fill();
   await page.locator("#gb-email").fill("sin-arroba");
   await submit.click();
@@ -225,20 +270,25 @@ try {
   assert.equal(submissions.length, 0);
   await page.locator("#gb-email").fill(customer);
   await capture("02-brief-completo", page.locator(".gracias-form-wrap"));
-  await page.locator("#briefing").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await page.locator(".gf-chapter").first().evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
   if (captures) await page.screenshot({ path: join(captures, "brief", "01-entrada.png") });
   await submit.click();
   await waitState("success");
   assert(await submit.isDisabled());
+  assert.deepEqual(await drafts(), []);
+  assert.equal(await page.locator("#reviewStep").getAttribute("aria-current"), "step");
   assert.match(await status.innerText(), /Enviamos una copia a cliente@example.test/);
   await capture("02-brief-enviado", status);
   const details = [...Object.values(answers), "Tienda en línea (e-commerce)", "Limpio y minimalista", "En 1 mes", "Tengo parte del material"];
   await verifyCopies("02-brief", [...details, "BF-DEMO0001", "Pago confirmado por la pasarela", "$3,500.00 MXN"]);
 
-  const pdf = await context.newPage();
+  // Playwright solo imprime PDF con Chromium. El formulario sigue en el motor elegido.
+  const printer = browser.browserType().name() === "webkit" ? await test.launchChromium() : browser;
+  const pdf = await printer.newPage();
   await pdf.setContent("<h1>Demostración sin valor</h1><p>Archivo de prueba. Sin transferencia ni datos bancarios.</p>");
   const buffer = await pdf.pdf();
   await pdf.close();
+  if (printer !== browser) await printer.close();
   await page.setViewportSize({ width: 1280, height: 950 });
   await go("provider=transfer&plan=full&modules=ecommerce&sections=0&mode=liquidacion&value=1");
   await page.locator("#gb-details").filter({ hasText: "$7,000.00 MXN" }).waitFor();
@@ -251,6 +301,15 @@ try {
   await waitState("error");
   assert.match(await status.innerText(), /3 MB/);
   assert.equal(submissions.length, 1);
+  assert.doesNotMatch(JSON.stringify(await drafts()), /exceso|pdf|base64|attachment|payable|clabe|7,000/i);
+  // Cerrar la página y abrir /gracias sin la URL original de la transferencia.
+  await go("");
+  await resume.click();
+  await page.locator("#gb-details").filter({ hasText: "$7,000.00 MXN" }).waitFor();
+  assert.equal(await file.evaluate(input => input.files.length), 0);
+  assert.equal(await method.inputValue(), "transfer");
+  assert.match(await page.locator("#gb-saved").innerText(), /vuelve a adjuntarlo/);
+  assert.equal(await page.locator("#gb-style").inputValue(), "light-clean");
   await file.setInputFiles({ name: "muestra-sin-valor.pdf", mimeType: "application/pdf", buffer });
   await submit.click();
   await waitState("success");
@@ -287,6 +346,33 @@ try {
   await waitState("success");
   assert.deepEqual(submissions[2], submissions[3]);
   assert.deepEqual(outbox.map(m => m.to).sort(), [beth, owner, customer].sort());
+  assert.deepEqual(await drafts(), []);
+  await go("");
+  await page.locator("#gb-name").fill(answers.name);
+  await page.locator("#gb-remember").uncheck();
+  await page.reload();
+  assert.deepEqual(await drafts(), []);
+  assert.equal(await page.locator("#gb-remember").isChecked(), false);
+  await page.locator("#gb-remember").check();
+  await page.locator("#gb-business").fill("Eliminar");
+  await page.reload();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#gb-delete").click();
+  assert.deepEqual(await drafts(), []);
+  await page.evaluate(() => {
+    localStorage.setItem("bfd-brief-v1:vencido", JSON.stringify({ time: Date.now() - 7 * 86400000, answers: {fullName: "Vencido"} }));
+    localStorage.setItem("bfd-brief-v1:incompleto", "{");
+  });
+  await page.reload();
+  assert.equal(await resume.count(), 0);
+  assert.deepEqual(await drafts(), []);
+  await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw Error("Bloqueado"); } }));
+  await page.reload();
+  await page.locator("#gb-saved").filter({ hasText: /No pudimos guardar/ }).waitFor();
+  await fill();
+  assert.equal(await submit.isEnabled(), true);
+  assert.equal(await page.locator("#gb-progress").evaluate(el => el.value), 5);
+  console.log("Borrador por teclado, progreso, privacidad, SPEI sin adjunto guardado, caducidad, borrado y almacenamiento bloqueado correctos.");
   assert.deepEqual(problems, []);
   console.log("Compra, regreso, brief, SPEI, archivo, cancelación, importe falso y reintento de copia verificados. Cero envíos externos.");
 } finally {

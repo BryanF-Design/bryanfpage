@@ -38,6 +38,13 @@ BFD_CAPTURES=/tmp/bfd/invierno node scripts/comprobar-invierno.mjs 3200
 
 El reloj virtual cruza el 1 de enero de 2027 a las 06:00 UTC en tres zonas horarias. Comprueba la pintura del 7 a los 220 ms, la cabecera, los destellos, el teclado, la suspensión y la retirada del 7 de enero. La medición móvil conserva el reloj de animación real. Ejecuta varias pasadas sin otras compilaciones en curso. Los resultados corresponden a Chromium emulado.
 
+Para repetir el cambio de año y el brief en WebKit, instala el navegador de Playwright con `npx playwright install webkit` y las bibliotecas de tu sistema. Si ya está instalado, admite `WEBKIT_PATH`. La aplicación sigue usando su política de seguridad. Playwright sirve localmente los recursos del origen HTTPS de prueba. Solo se necesita Chromium para imprimir el comprobante PDF de ejemplo.
+
+```sh
+BFD_ENGINE=webkit node scripts/comprobar-invierno.mjs 3200
+BFD_ENGINE=webkit node --import tsx scripts/comprobar-brief.mjs 3200
+```
+
 La prueba de privacidad `BFD_TEST_PORT=3200 node tests/meta-pixel.mjs` necesita una compilación local **sin** `VERCEL_ENV=preview` y sin credenciales de servicios. Intercepta las solicitudes y sirve la aplicación desde el puerto local. La compilación de Preview deshabilita el aviso de marketing que esta prueba verifica.
 
 ## Experiencia
@@ -85,3 +92,17 @@ Antes de publicar, verifica en las consolas de pago los destinos firmados `/api/
 4. En `/gracias#briefing` el cliente completa el proyecto y su contacto. El formulario requiere nombre, negocio, teléfono, correo y descripción. El estudio recibe el brief, Beth recibe el mismo aviso y el contacto recibe sus respuestas con folio. Si el correo difiere del pagador, el estudio coteja los folios y la copia del contacto omite los datos del cobro. Un folio escrito en un enlace se muestra solo como referencia indicada.
 5. En SPEI se conserva la selección del cotizador y el servidor vuelve a calcular el importe en MXN. El cliente puede adjuntar un comprobante de hasta 3 MiB en PDF, PNG, JPEG o WebP. Solo el equipo recibe el archivo. Mantén la transferencia pendiente en el panel hasta cotejar el abono en el banco. La carga de un archivo nunca acredita el pago. El seguimiento de la transferencia y la actualización del panel son manuales.
 6. Si falla el envío al estudio, el formulario conserva los datos para reintentar. Si el estudio ya recibió el brief y falta otra copia, conserva el folio y ofrece reintentar las copias desde la misma página. Un webhook con un fallo de correo devuelve 503 para permitir el reintento del proveedor. Se comparte el envío en curso y se conserva una clave por destinatario, también como Message-ID de Gmail o clave de idempotencia de Resend. Tras cambiar de instancia, comprueba el folio antes de registrar otra venta. Gmail no garantiza la deduplicación entre instancias.
+
+### Retomar el brief
+
+En un equipo personal, «Guardar mi avance aquí» conserva las respuestas por siete días desde la última edición. El cliente puede abrir el enlace de su comprobante, volver a `/gracias#briefing` o usar «Retomar mi brief» en el resumen del cotizador. Usa el mismo navegador, perfil y dominio. Elige un borrador por fecha. Al confirmarlo vuelve al campo y a la posición de edición. El contacto y el proyecto se muestran solo tras esa acción.
+
+El navegador guarda los borradores bajo `bfd-brief-v1:` con el método, la selección SPEI y el folio público cuando está disponible. Excluye las sesiones de pago, importes, estado del pago, datos de la cuenta bancaria y archivos. Al volver con SPEI se recalcula la selección en el servidor y el cliente vuelve a adjuntar el comprobante. Un folio recuperado sirve para cotejo. Solo la consulta al proveedor puede confirmar un pago. La recepción del brief en el estudio borra su borrador, incluso si falta otra copia. Las entradas vencidas se descartan al volver a abrir el formulario.
+
+En dispositivos compartidos, desactiva el guardado antes de escribir o borra el borrador. Quien acceda al mismo perfil del navegador podría recuperarlo. La preferencia de exclusión permanece en el dispositivo. El formulario funciona aunque el navegador bloquee el almacenamiento. No sincroniza borradores entre dispositivos.
+
+### Identidad y contacto
+
+Los correos de cotización, compra y brief comparten la plantilla de `lib/notice.ts` en HTML y texto plano. Los de cliente incorporan el WhatsApp y el correo públicos de `lib/contact-card.ts`. El aviso interno y el comprobante usan contenidos distintos. Las imágenes de marca son recursos estáticos del estudio. No se añaden datos de clientes a sus URLs.
+
+El botón de Stripe usa el archivo Blurple del [kit de marca de Stripe](https://stripe.com/mx/newsroom/information). Mercado Pago utiliza la versión blanca del repositorio, incorporada en `51bd33b`. SPEI identifica el sistema de transferencia con un icono bancario neutral. Los botones respetan la reducción de movimiento del dispositivo y del panel de accesibilidad.
