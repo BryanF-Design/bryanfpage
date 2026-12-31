@@ -256,6 +256,14 @@ test("Los avisos de correo usan el remitente configurado con un proveedor simula
   const quote = await email(post({ ...body, email: "customer@example.test" }));
   assert.equal(quote.status, 200);
   assert.equal(sent.length, 2);
+  const quotePart = (type: string) => Buffer.from(sent[0].split(type)[1].split("\r\n\r\n")[1].split("--")[0], "base64").toString();
+  for (const part of [quotePart("text/html"), quotePart("text/plain")]) {
+    assert.match(part, /Retomar mi cotización/);
+    assert.match(part, /crear-web\?plan=/);
+    assert.match(part, /wa\.me\/525663012505/);
+    assert.match(part, /bryanf@bryanfdesign\.com/);
+    assert.doesNotMatch(part, /sales@|beth@/);
+  }
   const result = await brief(post({ form }));
   assert.equal(result.status, 200);
   assert.equal((await result.json()).customerCopy, true);

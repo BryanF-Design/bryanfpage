@@ -5,22 +5,13 @@ import { checkout } from "@/lib/checkout";
 import { formatMoney, getUsdMxnRate, mxnToUsd } from "@/lib/currency";
 import { DICTIONARIES } from "@/lib/i18n/dictionaries";
 import { notificationEmail, sendMail, senderEmail } from "@/lib/mailer";
+import { renderNotice, type Rows } from "@/lib/notice";
 import { buildQuoteLinesMxn } from "@/lib/quote";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
-const WHATSAPP = "https://wa.me/525663012505";
-
-function escapeHtml(text: string) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
 
 /**
  * Envía la cotización del configurador al correo del visitante (y una copia
@@ -70,35 +61,20 @@ export async function POST(req: NextRequest) {
       ? t.todayAdvance(formatMoney(payNow, currency), formatMoney(rest, currency))
       : t.todayFull(formatMoney(payNow, currency));
 
-  const rows = lines
-    .map(
-      (l) =>
-        `<tr><td style="padding:10px 0;border-bottom:1px solid #e3e8dc;color:#33403a">${escapeHtml(l.name)}</td><td style="padding:10px 0;border-bottom:1px solid #e3e8dc;text-align:right;font-weight:700;color:#0e1a15">${escapeHtml(l.price)}</td></tr>`
-    )
-    .join("");
-
-  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#eef2e6;font-family:Arial,Helvetica,sans-serif;color:#0e1a15">
-  <div style="max-width:560px;margin:0 auto;padding:28px 18px">
-    <div style="background:#ffffff;border-radius:24px;padding:28px">
-      <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4d5b54">BryanF Design</p>
-      <h1 style="margin:0 0 12px;font-size:26px;line-height:1.15">Tu cotización</h1>
-      <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#33403a">Hola, aquí tienes la cotización que armaste en mi sitio. Puedes retomarla cuando quieras desde el botón de abajo, o contestar este correo si tienes dudas.</p>
-      <table role="presentation" style="width:100%;border-collapse:collapse;font-size:15px">${rows}</table>
-      <div style="margin-top:18px;background:#0e1a15;border-radius:18px;padding:20px;color:#ffffff">
-        <p style="margin:0;font-size:13px;color:#b9c4bd">${escapeHtml(t.totalProject)}</p>
-        <p style="margin:4px 0 12px;font-size:30px;font-weight:800;color:#b5e336">${escapeHtml(formatMoney(total, currency))}</p>
-        <p style="margin:0;font-size:14px;line-height:1.55;color:#e6ece8">${escapeHtml(payLine)}</p>
-      </div>
-      <p style="margin:22px 0 0"><a href="${resumeUrl}" style="display:inline-block;background:#b5e336;color:#0e1a15;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:999px">Retomar mi cotización</a></p>
-      <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#33403a">¿Prefieres platicarlo? Escríbeme por <a href="${WHATSAPP}" style="color:#2f5d4f;font-weight:700">WhatsApp</a>.</p>
-      <p style="margin:22px 0 0;font-size:14px;color:#33403a">Bryan F.<br>BryanF Design</p>
-    </div>
-  </div></body></html>`;
+  const rows = lines.map(({ name, price }): Rows[number] => [name, price]);
+  const summary = formatMoney(total, currency);
+  const details: Rows = [[t.totalProject, summary], ["Forma de pago", payLine]];
+  const quoteCopy = renderNotice({
+    title: "Tu cotización", summary,
+    sections: [["Tu selección", rows], ["Inversión", details]],
+    next: "Gracias por pensar en el estudio para tu proyecto. Guardé tu selección en este enlace para que puedas revisarla, ajustarla o continuar con el pago. El precio se actualiza al abrir el cotizador.",
+    link: { href: resumeUrl, text: "Retomar mi cotización" },
+  });
 
   const sent = await sendMail({
     to: email,
     subject: "Tu cotización de BryanF Design",
-    html,
+    ...quoteCopy,
     replyTo: senderEmail(),
   });
   if (!sent.ok) {
@@ -109,7 +85,12 @@ export async function POST(req: NextRequest) {
   await sendMail({
     to: notificationEmail(),
     subject: `Cotización enviada a ${email}`,
-    html: `<p>Se envió una cotización desde el configurador a <strong>${escapeHtml(email)}</strong>.</p>${`<table>${rows}</table>`}<p><strong>${escapeHtml(t.totalProject)}:</strong> ${escapeHtml(formatMoney(total, currency))}<br>${escapeHtml(payLine)}</p><p><a href="${resumeUrl}">Ver la cotización</a></p>`,
+    ...renderNotice({
+      team: true, title: "Cotización enviada", summary,
+      sections: [["Contacto", [["Correo", email]]], ["Selección", rows], ["Inversión", details]],
+      next: "Se envió el enlace para retomar su selección. El pago sigue sin confirmar.",
+      link: { href: resumeUrl, text: "Ver la cotización" },
+    }),
     replyTo: email,
   });
 

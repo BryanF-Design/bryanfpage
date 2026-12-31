@@ -1,6 +1,6 @@
 import { getSiteUrl } from "./site-url";
 import { notificationEmails, senderEmail, validEmail } from "./mailer";
-import { deliver, modeLabel, money, renderNotice, type Rows } from "./notice";
+import { deliver, modeLabel, money, renderNotice, thanks, type Rows } from "./notice";
 
 export interface OrderConfirmation {
   provider: "stripe" | "mercadopago";
@@ -60,7 +60,7 @@ export async function sendOrderConfirmation(order: OrderConfirmation) {
   const key = order.provider + ":" + order.reference;
   const params = new URLSearchParams({ provider: order.provider, folio });
   const internal = renderNotice({
-    title: "Pago confirmado", summary: amount, folio, sections: [["Pago recibido", payment], ["Cliente", contact]],
+    team: true, title: "Pago confirmado", summary: amount, folio, sections: [["Pago recibido", payment], ["Cliente", contact]],
     next: "Registra este pago una sola vez en el panel. Usa el folio para relacionarlo con el brief del cliente.",
   });
   const messages = notificationEmails().map(to => deliver(key + ":team", {
@@ -69,8 +69,8 @@ export async function sendOrderConfirmation(order: OrderConfirmation) {
   if (email && hasEmail) {
     const receipt = renderNotice({
       title: "Recibimos tu pago", summary: amount, folio, sections: [["Tu comprobante", payment], ["Tus datos", contact]],
-      next: "Gracias por confiar en BryanF Design. Completa tu brief para contarnos sobre el proyecto. Si ya lo enviaste, conserva este comprobante y tu folio.",
-      link: { text: "Completar mi brief", href: getSiteUrl() + "/gracias?" + params + "#briefing" },
+      next: thanks(order.customerName) + " Me alegra que trabajemos juntos. Cuéntame tu idea en el brief. Si necesitas una pausa, puedes retomarlo durante 7 días en el mismo navegador con el guardado activo. Si ya lo enviaste, conserva tu comprobante.",
+      link: { text: "Abrir mi brief", href: getSiteUrl() + "/gracias?" + params + "#briefing" },
     });
     messages.push(deliver(key + ":customer", {
       to: email, subject: `Tu comprobante · ${folio} · BryanF Design`, ...receipt, replyTo: senderEmail(),

@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { checkout } from "./checkout";
 import { type MailAttachment, notificationEmails, senderEmail, validEmail } from "./mailer";
-import { deliver, modeLabel, money, renderNotice, type Rows } from "./notice";
+import { deliver, modeLabel, money, renderNotice, thanks, type Rows } from "./notice";
 import { makeFolio } from "./notify";
 import { lookupPayment, validReference } from "./payment-record";
 
@@ -113,7 +113,7 @@ export async function sendBrief(brief: Brief) {
   ];
   if (attachments.length) payment.push(["Archivos recibidos", attachments.map(a => a.filename).join(", ")]);
   const internal = renderNotice({
-    title: "Nuevo brief", summary, folio, pending: transfer,
+    team: true, title: "Nuevo brief", summary, folio, pending: transfer,
     sections: teamOnly.length ? [...sections, ["Revisión interna", teamOnly]] : sections,
     next: transfer
       ? "Registra el brief como pendiente en el panel. Comprueba el abono en el banco antes de marcarlo como pagado. Un comprobante adjunto por sí solo no confirma el depósito."
@@ -128,10 +128,10 @@ export async function sendBrief(brief: Brief) {
   if (!primary || !(await notify(primary)).ok) return { ok: false as const };
   const customer = renderNotice({
     title: "Tu copia del brief", summary, folio, pending: transfer, sections,
-    next: transfer
+    next: thanks(form.fullName) + " " + (transfer
       ? (attachments.length ? "Tu comprobante quedó adjunto al aviso del estudio. " : "Si ya transferiste, responde con tu comprobante. ") +
         "El estudio revisará el abono en el banco. Este correo solo confirma la recepción del brief."
-      : "Gracias por contarnos sobre tu proyecto. Conserva este folio y responde a este correo si necesitas corregir algo. El comprobante de pago se envía por separado.",
+      : "Voy a leer tus respuestas para preparar nuestra primera conversación. Si quieres cambiar o agregar algo, responde a este correo con tu folio. Tu comprobante de pago llega por separado."),
   });
   const [copy, ...others] = await Promise.all([
     deliver("brief:customer:" + id, {
