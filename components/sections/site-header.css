@@ -55,6 +55,15 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+/* Al completar la barra, el último dígito se anima en su propia capa.
+   El recorte del degradado del padre no pinta esa capa en Chromium. */
+@media (forced-colors: none) {
+  html:not(.a11y-contrast) .bf-calendar[data-year="2027"] .bf-year > span {
+    background: none;
+    color: #bafb36;
+    -webkit-text-fill-color: currentColor;
+  }
+}
 .bf-year b { display: inline-block; font-weight: inherit; }
 .bf-year i {
   display: block;

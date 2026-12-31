@@ -1,4 +1,4 @@
-import { winterFrameBudget, winterScale } from "@/lib/winter-motion";
+import { winterFrameBudget, winterLowPower, winterScale } from "@/lib/winter-motion";
 import { winterOpacity } from "@/components/sections/winter-state";
 
 // Un lienzo detrás del teléfono. Las partículas se mueven en tres planos,
@@ -20,6 +20,7 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
   let steer = 0, breeze = 0, lastBurst = -3;
   let mouseX: number | null = null;
   const budget = winterFrameBudget();
+  const lowPower = winterLowPower(navigator);
   const sparks: Spark[] = [];
   const grains = Array.from({ length: 74 }, (_, i) => ({
     x: Math.random(), y: Math.random(), phase: Math.random() * TAU,
@@ -29,7 +30,7 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
   function burst() {
     if (!span || t - lastBurst < .8) return;
     lastBurst = t;
-    const n = compact ? 14 : 22;
+    const n = lowPower ? 11 : compact ? 14 : 22;
     for (const side of [-1, 1]) {
       const x = width * (side > 0 ? .79 : .22);
       const y = height * (side > 0 ? .28 : .65);
@@ -145,8 +146,9 @@ export function paintOrbit(canvas: HTMLCanvasElement, celebrate: boolean) {
     sparks.length = 0;
     if (!span) return;
     compact = width < 550;
-    count = compact ? 36 : grains.length;
-    const ratio = Math.min(compact ? 1.25 : 1.5, winterScale(w, h, devicePixelRatio, 480_000));
+    count = lowPower ? (compact ? 26 : 44) : compact ? 36 : grains.length;
+    const ratio = lowPower ? winterScale(w, h, 1, 240_000)
+      : Math.min(compact ? 1.25 : 1.5, winterScale(w, h, devicePixelRatio, 480_000));
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
