@@ -549,7 +549,6 @@ html.menu-open { overflow: hidden; }
   word-spacing: .04em;
 }
 .studio-privacidad h1 { font-size: 21cqi; }
-.studio-gracias h1 { font-size: 17cqi; }
 .studio-intro h1 em { font: italic 400 1.05em/1 "Instrument Serif",Georgia,serif; display: block; color: var(--bf-lime); }
 .studio-copy > p {
   margin-top: clamp(22px, 2.5vw, 42px);
@@ -627,25 +626,78 @@ html.menu-open { overflow: hidden; }
 .legal-section a:hover { color: #1c2c00; }
 .legal-section a:focus-visible, .gracias-card :focus-visible { outline-color: #436000 !important; }
 
-/* Formulario de bienvenida. */
-.studio-copy .gracias-start, .gracias-cover a {
+/* Bienvenida personal y estado de la operación, independientes. */
+#main-content .studio-gracias {
+  background: radial-gradient(ellipse 46% 75% at 78% 58%,#251949 0%,transparent 90%), var(--bf-ink);
+  overflow: clip;
+}
+.studio-gracias > .bf-width { padding-block: clamp(44px,5.5vw,88px) 0; }
+.studio-gracias .studio-copy { padding-bottom: clamp(40px,5.5vw,88px); }
+.studio-gracias h1 { font: 400 16.3cqi/1 var(--bf-poster); text-transform: uppercase; letter-spacing: -.027em; }
+.studio-gracias h1 em { font-size: 12.85cqi; text-transform: none; letter-spacing: -.037em; margin-top: 4px; }
+.studio-copy .welcome-overline, .brief-aside .brief-label {
+  font: 500 12px/1.4 var(--bf-mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  margin: 0 0 20px;
+}
+.studio-copy .welcome-overline { display: flex; align-items: center; gap: 10px; color: #d7c9ff; }
+.welcome-overline span { font: 500 24px/1 var(--bf-sans); color: var(--bf-lime); }
+.studio-copy .welcome-letter { margin-top: clamp(22px,2vw,32px); max-width: 49ch; color: #e0dfeb; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 28px; }
+.studio-copy :is(.gracias-start, .welcome-chat) {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
+  gap: 11px;
+  min-height: 52px;
   border-radius: 36px;
+  padding: 12px 21px;
+  font-weight: 640;
+  border: 1px solid #ffffff75;
+}
+.studio-copy .gracias-start { background: var(--bf-lime); color: var(--bf-ink); border-color: transparent; }
+.studio-copy .gracias-start span + span { font-size: 1.25rem; line-height: 1; }
+.studio-copy .gracias-start:hover { background: var(--bf-bone); color: var(--bf-ink); }
+.studio-copy .welcome-chat:hover { color: var(--bf-lime); border-color: var(--bf-lime); }
+.studio-copy .gracias-hero__sub { margin-top: 18px; color: #cfccd9; max-width: 57ch; font-size: .94rem; }
+.studio-copy .gracias-hero__sub[data-paid="true"] { color: #d3fb90; }
+.gracias-hero__sub > span { display: block; margin-top: 4px; color: #dcd4ef; font: 400 .85rem/1.4 var(--bf-mono); }
+.gracias-cover {
+  position: relative; margin: 0; aspect-ratio: .92;
+  align-self: end; justify-self: center; width: 100%;
+}
+.gracias-cover::before {
+  content: "";
+  position: absolute;
+  inset: 6% -7% -9%;
+  border-radius: 50%;
+  border: 1px solid #c9c4ff30;
+  box-shadow: 0 0 0 3.5vw #c9c4ff04, 0 0 0 calc(3.5vw + 1px) #c9c4ff13;
+}
+.gracias-cover .welcome-orbit { position: absolute; left: -5%; width: 110%; max-width: 110%; top: 6%; }
+.gracias-cover .welcome-bryan {
+  position: absolute; width: 67%; left: 16%; bottom: 0; height: 100%;
+  object-fit: cover; object-position: center top; mask-image: linear-gradient(black 78%,transparent);
+}
+.gracias-cover figcaption {
+  position: absolute; bottom: 9%; right: 0;
+  border-radius: 15px;
+  padding: 14px 21px;
   color: var(--bf-ink);
   background: var(--bf-lime);
-  padding: 14px 22px;
-  font-weight: 610;
-  margin-top: 24px;
+  box-shadow: 0 8px 30px #07031633;
+  transform: rotate(-5deg);
+  font-size: .84rem;
+  font-weight: 550;
 }
-.studio-copy .gracias-start:hover { background: var(--bf-bone); color: var(--bf-ink); }
-.gracias-cover { position: relative; isolation: isolate; }
-.gracias-cover::before { content: ""; position: absolute; inset: 18% 0 0; background: var(--bf-lime); border-radius: 30px; z-index: -1; }
-.gracias-cover img { width: 86%; border-bottom-left-radius: 30px; }
-.gracias-cover a { position: absolute; right: 5%; bottom: 5%; background: var(--bf-bone); }
-.gracias-cover a span { transform: rotate(-45deg); }
-.gracias-cover a:hover { background: var(--bf-ink); color: var(--bf-bone); }
+.gracias-cover figcaption span { display: block; font: italic 400 2.3rem/1.08 "Instrument Serif",Georgia,serif; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) .welcome-orbit { animation: welcome-in .85s cubic-bezier(.22,.72,.25,1) both; }
+  .gracias-start span + span { transition: transform .2s; }
+  .gracias-start:hover span + span { transform: translateY(3px); }
+}
+@keyframes welcome-in { from { opacity: 0; transform: translateY(8px) rotate(-9deg); } to { opacity: 1; transform: none; } }
 .gracias-steps, .gracias-card { width: min(88%, 1360px); margin-inline: auto; }
 .gracias-form-wrap { display: grid; grid-template-columns: 32% minmax(0,1fr); align-items: start; column-gap: 8%; }
 #graciasBriefForm .gf-grid { margin-top: 0; }
@@ -699,7 +751,8 @@ html.menu-open { overflow: hidden; }
   gap: 10px;
   font: 650 16px/1.4 var(--bf-sans);
 }
-#briefing, #graciasStatus, #graciasBriefForm :is(input,select,textarea) { scroll-margin-top: 105px; }
+#briefing { scroll-margin-top: calc(clamp(38px,5vw,68px) + 78px); }
+#graciasStatus, #graciasBriefForm :is(input,select,textarea) { scroll-margin-top: 105px; }
 .gf-field[hidden] { display: none; }
 #gb-payment {
   border-left: 4px solid #9a6311;
@@ -832,7 +885,7 @@ html.menu-open { overflow: hidden; }
   .bf-actions { gap: 8px; }
   .studio-contact { padding: 0 13px; font-size: 14px; min-height: 40px; }
   .studio-intro > div { grid-template-columns: minmax(0, 1fr); }
-  .gracias-cover { width: min(90%, 380px); justify-self: center; }
+
   .studio-trail { font-size: 10px; gap: 9px; }
   .studio-trail span::before { margin-right: 9px; }
   .legal-index { padding: 24px 19px 14px; }
@@ -851,4 +904,74 @@ html.menu-open { overflow: hidden; }
   .bf-logo { width: 90px; }
   .gracias-step__label { font-size: .78rem; }
   .legal-index a { font-size: 16px; }
+}
+
+.brief-aside .brief-label { color: #5737ad; margin-bottom: 12px; }
+.brief-aside { min-width: 0; }
+.brief-aside > p:not(.brief-label) { font-size: 1rem; }
+.brief-progress { margin-top: 20px; color: #29273b; font-size: .925rem; font-weight: 620; }
+.brief-progress progress {
+  display: block; width: 100%; margin-top: 7px; height: 7px; border-radius: 8px;
+  border: 0; appearance: none; overflow: hidden; background: #d8d6df; accent-color: #6138c2;
+}
+.brief-progress progress::-webkit-progress-bar { background: #d8d6df; }
+.brief-progress progress::-webkit-progress-value { background: #6138c2; border-radius: 8px; }
+.brief-progress progress::-moz-progress-bar { background: #6138c2; }
+#gb-saves {
+  color: #292140; background: #ede9fa;
+  margin-block: 18px; padding: 17px 18px; border-radius: 16px;
+  font-size: .9rem; line-height: 1.48;
+}
+#gb-old { margin-bottom: 12px; padding-bottom: 14px; border-bottom: 1px solid #bab4cf; }
+#gb-old strong { font-size: 1.06rem; }
+#gb-drafts { width: 100%; font: inherit; min-height: 44px; padding-inline: 7px; border-radius: 8px; margin-block: 10px; }
+.draft-actions { display: flex; flex-wrap: wrap; column-gap: 18px; }
+#gb-saves button { min-height: 44px; font-weight: 630; }
+#gb-saves button:hover, .brief-contact a:hover { color: #4d23ad; }
+#gb-resume { display: inline-flex; align-items: center; gap: 6px; padding-inline: 16px; background: #25184b; color: white; border-radius: 28px; }
+#gb-resume:hover { background: #4e289e; color: white !important; }
+#gb-delete, #gb-forget { text-decoration: underline; text-underline-offset: .2em; }
+.draft-switch { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 670; min-height: 36px; font-size: 1rem; }
+.draft-switch input { width: 19px; height: 19px; margin: 0; flex: none; accent-color: #4f2ab2; }
+#gb-saved:not(:empty) { margin-top: 6px; font-weight: 620; color: #472489; }
+.brief-contact { font-size: .98rem; font-weight: 600; }
+.brief-contact p { margin-bottom: 5px; }
+.brief-contact a { display: flex; align-items: center; width: fit-content; flex-wrap: wrap; gap: 5px; padding-block: 6px; color: #39216e; text-decoration: underline; text-underline-offset: .23em; }
+.gracias-card .gf-chapter {
+  display: flex; gap: 12px; align-items: center; margin: 14px 0 0;
+  font: 680 1.48rem/1.2 var(--bf-sans); text-transform: none;
+  padding-top: 29px; border-top: 1px solid #bdbeb9;
+}
+.gracias-card .gf-chapter:first-child { padding-top: 0; border: 0; margin-top: 0; }
+.gf-chapter span {
+  background: #e4ddfa; color: #412970; font: 500 .83rem/1 var(--bf-mono);
+  padding: 9px 10px; border-radius: 22px;
+}
+.gf-field :is(input,textarea,select):focus { border-color: #453477; box-shadow: 0 2px 15px #49387816; }
+.gracias-card .gracias-wa-btn:hover { color: var(--bf-lime); }
+.gracias-next-item { border-top: 1px solid #bfbcce; padding-top: 14px; }
+@media (min-width:1024px) and (min-height:890px) {
+  .brief-aside:not(:has(#gb-old:not([hidden]))) { position: sticky; top: 104px; }
+}
+@media (max-width: 760px) {
+  .studio-gracias > .bf-width { gap: 12px; padding-top: 32px; }
+  .studio-gracias .studio-copy { padding-bottom: 0; }
+  .studio-gracias .gracias-cover { width: min(76%,320px); aspect-ratio: 1.32; }
+  .gracias-cover .welcome-bryan { width: 62%; left: 19%; }
+  .gracias-cover .welcome-orbit { top: -2%; }
+  .gracias-cover figcaption { padding: 9px 14px; font-size: .72rem; right: -7%; }
+  .gracias-cover figcaption span { font-size: 1.8rem; }
+  .studio-copy .welcome-letter { font-size: 1rem; line-height: 1.45; }
+  .studio-copy .welcome-overline { margin-bottom: 13px; }
+  .studio-copy .gracias-hero__sub { margin-top: 14px; }
+  .welcome-actions { gap: 9px; margin-top: 20px; }
+  .studio-copy :is(.gracias-start, .welcome-chat) { gap: 7px; min-height: 46px; font-size: .92rem; padding-inline: 14px; }
+  .brief-contact { display: none; }
+  #gb-saves { margin-bottom: 0; }
+}
+@media (max-width: 365px) {
+  .studio-copy :is(.gracias-start, .welcome-chat) { flex: 1 0 100%; }
+}
+@media (forced-colors: active) {
+  #gb-resume, .gracias-start, .gracias-submit, #gb-saves { border: 1px solid ButtonText; }
 }

@@ -382,6 +382,7 @@ const ja: Dictionary = {
     noPaymentLink: "決済リンクを取得できませんでした。もう一度お試しください。",
     connectionError: "接続エラーが発生しました。もう一度試すか、WhatsAppをご利用ください。",
     transferRequest: "振込先をWhatsAppでお問い合わせください。見積もりも送信されます。",
+    resumeBrief: "依頼内容の入力を再開",
     transferBrief: "SPEI で依頼内容を入力",
     transferInstructions: (amount) => `${amount}を振り込み、領収書をお送りください。`,
     bank: {

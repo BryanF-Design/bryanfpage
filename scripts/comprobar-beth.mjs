@@ -65,6 +65,12 @@ try {
   assert.equal(url.searchParams.get("modules"), "ecommerce");
   const summary = page.locator("#cotizador-resumen");
   await summary.getByText(/7,000/).first().waitFor();
+  if (process.env.BFD_CAPTURES) {
+    await mkdir(process.env.BFD_CAPTURES, { recursive: true });
+    await summary.locator("[data-pay-option=mercadopago]").first().evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(process.env.BFD_CAPTURES, "08-metodos.png") });
+  }
   await summary.getByRole("button", { name: /SPEI/ }).click();
   const instructions = page.locator("#bank-transfer-details");
   await instructions.getByText(/Pide los datos de transferencia/).waitFor();
@@ -87,6 +93,18 @@ try {
   assert.equal(await page.locator("#gb-method").inputValue(), "transfer");
   assert.equal(await page.locator("#gb-payment").getAttribute("data-paid"), "false");
   assert.equal(page.url(), origin + "/gracias#briefing");
+  await page.locator("#gb-idea").fill("Una tienda de café · borrador privado");
+  await page.locator("#gb-saved").filter({ hasText: /Avance guardado/ }).waitFor();
+  await page.goto(origin + "/crear-web#configurador");
+  const resume = summary.getByRole("link", { name: "Retomar mi brief" });
+  await resume.waitFor();
+  assert.equal(await resume.getAttribute("href"), "/gracias#briefing");
+  assert.doesNotMatch(await summary.innerText(), /borrador privado/);
+  await resume.click();
+  await page.getByRole("button", { name: "Retomar mi brief" }).click();
+  await page.locator("#gb-details").filter({ hasText: "$7,000.00 MXN" }).waitFor();
+  assert.equal(await page.locator("#gb-idea").inputValue(), "Una tienda de café · borrador privado");
+  assert.equal(await page.locator("#gb-payment").getAttribute("data-paid"), "false");
   await page.goto(origin + "/beth");
   await reply.getByText(/Un solo pago/).waitFor();
   page.once("dialog", dialog => dialog.accept());
@@ -109,9 +127,9 @@ try {
   assert.equal(new URL(page.url()).pathname, "/beth");
   await ask("¿Qué tonos elegirías para el catálogo floral?", /Puedo ayudarte a definir el alcance/);
   await ask("¿Qué tipografía usarías en el encabezado?", /Puedo ayudarte a definir el alcance/);
-  assert.deepEqual(calls, ["/api/transfer", "/api/transfer", "/api/openai-chat", "/api/openai-chat"]);
+  assert.deepEqual(calls, ["/api/transfer", "/api/transfer", "/api/transfer", "/api/openai-chat", "/api/openai-chat"]);
   assert.deepEqual(errors, []);
-  console.log("Beth ajustó el alcance, protegió los datos y pasó del chat simulado a la guía. Cotización, SPEI y borrado verificados.");
+  console.log("Beth ajustó el alcance, protegió los datos y pasó del chat simulado a la guía. Cotización, SPEI, acceso al borrador y borrado verificados.");
 } finally {
   await browser.close();
 }

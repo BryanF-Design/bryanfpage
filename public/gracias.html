@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#101111" />
   <meta name="color-scheme" content="dark" />
-  <title>Brief de proyecto – BryanF Design</title>
+  <title>Gracias por confiar en nosotros · Tu brief | BryanF Design</title>
   <meta name="description" content="Comparte los detalles de tu proyecto web y recibe una copia de tu brief por correo." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="canonical" href="https://www.bryanfdesign.com/gracias" />
@@ -29,13 +29,16 @@
   <link rel="icon" sizes="192x192" type="image/png" href="/img/brand/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon.png" />
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/anton-latin.woff2" />
-  <link rel="stylesheet" href="/rebrand-shell.css?v=6" />
+  <link rel="stylesheet" href="/rebrand-shell.css?v=7" />
   <script src="/rebrand-shell.js?v=3" defer></script>
   <!-- Google tag (gtag.js) -->
   <script>
     /* Solo se mide en producción y fuera de navegadores marcados como
        internos (?interno=1). Igual que TRACKING_GUARD en lib/analytics.ts. */
     (function(){try{var h=location.hostname;var prod=["www.bryanfdesign.com","bryanfdesign.com"].indexOf(h)>-1;var off=false;try{var q=new URLSearchParams(location.search).get("interno");if(q==="1")localStorage.setItem("bfd-interno","1");if(q==="0")localStorage.removeItem("bfd-interno");off=localStorage.getItem("bfd-interno")==="1";}catch(e){}window.__bfdNoTrack=!prod||off;if(window.__bfdNoTrack){window["ga-disable-G-4GLGP6X573"]=true;}}catch(e){}})();
+    try {
+      if (JSON.parse(localStorage.getItem("bfd-a11y"))?.reduceMotion) document.documentElement.classList.add("a11y-reduce-motion");
+    } catch (_) {}
     // Guardar solo los datos del retorno que necesita el briefing al recargar.
     // Quitar las referencias de la URL antes de iniciar GA4 y Clarity.
     const paymentReturn = new URLSearchParams(location.search || history.state?.paymentReturn);
@@ -130,16 +133,24 @@
   <main id="main-content" tabindex="-1">
     <section class="studio-intro studio-gracias">
       <div class="bf-width">
-        <nav class="studio-trail" aria-label="Ruta de navegación"><a href="/">Inicio</a><span aria-current="page">Briefing</span></nav>
         <div class="studio-copy">
-          <h1>¡Gracias por tu <em>confianza!</em></h1>
-          <p class="gracias-hero__sub" data-clarity-mask="true">Cuéntame de tu proyecto para preparar el arranque. La confirmación de pago llega por separado.</p>
-          <a class="gracias-start" href="#briefing">Ir al briefing <span aria-hidden="true">↓</span></a>
+          <p class="welcome-overline"><span aria-hidden="true">✳</span> Una nota de Bryan</p>
+          <h1>Gracias por <em>confiar en nosotros.</em></h1>
+          <p class="welcome-letter">Sé cuánto hay detrás de tu proyecto. Gracias por hacerme parte de él. Quiero conocer tu historia, entender a tus clientes y crear contigo un sitio que se sienta tuyo.</p>
+          <div class="welcome-actions">
+            <a class="gracias-start" href="#briefing"><span id="gb-start-label">Ir al briefing</span><span aria-hidden="true">↓</span></a>
+            <a class="welcome-chat" href="https://wa.me/525663012505?text=Hola%2C%20Bryan.%20Tengo%20una%20duda%20sobre%20mi%20proyecto." target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 448 512" width="20" height="20" fill="currentColor" aria-hidden="true"><use href="/img/icons/sprite.svg#wa" /></svg>
+              Hablar con Bryan
+            </a>
+          </div>
+          <p class="gracias-hero__sub" data-clarity-mask="true">La confirmación de pago llega por separado.</p>
         </div>
-        <div class="gracias-cover">
-          <img src="/img/brand/bryan-cutout.webp" alt="Bryan F." width="1122" height="1114" />
-          <a href="/contacto">¿Tienes dudas? <span aria-hidden="true">→</span></a>
-        </div>
+        <figure class="gracias-cover">
+          <img class="welcome-orbit" src="/img/brand/orbita-m.webp" alt="" width="820" height="689" />
+          <img class="welcome-bryan" src="/img/brand/bryan-hero.webp" alt="Bryan F." width="704" height="1184" fetchpriority="high" />
+          <figcaption><span>Bryan F.</span>Diseño y desarrollo web</figcaption>
+        </figure>
       </div>
     </section>
   <!-- Progress steps -->
@@ -148,11 +159,11 @@
       <div class="gracias-step__dot">1</div>
       <span class="gracias-step__label">Pago</span>
     </div>
-    <div class="gracias-step active" aria-current="step">
+    <div id="briefStep" class="gracias-step active" aria-current="step">
       <div class="gracias-step__dot">2</div>
       <span class="gracias-step__label">Briefing</span>
     </div>
-    <div class="gracias-step">
+    <div id="reviewStep" class="gracias-step">
       <div class="gracias-step__dot">3</div>
       <span class="gracias-step__label">Revisión</span>
     </div>
@@ -165,13 +176,38 @@
   <!-- Form -->
   <div class="gracias-card" id="briefing" tabindex="-1">
     <div class="gracias-form-wrap">
-      <header>
+      <header class="brief-aside">
+        <p class="brief-label">Brief de proyecto</p>
         <h2>Cuéntame de tu proyecto</h2>
-        <p>Completa los campos con asterisco. El equipo de BryanF Design recibirá tu brief y te enviaremos una copia al correo que indiques.</p>
+        <p>Completa los campos con asterisco y te enviaremos una copia por correo.</p>
+        <div class="brief-progress" data-clarity-mask="true" hidden>
+          <label for="gb-progress" id="gb-progress-text">Datos esenciales</label>
+          <progress id="gb-progress" value="0" max="5"></progress>
+        </div>
+        <div id="gb-saves" hidden data-clarity-mask="true">
+          <div id="gb-old" hidden>
+            <strong>Tienes un borrador aquí</strong>
+            <select id="gb-drafts" aria-label="Borrador por fecha"></select>
+            <div class="draft-actions">
+              <button id="gb-resume" type="button">Retomar mi brief <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 16 16 4M5 4H16V15"/></svg></button>
+              <button id="gb-delete" type="button">Eliminar</button>
+            </div>
+          </div>
+          <label class="draft-switch"><input type="checkbox" id="gb-remember" aria-describedby="gb-save-help" checked /> Guardar mi avance aquí</label>
+          <p id="gb-save-help">Tus respuestas se guardan 7 días en este navegador. Desactívalo si compartes el dispositivo. Al volver, adjunta de nuevo tu archivo.</p>
+          <p id="gb-saved" role="status" aria-live="polite"></p>
+          <button type="button" id="gb-forget" hidden>Borrar borrador</button>
+        </div>
+        <div class="brief-contact">
+          <p>¿Prefieres hablar conmigo?</p>
+          <a href="https://wa.me/525663012505" target="_blank" rel="noopener noreferrer">WhatsApp · +52 56 6301 2505 <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M4 16 16 4M5 4H16V15"/></svg></a>
+          <a href="mailto:bryanf@bryanfdesign.com">bryanf@<wbr />bryanfdesign.com</a>
+        </div>
       </header>
       <form id="graciasBriefForm" data-clarity-mask="true" method="post" action="/api/onboarding-submit">
         <noscript>Activa JavaScript para enviar el brief o contáctanos por WhatsApp.</noscript>
         <div class="gf-grid">
+          <h3 class="gf-chapter gf-field--full"><span aria-hidden="true">01</span>Tu pago</h3>
           <div class="gf-field gf-field--full">
             <label for="gb-method">Método de pago</label>
             <select id="gb-method" name="method" aria-describedby="gb-payment">
@@ -190,6 +226,7 @@
             <input id="gb-receipt" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" aria-describedby="gb-file-help" />
             <small id="gb-file-help">PDF, JPG, PNG o WebP de hasta 3 MB. Oculta saldos y datos bancarios innecesarios. Solo el equipo recibirá el archivo.</small>
           </div>
+          <h3 class="gf-chapter gf-field--full"><span aria-hidden="true">02</span>Cómo te contacto</h3>
           <!-- Nombre -->
           <div class="gf-field">
             <label for="gb-name">Nombre completo *</label>
@@ -210,6 +247,7 @@
             <label for="gb-email">Correo para tu copia *</label>
             <input type="email" id="gb-email" name="email" placeholder="tu@correo.com" autocomplete="email" maxlength="254" required />
           </div>
+          <h3 class="gf-chapter gf-field--full"><span aria-hidden="true">03</span>Tu idea</h3>
           <!-- Tipo de proyecto -->
           <div class="gf-field gf-field--full">
             <label for="gb-type">Tipo de proyecto</label>
@@ -237,6 +275,7 @@
             <label for="gb-sections">Secciones que quieres incluir</label>
             <input type="text" id="gb-sections" name="sections" maxlength="500" placeholder="Ej. Inicio, Servicios, Portafolio, Contacto, Blog…" />
           </div>
+          <h3 class="gf-chapter gf-field--full"><span aria-hidden="true">04</span>Estilo y tiempos</h3>
           <!-- Colores / estilo -->
           <div class="gf-field">
             <label for="gb-style">Estilo visual preferido</label>
@@ -302,21 +341,21 @@
           <div class="gracias-next-item">
             <div class="gracias-next-item__icon">01</div>
             <div class="gracias-next-item__text">
-              <strong>Reviso tu briefing</strong>
+              <strong>Leo tu brief</strong>
               <span>Lo reviso en menos de 24 horas hábiles y te mando una propuesta detallada.</span>
             </div>
           </div>
           <div class="gracias-next-item">
             <div class="gracias-next-item__icon">02</div>
             <div class="gracias-next-item__text">
-              <strong>Kickoff por videollamada</strong>
-              <span>Agendamos una videollamada de arranque para ponernos de acuerdo en expectativas, tiempos y siguientes pasos.</span>
+              <strong>Hablamos de tu idea</strong>
+              <span>En una videollamada definimos qué quieres lograr, qué necesitas y en qué fechas.</span>
             </div>
           </div>
           <div class="gracias-next-item">
             <div class="gracias-next-item__icon">03</div>
             <div class="gracias-next-item__text">
-              <strong>¡Arrancamos a construir!</strong>
+              <strong>Diseñamos y construimos</strong>
               <span>Empiezo el desarrollo y te mantengo al tanto con avances cada semana.</span>
             </div>
           </div>
@@ -369,6 +408,6 @@
     </div>
   </footer>
 
-  <script src="/brief.js?v=1"></script>
+  <script src="/brief.js?v=2"></script>
 </body>
 </html>

@@ -121,7 +121,15 @@ async function checkQuoteControls(page) {
   const summary = quote.locator("#cotizador-resumen");
   for (const name of [/Stripe/, /Mercado Pago/, /SPEI/]) {
     // Verifica que se puede interactuar sin iniciar un cobro.
-    await summary.getByRole("button", { name }).click({ trial: true });
+    const button = summary.getByRole("button", { name });
+    await button.click({ trial: true });
+    assert((await button.boundingBox()).height >= 44);
+    assert(await button.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth + 1));
+    if (name.source !== "SPEI") {
+      const logo = button.locator("img");
+      await logo.evaluate(el => el.decode());
+      assert(await logo.evaluate(el => el.naturalWidth > 0 && el.getBoundingClientRect().width >= 40));
+    }
   }
 }
 

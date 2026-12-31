@@ -397,6 +397,7 @@ const es = {
     noPaymentLink: "No se recibió la liga de pago. Intenta de nuevo.",
     connectionError: "Error de conexión. Intenta de nuevo o usa WhatsApp.",
     transferRequest: "Pide los datos de transferencia por WhatsApp. Tu cotización se incluye en el mensaje.",
+    resumeBrief: "Retomar mi brief",
     transferBrief: "Llenar brief con SPEI",
     transferInstructions: (amount: string) => `Transfiere ${amount} y envía tu comprobante.`,
     bank: {

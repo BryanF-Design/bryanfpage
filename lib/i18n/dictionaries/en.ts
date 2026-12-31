@@ -383,6 +383,7 @@ const en: Dictionary = {
     noPaymentLink: "No payment link was received. Please try again.",
     connectionError: "Connection error. Try again or use WhatsApp.",
     transferRequest: "Request transfer details via WhatsApp. Your quote is included in the message.",
+    resumeBrief: "Resume my brief",
     transferBrief: "Complete brief with SPEI",
     transferInstructions: (amount) => `Transfer ${amount} and send us your receipt.`,
     bank: {
