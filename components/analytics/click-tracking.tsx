@@ -30,9 +30,9 @@ function contactMethod(link: HTMLAnchorElement) {
 }
 
 /**
- * Un solo listener delegado mide las conversiones de todo el sitio, sin
+ * Un solo listener delegado mide la intención de contacto y otros clics, sin
  * tocar cada botón:
- *  - WhatsApp, correo y teléfono → `generate_lead` (con `method`).
+ *  - WhatsApp, correo y teléfono → `contact_click` (con `method`).
  *  - Enlaces al cotizador, a /contacto o cualquier elemento con
  *    `data-track-cta` → `cta_click`.
  * El envío del brief (`brief_submit`) y la compra (`purchase`) se miden en
@@ -62,10 +62,16 @@ export function ClickTracking() {
       if (method) {
         if (event.isTrusted && event.button === 0 && event.detail <= 1 &&
             !link.closest("[data-no-marketing], #beth-chat-panel, [download]")) {
+          const service = link.dataset.trackService;
           const contact = onConfirmedAction("Contact");
-          if (contact) window.setTimeout(() => { if (!event.defaultPrevented) contact(); }, 0);
+          // Comprobar la cancelación después de los demás handlers. Abrir un canal
+          // no confirma el envío del mensaje ni una consulta recibida.
+          window.setTimeout(() => {
+            if (event.defaultPrevented) return;
+            trackEvent("contact_click", { method, location, service });
+            contact?.();
+          }, 0);
         }
-        trackEvent("generate_lead", { method, location, service: link.dataset.trackService });
         return;
       }
 

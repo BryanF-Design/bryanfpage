@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 /**
- * Enlace de WhatsApp con el servicio de origen. El evento `generate_lead` lo
+ * Enlace de WhatsApp con el servicio de origen. El evento `contact_click` lo
  * envía el listener global de `ClickTracking`, que lee `data-track-service`.
  */
 export function TrackedWhatsAppLink({

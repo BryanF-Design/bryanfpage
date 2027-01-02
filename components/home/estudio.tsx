@@ -165,7 +165,7 @@ function Showcase() {
           {/* Se descarga la primera pantalla y, al entrar en vista,
               las dos adyacentes. La anterior permanece para el fundido. */}
           {previews.map((project, i) => (
-            i === active || (visible && !saving && (
+            i === active || (visible && !reduced && (
               i === (active + 1) % previews.length ||
               i === (active + previews.length - 1) % previews.length
             )) ? <img
@@ -194,7 +194,7 @@ function Showcase() {
           <Link
             prefetch={false}
             href={"/casos#proyecto-" + current.slug}
-            aria-label={[words[8], current.name, current.participation ? portfolioCredits[locale].credit : portfolioCredits[locale].preview].join(" · ")}
+            aria-description={current.participation ? [words[8], portfolioCredits[locale].credit].join(" · ") : words[8]}
             aria-live={still ? "polite" : "off"}
             onFocus={() => setReading(true)}
             onBlur={() => setReading(false)}

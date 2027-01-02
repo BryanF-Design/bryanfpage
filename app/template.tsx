@@ -3,7 +3,11 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
+import { thumbLoader } from "@/lib/image-loaders";
 import { isReducedMotionRequested } from "@/lib/motion-preference";
+
+// La marca de transición ocupa como máximo 112 px CSS, también a doble densidad.
+const curtainMark = thumbLoader({ src: "/img/brand/monograma.webp", width: 256 });
 
 // La primera carga ya tiene su telón (el preloader del layout); la transición
 // solo corre en las navegaciones dentro del sitio. Con la bandera a nivel de
@@ -81,11 +85,19 @@ export default function Template({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (hydrated) return;
     hydrated = true;
+    // El navegador ya siguió un enlace antes de hidratar. Si el enrutador
+    // quitó solo el fragmento, conserva la dirección que se puede compartir.
+    if (location.pathname === "/" && !location.search && !location.hash) {
+      const section = document.querySelector("#configurador:target, #precios:target");
+      if (section) history.replaceState(history.state, "", "#" + section.id);
+    }
     window.dispatchEvent(new Event("studio:ready"));
-    // Precarga la marca para que la primera transición ya la tenga lista.
+    // La preferencia de movimiento también se respeta al descargar los adornos.
+    const network = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (isReducedMotionRequested() || network?.saveData) return;
     const mark = new window.Image();
     mark.fetchPriority = "low";
-    mark.src = "/img/brand/monograma.webp";
+    mark.src = curtainMark;
   }, []);
 
   return (
@@ -93,7 +105,7 @@ export default function Template({ children }: { children: ReactNode }) {
       {showCurtain && (
         <div aria-hidden className="page-curtain">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/img/brand/monograma.webp" alt="" width={640} height={640} className="page-curtain__mark" />
+          <img src={curtainMark} alt="" width={256} height={256} className="page-curtain__mark" />
         </div>
       )}
       {children}

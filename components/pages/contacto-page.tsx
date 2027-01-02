@@ -10,6 +10,7 @@ import { StudioFaq } from "@/components/sections/studio-faq";
 import { StoryArrow } from "@/components/ui/story-arrow";
 import { FaWhatsapp } from "@/components/ui/wa-icon";
 import { useLanguage } from "@/lib/i18n/context";
+import { revealAction } from "@/lib/reveal-action";
 import styles from "./contacto-page.module.css";
 
 const breaks = { es: [1, 3], en: [2, 4], pt: [2, 4], fr: [1, 3], de: [2, 4] };
@@ -56,7 +57,7 @@ export function ContactoPage() {
         <ul className={styles.channels}>
           <li>
             <a href="https://wa.me/525663012505" aria-label={t.closingCta.ctaSecondary}
-              target="_blank" rel="noopener noreferrer" className={styles.whatsapp}>
+              target="_blank" rel="noopener noreferrer" className={styles.whatsapp} onFocus={revealAction}>
               <Image priority src="/img/brand/bryan-cutout.webp" width={1122} height={1114}
                 sizes="(max-width: 760px) 50vw, 24vw" alt="" />
               <FaWhatsapp />
@@ -66,7 +67,7 @@ export function ContactoPage() {
           </li>
           {channels.map(({ Icon, label, value, href }) => (
             <li key={href}>
-              <a href={href} className={styles.direct}>
+              <a href={href} className={styles.direct} onFocus={revealAction}>
                 <Icon aria-hidden />
                 <span><small>{label}</small>{value}</span>
                 <StoryArrow />

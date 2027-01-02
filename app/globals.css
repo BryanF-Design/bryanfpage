@@ -47,6 +47,12 @@
   font-display: swap;
 }
 
+/* El ancho del cero de Archivo e Instrument Serif sirve de referencia aunque la fuente siga en tránsito. */
+.bf #bf-title:lang(es) { font-size-adjust: ch-width .49; }
+#crear-web-title:lang(es) { font-size-adjust: ch-width .487; }
+.bf #bf-title:lang(es) em,
+#crear-web-title:lang(es) span { font-size-adjust: ch-width .461; }
+
 @layer base {
   :root {
     /* Lienzo y tinta. */
@@ -2299,4 +2305,13 @@ html.intro-seen .device-intro {
   }
   .beth-panel[role="region"] [data-start="true"] strong { color: var(--violet-ink); }
   .beth-panel[role="region"] .beth-suggestions button { font-size: .97rem; }
+}
+
+/* Mantener el enlace enfocado por encima del aviso durante la navegación por teclado. */
+@supports selector(html:has(main a:focus-visible)) {
+  @media (max-width: 767px) {
+    html:has(section[aria-labelledby="marketing-title"]):has(main a:focus-visible) {
+      scroll-padding-bottom: min(19rem, 46dvh);
+    }
+  }
 }

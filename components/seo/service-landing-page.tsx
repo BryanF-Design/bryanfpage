@@ -87,6 +87,7 @@ export function ServiceLandingPage({ page }: { page: ServicePage }) {
     project: projects.find((p) => p.name === name && p.shots !== false),
   }));
   const { first, scale, featured } = covers[page.slug];
+  const maintenance = page.slug === "mantenimiento-web-mexico";
   const example = (cases.find(({ name }) => name === featured) ?? cases.find(({ project }) => project))?.project;
 
   return (
@@ -196,7 +197,13 @@ export function ServiceLandingPage({ page }: { page: ServicePage }) {
         <p>Te respondo con una propuesta clara. Te explico qué recomiendo, qué va primero, cuánto tiempo toma y qué necesito de ti para cotizar, sin inflar el proyecto.</p>
         <div className="ed-actions">
           <Quote href={whatsapp} service={page.slug}>Hablar por WhatsApp</Quote>
-          <Link className="ed-link" href="/crear-web#configurador">Cotizar una página web <ArrowUpRight aria-hidden size={18} /></Link>
+          {/* Sin JavaScript el cotizador conserva el plan inicial. WhatsApp sigue disponible. */}
+          <Link
+            className={maintenance ? "ed-link [@media(scripting:none)]:!hidden" : "ed-link"}
+            href={maintenance ? "/crear-web?plan=maintenance#configurador" : "/crear-web#configurador"}
+          >
+            {maintenance ? "Cotizar mantenimiento" : "Cotizar una página web"} <ArrowUpRight aria-hidden size={18} />
+          </Link>
         </div>
       </Closing>
     </ServiceEdition>

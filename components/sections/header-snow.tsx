@@ -537,8 +537,9 @@ function StudioCalendar({ locale }: { locale: Locale }) {
   const fraction = (100 * season.progress).toFixed(4) + "%";
   return (
     <time ref={ref} className="bf-calendar" dateTime={season.localDate} hidden
-      data-hours={season.completedHours} data-year={year} aria-label={label} title={label}
+      data-hours={season.completedHours} data-year={year} title={label}
       style={{ "--year-fill": fraction } as CSSProperties}>
+      <span className="sr-only">{label}</span>
       <span className="bf-year" aria-hidden="true">
         <span>202<b>{year % 10}</b></span><i />
       </span>

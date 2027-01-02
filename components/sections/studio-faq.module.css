@@ -43,6 +43,9 @@
 .questions details:last-child {
   border-bottom: 1px solid #131a113b;
 }
+@media (max-width: 355px) {
+  .questions summary { scroll-margin-block: 12px; }
+}
 .questions summary {
   display: flex;
   align-items: center;

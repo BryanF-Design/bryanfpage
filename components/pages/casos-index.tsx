@@ -8,7 +8,10 @@ import {
 } from "lucide-react";
 import { CasosStories, galleryImage, stories, type CaseSlug } from "./casos-stories";
 import { SHOWREEL_SLUGS, ShowreelToggle, ShowreelVideo } from "./showreel";
+import { TrackedWhatsAppLink } from "@/components/analytics/tracked-whatsapp-link";
+import { CARD } from "@/lib/contact-card";
 import { useLanguage } from "@/lib/i18n/context";
+import { revealAction } from "@/lib/reveal-action";
 import { LIVE_CASE } from "@/lib/barber-os";
 import { cardLoader, heroLoader, thumbLoader } from "@/lib/image-loaders";
 import { mobileShot, projects, type Project } from "@/lib/projects";
@@ -31,6 +34,16 @@ const copy = {
   zh: ["设计", "作品", "作品集", "视频", "案例", "上一页", "下一页"],
 } as const;
 
+const portfolioMessage = {
+  es: "Hola, Fer. Vi tu portafolio y quiero contarte qué necesito para mi proyecto.",
+  en: "Hi Fer, I saw your portfolio and would like to discuss what I need for my project.",
+  fr: "Bonjour Fer, j’ai vu ton portfolio et j’aimerais te parler de mes besoins pour mon projet.",
+  de: "Hallo Fer, ich habe dein Portfolio gesehen und möchte mit dir über mein Projekt sprechen.",
+  pt: "Oi, Fer! Vi seu portfólio e gostaria de falar sobre o que preciso para o meu projeto.",
+  ja: "Ferさん、こんにちは。ポートフォリオを拝見しました。プロジェクトについて相談させてください。",
+  zh: "Fer，你好！我看了你的作品集，想和你聊聊我的项目需求。",
+} as const;
+
 const views = [
   { id: "indice", icon: LayoutGrid },
   { id: "showreel", icon: Film },
@@ -41,6 +54,30 @@ type View = (typeof views)[number]["id"];
 type Filter = (typeof types)[number];
 const VIDEO_SIZE = 4;
 const PROJECT_HASH = "#proyecto-";
+
+// En redes lentas las tarjetas ya se ven cuando React aún no escucha los clics.
+// Se conserva una sola elección local hasta el montaje y se descarta al seguir navegando.
+const earlyProject = `
+  (() => {
+    let card, time;
+    const events = new AbortController();
+    const on = (name, fn) => window.addEventListener(name, fn, { capture: true, passive: true, signal: events.signal });
+    on("click", e => {
+      card = e.isTrusted && e.target.closest?.('#indice button[id^="proyecto-"][aria-haspopup="dialog"]');
+      time = performance.now();
+    });
+    for (const type of ["keydown", "pointerdown", "wheel", "touchmove", "scroll", "hashchange", "popstate", "visibilitychange"]) {
+      on(type, () => { card = null; });
+    }
+    on("pagehide", () => events.abort());
+    on("bf:gallery-ready", () => {
+      events.abort();
+      if (card?.isConnected && performance.now() - time < 8000 && !document.hidden && location.hash !== "#" + card.id) {
+        history.replaceState(history.state, "", "#" + card.id);
+      }
+    });
+  })();
+`;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 interface Item {
@@ -180,6 +217,7 @@ export function CasosIndex() {
       setStory(Math.max(0, selected));
       setOpenId(item?.id ?? null);
     };
+    window.dispatchEvent(new Event("bf:gallery-ready"));
     read();
     window.addEventListener("popstate", read);
     window.addEventListener("hashchange", read);
@@ -267,7 +305,7 @@ export function CasosIndex() {
             <li key={item.id} hidden={!visible} className={cn(i === start && styles.mainTile)}>
               {item.image ? (
                 <button
-                  id={id} type="button" className={cn("case-card", styles.card)}
+                  id={id} type="button" className={cn("case-card", styles.card)} onFocus={revealAction}
                   aria-haspopup="dialog" data-concept={item.work?.id} data-team={item.team || undefined}
                   onClick={() => preview(item)}
                 >
@@ -285,7 +323,7 @@ export function CasosIndex() {
                 </button>
               ) : (
                 <a id={id} className={cn(styles.card, styles.site)} href={item.url} target="_blank"
-                  rel="noopener noreferrer" title={credit.credit} data-team>
+                  rel="noopener noreferrer" title={credit.credit} data-team onFocus={revealAction}>
                   <span className={styles.address}>
                     <span>{item.desc.endsWith(".vercel.app") ? credit.preview : credit.website}</span>
                     <span>{item.desc}</span>
@@ -425,6 +463,7 @@ export function CasosIndex() {
 
       <section id="indice" tabIndex={-1} className={styles.index} aria-labelledby="portfolio-title" hidden={view !== "indice"}>
         <h2 id="portfolio-title">{credit.heading}</h2>
+        <script dangerouslySetInnerHTML={{ __html: earlyProject }} />
         {cards()}
       </section>
 
@@ -435,7 +474,8 @@ export function CasosIndex() {
               const visible = i >= start && i < start + size;
               return (
                 <li key={item.id} hidden={!visible}>
-                  <button id={"video-" + item.id} type="button" className={styles.card} aria-haspopup="dialog" onClick={() => preview(item)}>
+                  <button id={"video-" + item.id} type="button" className={styles.card} aria-haspopup="dialog"
+                    onFocus={revealAction} onClick={() => preview(item)}>
                     <span className={styles.media}>
                       <ShowreelVideo slug={item.id} active={visible && !open} />
                     </span>
@@ -454,6 +494,16 @@ export function CasosIndex() {
       <section id="casos-de-estudio" aria-label={t.projects.casesTitle} hidden={!showingStories}>
         <CasosStories current={story} />
       </section>
+      <div className={styles.actions}>
+        <span>{t.pages.contacto.title}</span>
+        <TrackedWhatsAppLink
+          className={styles.cta}
+          href={`${CARD.whatsapp}?text=${encodeURIComponent(portfolioMessage[locale])}`}
+          service={`portafolio_${view}`}
+        >
+          {t.closingCta.ctaSecondary} <ArrowUpRight size={19} aria-hidden />
+        </TrackedWhatsAppLink>
+      </div>
       {open && (
         <CasoModal
           item={open} close={close} onStory={readStory}
@@ -529,6 +579,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
   const [, , gallery, video, , previous, next] = copy[locale];
   const c = t.v2.casesIndex;
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   const withVideo = SHOWREEL_SLUGS.has(item.id);
   const story = item.story;
   // El panel no se desmonta al pasar de una obra a otra. Al cerrar vuelve
@@ -536,7 +587,13 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
   const origin = useRef("");
   useEffect(() => {
     origin.current = source + item.id;
-    if (dialog.current) dialog.current.scrollTop = 0;
+    const panel = dialog.current;
+    if (!panel) return;
+    panel.scrollTop = 0;
+    // El cambio de ficha desmonta el selector de dispositivo que pudo recibir la flecha.
+    if (panel.open && !panel.contains(document.activeElement)) {
+      closeButton.current?.focus({ preventScroll: true });
+    }
   }, [item.id, source]);
 
   useEffect(() => {
@@ -553,7 +610,8 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       card.focus({ preventScroll: true });
       // Las flechas pueden llevar a una página distinta de la galería.
       const bounds = card.getBoundingClientRect();
-      if (bounds.bottom < 96 || bounds.top >= window.innerHeight) {
+      const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (bounds.top < top || bounds.bottom > window.innerHeight) {
         card.scrollIntoView({ block: "center", behavior: "instant" });
       }
     };
@@ -587,7 +645,7 @@ function CasoModal({ item, close, onStory, index, total, browse, source }: {
       }}
     >
       <div className={styles.drawerHead}>
-        <button type="button" aria-label={t.beth.close} onClick={dismiss} className={styles.close}>
+        <button ref={closeButton} type="button" aria-label={t.beth.close} onClick={dismiss} className={styles.close}>
           <X aria-hidden size={22} />
         </button>
         <span>{source === "video-" ? video : gallery} · {pad(index + 1)} / {pad(total)}</span>

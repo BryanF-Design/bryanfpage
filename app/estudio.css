@@ -64,6 +64,36 @@
   background: var(--acid);
   box-shadow: 0 0 0 4px #bafb361e, 0 0 16px #bafb364d;
 }
+/* Reservas locales del titular cuando las fuentes de marca tardan o fallan. */
+@font-face {
+  font-family: BFArchivoLocal;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Liberation Sans Bold");
+  font-weight: 775;
+  size-adjust: 81.05%;
+  ascent-override: 108.328%;
+  descent-override: 25.91%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: BFCursivaLocal;
+  src: local("Georgia Italic"), local("Georgia-Italic"), local("Times New Roman Italic"), local("TimesNewRomanPS-ItalicMT"), local("Liberation Serif Italic");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 78.575%;
+  ascent-override: 125.994%;
+  descent-override: 39.453%;
+  line-gap-override: 0%;
+}
+.bf #bf-title:is(:lang(es),:lang(en),:lang(de),:lang(fr),:lang(pt)) {
+  --font-display: BFArchivo, BFArchivoLocal, Arial, sans-serif;
+  --font-serif: "Instrument Serif", BFCursivaLocal, Georgia, "Times New Roman", serif;
+  text-wrap: wrap;
+}
+.a11y-readable .bf #bf-title { text-wrap: wrap; }
+.a11y-readable .bf #bf-title:where(:lang(es),:lang(en),:lang(de),:lang(fr),:lang(pt)) { font-size: 10.15cqw; }
+@media (max-width: 820px) {
+  .a11y-readable .bf #bf-title:where(:lang(es),:lang(en),:lang(de),:lang(fr),:lang(pt)) { font-size: 19.35cqw; }
+}
 .bf #bf-title {
   font: 775 11.15cqw/.97 var(--font-display);
   letter-spacing: -.046em;
@@ -415,6 +445,12 @@
 .bf-offers, .bf-paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--seam); }
 .bf-plan, .bf-paths > * { border-radius: var(--corners); }
 .bf-plan { background: #fff; overflow: hidden; }
+/* Las ofertas y el contacto deben verse en cuanto reciben el foco. */
+html.fx-on :is(.bf-offers, .bf-paths)[data-fx]:not([data-fx-done]):focus-within > * {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
 .bf-offer {
   display: grid;
   height: 100%;
@@ -619,8 +655,9 @@
   .bf #bf-title em { font-size: 1em; line-height: .95; }
   .bf #bf-title:is(:lang(ja),:lang(zh)) { font-size: 14cqw; }
   .bf-intro { max-width: 100%; font-size: clamp(16px,4.25vw,20px); line-height: 1.4; }
-  .bf-ctas { margin-top: 1.2rem; gap: 8px 21px; }
-  .bf-hero .bf-text { gap: 4px; }
+  /* Si el segundo enlace pasa de línea, su margen lo separa de la pestaña de accesibilidad. */
+  .bf-ctas { margin-top: 1.2rem; gap: 8px 0; }
+  .bf-hero .bf-text { gap: 4px; margin-inline-start: 21px; }
   .bf-entry { margin-top: 2px; }
   .bf-show { margin-top: 4px; }
   .bf-stage { height: min(80cqw,385px); }
@@ -631,7 +668,7 @@
   .bf-switch { gap: 6px; }
 }
 @media (max-width: 385px) {
-  .bf-ctas { gap: 8px 14px; }
+  .bf-hero .bf-text { margin-inline-start: 14px; }
   .bf-ctas :is(.bf-btn,.bf-text) { font-size: 14px; }
   .bf-ctas .bf-btn { padding-inline: 13px; gap: 5px; }
   .bf-entry { font-size: 12px; }
@@ -639,8 +676,8 @@
   .bf-current a { font-size: 14px; }
 }
 @media (max-width: 355px) {
-  .bf-ctas { gap: 8px 11px; }
-  .bf-ctas .bf-btn { padding-inline: 10px; }
+  .bf-hero .bf-text { margin-inline-start: 11px; }
+  .bf-ctas .bf-btn { padding-inline: 14px 10px; }
   .bf-entry svg { display: none; }
 }
 @media (max-width: 500px) and (max-height: 749px) {
